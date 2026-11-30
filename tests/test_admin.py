@@ -138,6 +138,11 @@ class AdminActions(unittest.TestCase):
         self.assertTrue(any("no RESEND_API_KEY" in t for t in texts))
         self.assertTrue(any("merchant ID or key is missing" in t for t in texts))
         self.assertFalse(any(secret in t for t in texts))                  # values are never shown
+        real = {"EMAIL_FROM": "Aurelia Studios <invites@aureliastudios.co.za>", "ADMIN_EMAIL": "<your email>"}
+        with mock.patch.dict("os.environ", real):
+            texts = [t for _, t in admin_view.launch_checks()]
+        self.assertFalse(any(t.startswith("EMAIL_FROM still holds") for t in texts))   # a real sender is fine
+        self.assertTrue(any(t.startswith("ADMIN_EMAIL still holds") for t in texts))
         with mock.patch.object(config, "ON_RAILWAY", True), mock.patch.object(config, "APP_ENV", "development"), \
                 mock.patch("os.path.ismount", return_value=True):
             self.assertTrue(any("APP_ENV isn't production" in t for _, t in admin_view.launch_checks()))

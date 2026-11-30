@@ -200,7 +200,8 @@ _CHECKED_SETTINGS = ("BASE_URL", "ADMIN_EMAIL", "ADMIN_PASSWORD", "SUPPORT_EMAIL
                      "RESEND_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "PAYFAST_MERCHANT_ID",
                      "PAYFAST_MERCHANT_KEY", "PAYFAST_PASSPHRASE", "COMPANY_ADDRESS", "VAT_NUMBER",
                      "INFORMATION_OFFICER_EMAIL", "WHATSAPP_NUMBER", "SECRET_KEY")
-_PLACEHOLDER = re.compile(r"<[^>]*>|\.\.\.|your-domain|you@example\.com")
+# <...> with no @ inside: "<your email>", "<id>". A real "Name <you@domain>" sender is not example text.
+_PLACEHOLDER = re.compile(r"<[^>@]*>|\.\.\.|your-domain|you@example\.com")
 
 
 def _is_placeholder(value: str) -> bool:
