@@ -2,9 +2,10 @@
 
 Drop a photo into static/img/stock/ under one of these names and it is used automatically; until then
 the line drawings and colour washes stay. Sample gallery photos go in static/img/stock/gallery/<slot>/.
-`python3 tools/add_photos.py PHOTOS_FOLDER_OR_ZIP` resizes and files them for you. Keep each photo under about 250 KB (1600px wide, JPEG).
-Record where each photo came from and its licence in CREDITS below (Unsplash and Pexels photos are free
-for commercial use without attribution, but keeping the source makes them easy to check or replace).
+
+Sizes (full HD, JPEG): template and occasion photos 1920 x 1280 (3:2, the shape the templates show);
+home page tiles tile-<occasion>.jpg 1080 x 1440 (3:4 portrait). Keep the people in the middle.
+Every photo is licensed for commercial use; record its source in CREDITS below.
 """
 from __future__ import annotations
 
@@ -20,30 +21,38 @@ SLOTS = {
     "other": "Graduation, family gathering or corporate event (home page tile, other samples)",
 }
 
-# Each template can also have its own main photo, static/img/stock/tpl-<template>.jpg (e.g. tpl-heritage.jpg),
-# shown in that template's samples instead of the occasion photo.
-TEMPLATES = ("festive", "matcha", "heritage", "nguni", "terracotta", "ribbon", "weave", "teddy", "reveal", "glitter",
-             "cheers", "memorial", "atelier", "folio", "bloom", "champagne", "linea", "confetti", "pulse", "aurora", "laureate", "cradle")
+# Each template can also have its own main photo, static/img/stock/tpl-<template>.jpg (e.g. tpl-festive.jpg),
+# shown on the template's main occasion (the first it is listed under). tpl-<template>-<occasion>.jpg covers
+# another occasion (e.g. tpl-festive-other.jpg for a year-end function). Elsewhere the occasion's photo is used,
+# so the picture always matches the sample's names. Memorial never borrows another occasion's photo.
+TEMPLATES = ("festive", "matcha", "heritage", "nguni", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial")
 
 # A Heritage cultural edition can have its own photo too: tpl-heritage-<culture>.jpg (e.g. tpl-heritage-zulu.jpg).
 
 # Where each photo came from. All are from Pexels, free for commercial use under the Pexels licence
 # (https://www.pexels.com/license/): no attribution needed, but don't suggest the people endorse us.
+# Cropped and colour-matched (a light, warm grade shared by all of them) for the site.
+_PX = "Pexels, https://www.pexels.com/photo/{}/"
 CREDITS: dict = {
-    "tpl-festive": "Pexels, https://www.pexels.com/photo/people-on-dinner-5728177/",
-    "tpl-matcha": "Pexels, https://www.pexels.com/photo/delighted-friends-having-lunch-in-cafe-4349791/",
-    "tpl-nguni": "Pexels, https://www.pexels.com/photo/vibrant-zulu-cultural-dance-celebration-outdoors-30333025/",
-    "traditional": "Pexels, https://www.pexels.com/photo/vibrant-zulu-cultural-dance-celebration-outdoors-30333025/",
-    "tpl-heritage-zulu": "Pexels, https://www.pexels.com/photo/young-woman-in-traditional-zulu-attire-outdoors-30333078/",
-    "weddings": "Pexels, https://www.pexels.com/photo/photo-of-married-couple-smiling-3818088/",
-    "tpl-weave": "Pexels, https://www.pexels.com/photo/beautiful-nigerian-wedding-couple-portrait-33737505/",
-    "tpl-teddy": "Pexels, https://www.pexels.com/photo/a-pregnant-woman-in-a-black-dress-14885346/ (background extended)",
-    "baby": "Pexels, https://www.pexels.com/photo/a-pregnant-woman-in-a-black-dress-14885346/ (background extended)",
-    "tpl-reveal": "Pexels, https://www.pexels.com/photo/happy-people-looking-at-the-pink-confetti-in-the-air-6463610/",
-    "parties": "Pexels, https://www.pexels.com/photo/celebratory-portrait-with-21-gold-balloons-28785347/",
-    "tpl-cheers": "Pexels, https://www.pexels.com/photo/snow-fashion-love-art-6224715/",
-    "tpl-memorial": "Pexels, https://www.pexels.com/photo/portrait-of-elderly-woman-smiling-11106825/",
-    "other": "Pexels, https://www.pexels.com/photo/graduation-celebration-with-confetti-and-gown-30350457/",
+    "weddings": _PX.format(9551796) + " (couple at a wooden wedding swing)",
+    "tile-weddings": _PX.format(9551796),
+    "baby": _PX.format(29944518) + " (mother-to-be in white, studio)",
+    "tile-baby": _PX.format(29944518),
+    "parties": _PX.format(7180857) + " (friends and family round a birthday cake)",
+    "tile-parties": _PX.format(7180857),
+    "other": _PX.format(33927716) + " (graduate with a bouquet of pink roses)",
+    "tile-other": _PX.format(33927716),
+    "tpl-festive": _PX.format(5727909) + " (family in matching Christmas pyjamas)",
+    "tpl-festive-other": _PX.format(6405769) + " (year-end party, champagne and confetti)",
+    "tpl-matcha": _PX.format(25596683) + " (pilates on a reformer in a light studio)",
+    "tpl-nguni": _PX.format(30333025) + " (Zulu maidens dancing in beadwork)",
+    "tpl-heritage-zulu": _PX.format(30333078) + " (young woman in Zulu beadwork)",
+    "tpl-ribbon": _PX.format(23625971) + " (bride and groom under the veil)",
+    "tpl-weave": _PX.format(6685151) + " (Indian wedding couple with garlands)",
+    "tpl-teddy": _PX.format(38258862) + " (cream baby shower with teddy bears)",
+    "tpl-reveal": _PX.format(32119351) + " (outdoor gender reveal, \"Girl or Boy\" box)",
+    "tpl-glitter": _PX.format(28785347) + " (21st birthday, gold balloons)",
+    "tpl-cheers": _PX.format(3171837) + " (champagne toast with gold confetti)",
 }
 
 

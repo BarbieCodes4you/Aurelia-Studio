@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from .. import catalog
+from .. import catalog, db
 
 SAMPLES = {
     "weddings": {
-        "name": "The wedding of Lerato & Daniel", "hosts": "Lerato & Daniel", "category": "white-wedding",
+        "name": "The wedding of Emma & Daniel", "hosts": "Emma & Daniel", "category": "white-wedding",
         "description": "After seven years, two cities and one very patient dog, we're making it official. Come and celebrate with us in the winelands.",
         "venue": {"name": "Oakhaven Wine Estate (sample venue)", "address": "Helshoogte Road, Stellenbosch, Western Cape",
                   "parking": "Free parking at the estate. Follow the signs past the cellar to the lower lawn.",
@@ -69,7 +69,7 @@ SAMPLES = {
         "sides": [], "deadline_days": 14, "event_days": 30,
     },
     "other": {
-        "name": "Graduation celebration", "hosts": "Dr Nomvula Dlamini", "category": "graduation",
+        "name": "Graduation celebration", "hosts": "Dr Mei Chen", "category": "graduation",
         "description": "Seven years of study, one doctorate. Join the family for the ceremony and lunch afterwards.",
         "venue": {"name": "Great Hall, sample university", "address": "1 University Road, Braamfontein, Johannesburg",
                   "parking": "Visitor parking at Gate 2.", "directions": "", "accommodation": ""},
@@ -80,7 +80,7 @@ SAMPLES = {
                      ("10:15", "Conferment of degrees", "", "ceremony"), ("13:00", "Lunch and toasts", "", "reception")],
         "menu": [("Lunch", "Braised beef short rib", "", [], 1), ("Lunch", "Roasted vegetable tart", "", ["Vegetarian"], 1),
                  ("Dessert", "Milk tart", "", [], 0)],
-        "drinks": "", "registry": [], "gift_note": "", "contacts": [("Sipho Dlamini", "Brother", "076 000 0000", "")],
+        "drinks": "", "registry": [], "gift_note": "", "contacts": [("Kevin Chen", "Brother", "076 000 0000", "")],
         "accommodation": [], "instructions": "Guests need a printed ticket for the Great Hall.", "sides": [],
         "deadline_days": 21, "event_days": 50,
     },
@@ -107,6 +107,8 @@ _TRADITIONAL = {
 # Festive...). Keys override the occasion's sample above; "on" fixes the month and day.
 TEMPLATE_SAMPLES = {
     "nguni": {"weddings": _TRADITIONAL},
+    "ribbon": {"weddings": {"name": "The wedding of Anri & Pieter", "hosts": "Anri & Pieter"}},
+    "weave": {"weddings": {"name": "The wedding of Anisha & Rohan", "hosts": "Anisha & Rohan"}},
     "heritage": {"weddings": _TRADITIONAL},
     "terracotta": {"weddings": dict(_TRADITIONAL, name="Lerato & Sipho's lobola celebration", category="lobola",
                                     description="Our families are coming together. Join us for the lobola and the celebration that follows.",
@@ -154,7 +156,7 @@ TEMPLATE_SAMPLES = {
             "dress": ("Festive smart", ""), "on": (12, 12), "functions": [], "end": "23:00",
             "schedule": [("18:30", "Welcome drinks", "", "other"), ("19:30", "Dinner", "", "reception"),
                          ("20:30", "Awards", "", "speech"), ("21:30", "Dancing", "", "entertainment")]}},
-    "teddy": {"parties": {
+    "teddy": {"baby": {"name": "Baby shower for Mia", "hosts": "Mia"}, "parties": {
         "name": "Lindo turns one", "hosts": "Lindo's first birthday",
         "description": "Our little bear is turning one! Come for cake, balloons and a lot of happy mess.",
         "venue": {"name": "The Jacaranda Garden Room (sample venue)", "address": "14 Acacia Avenue, Parkhurst, Johannesburg",
@@ -167,7 +169,7 @@ TEMPLATE_SAMPLES = {
         "drinks": "Juice, rooibos and coffee for the grown-ups.", "gift_note": "Books for Lindo's first library are very welcome.",
         "deadline_days": 14, "event_days": 30}},
     "reveal": {"baby": {
-        "name": "Amahle & Thabo's gender reveal", "hosts": "Amahle & Thabo", "category": "gender-reveal",
+        "name": "Megan & Ruan's gender reveal", "hosts": "Megan & Ruan", "category": "gender-reveal",
         "description": "We're finding out together! Come for cake, games and the big moment.",
         "venue": {"name": "The Garden Room (sample venue)", "address": "7 Jan Smuts Avenue, Parktown, Johannesburg",
                   "parking": "Parking in the courtyard.", "directions": "", "accommodation": ""},
@@ -260,14 +262,23 @@ def demo_event(template_slug: str, group: str = "weddings") -> dict:
     }
 
 
+# Templates whose own photo suits every occasion they are offered for (a toast with no faces).
+_PHOTO_ANY_OCCASION = {"cheers"}
+
+
 def _stock_hero(slug: str, group: str) -> str:
-    """The sample's main photo: the template's own (static/img/stock/tpl-<slug>.jpg) when added, else
-    the occasion's photo."""
+    """The sample's main photo, so the picture always matches the occasion and the names on the sample:
+    tpl-<slug>-<group>.jpg for that pairing; else the template's own tpl-<slug>.jpg on its main occasion
+    (the first it is listed under); else the occasion's photo."""
     from .. import stock
-    if stock.url(f"tpl-{slug}"):
+    if stock.url(f"tpl-{slug}-{group}"):
+        return stock.url(f"tpl-{slug}-{group}")
+    t = catalog.template(slug)
+    groups = db.loads(t["groups"], []) if t else []
+    if stock.url(f"tpl-{slug}") and (slug in _PHOTO_ANY_OCCASION or not groups or groups[0] == group):
         return stock.url(f"tpl-{slug}")
-    if slug == "heritage":
-        return ""          # each cultural edition has its own photo (tpl-heritage-<culture>), never another's
+    if slug in ("heritage", "memorial"):
+        return ""          # Heritage: each cultural edition's own photo only. Memorial: the candle, never a party photo.
     return stock.url(group)
 
 

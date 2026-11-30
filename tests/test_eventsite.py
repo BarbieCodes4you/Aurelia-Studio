@@ -242,6 +242,36 @@ class ExtrasAndTidyUpTests(unittest.TestCase):
                 self.assertIn("tpl-heritage-zulu.jpg", c.get("/templates/heritage/preview?group=weddings&palette=zulu").text)
                 self.assertNotIn("tpl-heritage-zulu.jpg", c.get("/templates/heritage/preview?group=weddings&palette=xhosa").text)
 
+    def test_each_sample_photo_matches_its_occasion(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from app import stock
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("tpl-festive", "tpl-festive-other", "tpl-glitter", "tpl-cheers", "baby", "other", "weddings"):
+                Path(tmp, f"{name}.jpg").write_bytes(b"x")
+            with mock.patch.object(stock, "DIR", Path(tmp)):
+                hero = lambda slug, group: demo_event(slug, group)["_hero"].rsplit("/", 1)[-1]
+                self.assertEqual(hero("festive", "parties"), "tpl-festive.jpg")          # its own occasion
+                self.assertEqual(hero("festive", "other"), "tpl-festive-other.jpg")      # a photo made for that pairing
+                self.assertEqual(hero("glitter", "baby"), "baby.jpg")                    # not the 21st photo on a baby shower
+                self.assertEqual(hero("cheers", "weddings"), "tpl-cheers.jpg")           # a toast suits every occasion
+                self.assertEqual(demo_event("memorial", "other")["_hero"], "")           # the candle, never a party photo
+
+    def test_sample_names_match_the_people_pictured(self):
+        self.assertEqual(demo_event("ribbon", "weddings")["hosts"], "Anri & Pieter")
+        self.assertEqual(demo_event("weave", "weddings")["hosts"], "Anisha & Rohan")
+        self.assertEqual(demo_event("teddy", "baby")["hosts"], "Mia")
+        self.assertEqual(demo_event("reveal", "baby")["hosts"], "Megan & Ruan")
+        self.assertEqual(demo_event("nguni", "weddings")["hosts"], "Lerato & Sipho")
+
+    def test_home_tiles_use_their_portrait_photos(self):
+        from app import stock
+        home = Client(self.app).get("/").text
+        for key in ("weddings", "baby", "parties", "other"):
+            if stock.url(f"tile-{key}"):
+                self.assertIn(f"/static/img/stock/tile-{key}.jpg", home)
+
     def test_template_page_never_shows_a_local_address(self):
         from unittest import mock
         from app import config

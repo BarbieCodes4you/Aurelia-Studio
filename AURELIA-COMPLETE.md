@@ -1016,15 +1016,20 @@ For the Netlify site, send me the WhatsApp number or social links and I'll rebui
 
 ### `PHOTO-PROMPTS.md`
 
-<!-- FILE: PHOTO-PROMPTS.md sha256=15381aa110ffaca779a8a566c6ffdd2b4e31a13ddfe7efd9116c9134b29fe02f nl=1 -->
+<!-- FILE: PHOTO-PROMPTS.md sha256=44a5d4548bf58d66537ed47ff8a6333ba1dbb41fb6f55c73101749c6019fffec nl=1 -->
 ```markdown
 # Photos of people for the template samples
 
-**Now in place:** the samples and home page tiles use photos from [Pexels](https://www.pexels.com/license/)
-(free for commercial use, no attribution required). The source of every file is listed in `app/stock.py`
-(`CREDITS`). To replace one, add a file with the same name to `static/img/stock/`, for example
-`tpl-festive.jpg`, or `tpl-heritage-xhosa.jpg` for one cultural edition of Heritage. The prompts below
-are for anyone who would rather generate their own.
+**Now in place:** licensed photos from [Pexels](https://www.pexels.com/license/) (free for commercial use,
+no attribution required), chosen for the site's light, warm look and to show South Africans of every
+background: a white couple, a mixed-race mother-to-be, a mixed group of friends, an Asian graduate, a Black
+family at Christmas, Zulu beadwork, an Indian wedding and more. Each is cropped to full HD (1920 x 1280; the
+home page tiles 1080 x 1440) and given the same gentle grade. Sources are in `app/stock.py` (`CREDITS`).
+Pinterest isn't a source: the images there belong to their photographers and aren't licensed for a business
+website. Pins that link back to Pexels or Unsplash can be used once traced to that page.
+To replace one, add a file with the same name to `static/img/stock/` (for example `tpl-festive.jpg`,
+`tile-weddings.jpg`, or `tpl-heritage-xhosa.jpg` for one cultural edition of Heritage). The prompts below are
+for anyone who would rather generate their own.
 
 Each template sample can show its own photo of people, so visitors can picture their own event. Use an
 AI image tool **whose terms allow commercial use** (for example ChatGPT, Adobe Firefly or Canva's Magic
@@ -1065,12 +1070,37 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=a11b76bf0d29fa19a088e44598930a74ca935b66eaaef53dbd925dbecfa4bb21 nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=9596ee85684ab29fa8f0c04ad75ad2a2a903ad47d15671cd2518944f3d072f0b nl=1 -->
 ```markdown
 # Aurelia project log
 
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
+
+## 2026-11-30 (later): full-HD photos of every background
+
+**Changes**
+- New photo set, chosen for the site's light, warm look and to show South Africans of every background,
+  each matching its occasion: a white couple at a wedding swing (Weddings tile), a mixed-race
+  mother-to-be (Baby), a mixed group round a birthday cake (Parties), an Asian graduate with pink roses
+  (Other events); a Black family in matching Christmas pyjamas (Festive), a year-end office party (Festive
+  as a corporate function), pilates in a light studio (Pilates and matcha), Zulu maidens in beadwork
+  (Traditional wedding) and a Zulu beadwork portrait (Heritage, Zulu edition), a couple under the veil
+  (Ribbon), an Indian wedding (Weave), a cream baby shower with teddy bears (Teddy), an outdoor gender
+  reveal (Reveal), a 21st with gold balloons (Glitter) and a champagne toast in gold confetti (Cheers).
+- All from Pexels (free for commercial use; sources in `app/stock.py`), cropped to full HD (1920 x 1280,
+  tiles 1080 x 1440 portrait) with one gentle shared grade. Pinterest images can't be used: they belong to
+  their photographers and aren't licensed for a business website.
+- A template's own photo now shows only on its main occasion (or `tpl-<template>-<occasion>.jpg` for
+  another); elsewhere the occasion's photo is used, so a 21st photo never appears on a baby shower.
+- Sample names match the people pictured (Emma & Daniel, Anri & Pieter, Anisha & Rohan, Mia, Megan & Ruan,
+  Dr Mei Chen); the traditional and Heritage samples keep Lerato & Sipho.
+- Memorial no longer shows a stranger's portrait as the person who has died: it shows its lit candle
+  until the family adds their own photo.
+
+**Checked**
+- 137 tests pass, including which photo each template shows on each occasion and the matching names.
+- Screenshots of every template's photo and of the home page tiles on desktop and phone.
 
 ## 2026-11-30: Traditional wedding, Extras, real photos and a finishing pass
 
@@ -3831,18 +3861,18 @@ def heritage(ctx) -> str:
 
 ### `app/eventsite/demo.py`
 
-<!-- FILE: app/eventsite/demo.py sha256=408cdaebc5f61302191cbf912392bff3bd3ba93a7da81d6215d5d845d98bb703 nl=1 -->
+<!-- FILE: app/eventsite/demo.py sha256=fdcabfd4be928ccbae9f9564e8bc924b9a162586115e7f415a12ac8854eb6065 nl=1 -->
 ```python
 """Sample events for the template gallery. All names and venues are fictional."""
 from __future__ import annotations
 
 from datetime import date, timedelta
 
-from .. import catalog
+from .. import catalog, db
 
 SAMPLES = {
     "weddings": {
-        "name": "The wedding of Lerato & Daniel", "hosts": "Lerato & Daniel", "category": "white-wedding",
+        "name": "The wedding of Emma & Daniel", "hosts": "Emma & Daniel", "category": "white-wedding",
         "description": "After seven years, two cities and one very patient dog, we're making it official. Come and celebrate with us in the winelands.",
         "venue": {"name": "Oakhaven Wine Estate (sample venue)", "address": "Helshoogte Road, Stellenbosch, Western Cape",
                   "parking": "Free parking at the estate. Follow the signs past the cellar to the lower lawn.",
@@ -3904,7 +3934,7 @@ SAMPLES = {
         "sides": [], "deadline_days": 14, "event_days": 30,
     },
     "other": {
-        "name": "Graduation celebration", "hosts": "Dr Nomvula Dlamini", "category": "graduation",
+        "name": "Graduation celebration", "hosts": "Dr Mei Chen", "category": "graduation",
         "description": "Seven years of study, one doctorate. Join the family for the ceremony and lunch afterwards.",
         "venue": {"name": "Great Hall, sample university", "address": "1 University Road, Braamfontein, Johannesburg",
                   "parking": "Visitor parking at Gate 2.", "directions": "", "accommodation": ""},
@@ -3915,7 +3945,7 @@ SAMPLES = {
                      ("10:15", "Conferment of degrees", "", "ceremony"), ("13:00", "Lunch and toasts", "", "reception")],
         "menu": [("Lunch", "Braised beef short rib", "", [], 1), ("Lunch", "Roasted vegetable tart", "", ["Vegetarian"], 1),
                  ("Dessert", "Milk tart", "", [], 0)],
-        "drinks": "", "registry": [], "gift_note": "", "contacts": [("Sipho Dlamini", "Brother", "076 000 0000", "")],
+        "drinks": "", "registry": [], "gift_note": "", "contacts": [("Kevin Chen", "Brother", "076 000 0000", "")],
         "accommodation": [], "instructions": "Guests need a printed ticket for the Great Hall.", "sides": [],
         "deadline_days": 21, "event_days": 50,
     },
@@ -3942,6 +3972,8 @@ _TRADITIONAL = {
 # Festive...). Keys override the occasion's sample above; "on" fixes the month and day.
 TEMPLATE_SAMPLES = {
     "nguni": {"weddings": _TRADITIONAL},
+    "ribbon": {"weddings": {"name": "The wedding of Anri & Pieter", "hosts": "Anri & Pieter"}},
+    "weave": {"weddings": {"name": "The wedding of Anisha & Rohan", "hosts": "Anisha & Rohan"}},
     "heritage": {"weddings": _TRADITIONAL},
     "terracotta": {"weddings": dict(_TRADITIONAL, name="Lerato & Sipho's lobola celebration", category="lobola",
                                     description="Our families are coming together. Join us for the lobola and the celebration that follows.",
@@ -3989,7 +4021,7 @@ TEMPLATE_SAMPLES = {
             "dress": ("Festive smart", ""), "on": (12, 12), "functions": [], "end": "23:00",
             "schedule": [("18:30", "Welcome drinks", "", "other"), ("19:30", "Dinner", "", "reception"),
                          ("20:30", "Awards", "", "speech"), ("21:30", "Dancing", "", "entertainment")]}},
-    "teddy": {"parties": {
+    "teddy": {"baby": {"name": "Baby shower for Mia", "hosts": "Mia"}, "parties": {
         "name": "Lindo turns one", "hosts": "Lindo's first birthday",
         "description": "Our little bear is turning one! Come for cake, balloons and a lot of happy mess.",
         "venue": {"name": "The Jacaranda Garden Room (sample venue)", "address": "14 Acacia Avenue, Parkhurst, Johannesburg",
@@ -4002,7 +4034,7 @@ TEMPLATE_SAMPLES = {
         "drinks": "Juice, rooibos and coffee for the grown-ups.", "gift_note": "Books for Lindo's first library are very welcome.",
         "deadline_days": 14, "event_days": 30}},
     "reveal": {"baby": {
-        "name": "Amahle & Thabo's gender reveal", "hosts": "Amahle & Thabo", "category": "gender-reveal",
+        "name": "Megan & Ruan's gender reveal", "hosts": "Megan & Ruan", "category": "gender-reveal",
         "description": "We're finding out together! Come for cake, games and the big moment.",
         "venue": {"name": "The Garden Room (sample venue)", "address": "7 Jan Smuts Avenue, Parktown, Johannesburg",
                   "parking": "Parking in the courtyard.", "directions": "", "accommodation": ""},
@@ -4095,14 +4127,23 @@ def demo_event(template_slug: str, group: str = "weddings") -> dict:
     }
 
 
+# Templates whose own photo suits every occasion they are offered for (a toast with no faces).
+_PHOTO_ANY_OCCASION = {"cheers"}
+
+
 def _stock_hero(slug: str, group: str) -> str:
-    """The sample's main photo: the template's own (static/img/stock/tpl-<slug>.jpg) when added, else
-    the occasion's photo."""
+    """The sample's main photo, so the picture always matches the occasion and the names on the sample:
+    tpl-<slug>-<group>.jpg for that pairing; else the template's own tpl-<slug>.jpg on its main occasion
+    (the first it is listed under); else the occasion's photo."""
     from .. import stock
-    if stock.url(f"tpl-{slug}"):
+    if stock.url(f"tpl-{slug}-{group}"):
+        return stock.url(f"tpl-{slug}-{group}")
+    t = catalog.template(slug)
+    groups = db.loads(t["groups"], []) if t else []
+    if stock.url(f"tpl-{slug}") and (slug in _PHOTO_ANY_OCCASION or not groups or groups[0] == group):
         return stock.url(f"tpl-{slug}")
-    if slug == "heritage":
-        return ""          # each cultural edition has its own photo (tpl-heritage-<culture>), never another's
+    if slug in ("heritage", "memorial"):
+        return ""          # Heritage: each cultural edition's own photo only. Memorial: the candle, never a party photo.
     return stock.url(group)
 
 
@@ -9198,15 +9239,16 @@ def delete_upload(upload_id: int, event_id: int) -> bool:
 
 ### `app/stock.py`
 
-<!-- FILE: app/stock.py sha256=f2d23d8b71fd2028ca33bd0b76358794a0331893ced4f52cd0ce468178f5479b nl=1 -->
+<!-- FILE: app/stock.py sha256=bc1601456d585d1a9d90e3c601a7bf6c4113319fdbbdae98c81f627c9dc49fcb nl=1 -->
 ```python
 """Stock photos for the marketing pages and the template samples.
 
 Drop a photo into static/img/stock/ under one of these names and it is used automatically; until then
 the line drawings and colour washes stay. Sample gallery photos go in static/img/stock/gallery/<slot>/.
-`python3 tools/add_photos.py PHOTOS_FOLDER_OR_ZIP` resizes and files them for you. Keep each photo under about 250 KB (1600px wide, JPEG).
-Record where each photo came from and its licence in CREDITS below (Unsplash and Pexels photos are free
-for commercial use without attribution, but keeping the source makes them easy to check or replace).
+
+Sizes (full HD, JPEG): template and occasion photos 1920 x 1280 (3:2, the shape the templates show);
+home page tiles tile-<occasion>.jpg 1080 x 1440 (3:4 portrait). Keep the people in the middle.
+Every photo is licensed for commercial use; record its source in CREDITS below.
 """
 from __future__ import annotations
 
@@ -9222,30 +9264,38 @@ SLOTS = {
     "other": "Graduation, family gathering or corporate event (home page tile, other samples)",
 }
 
-# Each template can also have its own main photo, static/img/stock/tpl-<template>.jpg (e.g. tpl-heritage.jpg),
-# shown in that template's samples instead of the occasion photo.
-TEMPLATES = ("festive", "matcha", "heritage", "nguni", "terracotta", "ribbon", "weave", "teddy", "reveal", "glitter",
-             "cheers", "memorial", "atelier", "folio", "bloom", "champagne", "linea", "confetti", "pulse", "aurora", "laureate", "cradle")
+# Each template can also have its own main photo, static/img/stock/tpl-<template>.jpg (e.g. tpl-festive.jpg),
+# shown on the template's main occasion (the first it is listed under). tpl-<template>-<occasion>.jpg covers
+# another occasion (e.g. tpl-festive-other.jpg for a year-end function). Elsewhere the occasion's photo is used,
+# so the picture always matches the sample's names. Memorial never borrows another occasion's photo.
+TEMPLATES = ("festive", "matcha", "heritage", "nguni", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial")
 
 # A Heritage cultural edition can have its own photo too: tpl-heritage-<culture>.jpg (e.g. tpl-heritage-zulu.jpg).
 
 # Where each photo came from. All are from Pexels, free for commercial use under the Pexels licence
 # (https://www.pexels.com/license/): no attribution needed, but don't suggest the people endorse us.
+# Cropped and colour-matched (a light, warm grade shared by all of them) for the site.
+_PX = "Pexels, https://www.pexels.com/photo/{}/"
 CREDITS: dict = {
-    "tpl-festive": "Pexels, https://www.pexels.com/photo/people-on-dinner-5728177/",
-    "tpl-matcha": "Pexels, https://www.pexels.com/photo/delighted-friends-having-lunch-in-cafe-4349791/",
-    "tpl-nguni": "Pexels, https://www.pexels.com/photo/vibrant-zulu-cultural-dance-celebration-outdoors-30333025/",
-    "traditional": "Pexels, https://www.pexels.com/photo/vibrant-zulu-cultural-dance-celebration-outdoors-30333025/",
-    "tpl-heritage-zulu": "Pexels, https://www.pexels.com/photo/young-woman-in-traditional-zulu-attire-outdoors-30333078/",
-    "weddings": "Pexels, https://www.pexels.com/photo/photo-of-married-couple-smiling-3818088/",
-    "tpl-weave": "Pexels, https://www.pexels.com/photo/beautiful-nigerian-wedding-couple-portrait-33737505/",
-    "tpl-teddy": "Pexels, https://www.pexels.com/photo/a-pregnant-woman-in-a-black-dress-14885346/ (background extended)",
-    "baby": "Pexels, https://www.pexels.com/photo/a-pregnant-woman-in-a-black-dress-14885346/ (background extended)",
-    "tpl-reveal": "Pexels, https://www.pexels.com/photo/happy-people-looking-at-the-pink-confetti-in-the-air-6463610/",
-    "parties": "Pexels, https://www.pexels.com/photo/celebratory-portrait-with-21-gold-balloons-28785347/",
-    "tpl-cheers": "Pexels, https://www.pexels.com/photo/snow-fashion-love-art-6224715/",
-    "tpl-memorial": "Pexels, https://www.pexels.com/photo/portrait-of-elderly-woman-smiling-11106825/",
-    "other": "Pexels, https://www.pexels.com/photo/graduation-celebration-with-confetti-and-gown-30350457/",
+    "weddings": _PX.format(9551796) + " (couple at a wooden wedding swing)",
+    "tile-weddings": _PX.format(9551796),
+    "baby": _PX.format(29944518) + " (mother-to-be in white, studio)",
+    "tile-baby": _PX.format(29944518),
+    "parties": _PX.format(7180857) + " (friends and family round a birthday cake)",
+    "tile-parties": _PX.format(7180857),
+    "other": _PX.format(33927716) + " (graduate with a bouquet of pink roses)",
+    "tile-other": _PX.format(33927716),
+    "tpl-festive": _PX.format(5727909) + " (family in matching Christmas pyjamas)",
+    "tpl-festive-other": _PX.format(6405769) + " (year-end party, champagne and confetti)",
+    "tpl-matcha": _PX.format(25596683) + " (pilates on a reformer in a light studio)",
+    "tpl-nguni": _PX.format(30333025) + " (Zulu maidens dancing in beadwork)",
+    "tpl-heritage-zulu": _PX.format(30333078) + " (young woman in Zulu beadwork)",
+    "tpl-ribbon": _PX.format(23625971) + " (bride and groom under the veil)",
+    "tpl-weave": _PX.format(6685151) + " (Indian wedding couple with garlands)",
+    "tpl-teddy": _PX.format(38258862) + " (cream baby shower with teddy bears)",
+    "tpl-reveal": _PX.format(32119351) + " (outdoor gender reveal, \"Girl or Boy\" box)",
+    "tpl-glitter": _PX.format(28785347) + " (21st birthday, gold balloons)",
+    "tpl-cheers": _PX.format(3171837) + " (champagne toast with gold confetti)",
 }
 
 
@@ -14070,7 +14120,7 @@ def comms_final_report(req, uid):
 
 ### `app/views/marketing.py`
 
-<!-- FILE: app/views/marketing.py sha256=09cfee9fd3da51fd72ba56a7c94e37b580638158c733a575bc9a2d86e09e2acf nl=1 -->
+<!-- FILE: app/views/marketing.py sha256=5866cc886b511d301c3ece05b69a841a8546075291b679537796acf5a83d5b28 nl=1 -->
 ```python
 """The customer-facing marketing website."""
 from __future__ import annotations
@@ -14131,7 +14181,7 @@ def category_art(group: str) -> str:
 def category_tiles() -> str:
     tiles = []
     for key, g in catalog.GROUPS.items():
-        photo = stock.url(key)
+        photo = stock.url(f"tile-{key}") or stock.url(key)          # a portrait crop for the tile when there is one
         art = (f'<div class="cat-tile__photo"><img src="{photo}" alt="" loading="lazy" decoding="async"></div>' if photo else category_art(key))
         tiles.append(f"""<a class="cat-tile" href="{g['path']}" data-reveal>{art}
 <h3>{esc(g['name'])}</h3><p>{esc(g['blurb'])}</p><span class="arrow-link"><span>Explore {esc(g['name'].lower())}</span>{i("arrow")}</span></a>""")
@@ -23948,7 +23998,7 @@ class GuestImportTests(unittest.TestCase):
 
 ### `tests/test_eventsite.py`
 
-<!-- FILE: tests/test_eventsite.py sha256=f40bdcfbf47c0557b09bb8e5827f1d7bcccb62ee1cee2ee2e9817f1252c52a88 nl=1 -->
+<!-- FILE: tests/test_eventsite.py sha256=5e775900babe0cc46f39cd03a04b34db9d4f30179176698f814499e34f40777a nl=1 -->
 ```python
 """Event websites, template previews, RSVP and media access."""
 from __future__ import annotations
@@ -24193,6 +24243,36 @@ class ExtrasAndTidyUpTests(unittest.TestCase):
             with mock.patch.object(stock, "DIR", Path(tmp)):
                 self.assertIn("tpl-heritage-zulu.jpg", c.get("/templates/heritage/preview?group=weddings&palette=zulu").text)
                 self.assertNotIn("tpl-heritage-zulu.jpg", c.get("/templates/heritage/preview?group=weddings&palette=xhosa").text)
+
+    def test_each_sample_photo_matches_its_occasion(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from app import stock
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("tpl-festive", "tpl-festive-other", "tpl-glitter", "tpl-cheers", "baby", "other", "weddings"):
+                Path(tmp, f"{name}.jpg").write_bytes(b"x")
+            with mock.patch.object(stock, "DIR", Path(tmp)):
+                hero = lambda slug, group: demo_event(slug, group)["_hero"].rsplit("/", 1)[-1]
+                self.assertEqual(hero("festive", "parties"), "tpl-festive.jpg")          # its own occasion
+                self.assertEqual(hero("festive", "other"), "tpl-festive-other.jpg")      # a photo made for that pairing
+                self.assertEqual(hero("glitter", "baby"), "baby.jpg")                    # not the 21st photo on a baby shower
+                self.assertEqual(hero("cheers", "weddings"), "tpl-cheers.jpg")           # a toast suits every occasion
+                self.assertEqual(demo_event("memorial", "other")["_hero"], "")           # the candle, never a party photo
+
+    def test_sample_names_match_the_people_pictured(self):
+        self.assertEqual(demo_event("ribbon", "weddings")["hosts"], "Anri & Pieter")
+        self.assertEqual(demo_event("weave", "weddings")["hosts"], "Anisha & Rohan")
+        self.assertEqual(demo_event("teddy", "baby")["hosts"], "Mia")
+        self.assertEqual(demo_event("reveal", "baby")["hosts"], "Megan & Ruan")
+        self.assertEqual(demo_event("nguni", "weddings")["hosts"], "Lerato & Sipho")
+
+    def test_home_tiles_use_their_portrait_photos(self):
+        from app import stock
+        home = Client(self.app).get("/").text
+        for key in ("weddings", "baby", "parties", "other"):
+            if stock.url(f"tile-{key}"):
+                self.assertIn(f"/static/img/stock/tile-{key}.jpg", home)
 
     def test_template_page_never_shows_a_local_address(self):
         from unittest import mock
@@ -24903,7 +24983,7 @@ if __name__ == "__main__":
 
 ### `tools/add_photos.py`
 
-<!-- FILE: tools/add_photos.py sha256=9eff873a6ab4d641e4af6680aeac50ea97aa2a783e8ac9932efb52b30c7e3202 nl=1 -->
+<!-- FILE: tools/add_photos.py sha256=0b8b1eef24779ec8572a31ebe4c05b5f59161d6e9370e04ac05903a262912668 nl=1 -->
 ```python
 #!/usr/bin/env python3
 """Add photos for the home page tiles and the template sample galleries.
@@ -24914,9 +24994,9 @@ Put each photo in a sub-folder named after where it goes (or start its file name
   weddings/  traditional/  baby/  parties/  other/
 The first photo in each folder (by name) becomes that occasion's main photo (home page tile and the
 big picture in the template samples); all of them go into the sample gallery.
-A photo named after a template (atelier, folio, bloom, heritage, champagne, linea, confetti, pulse,
-aurora, laureate, cradle), e.g. heritage.jpg, becomes that template's own main photo. Photos are resized to
-1600px on the long side and saved as JPEG, so they stay small. Needs Pillow (pip install Pillow);
+A photo named after a template (festive, matcha, heritage, nguni, ribbon, weave, teddy, reveal, glitter,
+cheers, memorial...), e.g. festive.jpg, becomes that template's own main photo. Photos are resized to
+full HD (1920px on the long side) and saved as high-quality JPEG. Needs Pillow (pip install Pillow);
 the website itself doesn't.
 """
 from __future__ import annotations
@@ -24971,9 +25051,9 @@ def main(src: str) -> None:
         tpl = template_of(name)
         if tpl:
             img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
-            img.thumbnail((1600, 1600))
+            img.thumbnail((1920, 1920), Image.LANCZOS)
             STOCK.mkdir(parents=True, exist_ok=True)
-            img.save(STOCK / f"tpl-{tpl}.jpg", "JPEG", quality=82, optimize=True, progressive=True)
+            img.save(STOCK / f"tpl-{tpl}.jpg", "JPEG", quality=86, optimize=True, progressive=True)
             counts[tpl] = counts.get(tpl, 0) + 1
             print(f"{tpl}: {name} -> tpl-{tpl}.jpg (the {tpl.capitalize()} template's main photo)")
             continue
@@ -24982,14 +25062,14 @@ def main(src: str) -> None:
             print(f"skipped (put it in a weddings/traditional/baby/parties/other folder): {name}")
             continue
         img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
-        img.thumbnail((1600, 1600))
+        img.thumbnail((1920, 1920), Image.LANCZOS)
         n = counts.get(slot, 0) + 1
         counts[slot] = n
         folder = STOCK / "gallery" / slot
         folder.mkdir(parents=True, exist_ok=True)
-        img.save(folder / f"{n:02d}.jpg", "JPEG", quality=82, optimize=True, progressive=True)
+        img.save(folder / f"{n:02d}.jpg", "JPEG", quality=86, optimize=True, progressive=True)
         if n == 1:
-            img.save(STOCK / f"{slot}.jpg", "JPEG", quality=82, optimize=True, progressive=True)
+            img.save(STOCK / f"{slot}.jpg", "JPEG", quality=86, optimize=True, progressive=True)
         print(f"{slot}: {name} -> gallery/{slot}/{n:02d}.jpg")
     print("Done:", ", ".join(f"{k} {v}" for k, v in counts.items()) or "no photos found")
 

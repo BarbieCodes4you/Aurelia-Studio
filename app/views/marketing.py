@@ -57,7 +57,7 @@ def category_art(group: str) -> str:
 def category_tiles() -> str:
     tiles = []
     for key, g in catalog.GROUPS.items():
-        photo = stock.url(key)
+        photo = stock.url(f"tile-{key}") or stock.url(key)          # a portrait crop for the tile when there is one
         art = (f'<div class="cat-tile__photo"><img src="{photo}" alt="" loading="lazy" decoding="async"></div>' if photo else category_art(key))
         tiles.append(f"""<a class="cat-tile" href="{g['path']}" data-reveal>{art}
 <h3>{esc(g['name'])}</h3><p>{esc(g['blurb'])}</p><span class="arrow-link"><span>Explore {esc(g['name'].lower())}</span>{i("arrow")}</span></a>""")

@@ -3,6 +3,31 @@
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
 
+## 2026-11-30 (later): full-HD photos of every background
+
+**Changes**
+- New photo set, chosen for the site's light, warm look and to show South Africans of every background,
+  each matching its occasion: a white couple at a wedding swing (Weddings tile), a mixed-race
+  mother-to-be (Baby), a mixed group round a birthday cake (Parties), an Asian graduate with pink roses
+  (Other events); a Black family in matching Christmas pyjamas (Festive), a year-end office party (Festive
+  as a corporate function), pilates in a light studio (Pilates and matcha), Zulu maidens in beadwork
+  (Traditional wedding) and a Zulu beadwork portrait (Heritage, Zulu edition), a couple under the veil
+  (Ribbon), an Indian wedding (Weave), a cream baby shower with teddy bears (Teddy), an outdoor gender
+  reveal (Reveal), a 21st with gold balloons (Glitter) and a champagne toast in gold confetti (Cheers).
+- All from Pexels (free for commercial use; sources in `app/stock.py`), cropped to full HD (1920 x 1280,
+  tiles 1080 x 1440 portrait) with one gentle shared grade. Pinterest images can't be used: they belong to
+  their photographers and aren't licensed for a business website.
+- A template's own photo now shows only on its main occasion (or `tpl-<template>-<occasion>.jpg` for
+  another); elsewhere the occasion's photo is used, so a 21st photo never appears on a baby shower.
+- Sample names match the people pictured (Emma & Daniel, Anri & Pieter, Anisha & Rohan, Mia, Megan & Ruan,
+  Dr Mei Chen); the traditional and Heritage samples keep Lerato & Sipho.
+- Memorial no longer shows a stranger's portrait as the person who has died: it shows its lit candle
+  until the family adds their own photo.
+
+**Checked**
+- 137 tests pass, including which photo each template shows on each occasion and the matching names.
+- Screenshots of every template's photo and of the home page tiles on desktop and phone.
+
 ## 2026-11-30: Traditional wedding, Extras, real photos and a finishing pass
 
 **Changes**

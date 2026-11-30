@@ -1,10 +1,15 @@
 # Photos of people for the template samples
 
-**Now in place:** the samples and home page tiles use photos from [Pexels](https://www.pexels.com/license/)
-(free for commercial use, no attribution required). The source of every file is listed in `app/stock.py`
-(`CREDITS`). To replace one, add a file with the same name to `static/img/stock/`, for example
-`tpl-festive.jpg`, or `tpl-heritage-xhosa.jpg` for one cultural edition of Heritage. The prompts below
-are for anyone who would rather generate their own.
+**Now in place:** licensed photos from [Pexels](https://www.pexels.com/license/) (free for commercial use,
+no attribution required), chosen for the site's light, warm look and to show South Africans of every
+background: a white couple, a mixed-race mother-to-be, a mixed group of friends, an Asian graduate, a Black
+family at Christmas, Zulu beadwork, an Indian wedding and more. Each is cropped to full HD (1920 x 1280; the
+home page tiles 1080 x 1440) and given the same gentle grade. Sources are in `app/stock.py` (`CREDITS`).
+Pinterest isn't a source: the images there belong to their photographers and aren't licensed for a business
+website. Pins that link back to Pexels or Unsplash can be used once traced to that page.
+To replace one, add a file with the same name to `static/img/stock/` (for example `tpl-festive.jpg`,
+`tile-weddings.jpg`, or `tpl-heritage-xhosa.jpg` for one cultural edition of Heritage). The prompts below are
+for anyone who would rather generate their own.
 
 Each template sample can show its own photo of people, so visitors can picture their own event. Use an
 AI image tool **whose terms allow commercial use** (for example ChatGPT, Adobe Firefly or Canva's Magic
