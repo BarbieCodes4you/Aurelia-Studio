@@ -1,6 +1,6 @@
 # Aurelia Studios: complete project and hosting guide
 
-Generated 2026-11-24 from the working project. **86 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
+Generated 2026-11-30 from the working project. **89 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
 
 ## Contents
 
@@ -428,6 +428,8 @@ is manual today, by design).
 | GET, POST | `/admin/packages/<code>` | admin |
 | GET | `/admin/templates` | admin |
 | GET, POST | `/admin/templates/<slug:slug>` | admin |
+| GET | `/admin/products` | admin |
+| GET, POST | `/admin/products/<slug:slug>` | admin |
 | GET, POST | `/admin/categories` | admin |
 | GET, POST | `/admin/categories/<slug:slug>` | admin |
 | GET | `/admin/emails` | admin |
@@ -492,6 +494,7 @@ is manual today, by design).
 | POST | `/dashboard/events/<uid>/settings/admins` | dashboard |
 | POST | `/dashboard/events/<uid>/settings/admins/<int:user_id>/remove` | dashboard |
 | POST | `/dashboard/events/<uid>/settings/delete` | dashboard |
+| GET, POST | `/products` | products |
 | GET | `/robots.txt` | marketing |
 | GET | `/sitemap.xml` | marketing |
 | GET | `/healthz` | marketing |
@@ -566,6 +569,8 @@ is manual today, by design).
 - `app/migrations/003_floor_pixels.sql`
 - `app/migrations/004_invitation_collection.sql`
 - `app/migrations/005_names_and_order.sql`
+- `app/migrations/006_traditional_wedding.sql`
+- `app/migrations/007_products.sql`
 - `app/notify.py`
 - `app/seed.py`
 - `app/services/__init__.py`
@@ -588,6 +593,7 @@ is manual today, by design).
 - `app/views/marketing.py`
 - `app/views/media.py`
 - `app/views/payments_views.py`
+- `app/views/products.py`
 - `app/views/public_event.py`
 - `app/views/shell.py`
 - `app/views/wizard.py`
@@ -1010,9 +1016,15 @@ For the Netlify site, send me the WhatsApp number or social links and I'll rebui
 
 ### `PHOTO-PROMPTS.md`
 
-<!-- FILE: PHOTO-PROMPTS.md sha256=5a72bfc3bff1bc6c8920b764d88af2dc4cd2dd2c6ee498c9c7817426e0b61e00 nl=1 -->
+<!-- FILE: PHOTO-PROMPTS.md sha256=15381aa110ffaca779a8a566c6ffdd2b4e31a13ddfe7efd9116c9134b29fe02f nl=1 -->
 ```markdown
 # Photos of people for the template samples
+
+**Now in place:** the samples and home page tiles use photos from [Pexels](https://www.pexels.com/license/)
+(free for commercial use, no attribution required). The source of every file is listed in `app/stock.py`
+(`CREDITS`). To replace one, add a file with the same name to `static/img/stock/`, for example
+`tpl-festive.jpg`, or `tpl-heritage-xhosa.jpg` for one cultural edition of Heritage. The prompts below
+are for anyone who would rather generate their own.
 
 Each template sample can show its own photo of people, so visitors can picture their own event. Use an
 AI image tool **whose terms allow commercial use** (for example ChatGPT, Adobe Firefly or Canva's Magic
@@ -1031,8 +1043,7 @@ in the chat, or put the originals in a Google Drive folder for full quality. Cla
 
 | File | Template (style) | Prompt |
 | --- | --- | --- |
-| `nguni.jpg` | Nguni, cowhide envelope | Photorealistic photo of a Black South African couple at their traditional wedding, bride in a beaded headpiece and an ochre and cream outfit, groom in a traditional shirt with a cowhide accent, standing beside woven baskets and dried pampas grass, warm afternoon light, joyful and elegant, landscape 3:2, couple centred, no text. |
-| `terracotta.jpg` | Terracotta, lobola | Photorealistic photo of two South African families meeting at a lobola celebration at a family home, elders in traditional dress greeting each other warmly, terracotta pots and woven mats in the yard, golden sunlight, landscape 3:2, no text. |
+| `nguni.jpg` | Traditional wedding, cowhide envelope | Photorealistic photo of a Black South African couple at their traditional wedding, bride in a beaded headpiece and an ochre and cream outfit, groom in a traditional shirt with a cowhide accent, standing beside woven baskets and dried pampas grass, warm afternoon light, joyful and elegant, landscape 3:2, couple centred, no text. |
 | `ribbon.jpg` | Ribbon, romantic | Photorealistic photo of a smiling Black South African bride and groom in a garden, bride in a simple ivory gown with an olive-green satin bow in her hair, groom in a sage suit, soft afternoon light, romantic and modern, landscape 3:2, no text. |
 | `weave.jpg` | Weave, colourful modern | Photorealistic photo of a stylish South African couple at a colourful modern wedding, bride in a pink gown, groom in a burnt-orange suit, a backdrop of woven fabric in red, orange and pink, joyful, landscape 3:2, no text. |
 | `glitter.jpg` | Glitter, 21st birthdays | Photorealistic photo of a young South African woman celebrating her 21st birthday with friends, silver chrome "21" balloons, a disco ball and sequin outfits, sparkling party lights, energetic and stylish, landscape 3:2, no text. |
@@ -1054,12 +1065,45 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=23ab0dcaaf0a726aae7ec3511213497a124100d24c8469672213f9ea07b8f6fa nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=3190eff76c6aedf354f6eb2bc91c5b303c705aa8ba57d64708a0d1fa0939e0aa nl=1 -->
 ```markdown
 # Aurelia project log
 
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
+
+## 2026-11-30: Traditional wedding, Extras, real photos and a finishing pass
+
+**Changes**
+- Culture chips are words only; the small tricolour swatches that looked like flags are gone.
+- Nguni is now "Traditional wedding" (a generic name for traditional weddings, lobola and umembeso).
+  Terracotta is retired. `migrations/006_traditional_wedding.sql` makes both changes on the live
+  catalogue once; events that use Terracotta still open.
+- Photos of people on the samples and home page tiles, from Pexels (free for commercial use). Sources
+  are in `app/stock.py`. Heritage shows a photo only on the edition it belongs to (Zulu for now).
+- Extras (`/products`): camera-cover phone sleeves and lens stickers (guests keep their phones but can't
+  take photos), QR and NFC table tags, name and place tags, and an unplugged-ceremony sign. Quote requests
+  go to Support. Admin → Products sets prices, order, what shows on the home page, and hides products.
+  `migrations/007_products.sql` adds the table.
+- Finishing pass: home page photo tiles line up and stay readable; the "Finished event websites" row
+  stands on one line; numbered "How it works" steps; pricing cards line up their limits; template cards
+  put the name above its one-line description; the "Sample content" ribbon no longer shows as a black
+  corner on thumbnails; the template page shows three related templates and never shows a local
+  address; event-type choices are even in height; no empty band above the footer; tablet-sized phone
+  mock-ups are capped; the hero's floating cards no longer cover the names on phones.
+- Memorial keeps its candle when a photo of the loved one is added: it stands lit in front of the photo.
+- On Railway, when BASE_URL isn't set and Railway gives no address of its own, links now use
+  https://aureliastudios.co.za instead of the local test address (emails, payment returns, sitemap).
+
+**Checked**
+- 134 tests pass, including the rename and retirement on an existing catalogue, the Extras form and
+  admin pricing, thumbnails without the ribbon, and each culture showing only its own photo.
+- Screenshots of the home page, templates, a template page, pricing, create, Extras, Memorial and a
+  category page on desktop and phone; no page scrolls sideways.
+
+**Open**
+- Prices for the Extras (Admin → Products).
+- Set BASE_URL=https://aureliastudios.co.za in Railway → Variables to make the address explicit.
 
 ## 2026-11-24 (later): cultural editions, funeral, baby shower and gender reveal
 
@@ -1534,7 +1578,7 @@ The 21 pain points from the journey review, fixed in both the hosted app and the
 
 ### `README.md`
 
-<!-- FILE: README.md sha256=47e1d335faf921f1ae4f5d14483a4b2e22b8e44a688a199265e0d67ff081715a nl=1 -->
+<!-- FILE: README.md sha256=895c1b2e60a340d5bf8a012e03ebdb51ea2755ad99c2d1a116aaf7a6f22e1bd4 nl=1 -->
 ````markdown
 # Aurelia Studios — digital event experience platform
 
@@ -1619,10 +1663,16 @@ aurelia/
   tests/                      in-process test client and 97 tests
 ```
 
+**Extras** (`/products`, `app/views/products.py`): physical pieces sold alongside the website:
+camera-cover phone sleeves and lens stickers for unplugged ceremonies, QR and NFC table tags that open
+the event website, name and place tags, and an unplugged-ceremony sign. Prices show "Price on request"
+until an admin sets them in `/admin/products`; quote requests arrive in `/admin/support` with the topic
+"Products and extras". The three featured products also appear on the home page.
+
 **Data model:** users, sessions, user_tokens, categories, templates, packages, events, event_admins,
 event_functions, schedule_items, menus, menu_items, guests, guest_functions, rsvp_responses,
 seating_tables, seat_assignments, uploads, orders, payments, email_templates, email_logs, sent_markers,
-support_requests, report_runs, audit_log. See `app/migrations/001_init.sql`.
+support_requests, report_runs, audit_log, products. See `app/migrations/001_init.sql` and later migrations.
 
 **Design:** the marketing site and dashboards follow the STS playbook's structure (one signal colour,
 Geist with tight tracking, hairline grids, a glass header) in a pastel palette: lilac as the signal colour
@@ -1631,13 +1681,14 @@ text and checked controls so contrast stays AA. Footer and menu drawer are deep 
 glossy, transparent layer (frosted glass panels with a specular edge) and an Instrument Serif keyword.
 All colours are tokens at the top of `static/css/app.css`.
 Event websites open like a real invitation, then carry on as the full website. The catalogue offers
-twelve designs, each with its own layout and animation: Festive (Christmas stripes and snow), Pilates and
+eleven designs, each with its own layout and animation: Festive (Christmas stripes and snow), Pilates and
 matcha (pink stripes and an olive bow), Heritage (a traditional wedding in an edition for each culture),
-Nguni (a cowhide envelope with a gold wax seal), Terracotta (beadwork and a Nguni cow crest), Ribbon (a
-hand-drawn ribbon and bow), Weave (a woven chevron envelope), Teddy (a teddy bear with balloons, for baby
-showers), Reveal (a balloon that pops into pink and blue confetti, for gender reveals), Glitter (chrome
-balloons and a disco ball), Cheers (a champagne pop and a golden ticket) and Memorial (a candle and white
-lilies, for funerals and memorial services). They live in `app/eventsite/invites.py`,
+Traditional wedding (a cowhide envelope with a gold wax seal; slug `nguni`), Ribbon (a hand-drawn ribbon
+and bow), Weave (a woven chevron envelope), Teddy (a teddy bear with balloons, for baby showers), Reveal
+(a balloon that pops into pink and blue confetti, for gender reveals), Glitter (chrome balloons and a
+disco ball), Cheers (a champagne pop and a golden ticket) and Memorial (a candle and white lilies, for
+funerals and memorial services). Terracotta was retired in `migrations/006_traditional_wedding.sql`;
+events that already use it still open. They live in `app/eventsite/invites.py`,
 `app/eventsite/cultures.py` (Heritage) and `static/css/invites.css`. The animations are CSS only, and they
 switch off for visitors who choose reduced motion; the finished invitation is the default.
 
@@ -2035,7 +2086,7 @@ def application(environ, start_response):
 
 ### `app/app.py`
 
-<!-- FILE: app/app.py sha256=fed0bc7af647472c156dacf842230a698924e62fbe66fe3b675262aef6ac7f46 nl=1 -->
+<!-- FILE: app/app.py sha256=1f297b461052a3f08a604591b46f297c00c3f5b343a53943d86fa0b9cb2885ca nl=1 -->
 ```python
 """Request dispatch: sessions, CSRF, flash messages, error pages, security headers."""
 from __future__ import annotations
@@ -2053,7 +2104,7 @@ from .web import (SECURITY_HEADERS, HTTPError, Redirect, Request, Response, json
 def _load_views() -> None:
     # Importing a views module registers its routes on the shared router.
     from .views import (accounts, admin, dashboard, marketing, media, payments_views,  # noqa: F401
-                        public_event, wizard, manage)
+                        public_event, wizard, manage, products)
 
 
 def _canonical_redirect(req: Request) -> str:
@@ -2389,7 +2440,7 @@ def audit(actor_id, action: str, target: str = "", **meta) -> None:
 
 ### `app/catalog.py`
 
-<!-- FILE: app/catalog.py sha256=a265d1fb42fcaaae2d136eb897f6a791e5aababe18dacee766a07aeadea7c0fd nl=1 -->
+<!-- FILE: app/catalog.py sha256=590ea04e9a4b5c431101a1715d0d4b426d5af16b427ec2a8ac93c33a632acea8 nl=1 -->
 ```python
 """Event categories, website templates and packages: defaults, seeding and lookups.
 
@@ -2404,13 +2455,13 @@ from . import db
 
 GROUPS = {
     "weddings": {"name": "Weddings", "path": "/weddings",
-                 "blurb": "White weddings, traditional ceremonies, lobola, engagements and celebrations that run over several days."},
+                 "blurb": "White weddings, traditional ceremonies, lobola and engagements, even over several days."},
     "baby": {"name": "Baby celebrations", "path": "/baby-celebrations",
-             "blurb": "Baby showers, gender reveals and welcome-baby gatherings, with RSVPs and gift lists in one place."},
+             "blurb": "Baby showers, gender reveals and welcome-baby gatherings, with RSVPs and gift lists."},
     "parties": {"name": "Parties", "path": "/parties",
                 "blurb": "Birthdays, anniversaries and private celebrations that deserve more than a group message."},
     "other": {"name": "Other events", "path": "/celebrations",
-              "blurb": "Graduations, funerals and memorial services, corporate functions and family gatherings with programmes, menus and seating."},
+              "blurb": "Graduations, funerals, corporate functions and family gatherings, with programmes and seating."},
 }
 
 # slug, name, group, description, feature hints
@@ -2450,9 +2501,9 @@ TEMPLATES = [
      "A gatefold that opens on a beaded medallion, in an edition for each culture: Ndebele, Zulu, Xhosa, Pedi, "
      "Venda, Tsonga and Swati, each with its own pattern, emblem and word for the wedding.",
      ["traditional", "7 cultures", "animated gatefold"]),
-    ("nguni", "Nguni", "nguni", "Cowhide envelope, gold wax seal", ["weddings", "other"],
-     "A Nguni cowhide envelope sealed in gold wax opens, and your invitation card rises out of it, framed by "
-     "dried pampas and woven baskets. For traditional weddings, lobola, umembeso and family celebrations.",
+    ("nguni", "Traditional wedding", "nguni", "Cowhide envelope, gold wax seal", ["weddings", "other"],
+     "A cowhide envelope sealed in gold wax opens, and your invitation card rises out of it, framed by dried "
+     "pampas and woven baskets. For traditional weddings, lobola, umembeso and family celebrations.",
      ["traditional", "animated envelope", "wax seal"]),
     ("terracotta", "Terracotta", "terracotta", "Beadwork, shield and cattle", ["weddings", "other"],
      "Cream paper, a beadwork border, a crest of a Nguni cow between two shields, and a live countdown on the "
@@ -2506,9 +2557,39 @@ TEMPLATES = [
      "Cream, sage and hand-drawn moons and stars, laid out like the pages of a picture book.", ["storybook", "soft", "illustrated"]),
 ]
 
-# Original designs no longer offered for new events (new databases add them switched off; existing
-# ones are switched off once by migrations/004_invitation_collection.sql).
-RETIRED = {"atelier", "folio", "bloom", "champagne", "linea", "confetti", "pulse", "aurora", "laureate", "cradle"}
+# Designs no longer offered for new events (new databases add them switched off; existing ones are
+# switched off once by migrations 004 and 006). Events already using one keep it.
+RETIRED = {"atelier", "folio", "bloom", "champagne", "linea", "confetti", "pulse", "aurora", "laureate", "cradle", "terracotta"}
+
+# Products: slug, name, summary, description, unit, art, featured. Prices start "on request"; the admin
+# sets them (and can hide or reorder products) in /admin/products.
+PRODUCTS = [
+    ("camera-sleeves", "Camera-cover phone sleeves",
+     "Guests keep their phones; the cameras stay covered.",
+     "A slip-on sleeve that covers the cameras on the back and front of a phone. Guests can still take calls, "
+     "send messages and open your event website, but there are no photos during the ceremony. Made for "
+     "unplugged weddings and private events.", "pack of 10", "sleeve", 1),
+    ("lens-stickers", "Lens privacy stickers",
+     "Peel-off camera covers with your monogram.",
+     "Small stickers that cover the phone camera, printed with your monogram or names. They show if someone "
+     "lifts them, so guests can see the request is meant. Hand them out at the door.", "sheet of 50", "sticker", 0),
+    ("qr-table-tags", "QR table tags",
+     "Table numbers that open your event website.",
+     "Standing table cards with the table name and a QR code. Guests scan it to see the menu, the programme "
+     "and where they sit, and to RSVP or send a message to the couple.", "each", "qr", 1),
+    ("nfc-tags", "NFC tap tags",
+     "Guests tap their phone to open your event website.",
+     "A small tag with a chip inside: guests hold their phone near it and your event website opens, no app or "
+     "camera needed. For the entrance, the bar or each table.", "each", "nfc", 1),
+    ("name-tags", "Name and place tags",
+     "Printed tags for place settings, gifts and favours.",
+     "Tags printed with each guest's name in your template's colours and fonts, with a ribbon or string. For "
+     "place settings, gift bags and favours.", "pack of 20", "tag", 0),
+    ("unplugged-sign", "Unplugged ceremony sign",
+     "A printed sign asking guests to put their phones away.",
+     "A sign for the entrance or the aisle asking guests to keep phones away during the ceremony, in your "
+     "template's design. Printed on board, with an easel if you need one.", "each", "sign", 0),
+]
 
 FEATURES = {
     # Essential
@@ -2598,6 +2679,11 @@ def ensure_catalog() -> None:
         if row:
             db.run("UPDATE templates SET description = ?, tags = ?, updated_at = ? WHERE slug = ? AND description = ?",
                    (row[5], db.dumps(row[6]), db.now(), slug, old_text))
+    have_products = {r["slug"] for r in db.q("SELECT slug FROM products")}
+    for i, (slug, name, summary, desc, unit, art, featured) in enumerate(PRODUCTS):
+        if slug not in have_products:
+            db.insert("products", {"slug": slug, "name": name, "summary": summary, "description": desc, "unit": unit,
+                                   "art": art, "featured": featured, "sort": i, "updated_at": db.now()})
     if not db.val("SELECT COUNT(*) FROM packages"):
         for p in PACKAGES:
             db.insert("packages", {"code": p["code"], "name": p["name"], "tagline": p["tagline"],
@@ -2635,6 +2721,22 @@ def templates(group: Optional[str] = None, active_only: bool = True):
 
 def template(slug: str):
     return db.one("SELECT * FROM templates WHERE slug = ?", (slug,))
+
+
+def products(active_only: bool = True, featured: bool = False):
+    sql = "SELECT * FROM products WHERE 1 = 1" + (" AND active = 1" if active_only else "") + (" AND featured = 1" if featured else "")
+    return db.q(sql + " ORDER BY sort, name")
+
+
+def product(slug: str):
+    return db.one("SELECT * FROM products WHERE slug = ?", (slug,))
+
+
+def product_price(p) -> str:
+    """"R1,200 · pack of 10", or "Price on request" until the admin sets a price."""
+    if not p["price_cents"]:
+        return "Price on request"
+    return money(p["price_cents"]) + (f" · {p['unit']}" if p["unit"] else "")
 
 
 def packages(active_only: bool = True):
@@ -2687,7 +2789,7 @@ def limit(event, key: str, default: int = 0) -> int:
 
 ### `app/config.py`
 
-<!-- FILE: app/config.py sha256=1eefa1d04ae55384473b07f0fa5b1c98adb735ee5f0adadf3b22c62c8c63ce1f nl=1 -->
+<!-- FILE: app/config.py sha256=19fb1a589783050564932d9f95c81f89bb53040e7ce59f1ff407b2b7a9ab3b15 nl=1 -->
 ```python
 """Runtime configuration.
 
@@ -2809,7 +2911,11 @@ ON_RAILWAY = any(env(k) for k in ("RAILWAY_ENVIRONMENT_NAME", "RAILWAY_ENVIRONME
 APP_ENV = env("APP_ENV", "production" if ON_RAILWAY else "development")   # development | production
 DEBUG = APP_ENV != "production"
 _RAILWAY_URL = f"https://{env('RAILWAY_PUBLIC_DOMAIN')}" if env("RAILWAY_PUBLIC_DOMAIN") else ""
-BASE_URL = env("BASE_URL", _RAILWAY_URL or "http://127.0.0.1:8040").rstrip("/")
+# Last resort on Railway (no BASE_URL and no Railway-generated domain): the live domain, so links in emails,
+# payment returns and the sitemap never point at this machine's local address.
+SITE_DOMAIN = "aureliastudios.co.za"
+BASE_URL_ASSUMED = ON_RAILWAY and not env("BASE_URL") and not _RAILWAY_URL
+BASE_URL = env("BASE_URL", _RAILWAY_URL or (f"https://{SITE_DOMAIN}" if ON_RAILWAY else "http://127.0.0.1:8040")).rstrip("/")
 # The site's own domain (e.g. aureliastudios.co.za), once BASE_URL is set to it. Visitors who arrive on
 # www. or on Railway's generated address are then sent there (page views only; see app._canonical_redirect).
 _BASE_HOST = (BASE_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0]).lower()
@@ -3716,7 +3822,7 @@ def heritage(ctx) -> str:
 
 ### `app/eventsite/demo.py`
 
-<!-- FILE: app/eventsite/demo.py sha256=cd79bc99dfb300e1abb8cfbe2b329bbbe4c41fe38a0160241ad574bd158525aa nl=1 -->
+<!-- FILE: app/eventsite/demo.py sha256=408cdaebc5f61302191cbf912392bff3bd3ba93a7da81d6215d5d845d98bb703 nl=1 -->
 ```python
 """Sample events for the template gallery. All names and venues are fictional."""
 from __future__ import annotations
@@ -3986,15 +4092,15 @@ def _stock_hero(slug: str, group: str) -> str:
     from .. import stock
     if stock.url(f"tpl-{slug}"):
         return stock.url(f"tpl-{slug}")
-    if slug == "heritage" and stock.url("traditional"):
-        return stock.url("traditional")
+    if slug == "heritage":
+        return ""          # each cultural edition has its own photo (tpl-heritage-<culture>), never another's
     return stock.url(group)
 
 
 def _stock_gallery(slug: str, group: str) -> list:
     """Real photos when they have been added (static/img/stock/gallery/<slot>/), else six art tiles."""
     from .. import stock
-    slot = "traditional" if slug == "heritage" and stock.gallery("traditional") else group
+    slot = "traditional" if slug in ("heritage", "nguni") and stock.gallery("traditional") else group
     photos = stock.gallery(slot) or (stock.gallery("weddings") if group == "weddings" else [])
     if photos:
         return [{"url": u, "caption": ""} for u in photos[:9]]
@@ -4759,7 +4865,7 @@ LAYOUTS = {
 
 ### `app/eventsite/invites.py`
 
-<!-- FILE: app/eventsite/invites.py sha256=c51347b7aa7189404671ce7664cc22248fe1e90f6ad5c792041ab8a890adb117 nl=1 -->
+<!-- FILE: app/eventsite/invites.py sha256=4fd36b368bdb5cf81f4a016d817e5856fa7be7e68f4db0e1f15f2bb7a01069a0 nl=1 -->
 ```python
 """The invitation collection: event websites that open like a real invitation.
 
@@ -5579,7 +5685,8 @@ def memorial(ctx) -> str:
     """Memorial: calm and respectful, with a candle that gently flickers and white lilies."""
     secs = [(k, h) for k, h in D.collect(ctx) if k != "countdown"]
     years = life_years(ctx)
-    portrait = (f'<div class="mm-portrait">{D.hero_image(ctx, "ev-photo mm-photo")}</div>' if ctx["hero"]
+    portrait = (f'<div class="mm-portrait">{D.hero_image(ctx, "ev-photo mm-photo")}</div>'
+                f'<div class="mm-candle" aria-hidden="true">{CANDLE}</div>' if ctx["hero"]          # a candle lit in front of the photo
                 else f'<div class="mm-portrait mm-portrait--candle" aria-hidden="true">{CANDLE}</div>')
     name = ctx["hosts"]
     hero = (f'<header class="mm-hero" id="welcome"><div class="mm-stage">'
@@ -5608,7 +5715,7 @@ LAYOUTS["heritage"] = _heritage
 
 ### `app/eventsite/render.py`
 
-<!-- FILE: app/eventsite/render.py sha256=e7e087c14e83dc41ad7c8b335a1e95a2c59c572eebcd79bfab17997c12a3d629 nl=1 -->
+<!-- FILE: app/eventsite/render.py sha256=bef6ec91fd2626402439c2006bfcba8d85aafc273680664c96b885c24340e12a nl=1 -->
 ```python
 """Turn an event (from the database or a demo dict) into a complete event website.
 
@@ -5913,6 +6020,9 @@ def banner(ctx) -> str:
         return (f'<div class="ev-banner" role="note">Preview · {esc(status)} · not visible to guests'
                 f'{(" · " + esc(ctx["notice"])) if ctx["notice"] else ""}</div>')
     if ctx["mode"] == "demo":
+        req = ctx.get("req")
+        if req is not None and req.arg("thumb") == "1":   # scaled-down thumbnails on the marketing pages: no corner ribbon
+            return ""
         return '<div class="ev-ribbon" role="note">Sample content</div>'
     if ctx["notice"]:
         return f'<div class="ev-banner ev-banner--notice" role="status">{esc(ctx["notice"])}</div>'
@@ -6846,6 +6956,41 @@ UPDATE templates SET sort = 5 WHERE slug = 'ribbon';
 UPDATE templates SET sort = 6 WHERE slug = 'weave';
 UPDATE templates SET sort = 9 WHERE slug = 'glitter';
 UPDATE templates SET sort = 10 WHERE slug = 'cheers';
+```
+
+### `app/migrations/006_traditional_wedding.sql`
+
+<!-- FILE: app/migrations/006_traditional_wedding.sql sha256=0dba373ccca77922619df1ddd2ff48f6ce07ce10445957c9fbdebf8937cceca3 nl=1 -->
+```sql
+-- Nguni becomes "Traditional wedding" (a name that fits every culture), unless the admin renamed it,
+-- and Terracotta is no longer offered (events already using it keep it; the admin can switch it back on).
+UPDATE templates SET name = 'Traditional wedding',
+  description = 'A cowhide envelope sealed in gold wax opens, and your invitation card rises out of it, framed by dried pampas and woven baskets. For traditional weddings, lobola, umembeso and family celebrations.'
+ WHERE slug = 'nguni' AND name = 'Nguni';
+UPDATE templates SET active = 0 WHERE slug = 'terracotta';
+```
+
+### `app/migrations/007_products.sql`
+
+<!-- FILE: app/migrations/007_products.sql sha256=6e3041368160973655b26c014bfb12613db61501890a99b7e9100cbfed3e50c6 nl=1 -->
+```sql
+-- Products sold alongside event websites (camera-cover phone sleeves, QR and NFC table tags...).
+-- Rows are added by catalog.ensure_catalog(); after that the admin owns names, prices and visibility.
+-- Requests for products arrive in support_requests with topic 'products'.
+CREATE TABLE IF NOT EXISTS products (
+  id INTEGER PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  price_cents INTEGER NOT NULL DEFAULT 0,      -- 0 = price on request
+  unit TEXT NOT NULL DEFAULT '',               -- what the price buys, e.g. "pack of 10"
+  art TEXT NOT NULL DEFAULT '',                -- which drawing to show
+  sort INTEGER NOT NULL DEFAULT 0,
+  featured INTEGER NOT NULL DEFAULT 0,         -- shown on the home page
+  active INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT
+);
 ```
 
 ### `app/notify.py`
@@ -9044,7 +9189,7 @@ def delete_upload(upload_id: int, event_id: int) -> bool:
 
 ### `app/stock.py`
 
-<!-- FILE: app/stock.py sha256=bad5717f7403f15eb4f251b4c6e9f6a33c20a58445337da59b7b664c950b0f4f nl=1 -->
+<!-- FILE: app/stock.py sha256=f2d23d8b71fd2028ca33bd0b76358794a0331893ced4f52cd0ce468178f5479b nl=1 -->
 ```python
 """Stock photos for the marketing pages and the template samples.
 
@@ -9073,7 +9218,26 @@ SLOTS = {
 TEMPLATES = ("festive", "matcha", "heritage", "nguni", "terracotta", "ribbon", "weave", "teddy", "reveal", "glitter",
              "cheers", "memorial", "atelier", "folio", "bloom", "champagne", "linea", "confetti", "pulse", "aurora", "laureate", "cradle")
 
-CREDITS: dict = {}   # slot -> "Photographer, source link, licence" (or the AI tool used)
+# A Heritage cultural edition can have its own photo too: tpl-heritage-<culture>.jpg (e.g. tpl-heritage-zulu.jpg).
+
+# Where each photo came from. All are from Pexels, free for commercial use under the Pexels licence
+# (https://www.pexels.com/license/): no attribution needed, but don't suggest the people endorse us.
+CREDITS: dict = {
+    "tpl-festive": "Pexels, https://www.pexels.com/photo/people-on-dinner-5728177/",
+    "tpl-matcha": "Pexels, https://www.pexels.com/photo/delighted-friends-having-lunch-in-cafe-4349791/",
+    "tpl-nguni": "Pexels, https://www.pexels.com/photo/vibrant-zulu-cultural-dance-celebration-outdoors-30333025/",
+    "traditional": "Pexels, https://www.pexels.com/photo/vibrant-zulu-cultural-dance-celebration-outdoors-30333025/",
+    "tpl-heritage-zulu": "Pexels, https://www.pexels.com/photo/young-woman-in-traditional-zulu-attire-outdoors-30333078/",
+    "weddings": "Pexels, https://www.pexels.com/photo/photo-of-married-couple-smiling-3818088/",
+    "tpl-weave": "Pexels, https://www.pexels.com/photo/beautiful-nigerian-wedding-couple-portrait-33737505/",
+    "tpl-teddy": "Pexels, https://www.pexels.com/photo/a-pregnant-woman-in-a-black-dress-14885346/ (background extended)",
+    "baby": "Pexels, https://www.pexels.com/photo/a-pregnant-woman-in-a-black-dress-14885346/ (background extended)",
+    "tpl-reveal": "Pexels, https://www.pexels.com/photo/happy-people-looking-at-the-pink-confetti-in-the-air-6463610/",
+    "parties": "Pexels, https://www.pexels.com/photo/celebratory-portrait-with-21-gold-balloons-28785347/",
+    "tpl-cheers": "Pexels, https://www.pexels.com/photo/snow-fashion-love-art-6224715/",
+    "tpl-memorial": "Pexels, https://www.pexels.com/photo/portrait-of-elderly-woman-smiling-11106825/",
+    "other": "Pexels, https://www.pexels.com/photo/graduation-celebration-with-confetti-and-gown-30350457/",
+}
 
 
 def url(slot: str) -> str:
@@ -9922,7 +10086,7 @@ def export_data(req):
 
 ### `app/views/admin.py`
 
-<!-- FILE: app/views/admin.py sha256=e29817958daa5ef6a0bcd1e4501f0ce30796188a2612f82af8b132529d9877b0 nl=1 -->
+<!-- FILE: app/views/admin.py sha256=ebd2ef14892e13ba3b28fd956664151bba6aa6502f77a1efc31b8f7ba1d82af1 nl=1 -->
 ```python
 """Platform administrator dashboard.
 
@@ -10163,6 +10327,9 @@ def launch_checks() -> list:
         out.append(("error" if not config.DEBUG else "info",
                     f"Links in emails and payment returns point to {config.BASE_URL}. Set BASE_URL to your public address, "
                     "e.g. https://aureliastudios.co.za."))
+    elif config.BASE_URL_ASSUMED:
+        out.append(("info", f"BASE_URL isn't set, so links use {config.BASE_URL}. Set BASE_URL in Railway → Variables "
+                            "if the site's address ever changes."))
     elif config.BASE_URL.endswith(".up.railway.app"):
         out.append(("info", f"Using Railway's address ({config.BASE_URL}). Once aureliastudios.co.za shows as active in Railway, "
                             "set BASE_URL=https://aureliastudios.co.za (deploy guide, part 3)."))
@@ -10836,6 +11003,69 @@ def template_edit(req, slug):
             + page_head(t["name"], f"Renderer <span class=mono>{esc(t['design'])}</span>. Layout and styling live in code; names and visibility are managed here.")
             + form)
     resp = _page(req, t["name"], body, "/admin/templates")
+    return Response(resp, status=400) if errors else resp
+
+
+# --- products --------------------------------------------------------------------------------------
+@router.get("/admin/products")
+def products_list(req):
+    auth.require_admin(req)
+    asked = db.val("SELECT COUNT(*) FROM support_requests WHERE topic = 'products' AND status = 'open'", (), 0)
+    rows = [[f'<a href="/admin/products/{esc(p["slug"])}">{esc(p["name"])}</a><span class="table__sub">{esc(p["summary"])}</span>',
+             esc(catalog.product_price(p)), _pill("ok", "Shown") if p["active"] else _pill("cancelled", "Hidden"),
+             "Yes" if p["featured"] else "", str(p["sort"])] for p in catalog.products(active_only=False)]
+    link = f'<a class="arrow-link" href="/admin/support?q=Products+requested"><span>{asked} open request{"" if asked == 1 else "s"}</span>{i("arrow")}</a>'
+    body = (page_head("Products", "Extras sold with event websites. Until a price is set they show as \"Price on request\". "
+                      "Requests from the products page arrive in Support.", link)
+            + _table(["Product", "Price", "Status", "Home page", ">Order"], rows))
+    return _page(req, "Products", body, "/admin/products")
+
+
+@router.route("/admin/products/<slug:slug>", methods=("GET", "POST"))
+def product_edit(req, slug):
+    admin = auth.require_admin(req)
+    p = catalog.product(slug)
+    if not p:
+        raise HTTPError(404)
+    errors = {}
+    vals = {"name": p["name"], "summary": p["summary"], "description": p["description"], "unit": p["unit"],
+            "price": f'{p["price_cents"] / 100:.2f}' if p["price_cents"] else "", "sort": p["sort"],
+            "featured": bool(p["featured"]), "active": bool(p["active"])}
+    if req.method == "POST":
+        f = Form(req)
+        vals = {"name": f.text("name", "Name", required=True, max=80), "summary": f.text("summary", "Summary", max=160),
+                "description": f.text("description", "Description", max=800), "unit": f.text("unit", "Sold as", max=40),
+                "price": (req.get("price") or "").strip().replace(",", "").replace("R", ""),
+                "sort": f.integer("sort", "Order", min=0, max=1000), "featured": f.flag("featured"), "active": f.flag("active")}
+        cents = 0
+        if vals["price"]:
+            try:
+                cents = round(float(vals["price"]) * 100)
+                if cents < 0 or cents > 100_000_000:
+                    raise ValueError
+            except ValueError:
+                f.error("price", "Enter the price in rand, e.g. 450 or 450.00. Leave it empty for \"Price on request\".")
+        if f.ok:
+            db.run("""UPDATE products SET name = ?, summary = ?, description = ?, unit = ?, price_cents = ?, sort = ?, featured = ?,
+                      active = ?, updated_at = ? WHERE slug = ?""",
+                   (vals["name"], vals["summary"], vals["description"], vals["unit"], cents, vals["sort"],
+                    1 if vals["featured"] else 0, 1 if vals["active"] else 0, db.now(), slug))
+            auth.audit(admin["id"], "product.update", slug, price_cents=cents, active=vals["active"])
+            req.flash("success", f"{vals['name']} saved.")
+            return redirect(f"/admin/products/{slug}")
+        errors = f.errors
+    form = f"""{errors_summary(errors)}<form method="post" class="form box">{csrf(req)}
+<div class="form-row form-row--2">{field("name", "Name", vals["name"], required=True, errors=errors)}{field("summary", "One-line summary", vals["summary"], errors=errors)}</div>
+{field("description", "Description", vals["description"], type="textarea", errors=errors, attrs={"rows": 4})}
+<div class="form-row form-row--3">{field("price", "Price in rand (empty = price on request)", vals["price"], errors=errors, attrs={"inputmode": "decimal"})}
+{field("unit", "Sold as (e.g. pack of 10)", vals["unit"], errors=errors)}{field("sort", "Order", vals["sort"], type="number", errors=errors)}</div>
+<div class="form-row form-row--2"><div class="field"><span class="label">Visibility</span>{switch("active", "Show on the products page", vals["active"])}</div>
+<div class="field"><span class="label">Home page</span>{switch("featured", "Feature on the home page (first three)", vals["featured"])}</div></div>
+<div class="btn-row"><button class="btn btn--primary" type="submit">Save product</button>
+<a class="btn btn--secondary" href="/products#p-{esc(slug)}" target="_blank" rel="noopener">{i("eye")}View on the site</a></div></form>"""
+    body = (f'<p><a class="arrow-link" href="/admin/products">{i("arrow-left")}<span>All products</span></a></p>'
+            + page_head(p["name"], "Names, prices and visibility are managed here; the drawing comes with the product.") + form)
+    resp = _page(req, p["name"], body, "/admin/products")
     return Response(resp, status=400) if errors else resp
 
 
@@ -12187,7 +12417,7 @@ def slugify(text: str, max_len: int = 60) -> str:
 
 ### `app/views/layout.py`
 
-<!-- FILE: app/views/layout.py sha256=2365638f8c9475253d125de15fb5eff32a882a417bb9888748b498ae6db3601b nl=1 -->
+<!-- FILE: app/views/layout.py sha256=83167e47658f5fcef9d6430109f304b047c42a7b508c35416ea7df1918189217 nl=1 -->
 ```python
 """Page shells: the marketing site (header, drawer, footer), the app shell (dashboard and admin),
 toasts, and the error page."""
@@ -12219,6 +12449,7 @@ NAV = [
     ("Parties", "/parties"),
     ("Other events", "/celebrations"),
     ("Templates", "/templates"),
+    ("Extras", "/products"),
     ("Pricing", "/pricing"),
     ("How it works", "/how-it-works"),
 ]
@@ -12299,7 +12530,7 @@ def footer() -> str:
 <div class="footer-grid"><div class="stack" style="--stack:14px">{brand()}<p class="muted" style="max-width:38ch">{esc(config.BRAND_TAGLINE)} {esc(config.BRAND_LINE)}</p>
 <p class="small muted">{esc(config.COMPANY_ADDRESS)}<br><a class="text-link" href="mailto:{esc(config.SUPPORT_EMAIL)}">{esc(config.SUPPORT_EMAIL)}</a></p></div>
 <div><h3>Events</h3><ul><li><a href="/weddings">Weddings</a></li><li><a href="/baby-celebrations">Baby celebrations</a></li><li><a href="/parties">Parties</a></li><li><a href="/celebrations">Other events</a></li></ul></div>
-<div><h3>Platform</h3><ul><li><a href="/templates">Templates</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/help-me-set-up">We'll set it up for you</a></li><li><a href="/faq">FAQ</a></li></ul></div>
+<div><h3>Platform</h3><ul><li><a href="/templates">Templates</a></li><li><a href="/products">Extras</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/help-me-set-up">We'll set it up for you</a></li><li><a href="/faq">FAQ</a></li></ul></div>
 <div><h3>Company</h3><ul><li><a href="/contact">Contact &amp; support</a></li><li><a href="/privacy">Privacy (POPIA)</a></li><li><a href="/terms">Terms of service</a></li><li><a href="/refunds">Refund policy</a></li></ul></div></div>
 <div class="footer-bottom"><span>© {year} {esc(config.BRAND_NAME)}. Prices in South African Rand{', VAT inclusive' if config.VAT_REGISTERED else ''}.</span><div class="socials">{social}</div></div>
 <div class="wordmark-giant" aria-hidden="true"><span>A</span>urelia</div></div></footer>{chat}"""
@@ -13824,7 +14055,7 @@ def comms_final_report(req, uid):
 
 ### `app/views/marketing.py`
 
-<!-- FILE: app/views/marketing.py sha256=616dcafc2e0204ca643e3829a64a12a8160563e7c06190024942d2e06c781fe8 nl=1 -->
+<!-- FILE: app/views/marketing.py sha256=09cfee9fd3da51fd72ba56a7c94e37b580638158c733a575bc9a2d86e09e2acf nl=1 -->
 ```python
 """The customer-facing marketing website."""
 from __future__ import annotations
@@ -13838,6 +14069,7 @@ from ..web import HTTPError, esc, redirect, router, url
 from . import forms
 from .forms import Form, csrf, errors_summary, field, honeypot, select
 from .layout import page
+from .products import home_section as products_home
 
 # --- shared pieces ---------------------------------------------------------------------------
 
@@ -13850,6 +14082,14 @@ def section_head(title: str, intro: str = "", side: str = "", variant: str = "")
     if variant == "pair":
         return f'<div class="{cls}"><h2>{title}</h2>{intro_html}</div>'
     return f'<div class="{cls}"><h2>{title}</h2>{intro_html}</div>'
+
+
+def site_host() -> str:
+    """The domain shown in mock address bars: the real one once BASE_URL is set, never a local or Railway address."""
+    host = config.BASE_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0].lower()
+    if not host or "." not in host or host.startswith("127.") or host.endswith(".up.railway.app"):
+        return config.SITE_DOMAIN
+    return host
 
 
 def category_art(group: str) -> str:
@@ -13880,14 +14120,14 @@ def category_tiles() -> str:
         art = (f'<div class="cat-tile__photo"><img src="{photo}" alt="" loading="lazy" decoding="async"></div>' if photo else category_art(key))
         tiles.append(f"""<a class="cat-tile" href="{g['path']}" data-reveal>{art}
 <h3>{esc(g['name'])}</h3><p>{esc(g['blurb'])}</p><span class="arrow-link"><span>Explore {esc(g['name'].lower())}</span>{i("arrow")}</span></a>""")
-    return f'<div class="grid grid--4" data-stagger>{"".join(tiles)}</div>'
+    return f'<div class="grid grid--4 cat-grid" data-stagger>{"".join(tiles)}</div>'
 
 
 def culture_chips(current: str = "", slug: str = "heritage") -> str:
     """Links to each cultural edition. On the home page they also switch the sample beside them."""
     from ..eventsite import themes
     links = "".join(f'<a class="culture-chip" href="{url("/templates/" + slug, style=k)}" data-culture="{esc(k)}"'
-                    f'{" aria-current=true" if k == current else ""}><i style="background:linear-gradient(90deg,{v[3][0]} 0 33%,{v[3][1]} 0 66%,{v[3][2]} 0)"></i>{esc(v[0])}</a>'
+                    f'{" aria-current=true" if k == current else ""}>{esc(v[0])}</a>'
                     for k, v in themes.CULTURES.items())
     return f'<div class="culture-chips" role="group" aria-label="Cultural editions">{links}</div>'
 
@@ -13901,7 +14141,7 @@ def template_card(t, group: str = "") -> str:
     edition = "&amp;palette=zulu" if cultures and g == "weddings" else ""
     chips = culture_chips("", t["slug"]) if cultures else ""
     return f"""<article class="tpl-card" data-groups="{esc(' '.join(groups))}" data-reveal>
-<div class="tpl-card__stage" data-fit><iframe src="/templates/{esc(t['slug'])}/preview?group={g}{edition}" width="1280" title="{esc(t['name'])} template preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+<div class="tpl-card__stage" data-fit><iframe src="/templates/{esc(t['slug'])}/preview?group={g}{edition}&amp;thumb=1" width="1280" title="{esc(t['name'])} template preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
 <div class="tpl-card__body"><div class="tpl-card__row"><h3><a href="/templates/{esc(t['slug'])}">{esc(t['name'])}</a></h3><span class="tpl-card__dir">{esc(t['direction'])}</span></div>
 <p class="card__text">{esc(t['description'])}</p>{chips}<div class="cluster">{tags}</div>
 <div class="tpl-card__foot"><a class="btn btn--sm btn--secondary" href="/templates/{esc(t['slug'])}">{i("eye")} Preview</a>
@@ -13926,7 +14166,7 @@ def price_cards(highlight_cta: bool = True) -> str:
 <div class="price__amount">{catalog.money(p['price_cents'])}<small>once-off{', VAT incl.' if config.VAT_REGISTERED else ''}</small></div>
 <ul>{items}</ul><div class="price__limits">{lim}</div>
 <a class="btn {btn} btn--block" href="/create?package={esc(p['code'])}">Choose {esc(p['name'].split()[0])}</a></article>""")
-    return f'<div class="price-grid" data-stagger>{"".join(out)}</div>'
+    return f'<div class="price-grid price-grid--aligned" data-stagger>{"".join(out)}</div>'
 
 
 FAQ = [
@@ -14125,9 +14365,9 @@ def home(req):
 <section class="section section--surface"><div class="container">
 {section_head("Finished event websites", "Each one opens like a real invitation, then carries on as the full event website. This is what your guests open on their phones.", '<a class="arrow-link" href="/templates"><span>All templates</span>' + i("arrow") + '</a>', "split")}
 <div class="showcase">
-<figure data-reveal><div class="device device--browser"><div class="device__screen" data-fit><iframe src="/templates/festive/preview?group=parties" width="1280" title="Festive Christmas sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div><figcaption>Festive · a family Christmas lunch</figcaption></figure>
-<figure data-reveal><div class="device device--phone"><div class="device__screen" data-fit><iframe src="/templates/matcha/preview?group=parties" width="390" title="Pilates and matcha sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div><figcaption>Pilates and matcha · a 30th birthday</figcaption></figure>
-<figure data-reveal><div class="device device--phone"><div class="device__screen" data-fit><iframe src="/templates/heritage/preview?group=weddings&amp;palette=zulu" width="390" title="Heritage traditional wedding sample, Zulu edition" loading="lazy" tabindex="-1" aria-hidden="true" data-culture-frame></iframe></div></div>
+<figure data-reveal><div class="device device--browser"><div class="device__screen" data-fit><iframe src="/templates/festive/preview?group=parties&amp;thumb=1" width="1280" title="Festive Christmas sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div><figcaption>Festive · a family Christmas lunch</figcaption></figure>
+<figure data-reveal><div class="device device--phone"><div class="device__screen" data-fit><iframe src="/templates/matcha/preview?group=parties&amp;thumb=1" width="390" title="Pilates and matcha sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div><figcaption>Pilates and matcha · a 30th birthday</figcaption></figure>
+<figure data-reveal><div class="device device--phone"><div class="device__screen" data-fit><iframe src="/templates/heritage/preview?group=weddings&amp;palette=zulu&amp;thumb=1" width="390" title="Heritage traditional wedding sample, Zulu edition" loading="lazy" tabindex="-1" aria-hidden="true" data-culture-frame></iframe></div></div>
 <figcaption>Heritage · a traditional wedding, in an edition for each culture</figcaption>{culture_chips("zulu")}</figure>
 </div></div></section>
 
@@ -14142,6 +14382,8 @@ def home(req):
 <section class="section section--surface"><div class="container">
 {section_head("Templates with their own character", "Invitations that move: a gatefold that opens in your culture's own pattern, an envelope that unseals, a bow that ties itself, balloons that pop. Each has its own layout, typography and details.", '<a class="arrow-link" href="/templates"><span>Browse all ' + str(len(catalog.templates())) + '</span>' + i("arrow") + '</a>', "split")}
 <div class="grid grid--3" data-stagger>{tpl_cards}</div></div></section>
+
+{products_home()}
 
 <section class="section"><div class="container">{section_head("One platform for the whole event", "Everything you would otherwise print, chase or put in a spreadsheet.")}
 <div class="grid grid--4" data-stagger>{feats}</div></div></section>
@@ -14256,7 +14498,8 @@ def template_detail(req, slug):
     group_links = "".join(
         f'<a href="{url("/templates/" + slug, group=k)}"{" aria-current=page" if k == group else ""}>{esc(catalog.GROUPS[k]["name"])}</a>'
         for k in groups)
-    others = "".join(template_card(x) for x in catalog.templates() if x["slug"] != slug and set(db.loads(x["groups"], [])) & set(groups))
+    others = "".join(template_card(x) for x in
+                     [x for x in catalog.templates() if x["slug"] != slug and set(db.loads(x["groups"], [])) & set(groups)][:3])
     cults = d.get("cultures") or []
     style = req.arg("style") if req.arg("style") in cults else ""
     culture_row = ""
@@ -14271,7 +14514,7 @@ def template_detail(req, slug):
                      [("Templates", "/templates"), (t["name"], "")],
                      f'<div class="btn-row" style="margin-top:24px"><a class="btn btn--primary btn--lg" href="/create?template={esc(slug)}&group={group}{"&amp;palette=" + esc(style) if style else ""}">Use this template {i("arrow", "i--arrow")}</a></div>') + f"""
 <section class="section"><div class="container">{culture_row}<div class="cols cols--2" style="grid-template-columns:minmax(0,1fr)">
-<div class="preview-frame" data-preview data-device="desktop"><div class="preview-frame__bar"><span class="preview-frame__url">{esc(config.BASE_URL)}/events/sample</span>
+<div class="preview-frame" data-preview data-device="desktop"><div class="preview-frame__bar"><span class="preview-frame__url">{esc(site_host())}/events/sample</span>
 <div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Sample content">{group_links}</div>
 <div class="seg" role="group" aria-label="Device"><button type="button" data-device="desktop" aria-pressed="true">{i("monitor")}<span class="sr-only">Desktop</span></button><button type="button" data-device="mobile" aria-pressed="false">{i("phone")}<span class="sr-only">Mobile</span></button></div></div></div>
 <div class="preview-frame__stage" style="height:min(78vh,820px)"><iframe src="/templates/{esc(slug)}/preview?group={group}{"&amp;palette=" + esc(style) if style else ""}" title="{esc(t['name'])} preview with sample content"></iframe></div></div>
@@ -14356,7 +14599,7 @@ def faq(req):
 # --- contact & support ---------------------------------------------------------------------------
 TOPICS = [("general", "General question"), ("event", "Help with my event"), ("setup_help", "Set up my event for me"),
           ("payment", "Payments and receipts"), ("technical", "Something isn't working"), ("privacy", "Privacy or data request"),
-          ("partnership", "Partnerships")]
+          ("products", "Products and extras"), ("partnership", "Partnerships")]
 REACH = [("whatsapp", "WhatsApp"), ("phone", "Phone call"), ("email", "Email")]
 
 
@@ -14787,9 +15030,216 @@ def receipt(req, order_uid):
     return account_page(req, "Receipt", body, "/dashboard/billing")
 ```
 
+### `app/views/products.py`
+
+<!-- FILE: app/views/products.py sha256=1563a51c036b139a0b68dd4f99d6bc023ee93fe176917b0f2206367e7094bbc6 nl=1 -->
+```python
+"""Products sold alongside event websites: camera-cover phone sleeves, lens stickers, QR and NFC table
+tags, name tags and an unplugged-ceremony sign.
+
+Prices start "on request" and are set by the admin (/admin/products). A request from the form lands in
+the support queue with topic "products" and the customer gets the usual acknowledgement email.
+"""
+from __future__ import annotations
+
+import random
+
+from .. import auth, catalog, db
+from ..icons import i
+from ..services import email as mail
+from ..web import esc, redirect, router
+from .forms import Form, csrf, errors_summary, field, honeypot, select
+from .layout import page
+
+# --- drawings of each product (line art in the brand's colours) ---------------------------------------
+_L = 'class="pa-line"'
+
+
+def _qr(x0: float, y0: float, size: float, seed: int = 4) -> str:
+    """A QR-like pattern for the drawings (decorative; it doesn't encode anything)."""
+    rnd = random.Random(seed)
+    n, cell = 13, size / 13
+    out = []
+    for r in range(n):
+        for c in range(n):
+            finder = any(rr <= r < rr + 4 and cc <= c < cc + 4 for rr, cc in ((0, 0), (0, n - 4), (n - 4, 0)))
+            if finder:
+                rr, cc = (0 if r < 4 else n - 4), (0 if c < 4 else n - 4)
+                inner = 1 <= r - rr <= 2 and 1 <= c - cc <= 2
+                edge = r - rr in (0, 3) or c - cc in (0, 3)
+                on = edge or inner
+            else:
+                on = rnd.random() > .55
+            if on:
+                out.append(f'<rect x="{x0 + c * cell:.1f}" y="{y0 + r * cell:.1f}" width="{cell + .2:.1f}" height="{cell + .2:.1f}"/>')
+    return f'<g class="pa-ink">{"".join(out)}</g>'
+
+
+ART = {
+    "sleeve": ('<g transform="rotate(-8 100 72)"><rect x="64" y="12" width="72" height="122" rx="14" class="pa-fill pa-line"/>'
+               '<rect x="58" y="18" width="84" height="54" rx="10" class="pa-gold"/>'
+               '<path d="M58 30h84M58 60h84" class="pa-stitch"/>'
+               '<g class="pa-mark"><rect x="88" y="37" width="24" height="16" rx="3"/><circle cx="100" cy="45" r="4.4"/><path d="M84 57 116 33"/></g>'
+               '<rect x="92" y="122" width="16" height="3" rx="1.5" class="pa-ink"/></g>'),
+    "sticker": ('<rect x="40" y="16" width="70" height="118" rx="14" class="pa-fill pa-line"/>'
+                '<rect x="50" y="26" width="34" height="34" rx="9" class="pa-soft pa-line"/>'
+                '<circle cx="67" cy="43" r="14" class="pa-gold"/><text x="67" y="47.5" text-anchor="middle" class="pa-mono">L&amp;S</text>'
+                '<rect x="122" y="40" width="48" height="74" rx="6" class="pa-fill pa-line"/>'
+                + "".join(f'<circle cx="{134 + c * 12}" cy="{54 + r * 14}" r="5" class="pa-gold"/>' for r in range(4) for c in range(3))),
+    "qr": ('<path d="M54 128 70 22h60l16 106Z" class="pa-soft pa-line"/><path d="M62 124 76 30h48l14 94Z" class="pa-fill pa-line"/>'
+           '<text x="100" y="48" text-anchor="middle" class="pa-label">Table 7</text>' + _qr(80, 56, 40) +
+           '<path d="M84 108h32" class="pa-line"/><path d="M90 116h20" class="pa-line"/>'),
+    "nfc": ('<circle cx="100" cy="100" r="34" class="pa-gold"/><circle cx="100" cy="100" r="26" class="pa-fill"/>'
+            '<g class="pa-waves"><path d="M94 90a14 14 0 0 1 0 20"/><path d="M100 84a22 22 0 0 1 0 32"/><path d="M106 78a30 30 0 0 1 0 44"/></g>'
+            '<g transform="rotate(14 120 40)"><rect x="98" y="8" width="44" height="74" rx="9" class="pa-fill pa-line"/>'
+            '<rect x="104" y="16" width="32" height="54" rx="3" class="pa-soft"/><path d="M110 34h20M110 42h14" class="pa-line"/></g>'),
+    "tag": ('<path d="M46 52h86l22 24-22 24H46a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8Z" class="pa-fill pa-line"/>'
+            '<circle cx="136" cy="76" r="5" class="pa-soft pa-line"/><path d="M141 76c14 0 20-10 30-20" class="pa-string"/>'
+            '<text x="86" y="73" text-anchor="middle" class="pa-script">Thandi</text><path d="M62 84h48" class="pa-line"/>'
+            '<path d="M36 112h70l14 14-14 14H36a6 6 0 0 1-6-6v-16a6 6 0 0 1 6-6Z" class="pa-gold" transform="translate(16 -8) scale(.82)"/>'),
+    "sign": ('<path d="M70 120 58 138M130 120l12 18M100 120v18" class="pa-line"/>'
+             '<rect x="46" y="12" width="108" height="110" rx="8" class="pa-fill pa-line"/>'
+             '<text x="100" y="40" text-anchor="middle" class="pa-script">Unplugged</text>'
+             '<text x="100" y="54" text-anchor="middle" class="pa-label">ceremony</text>'
+             '<g class="pa-mark"><rect x="88" y="66" width="24" height="38" rx="5"/><path d="M82 108 118 62"/></g>'),
+}
+
+
+def art(key: str) -> str:
+    return (f'<svg class="product__art-svg" viewBox="0 0 200 144" aria-hidden="true" focusable="false">'
+            f'{ART.get(key, ART["tag"])}</svg>')
+
+
+def product_card(p, heading: str = "h3") -> str:
+    return (f'<article class="product card" id="p-{esc(p["slug"])}" data-reveal><div class="product__art">{art(p["art"])}</div>'
+            f'<div class="product__body"><{heading} class="product__name">{esc(p["name"])}</{heading}>'
+            f'<p class="product__summary">{esc(p["summary"])}</p><p class="card__text">{esc(p["description"])}</p>'
+            f'<div class="product__foot"><span class="product__price">{esc(catalog.product_price(p))}</span>'
+            f'<a class="btn btn--secondary btn--sm" href="/products?want={esc(p["slug"])}#request">Ask for a quote</a></div></div></article>')
+
+
+def home_section() -> str:
+    """The home page strip: the featured products and a link to the rest."""
+    items = catalog.products(featured=True)[:3]
+    if not items:
+        return ""
+    from .marketing import section_head
+    cards = "".join(product_card(p) for p in items)
+    side = f'<a class="arrow-link" href="/products"><span>All extras</span>{i("arrow")}</a>'
+    return (f'<section class="section"><div class="container">'
+            f'{section_head("Extras for the day", "Tags that open your event website at every table, and sleeves that cover phone cameras so the ceremony stays unplugged.", side, "split")}'
+            f'<div class="grid grid--3" data-stagger>{cards}</div></div></section>')
+
+
+# --- the page and the request form --------------------------------------------------------------------
+def _qty_fields(items, f: Form, want: str) -> str:
+    rows = []
+    for p in items:
+        name = f"qty_{p['slug']}"
+        val = f.data.get(name, "1" if p["slug"] == want else "")
+        unit = f" ({p['unit']})" if p["unit"] else ""
+        rows.append(f'<div class="qty-row"><label for="f-{name}"><b>{esc(p["name"])}</b><span class="tiny muted">{esc(catalog.product_price(p))}</span></label>'
+                    f'<input class="input qty-row__input" id="f-{name}" name="{name}" type="number" min="0" max="5000" inputmode="numeric" '
+                    f'value="{esc(val)}" aria-describedby="f-{name}-unit"><span class="tiny muted" id="f-{name}-unit">{esc(unit.strip(" ()") or "each")}</span></div>')
+    return f'<fieldset class="qty-list"><legend>What would you like?</legend>{"".join(rows)}</fieldset>'
+
+
+@router.route("/products", methods=("GET", "POST"))
+def products_page(req):
+    from .marketing import page_hero, section_head
+    items = catalog.products()
+    f = Form(req)
+    sent = None
+    user = req.user
+    want = req.arg("want") or ""
+    if req.method == "POST":
+        if req.get("website"):                      # honeypot
+            return redirect("/products")
+        if auth.rate_limited(f"products:{req.ip}", 6, 3600):
+            f.error("message", "You've sent several requests already. Please wait a little before sending another.")
+        name = f.text("name", "Your name", required=True, max=120)
+        email_addr = f.email("email", required=True)
+        phone = f.text("phone", "Phone", max=40)
+        event_date = f.date("event_date", "Event date")
+        guests = f.integer("guests", "Number of guests", min=0, max=20000) if req.get("guests") else 0
+        notes = f.text("message", "Anything else", max=2000)
+        chosen = []
+        for p in items:
+            raw = (req.get(f"qty_{p['slug']}") or "").strip()
+            f.data[f"qty_{p['slug']}"] = raw
+            if not raw:
+                continue
+            try:
+                q = int(raw)
+            except ValueError:
+                f.error(f"qty_{p['slug']}", f"Enter a whole number for {p['name']}.")
+                continue
+            if q < 0 or q > 5000:
+                f.error(f"qty_{p['slug']}", f"Enter a number from 0 to 5,000 for {p['name']}.")
+            elif q:
+                chosen.append((p, q))
+        if not chosen and not notes:
+            f.error("message", "Choose at least one product, or tell us what you need.")
+        event_id = None
+        if user and req.get("event"):
+            row = db.one("SELECT id FROM events WHERE uid = ? AND owner_id = ?", (req.get("event"), user["id"]))
+            event_id = row["id"] if row else None
+        if f.ok:
+            lines = ["Products requested:"] + [f"- {p['name']}: {q} ({p['unit'] or 'each'})" for p, q in chosen]
+            extra = [x for x in (f"Event date: {event_date}" if event_date else "", f"Guests: {guests}" if guests else "",
+                                 f"Phone: {phone}" if phone else "") if x]
+            if extra:
+                lines += ["", " · ".join(extra)]
+            if notes:
+                lines += ["", notes]
+            message = "\n".join(lines)
+            sid = db.insert("support_requests", {"user_id": user["id"] if user else None, "event_id": event_id, "name": name,
+                                                 "email": email_addr, "topic": "products", "message": message, "priority": 0,
+                                                 "created_at": db.now(), "updated_at": db.now()})
+            sent = f"S-{sid:05d}"
+            mail.send(email_addr, "support_received", {"name": mail.first_name(name), "ref": sent, "message": message,
+                                                       "priority_note": ""},
+                      user_id=user["id"] if user else None, event_id=event_id)
+    cards = "".join(product_card(p, "h2") for p in items)
+    steps = ('<ol class="steps steps--3 list-plain">'
+             '<li class="step"><h3>Tell us what you need</h3><p>Choose the extras and quantities, and when your event is.</p></li>'
+             '<li class="step"><h3>We confirm the quote</h3><p>We reply with the price, the design proof and the delivery date.</p></li>'
+             '<li class="step"><h3>Printed and delivered</h3><p>Everything arrives before your event, in your template\'s colours.</p></li></ol>')
+    if sent:
+        form_html = (f'<div class="notice notice--success" role="status">{i("check")}<div><b>Thank you. Your reference is {esc(sent)}.</b>'
+                     f'<p class="small" style="margin-top:4px">We\'ve emailed you a copy and usually reply with a quote within one working day.</p></div></div>')
+    else:
+        d = f.data
+        ev_select = ""
+        if user:
+            evs = db.q("SELECT uid, name FROM events WHERE owner_id = ? ORDER BY created_at DESC", (user["id"],))
+            if evs:
+                ev_select = select("event", "Which event is this for? (optional)", [(e["uid"], e["name"]) for e in evs],
+                                   req.get("event") or req.arg("event"), blank="Not linked to an event")
+        form_html = f"""<form class="form box" method="post" action="/products#request" novalidate>{csrf(req)}{honeypot()}{errors_summary(f.errors)}
+{_qty_fields(items, f, want)}
+<div class="form-row form-row--2">{field("name", "Your name", d.get("name", user["name"] if user else ""), required=True, errors=f.errors, attrs={"autocomplete": "name"})}
+{field("email", "Email", d.get("email", user["email"] if user else ""), type="email", required=True, errors=f.errors, attrs={"autocomplete": "email"})}</div>
+<div class="form-row form-row--3">{field("phone", "Phone (optional)", d.get("phone", ""), type="tel", errors=f.errors, attrs={"autocomplete": "tel"})}
+{field("event_date", "Event date (optional)", d.get("event_date", ""), type="date", errors=f.errors)}
+{field("guests", "Guests (optional)", d.get("guests", ""), type="number", errors=f.errors, attrs={"min": 0, "max": 20000})}</div>
+{ev_select}{field("message", "Anything else (optional)", d.get("message", ""), type="textarea", errors=f.errors, attrs={"rows": 3, "maxlength": 2000})}
+<div class="btn-row"><button class="btn btn--primary" type="submit">{i("send")} Ask for a quote</button></div>
+<p class="tiny muted">We only use your details to reply about this request.</p></form>"""
+    body = (page_hero('Extras for the <span class="serif grad">day</span>',
+                      "Printed and physical pieces that work with your event website: tags that open it at every table, and "
+                      "sleeves that cover phone cameras so the ceremony stays unplugged.", [("Extras", "")])
+            + f'<section class="section"><div class="container"><div class="grid grid--3 products-grid">{cards}</div></div></section>'
+            + f'<section class="section section--surface" id="request"><div class="container container--narrow">'
+              f'{section_head("Ask for a quote", "Tell us what you need and when. We confirm the price, the design and the delivery date before you pay anything.")}'
+              f'{steps}{form_html}</div></section>')
+    return page(req, "Extras: phone sleeves, QR and NFC tags", body, "/products",
+                description="Camera-cover phone sleeves for unplugged ceremonies, QR and NFC table tags that open your event website, name tags and signs.")
+```
+
 ### `app/views/public_event.py`
 
-<!-- FILE: app/views/public_event.py sha256=5d9ab773a46ffeb0e574dcf4c91b7ef83e2d75ad18394b1db07943f0d934b900 nl=1 -->
+<!-- FILE: app/views/public_event.py sha256=de210be9c2f3acbd21fd9cfd3dc2642e9241e763a69802891881b8f2e6f5967c nl=1 -->
 ```python
 """Guest-facing event websites: public page, personal invitations, RSVP, unsubscribe, calendar,
 plus the organiser preview and the template-gallery sample render."""
@@ -15093,6 +15543,9 @@ def template_preview(req, slug):
     from ..eventsite import themes
     if req.arg("palette") in [p[0] for p in themes.palettes(t["design"])]:
         ev["design"] = dict(ev.get("design") or {}, palette=req.arg("palette"))   # e.g. a cultural style on the template page
+        if themes.culture(t["design"], req.arg("palette")):
+            from .. import stock
+            ev["_hero"] = stock.url(f"tpl-{slug}-{req.arg('palette')}")         # that culture's own photo, if there is one
     r = Response(R.render(ev, "demo", None, req))
     r.header("Cache-Control", "no-cache")
     return r
@@ -15111,7 +15564,7 @@ def organiser_preview(req, uid):
 
 ### `app/views/shell.py`
 
-<!-- FILE: app/views/shell.py sha256=5b90c0e0d6df42ccecc1809886edc78a438daaf47ba07621798437b50ae34408 nl=1 -->
+<!-- FILE: app/views/shell.py sha256=1dee59f56b2be58ec3ae45a22716688f42b49691e469bfc9ae59e21b0609405c nl=1 -->
 ```python
 """Navigation for the organiser dashboard and the admin dashboard.
 
@@ -15184,6 +15637,7 @@ ADMIN_NAV = [
     ("/admin/packages", "Packages", "tag"),
     ("/admin/templates", "Templates", "layout"),
     ("/admin/categories", "Categories", "list"),
+    ("/admin/products", "Products", "gift"),
     ("/admin/emails", "Email templates", "mail"),
     ("/admin/outbox", "Email log", "send"),
     ("/admin/support", "Support", "support"),
@@ -18908,7 +19362,7 @@ os.execv(sys.executable, [sys.executable, "run.py", *sys.argv[1:]])
 
 ### `static/css/app.css`
 
-<!-- FILE: static/css/app.css sha256=0248ad9b35efd722ecb5f9f455e6b14cf995d1170343c701d5889b302e53d874 nl=1 -->
+<!-- FILE: static/css/app.css sha256=e05a9afef29ed5c2dcfcd1ffce85a7ad6d08b971c066035e3f7cb2c990341727 nl=1 -->
 ```css
 /* Aurelia design system
    Built from docs/website-style-playbook.md (STS Holdings, Oct 2026). Colours since 25 Nov 2026:
@@ -19426,7 +19880,6 @@ a.chip, button.chip { min-height: 44px; }
 .culture-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .culture-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border-radius: 999px; font-size: .8125rem; font-weight: 500;
   text-decoration: none; color: var(--color-text); background: var(--color-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 14%, transparent); }
-.culture-chip i { width: 16px; height: 8px; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .15); }
 .culture-chip:hover { box-shadow: inset 0 0 0 1px var(--color-accent-text); }
 .culture-chip[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--color-accent-text); font-weight: 600; }
 .tpl-card .culture-chips { margin: 2px 0 12px; }
@@ -19444,7 +19897,17 @@ a.chip, button.chip { min-height: 44px; }
 .ring-stat circle { fill: none; stroke-width: 4; }
 .ring-stat .track { stroke: var(--color-line); }
 .ring-stat .val { stroke: var(--color-accent); stroke-linecap: round; }
-@media (max-width: 479px) { .float-tile { min-width: 0; padding: 9px 11px; font-size: .75rem; } .float-tile b { font-size: .9rem; } .float-tile--menu { display: none; } }
+@media (max-width: 479px) {
+  .float-tile { min-width: 0; padding: 8px 10px; font-size: .6875rem; border-radius: 13px; }
+  .float-tile b { font-size: .8125rem; }
+  .float-tile .muted { font-size: .6875rem; }
+  .float-tile--menu { display: none; }
+  .float-tile--rsvp { left: -2%; top: 5%; }
+  .float-tile--seat { right: -2%; top: 46%; }
+  .float-tile--link { bottom: 0; }
+  .ring-stat { gap: 7px; }
+  .ring-stat svg { width: 26px; height: 26px; }
+}
 
 .page-hero { position: relative; isolation: isolate; overflow: hidden; padding: calc(var(--header-h) + clamp(32px, 6vw, 72px)) 0 clamp(32px, 5vw, 56px); border-bottom: 1px solid var(--color-line); }
 .page-hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--grain), radial-gradient(45% 80% at 92% 0%, rgb(var(--glow-accent) / .26), transparent 70%), radial-gradient(40% 70% at 65% 0%, rgb(var(--glow-blush) / .22), transparent 70%), radial-gradient(30% 60% at 100% 100%, rgb(var(--glow-mint) / .2), transparent 70%), radial-gradient(70% 70% at 85% 0%, var(--hero-glow), transparent 60%); }
@@ -19472,7 +19935,7 @@ a.chip, button.chip { min-height: 44px; }
 .tpl-card__stage iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 992px; border: 0; transform-origin: 0 0; pointer-events: none; }
 .tpl-card__stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgb(255 255 255 / .22), transparent 35%); pointer-events: none; }
 .tpl-card__body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; flex: 1; }
-.tpl-card__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.tpl-card__row { display: grid; gap: 3px; }
 .tpl-card h3 { font-size: 1.25rem; }
 .tpl-card h3 a { text-decoration: none; }
 .tpl-card h3 a::after { content: ""; position: absolute; inset: 0; }
@@ -19481,10 +19944,10 @@ a.chip, button.chip { min-height: 44px; }
 
 .steps { counter-reset: step; display: grid; gap: 28px; position: relative; }
 @media (min-width: 768px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); } }
-.step { position: relative; padding-top: 34px; }
-.step::before { content: ""; position: absolute; top: 6px; left: 0; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--color-text); background: var(--color-bg); z-index: 1; }
-.step:last-child::before { background: var(--color-accent); border-color: var(--color-accent); }
-.step::after { content: ""; position: absolute; top: 12px; left: 20px; right: -12px; height: 1px; background: linear-gradient(90deg, var(--color-text), color-mix(in srgb, var(--color-text) 12%, transparent)); opacity: .5; }
+.step { position: relative; padding-top: 46px; counter-increment: step; }
+.step::before { content: counter(step); position: absolute; top: 0; left: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--color-text) 30%, transparent); background: var(--color-surface); font: 500 .8125rem/1 var(--font-mono); color: var(--color-text); z-index: 1; }
+.step:last-child::before { background: var(--color-accent); border-color: var(--color-accent); color: #1B160E; }
+.step::after { content: ""; position: absolute; top: 15px; left: 42px; right: -12px; height: 1px; background: linear-gradient(90deg, var(--color-text), color-mix(in srgb, var(--color-text) 12%, transparent)); opacity: .5; }
 .step:last-child::after { display: none; }
 .step h3 { font-size: 1.125rem; margin-bottom: 6px; }
 .step p { font-size: .9375rem; color: var(--color-muted); }
@@ -19508,12 +19971,20 @@ a.chip, button.chip { min-height: 44px; }
 .price__limits { padding-top: 14px; border-top: 1px solid var(--color-line); display: grid; gap: 6px; font-size: .8125rem; color: var(--color-muted); }
 .price__limits div { display: flex; justify-content: space-between; gap: 12px; }
 .price__limits b { font-family: var(--font-mono); font-weight: 500; color: var(--color-text); }
-.price > .btn:last-child { margin-top: auto; }   /* pricing page: buttons line up at the bottom; at checkout the button sits under the price */
+.price > .btn:last-child { margin-top: auto; }
+.price ul { align-content: start; }
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 960px) {   /* marketing cards: the limits and buttons line up across the three packages */
+    .price-grid--aligned > .price { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 18px; }
+  }
+}   /* pricing page: buttons line up at the bottom; at checkout the button sits under the price */
 
 .compare { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 .compare th, .compare td { padding: 12px 14px; border-bottom: 1px solid var(--color-line); text-align: center; }
 .compare th:first-child, .compare td:first-child { text-align: left; }
 .compare thead th { font-size: .875rem; position: sticky; top: calc(var(--header-h) + 8px); background: var(--color-surface); }
+.compare thead th:first-child { border-top-left-radius: calc(var(--radius-lg) - 1px); }
+.compare thead th:last-child { border-top-right-radius: calc(var(--radius-lg) - 1px); }
 .compare .yes { color: var(--color-accent-text); }
 .compare .no { color: var(--color-border-strong); }
 
@@ -19541,7 +20012,24 @@ a.chip, button.chip { min-height: 44px; }
 .cta-panel p { margin-top: 12px; color: var(--color-muted); max-width: 52ch; }
 
 .showcase { display: grid; gap: var(--gap); }
-@media (min-width: 900px) { .showcase { grid-template-columns: 1.2fr .8fr .8fr; align-items: end; } }
+.showcase > figure { margin: 0; min-width: 0; }
+@media (max-width: 899px) {
+  .showcase > figure { display: grid; justify-items: center; align-content: start; }
+  .showcase .device--browser { width: min(100%, 560px); }
+  .showcase .device--phone { width: min(100%, 280px); }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .showcase > figure:first-child { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  .showcase { grid-template-columns: 1.2fr .8fr .8fr; align-items: end; }
+  @supports (grid-template-rows: subgrid) {
+    .showcase { grid-template-rows: auto auto auto; row-gap: 0; }
+    .showcase > figure { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: start; margin: 0; }
+    .showcase > figure > .device { align-self: end; }
+  }
+}
 .device { position: relative; border-radius: 22px; padding: 8px; background: linear-gradient(160deg, #3A352C, #0E0C08 60%, #1E1A14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 1px rgb(255 255 255 / .06), var(--shadow-lg); }
 .device--browser { padding: 30px 8px 8px; border-radius: 16px; }
 .device--browser::before { content: ""; position: absolute; top: 12px; left: 14px; width: 42px; height: 8px; background: radial-gradient(circle at 4px 4px, #ff6159 3.5px, transparent 4px), radial-gradient(circle at 21px 4px, #ffbd2e 3.5px, transparent 4px), radial-gradient(circle at 38px 4px, #28c941 3.5px, transparent 4px); }
@@ -19593,10 +20081,11 @@ a.chip, button.chip { min-height: 44px; }
 .check input[type="radio"] { border-radius: 50%; }
 .check input[type="radio"]::after { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--control-ink); rotate: 0deg; translate: 0 0; }
 .choice-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.choice { position: relative; }
+.choice { position: relative; display: grid; }   /* the card fills its grid cell, so a row of choices is one height */
 .choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
 .choice > span { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--color-border); background: var(--color-surface); font-size: .9375rem; font-weight: 500; transition: border-color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast); }
 .choice > span small { font-weight: 400; color: var(--color-muted); font-size: .8125rem; }
+.choice > span:has(> small) { justify-content: flex-start; }
 .choice input:checked + span { border-color: var(--control-on); box-shadow: inset 0 0 0 1px var(--control-on), var(--shadow-cell); background: var(--color-surface); }
 .choice input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
 .switch { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: .9375rem; }
@@ -19802,6 +20291,7 @@ legend { padding: 0; font-weight: 600; font-size: 1rem; margin-bottom: 10px; }
 
 /* 17. Footer ------------------------------------------------------------------------------ */
 .site-footer { position: relative; isolation: isolate; overflow: hidden; margin-top: var(--section-y); padding: clamp(48px, 7vw, 80px) 0 28px; background: var(--grain), radial-gradient(45% 60% at 100% 0%, rgb(var(--glow-accent) / .28), transparent 65%), radial-gradient(40% 55% at 0% 100%, rgb(var(--glow-blush) / .18), transparent 65%), radial-gradient(30% 40% at 55% 100%, rgb(var(--glow-mint) / .12), transparent 70%), linear-gradient(180deg, var(--band-bg-2), var(--band-bg)); color: var(--band-text); }
+main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last section's own padding is the gap */
 .site-footer::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgb(255 255 255 / .035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .035) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); mask-image: linear-gradient(180deg, #000, transparent 70%); }
 .footer-grid { display: grid; gap: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .footer-grid > :first-child { grid-column: 1 / -1; }
@@ -19848,8 +20338,11 @@ legend { padding: 0; font-weight: 600; font-size: 1rem; margin-bottom: 10px; }
   .site main .btn-row .btn { width: min(100%, 340px); }
   .site main .icon-tile { margin-inline: auto; }
   .site main .stat { padding-left: 0; border-left: 0; }
+  .site main article .cluster { justify-content: flex-start; }
+  .site main .section-head--split > .arrow-link { justify-self: center; }
+  .site main .showcase .culture-chips { justify-content: center; }
   .steps { justify-items: center; }
-  .step { padding-top: 30px; text-align: center; }
+  .step { padding-top: 44px; text-align: center; }
   .step::before { left: 50%; translate: -50% 0; }
   .step::after { display: none; }
   .site main .chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
@@ -19960,9 +20453,56 @@ legend { padding: 0; font-weight: 600; font-size: 1rem; margin-bottom: 10px; }
 .cat-tile__photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .cat-tile__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease-out); }
 .cat-tile:hover .cat-tile__photo img { transform: scale(var(--zoom)); }
-.cat-tile__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 15, 8, 0) 30%, rgba(20, 15, 8, .78) 100%); }
+.cat-tile__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 15, 8, 0) 18%, rgba(20, 15, 8, .5) 46%, rgba(20, 15, 8, .88) 100%); }
 .cat-tile:has(.cat-tile__photo) h3, .cat-tile:has(.cat-tile__photo) p, .cat-tile:has(.cat-tile__photo) .arrow-link { color: #fff; }
+.cat-tile:has(.cat-tile__photo) :is(h3, p) { text-shadow: 0 1px 14px rgb(0 0 0 / .35); }
+.cat-grid .cat-tile { min-height: 360px; }
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 640px) {
+    .cat-grid { grid-template-rows: repeat(2, minmax(150px, 1fr) auto auto auto); }
+    .cat-grid .cat-tile { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 8px; min-height: 0; }
+    .cat-grid .cat-tile > h3 { grid-row: 2; align-self: end; }
+    .cat-grid .cat-tile > p { grid-row: 3; }
+    .cat-grid .cat-tile > .arrow-link { grid-row: 4; }
+  }
+  @media (min-width: 900px) { .cat-grid { grid-template-rows: minmax(170px, 1fr) auto auto auto; } }
+}
 .vs, .vs * { text-align: left; } .vs-row { justify-items: start; }
+
+/* ---------- products (extras) ---------- */
+.product { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.product__art { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 18px;
+  background: radial-gradient(70% 70% at 50% 40%, color-mix(in srgb, var(--color-accent) 16%, var(--color-surface)), var(--color-surface-2)); }
+.product__art-svg { width: min(100%, 240px); height: auto; color: var(--color-text); overflow: visible; }
+.product__body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; }
+.product__name { font-size: 1.15rem; letter-spacing: -.01em; }
+.product__summary { font-weight: 500; color: var(--color-text); }
+.product__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px;
+  border-top: 1px solid var(--color-border); }
+.product__price { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-accent-text); }
+.pa-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pa-fill { fill: var(--color-surface); }
+.pa-fill.pa-line, .pa-soft.pa-line { stroke: currentColor; stroke-width: 2; }
+.pa-soft { fill: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface)); }
+.pa-gold { fill: var(--color-accent); }
+.pa-ink rect, .pa-ink { fill: currentColor; }
+.pa-stitch { fill: none; stroke: rgb(255 255 255 / .7); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.pa-mark { fill: none; stroke: var(--color-surface); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.product__art svg .pa-mark { stroke: currentColor; }
+.pa-waves path { fill: none; stroke: var(--color-accent-text); stroke-width: 2.4; stroke-linecap: round; }
+.pa-string { fill: none; stroke: var(--color-accent-text); stroke-width: 1.6; }
+.pa-label { font: 600 9px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; fill: currentColor; }
+.pa-script { font: italic 400 15px var(--font-serif); fill: currentColor; }
+.pa-mono { font: 600 8px var(--font-sans); fill: #2A1F0A; }
+.products-grid { align-items: stretch; }
+.qty-list { display: grid; gap: 0; margin: 0 0 18px; padding: 0; border: 0; }
+.qty-list legend { margin-bottom: 10px; font-weight: 600; }
+.qty-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 92px; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-border); }
+.qty-row label { display: grid; gap: 2px; }
+.qty-row__input { text-align: right; font-variant-numeric: tabular-nums; }
+.steps--3 { margin-bottom: 24px; }
+@media (min-width: 760px) { .steps--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .qty-row { grid-template-columns: minmax(0, 1fr) 84px; } .qty-row > span { display: none; } }
 ```
 
 ### `static/css/eventsite.css`
@@ -20665,7 +21205,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `static/css/invites.css`
 
-<!-- FILE: static/css/invites.css sha256=8148e8eb524b760c5ae382cff16225c3f5fd293bfb9d2ab79a4f94ebb73d767b nl=1 -->
+<!-- FILE: static/css/invites.css sha256=6f0e5f77c2c1aefbf78fcba5533a82f8efbfe788f0464525d25ed2de13685e82 nl=1 -->
 ```css
 /* Aurelia invitation collection (app/eventsite/invites.py), loaded after eventsite.css.
    Each design opens like a real invitation. The finished invitation is the base style: every
@@ -21395,6 +21935,9 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   box-shadow: 0 0 0 6px var(--ev-surface), 0 0 0 7.5px color-mix(in srgb, var(--ev-accent) 70%, transparent), 0 30px 50px -30px rgb(0 0 0 / .45); }
 .mm-portrait .ev-photo { width: 100%; height: 100%; }
 .mm-portrait--candle .candle { width: 46%; height: auto; margin-top: 8%; overflow: visible; }
+.mm-candle { position: absolute; z-index: 3; left: 50%; bottom: -42px; width: 36px; translate: -50% 0; filter: drop-shadow(0 10px 10px rgb(0 0 0 / .16)); }
+.mm-candle .candle { display: block; width: 100%; height: auto; overflow: visible; }
+.mm-frame:has(.mm-candle) { margin-bottom: 60px; }
 .cd-holder { fill: color-mix(in srgb, var(--ev-accent) 80%, #6b5320); }
 .cd-flame { transform-box: fill-box; transform-origin: 50% 100%; }
 .cd-glow { transform-box: fill-box; transform-origin: center; }
@@ -22676,7 +23219,7 @@ class BackupTest(unittest.TestCase):
 
 ### `tests/test_core.py`
 
-<!-- FILE: tests/test_core.py sha256=6cdf26a3e2c77f8e556b6e4e1eea43b86bb44275b1d1f00a566d20b8c812a39f nl=1 -->
+<!-- FILE: tests/test_core.py sha256=f83f209327f0fc92e387b5b1049202ba75285bd828515852fdd321392e10a005 nl=1 -->
 ```python
 """Accounts, marketing pages, the create flow, the wizard and payments."""
 import json
@@ -23082,6 +23625,8 @@ class HostingDefaultsTest(unittest.TestCase):
         own = self.settings(**rw, BASE_URL="https://aureliastudios.co.za")
         self.assertEqual((own[0], own[3]), ("https://aureliastudios.co.za", "aureliastudios.co.za"))
         self.assertEqual(self.settings()[:2], ["http://127.0.0.1:8040", "False"])     # elsewhere: nothing assumed
+        bare = self.settings(RAILWAY_ENVIRONMENT_NAME="production")                      # Railway, no generated domain
+        self.assertEqual((bare[0], bare[3], bare[4]), ("https://aureliastudios.co.za", "-", "True"))
         self.assertEqual(self.settings()[5], "development")                              # and test mode stays the local default
 
 
@@ -23380,7 +23925,7 @@ class GuestImportTests(unittest.TestCase):
 
 ### `tests/test_eventsite.py`
 
-<!-- FILE: tests/test_eventsite.py sha256=32d34d09c0a14aa7384177fb58bdb21762774bdbe1d8d7d098de172f07b2da27 nl=1 -->
+<!-- FILE: tests/test_eventsite.py sha256=f40bdcfbf47c0557b09bb8e5827f1d7bcccb62ee1cee2ee2e9817f1252c52a88 nl=1 -->
 ```python
 """Event websites, template previews, RSVP and media access."""
 from __future__ import annotations
@@ -23492,7 +24037,7 @@ class InvitationCollectionTests(unittest.TestCase):
     def test_each_design_opens_like_an_invitation(self):
         c = Client(self.app)
         marks = {"nguni": ("env-flap", "nv-hide", "seal"), "weave": ("env-flap", "wv-cloth", "seal"),
-                 "terracotta": ('class="crest"', "tc-beads", 'data-countdown'), "ribbon": ("ribbon-frame", "rb-bow"),
+                 "ribbon": ("ribbon-frame", "rb-bow"),
                  "glitter": ("gl-balloons", "disco"), "matcha": ("mt-awning", "matcha", "pball"),
                  "festive": ("fs-arch", "snow", "tree"), "cheers": ("bottle", "cs-ticket", "cs-confetti", "Admit one"),
                  "teddy": ("teddy", "tb-bunch", "tb-clouds"), "reveal": ("qballoon", "rv-burst", "Team pink"),
@@ -23504,6 +24049,9 @@ class InvitationCollectionTests(unittest.TestCase):
             for n in needles:
                 self.assertIn(n, r.text, (slug, n))
         self.assertNotIn("invites.css", render(make_event(self.owner, template="atelier", paid=""), "preview"))   # only where used
+        kept = render(make_event(self.owner, template="terracotta", paid=""), "preview")     # retired, yet events using it still open
+        for n in ('class="crest"', "tc-beads"):
+            self.assertIn(n, kept)
 
     def test_glitter_balloons_spell_the_age(self):
         from app.eventsite import invites
@@ -23570,6 +24118,107 @@ class InvitationCollectionTests(unittest.TestCase):
         r = c.post(f"/dashboard/events/{ev['uid']}/setup/2", {"template": "folio", "nav": "stay"})
         self.assertEqual(r.status, 200)                                   # but can't switch to another retired one
         self.assertEqual(events.by_id(ev["id"])["template"], "atelier")
+
+
+class ExtrasAndTidyUpTests(unittest.TestCase):
+    """Traditional wedding rename, Terracotta retired, the Extras shop, and the finishing touches."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = fresh_app("eventsite-extras")
+
+    def test_nguni_is_the_traditional_wedding_and_terracotta_is_retired(self):
+        self.assertEqual(catalog.template("nguni")["name"], "Traditional wedding")
+        self.assertEqual(catalog.template("terracotta")["active"], 0)
+        c = Client(self.app)
+        listing = c.get("/templates").text
+        self.assertIn("Traditional wedding", listing)
+        self.assertNotIn("/templates/terracotta", listing)
+        self.assertEqual(c.get("/templates/terracotta/preview").status, 404)
+
+    def test_live_catalogue_is_renamed_once(self):
+        fresh_app("eventsite-extras-upgrade")
+        db.run("UPDATE templates SET name = 'Nguni', active = 1 WHERE slug IN ('nguni', 'terracotta')")
+        db.run("UPDATE templates SET name = 'Terracotta' WHERE slug = 'terracotta'")
+        db.run("DELETE FROM schema_migrations WHERE name = '006_traditional_wedding.sql'")
+        self.assertIn("006_traditional_wedding.sql", db.migrate())
+        self.assertEqual(catalog.template("nguni")["name"], "Traditional wedding")
+        self.assertEqual(catalog.template("terracotta")["active"], 0)
+        self.__class__.app = fresh_app("eventsite-extras")
+
+    def test_culture_chips_are_words_only(self):
+        home = Client(self.app).get("/").text
+        chips = home.split('class="culture-chips"', 1)[1].split("</div>", 1)[0]
+        self.assertIn("Zulu", chips)
+        self.assertNotIn("<i", chips)                                  # no flag-like colour swatches
+
+    def test_thumbnails_leave_out_the_sample_ribbon(self):
+        c = Client(self.app)
+        self.assertIn("ev-ribbon", c.get("/templates/festive/preview?group=parties").text)
+        self.assertNotIn("ev-ribbon", c.get("/templates/festive/preview?group=parties&thumb=1").text)
+        home = c.get("/").text
+        self.assertIn("/templates/festive/preview?group=parties&amp;thumb=1", home)
+
+    def test_each_culture_shows_only_its_own_photo(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from app import stock
+        c = Client(self.app)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "tpl-heritage-zulu.jpg").write_bytes(b"x")
+            with mock.patch.object(stock, "DIR", Path(tmp)):
+                self.assertIn("tpl-heritage-zulu.jpg", c.get("/templates/heritage/preview?group=weddings&palette=zulu").text)
+                self.assertNotIn("tpl-heritage-zulu.jpg", c.get("/templates/heritage/preview?group=weddings&palette=xhosa").text)
+
+    def test_template_page_never_shows_a_local_address(self):
+        from unittest import mock
+        from app import config
+        from app.views import marketing
+        with mock.patch.object(config, "BASE_URL", "http://127.0.0.1:8040"):
+            self.assertEqual(marketing.site_host(), "aureliastudios.co.za")
+            page = Client(self.app).get("/templates/nguni").text
+            self.assertIn("aureliastudios.co.za/events/sample", page)
+            self.assertNotIn("127.0.0.1", page)
+            self.assertLessEqual(page.count('class="tpl-card"'), 3)   # a short "you might also like"
+        with mock.patch.object(config, "BASE_URL", "https://example.co.za"):
+            self.assertEqual(marketing.site_host(), "example.co.za")
+
+    def test_extras_page_lists_products_and_takes_a_quote_request(self):
+        c = Client(self.app, ip="10.9.0.1")
+        home = c.get("/").text
+        self.assertIn("Extras for the day", home)
+        self.assertIn('href="/products"', home)
+        page = c.get("/products?want=camera-sleeves")
+        self.assertEqual(page.status, 200)
+        for name in ("Camera-cover phone sleeves", "QR table tags", "NFC tap tags", "Price on request"):
+            self.assertIn(name, page.text)
+        self.assertRegex(page.text, r'name="qty_camera-sleeves"[^>]*value="1"')         # the product they tapped
+        empty = c.post("/products", {"name": "Lindi", "email": "lindi@example.com"})
+        self.assertIn("Choose at least one product", empty.text)
+        r = c.post("/products", {"name": "Lindi", "email": "lindi@example.com", "event_date": "2027-03-30",
+                                 "guests": "150", "qty_camera-sleeves": "15", "qty_qr-table-tags": "20"})
+        self.assertIn("reference is S-", r.text)
+        req = db.one("SELECT * FROM support_requests WHERE topic = 'products'")
+        self.assertIn("Camera-cover phone sleeves: 15", req["message"])
+        self.assertIn("QR table tags: 20", req["message"])
+        bad = c.post("/products", {"name": "Lindi", "email": "lindi@example.com", "qty_nfc-tags": "lots"})
+        self.assertIn("Enter a whole number", bad.text)
+
+    def test_admin_sets_a_product_price(self):
+        admin = make_user("extras-admin@example.com", role="admin")
+        c = Client(self.app)
+        self.assertNotEqual(c.get("/admin/products").status, 200)          # not for visitors
+        login(c, admin["email"])
+        self.assertIn("Camera-cover phone sleeves", c.get("/admin/products").text)
+        form = c.get("/admin/products/camera-sleeves")
+        self.assertEqual(form.status, 200)
+        r = c.post("/admin/products/camera-sleeves", {"name": "Camera-cover phone sleeves", "summary": "Sleeves",
+                                                      "description": "Slip-on sleeves.", "price": "450", "unit": "pack of 10",
+                                                      "sort": "0", "featured": "1", "active": "1"})
+        self.assertIn(r.status, (200, 303))
+        self.assertEqual(catalog.product("camera-sleeves")["price_cents"], 45000)
+        self.assertIn("R450", Client(self.app).get("/products").text)
 
 
 class CatalogueUpgradeTests(unittest.TestCase):

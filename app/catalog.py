@@ -11,13 +11,13 @@ from . import db
 
 GROUPS = {
     "weddings": {"name": "Weddings", "path": "/weddings",
-                 "blurb": "White weddings, traditional ceremonies, lobola, engagements and celebrations that run over several days."},
+                 "blurb": "White weddings, traditional ceremonies, lobola and engagements, even over several days."},
     "baby": {"name": "Baby celebrations", "path": "/baby-celebrations",
-             "blurb": "Baby showers, gender reveals and welcome-baby gatherings, with RSVPs and gift lists in one place."},
+             "blurb": "Baby showers, gender reveals and welcome-baby gatherings, with RSVPs and gift lists."},
     "parties": {"name": "Parties", "path": "/parties",
                 "blurb": "Birthdays, anniversaries and private celebrations that deserve more than a group message."},
     "other": {"name": "Other events", "path": "/celebrations",
-              "blurb": "Graduations, funerals and memorial services, corporate functions and family gatherings with programmes, menus and seating."},
+              "blurb": "Graduations, funerals, corporate functions and family gatherings, with programmes and seating."},
 }
 
 # slug, name, group, description, feature hints
@@ -57,9 +57,9 @@ TEMPLATES = [
      "A gatefold that opens on a beaded medallion, in an edition for each culture: Ndebele, Zulu, Xhosa, Pedi, "
      "Venda, Tsonga and Swati, each with its own pattern, emblem and word for the wedding.",
      ["traditional", "7 cultures", "animated gatefold"]),
-    ("nguni", "Nguni", "nguni", "Cowhide envelope, gold wax seal", ["weddings", "other"],
-     "A Nguni cowhide envelope sealed in gold wax opens, and your invitation card rises out of it, framed by "
-     "dried pampas and woven baskets. For traditional weddings, lobola, umembeso and family celebrations.",
+    ("nguni", "Traditional wedding", "nguni", "Cowhide envelope, gold wax seal", ["weddings", "other"],
+     "A cowhide envelope sealed in gold wax opens, and your invitation card rises out of it, framed by dried "
+     "pampas and woven baskets. For traditional weddings, lobola, umembeso and family celebrations.",
      ["traditional", "animated envelope", "wax seal"]),
     ("terracotta", "Terracotta", "terracotta", "Beadwork, shield and cattle", ["weddings", "other"],
      "Cream paper, a beadwork border, a crest of a Nguni cow between two shields, and a live countdown on the "
@@ -113,9 +113,39 @@ TEMPLATES = [
      "Cream, sage and hand-drawn moons and stars, laid out like the pages of a picture book.", ["storybook", "soft", "illustrated"]),
 ]
 
-# Original designs no longer offered for new events (new databases add them switched off; existing
-# ones are switched off once by migrations/004_invitation_collection.sql).
-RETIRED = {"atelier", "folio", "bloom", "champagne", "linea", "confetti", "pulse", "aurora", "laureate", "cradle"}
+# Designs no longer offered for new events (new databases add them switched off; existing ones are
+# switched off once by migrations 004 and 006). Events already using one keep it.
+RETIRED = {"atelier", "folio", "bloom", "champagne", "linea", "confetti", "pulse", "aurora", "laureate", "cradle", "terracotta"}
+
+# Products: slug, name, summary, description, unit, art, featured. Prices start "on request"; the admin
+# sets them (and can hide or reorder products) in /admin/products.
+PRODUCTS = [
+    ("camera-sleeves", "Camera-cover phone sleeves",
+     "Guests keep their phones; the cameras stay covered.",
+     "A slip-on sleeve that covers the cameras on the back and front of a phone. Guests can still take calls, "
+     "send messages and open your event website, but there are no photos during the ceremony. Made for "
+     "unplugged weddings and private events.", "pack of 10", "sleeve", 1),
+    ("lens-stickers", "Lens privacy stickers",
+     "Peel-off camera covers with your monogram.",
+     "Small stickers that cover the phone camera, printed with your monogram or names. They show if someone "
+     "lifts them, so guests can see the request is meant. Hand them out at the door.", "sheet of 50", "sticker", 0),
+    ("qr-table-tags", "QR table tags",
+     "Table numbers that open your event website.",
+     "Standing table cards with the table name and a QR code. Guests scan it to see the menu, the programme "
+     "and where they sit, and to RSVP or send a message to the couple.", "each", "qr", 1),
+    ("nfc-tags", "NFC tap tags",
+     "Guests tap their phone to open your event website.",
+     "A small tag with a chip inside: guests hold their phone near it and your event website opens, no app or "
+     "camera needed. For the entrance, the bar or each table.", "each", "nfc", 1),
+    ("name-tags", "Name and place tags",
+     "Printed tags for place settings, gifts and favours.",
+     "Tags printed with each guest's name in your template's colours and fonts, with a ribbon or string. For "
+     "place settings, gift bags and favours.", "pack of 20", "tag", 0),
+    ("unplugged-sign", "Unplugged ceremony sign",
+     "A printed sign asking guests to put their phones away.",
+     "A sign for the entrance or the aisle asking guests to keep phones away during the ceremony, in your "
+     "template's design. Printed on board, with an easel if you need one.", "each", "sign", 0),
+]
 
 FEATURES = {
     # Essential
@@ -205,6 +235,11 @@ def ensure_catalog() -> None:
         if row:
             db.run("UPDATE templates SET description = ?, tags = ?, updated_at = ? WHERE slug = ? AND description = ?",
                    (row[5], db.dumps(row[6]), db.now(), slug, old_text))
+    have_products = {r["slug"] for r in db.q("SELECT slug FROM products")}
+    for i, (slug, name, summary, desc, unit, art, featured) in enumerate(PRODUCTS):
+        if slug not in have_products:
+            db.insert("products", {"slug": slug, "name": name, "summary": summary, "description": desc, "unit": unit,
+                                   "art": art, "featured": featured, "sort": i, "updated_at": db.now()})
     if not db.val("SELECT COUNT(*) FROM packages"):
         for p in PACKAGES:
             db.insert("packages", {"code": p["code"], "name": p["name"], "tagline": p["tagline"],
@@ -242,6 +277,22 @@ def templates(group: Optional[str] = None, active_only: bool = True):
 
 def template(slug: str):
     return db.one("SELECT * FROM templates WHERE slug = ?", (slug,))
+
+
+def products(active_only: bool = True, featured: bool = False):
+    sql = "SELECT * FROM products WHERE 1 = 1" + (" AND active = 1" if active_only else "") + (" AND featured = 1" if featured else "")
+    return db.q(sql + " ORDER BY sort, name")
+
+
+def product(slug: str):
+    return db.one("SELECT * FROM products WHERE slug = ?", (slug,))
+
+
+def product_price(p) -> str:
+    """"R1,200 · pack of 10", or "Price on request" until the admin sets a price."""
+    if not p["price_cents"]:
+        return "Price on request"
+    return money(p["price_cents"]) + (f" · {p['unit']}" if p["unit"] else "")
 
 
 def packages(active_only: bool = True):

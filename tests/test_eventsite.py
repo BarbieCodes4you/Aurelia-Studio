@@ -108,7 +108,7 @@ class InvitationCollectionTests(unittest.TestCase):
     def test_each_design_opens_like_an_invitation(self):
         c = Client(self.app)
         marks = {"nguni": ("env-flap", "nv-hide", "seal"), "weave": ("env-flap", "wv-cloth", "seal"),
-                 "terracotta": ('class="crest"', "tc-beads", 'data-countdown'), "ribbon": ("ribbon-frame", "rb-bow"),
+                 "ribbon": ("ribbon-frame", "rb-bow"),
                  "glitter": ("gl-balloons", "disco"), "matcha": ("mt-awning", "matcha", "pball"),
                  "festive": ("fs-arch", "snow", "tree"), "cheers": ("bottle", "cs-ticket", "cs-confetti", "Admit one"),
                  "teddy": ("teddy", "tb-bunch", "tb-clouds"), "reveal": ("qballoon", "rv-burst", "Team pink"),
@@ -120,6 +120,9 @@ class InvitationCollectionTests(unittest.TestCase):
             for n in needles:
                 self.assertIn(n, r.text, (slug, n))
         self.assertNotIn("invites.css", render(make_event(self.owner, template="atelier", paid=""), "preview"))   # only where used
+        kept = render(make_event(self.owner, template="terracotta", paid=""), "preview")     # retired, yet events using it still open
+        for n in ('class="crest"', "tc-beads"):
+            self.assertIn(n, kept)
 
     def test_glitter_balloons_spell_the_age(self):
         from app.eventsite import invites
@@ -186,6 +189,107 @@ class InvitationCollectionTests(unittest.TestCase):
         r = c.post(f"/dashboard/events/{ev['uid']}/setup/2", {"template": "folio", "nav": "stay"})
         self.assertEqual(r.status, 200)                                   # but can't switch to another retired one
         self.assertEqual(events.by_id(ev["id"])["template"], "atelier")
+
+
+class ExtrasAndTidyUpTests(unittest.TestCase):
+    """Traditional wedding rename, Terracotta retired, the Extras shop, and the finishing touches."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = fresh_app("eventsite-extras")
+
+    def test_nguni_is_the_traditional_wedding_and_terracotta_is_retired(self):
+        self.assertEqual(catalog.template("nguni")["name"], "Traditional wedding")
+        self.assertEqual(catalog.template("terracotta")["active"], 0)
+        c = Client(self.app)
+        listing = c.get("/templates").text
+        self.assertIn("Traditional wedding", listing)
+        self.assertNotIn("/templates/terracotta", listing)
+        self.assertEqual(c.get("/templates/terracotta/preview").status, 404)
+
+    def test_live_catalogue_is_renamed_once(self):
+        fresh_app("eventsite-extras-upgrade")
+        db.run("UPDATE templates SET name = 'Nguni', active = 1 WHERE slug IN ('nguni', 'terracotta')")
+        db.run("UPDATE templates SET name = 'Terracotta' WHERE slug = 'terracotta'")
+        db.run("DELETE FROM schema_migrations WHERE name = '006_traditional_wedding.sql'")
+        self.assertIn("006_traditional_wedding.sql", db.migrate())
+        self.assertEqual(catalog.template("nguni")["name"], "Traditional wedding")
+        self.assertEqual(catalog.template("terracotta")["active"], 0)
+        self.__class__.app = fresh_app("eventsite-extras")
+
+    def test_culture_chips_are_words_only(self):
+        home = Client(self.app).get("/").text
+        chips = home.split('class="culture-chips"', 1)[1].split("</div>", 1)[0]
+        self.assertIn("Zulu", chips)
+        self.assertNotIn("<i", chips)                                  # no flag-like colour swatches
+
+    def test_thumbnails_leave_out_the_sample_ribbon(self):
+        c = Client(self.app)
+        self.assertIn("ev-ribbon", c.get("/templates/festive/preview?group=parties").text)
+        self.assertNotIn("ev-ribbon", c.get("/templates/festive/preview?group=parties&thumb=1").text)
+        home = c.get("/").text
+        self.assertIn("/templates/festive/preview?group=parties&amp;thumb=1", home)
+
+    def test_each_culture_shows_only_its_own_photo(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from app import stock
+        c = Client(self.app)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "tpl-heritage-zulu.jpg").write_bytes(b"x")
+            with mock.patch.object(stock, "DIR", Path(tmp)):
+                self.assertIn("tpl-heritage-zulu.jpg", c.get("/templates/heritage/preview?group=weddings&palette=zulu").text)
+                self.assertNotIn("tpl-heritage-zulu.jpg", c.get("/templates/heritage/preview?group=weddings&palette=xhosa").text)
+
+    def test_template_page_never_shows_a_local_address(self):
+        from unittest import mock
+        from app import config
+        from app.views import marketing
+        with mock.patch.object(config, "BASE_URL", "http://127.0.0.1:8040"):
+            self.assertEqual(marketing.site_host(), "aureliastudios.co.za")
+            page = Client(self.app).get("/templates/nguni").text
+            self.assertIn("aureliastudios.co.za/events/sample", page)
+            self.assertNotIn("127.0.0.1", page)
+            self.assertLessEqual(page.count('class="tpl-card"'), 3)   # a short "you might also like"
+        with mock.patch.object(config, "BASE_URL", "https://example.co.za"):
+            self.assertEqual(marketing.site_host(), "example.co.za")
+
+    def test_extras_page_lists_products_and_takes_a_quote_request(self):
+        c = Client(self.app, ip="10.9.0.1")
+        home = c.get("/").text
+        self.assertIn("Extras for the day", home)
+        self.assertIn('href="/products"', home)
+        page = c.get("/products?want=camera-sleeves")
+        self.assertEqual(page.status, 200)
+        for name in ("Camera-cover phone sleeves", "QR table tags", "NFC tap tags", "Price on request"):
+            self.assertIn(name, page.text)
+        self.assertRegex(page.text, r'name="qty_camera-sleeves"[^>]*value="1"')         # the product they tapped
+        empty = c.post("/products", {"name": "Lindi", "email": "lindi@example.com"})
+        self.assertIn("Choose at least one product", empty.text)
+        r = c.post("/products", {"name": "Lindi", "email": "lindi@example.com", "event_date": "2027-03-30",
+                                 "guests": "150", "qty_camera-sleeves": "15", "qty_qr-table-tags": "20"})
+        self.assertIn("reference is S-", r.text)
+        req = db.one("SELECT * FROM support_requests WHERE topic = 'products'")
+        self.assertIn("Camera-cover phone sleeves: 15", req["message"])
+        self.assertIn("QR table tags: 20", req["message"])
+        bad = c.post("/products", {"name": "Lindi", "email": "lindi@example.com", "qty_nfc-tags": "lots"})
+        self.assertIn("Enter a whole number", bad.text)
+
+    def test_admin_sets_a_product_price(self):
+        admin = make_user("extras-admin@example.com", role="admin")
+        c = Client(self.app)
+        self.assertNotEqual(c.get("/admin/products").status, 200)          # not for visitors
+        login(c, admin["email"])
+        self.assertIn("Camera-cover phone sleeves", c.get("/admin/products").text)
+        form = c.get("/admin/products/camera-sleeves")
+        self.assertEqual(form.status, 200)
+        r = c.post("/admin/products/camera-sleeves", {"name": "Camera-cover phone sleeves", "summary": "Sleeves",
+                                                      "description": "Slip-on sleeves.", "price": "450", "unit": "pack of 10",
+                                                      "sort": "0", "featured": "1", "active": "1"})
+        self.assertIn(r.status, (200, 303))
+        self.assertEqual(catalog.product("camera-sleeves")["price_cents"], 45000)
+        self.assertIn("R450", Client(self.app).get("/products").text)
 
 
 class CatalogueUpgradeTests(unittest.TestCase):

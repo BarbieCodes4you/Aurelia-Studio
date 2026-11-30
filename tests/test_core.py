@@ -402,6 +402,8 @@ class HostingDefaultsTest(unittest.TestCase):
         own = self.settings(**rw, BASE_URL="https://aureliastudios.co.za")
         self.assertEqual((own[0], own[3]), ("https://aureliastudios.co.za", "aureliastudios.co.za"))
         self.assertEqual(self.settings()[:2], ["http://127.0.0.1:8040", "False"])     # elsewhere: nothing assumed
+        bare = self.settings(RAILWAY_ENVIRONMENT_NAME="production")                      # Railway, no generated domain
+        self.assertEqual((bare[0], bare[3], bare[4]), ("https://aureliastudios.co.za", "-", "True"))
         self.assertEqual(self.settings()[5], "development")                              # and test mode stays the local default
 
 

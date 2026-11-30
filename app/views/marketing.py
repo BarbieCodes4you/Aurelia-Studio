@@ -10,6 +10,7 @@ from ..web import HTTPError, esc, redirect, router, url
 from . import forms
 from .forms import Form, csrf, errors_summary, field, honeypot, select
 from .layout import page
+from .products import home_section as products_home
 
 # --- shared pieces ---------------------------------------------------------------------------
 
@@ -22,6 +23,14 @@ def section_head(title: str, intro: str = "", side: str = "", variant: str = "")
     if variant == "pair":
         return f'<div class="{cls}"><h2>{title}</h2>{intro_html}</div>'
     return f'<div class="{cls}"><h2>{title}</h2>{intro_html}</div>'
+
+
+def site_host() -> str:
+    """The domain shown in mock address bars: the real one once BASE_URL is set, never a local or Railway address."""
+    host = config.BASE_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0].lower()
+    if not host or "." not in host or host.startswith("127.") or host.endswith(".up.railway.app"):
+        return config.SITE_DOMAIN
+    return host
 
 
 def category_art(group: str) -> str:
@@ -52,14 +61,14 @@ def category_tiles() -> str:
         art = (f'<div class="cat-tile__photo"><img src="{photo}" alt="" loading="lazy" decoding="async"></div>' if photo else category_art(key))
         tiles.append(f"""<a class="cat-tile" href="{g['path']}" data-reveal>{art}
 <h3>{esc(g['name'])}</h3><p>{esc(g['blurb'])}</p><span class="arrow-link"><span>Explore {esc(g['name'].lower())}</span>{i("arrow")}</span></a>""")
-    return f'<div class="grid grid--4" data-stagger>{"".join(tiles)}</div>'
+    return f'<div class="grid grid--4 cat-grid" data-stagger>{"".join(tiles)}</div>'
 
 
 def culture_chips(current: str = "", slug: str = "heritage") -> str:
     """Links to each cultural edition. On the home page they also switch the sample beside them."""
     from ..eventsite import themes
     links = "".join(f'<a class="culture-chip" href="{url("/templates/" + slug, style=k)}" data-culture="{esc(k)}"'
-                    f'{" aria-current=true" if k == current else ""}><i style="background:linear-gradient(90deg,{v[3][0]} 0 33%,{v[3][1]} 0 66%,{v[3][2]} 0)"></i>{esc(v[0])}</a>'
+                    f'{" aria-current=true" if k == current else ""}>{esc(v[0])}</a>'
                     for k, v in themes.CULTURES.items())
     return f'<div class="culture-chips" role="group" aria-label="Cultural editions">{links}</div>'
 
@@ -73,7 +82,7 @@ def template_card(t, group: str = "") -> str:
     edition = "&amp;palette=zulu" if cultures and g == "weddings" else ""
     chips = culture_chips("", t["slug"]) if cultures else ""
     return f"""<article class="tpl-card" data-groups="{esc(' '.join(groups))}" data-reveal>
-<div class="tpl-card__stage" data-fit><iframe src="/templates/{esc(t['slug'])}/preview?group={g}{edition}" width="1280" title="{esc(t['name'])} template preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+<div class="tpl-card__stage" data-fit><iframe src="/templates/{esc(t['slug'])}/preview?group={g}{edition}&amp;thumb=1" width="1280" title="{esc(t['name'])} template preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
 <div class="tpl-card__body"><div class="tpl-card__row"><h3><a href="/templates/{esc(t['slug'])}">{esc(t['name'])}</a></h3><span class="tpl-card__dir">{esc(t['direction'])}</span></div>
 <p class="card__text">{esc(t['description'])}</p>{chips}<div class="cluster">{tags}</div>
 <div class="tpl-card__foot"><a class="btn btn--sm btn--secondary" href="/templates/{esc(t['slug'])}">{i("eye")} Preview</a>
@@ -98,7 +107,7 @@ def price_cards(highlight_cta: bool = True) -> str:
 <div class="price__amount">{catalog.money(p['price_cents'])}<small>once-off{', VAT incl.' if config.VAT_REGISTERED else ''}</small></div>
 <ul>{items}</ul><div class="price__limits">{lim}</div>
 <a class="btn {btn} btn--block" href="/create?package={esc(p['code'])}">Choose {esc(p['name'].split()[0])}</a></article>""")
-    return f'<div class="price-grid" data-stagger>{"".join(out)}</div>'
+    return f'<div class="price-grid price-grid--aligned" data-stagger>{"".join(out)}</div>'
 
 
 FAQ = [
@@ -297,9 +306,9 @@ def home(req):
 <section class="section section--surface"><div class="container">
 {section_head("Finished event websites", "Each one opens like a real invitation, then carries on as the full event website. This is what your guests open on their phones.", '<a class="arrow-link" href="/templates"><span>All templates</span>' + i("arrow") + '</a>', "split")}
 <div class="showcase">
-<figure data-reveal><div class="device device--browser"><div class="device__screen" data-fit><iframe src="/templates/festive/preview?group=parties" width="1280" title="Festive Christmas sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div><figcaption>Festive · a family Christmas lunch</figcaption></figure>
-<figure data-reveal><div class="device device--phone"><div class="device__screen" data-fit><iframe src="/templates/matcha/preview?group=parties" width="390" title="Pilates and matcha sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div><figcaption>Pilates and matcha · a 30th birthday</figcaption></figure>
-<figure data-reveal><div class="device device--phone"><div class="device__screen" data-fit><iframe src="/templates/heritage/preview?group=weddings&amp;palette=zulu" width="390" title="Heritage traditional wedding sample, Zulu edition" loading="lazy" tabindex="-1" aria-hidden="true" data-culture-frame></iframe></div></div>
+<figure data-reveal><div class="device device--browser"><div class="device__screen" data-fit><iframe src="/templates/festive/preview?group=parties&amp;thumb=1" width="1280" title="Festive Christmas sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div><figcaption>Festive · a family Christmas lunch</figcaption></figure>
+<figure data-reveal><div class="device device--phone"><div class="device__screen" data-fit><iframe src="/templates/matcha/preview?group=parties&amp;thumb=1" width="390" title="Pilates and matcha sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div><figcaption>Pilates and matcha · a 30th birthday</figcaption></figure>
+<figure data-reveal><div class="device device--phone"><div class="device__screen" data-fit><iframe src="/templates/heritage/preview?group=weddings&amp;palette=zulu&amp;thumb=1" width="390" title="Heritage traditional wedding sample, Zulu edition" loading="lazy" tabindex="-1" aria-hidden="true" data-culture-frame></iframe></div></div>
 <figcaption>Heritage · a traditional wedding, in an edition for each culture</figcaption>{culture_chips("zulu")}</figure>
 </div></div></section>
 
@@ -314,6 +323,8 @@ def home(req):
 <section class="section section--surface"><div class="container">
 {section_head("Templates with their own character", "Invitations that move: a gatefold that opens in your culture's own pattern, an envelope that unseals, a bow that ties itself, balloons that pop. Each has its own layout, typography and details.", '<a class="arrow-link" href="/templates"><span>Browse all ' + str(len(catalog.templates())) + '</span>' + i("arrow") + '</a>', "split")}
 <div class="grid grid--3" data-stagger>{tpl_cards}</div></div></section>
+
+{products_home()}
 
 <section class="section"><div class="container">{section_head("One platform for the whole event", "Everything you would otherwise print, chase or put in a spreadsheet.")}
 <div class="grid grid--4" data-stagger>{feats}</div></div></section>
@@ -428,7 +439,8 @@ def template_detail(req, slug):
     group_links = "".join(
         f'<a href="{url("/templates/" + slug, group=k)}"{" aria-current=page" if k == group else ""}>{esc(catalog.GROUPS[k]["name"])}</a>'
         for k in groups)
-    others = "".join(template_card(x) for x in catalog.templates() if x["slug"] != slug and set(db.loads(x["groups"], [])) & set(groups))
+    others = "".join(template_card(x) for x in
+                     [x for x in catalog.templates() if x["slug"] != slug and set(db.loads(x["groups"], [])) & set(groups)][:3])
     cults = d.get("cultures") or []
     style = req.arg("style") if req.arg("style") in cults else ""
     culture_row = ""
@@ -443,7 +455,7 @@ def template_detail(req, slug):
                      [("Templates", "/templates"), (t["name"], "")],
                      f'<div class="btn-row" style="margin-top:24px"><a class="btn btn--primary btn--lg" href="/create?template={esc(slug)}&group={group}{"&amp;palette=" + esc(style) if style else ""}">Use this template {i("arrow", "i--arrow")}</a></div>') + f"""
 <section class="section"><div class="container">{culture_row}<div class="cols cols--2" style="grid-template-columns:minmax(0,1fr)">
-<div class="preview-frame" data-preview data-device="desktop"><div class="preview-frame__bar"><span class="preview-frame__url">{esc(config.BASE_URL)}/events/sample</span>
+<div class="preview-frame" data-preview data-device="desktop"><div class="preview-frame__bar"><span class="preview-frame__url">{esc(site_host())}/events/sample</span>
 <div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Sample content">{group_links}</div>
 <div class="seg" role="group" aria-label="Device"><button type="button" data-device="desktop" aria-pressed="true">{i("monitor")}<span class="sr-only">Desktop</span></button><button type="button" data-device="mobile" aria-pressed="false">{i("phone")}<span class="sr-only">Mobile</span></button></div></div></div>
 <div class="preview-frame__stage" style="height:min(78vh,820px)"><iframe src="/templates/{esc(slug)}/preview?group={group}{"&amp;palette=" + esc(style) if style else ""}" title="{esc(t['name'])} preview with sample content"></iframe></div></div>
@@ -528,7 +540,7 @@ def faq(req):
 # --- contact & support ---------------------------------------------------------------------------
 TOPICS = [("general", "General question"), ("event", "Help with my event"), ("setup_help", "Set up my event for me"),
           ("payment", "Payments and receipts"), ("technical", "Something isn't working"), ("privacy", "Privacy or data request"),
-          ("partnership", "Partnerships")]
+          ("products", "Products and extras"), ("partnership", "Partnerships")]
 REACH = [("whatsapp", "WhatsApp"), ("phone", "Phone call"), ("email", "Email")]
 
 

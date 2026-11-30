@@ -3,6 +3,39 @@
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
 
+## 2026-11-30: Traditional wedding, Extras, real photos and a finishing pass
+
+**Changes**
+- Culture chips are words only; the small tricolour swatches that looked like flags are gone.
+- Nguni is now "Traditional wedding" (a generic name for traditional weddings, lobola and umembeso).
+  Terracotta is retired. `migrations/006_traditional_wedding.sql` makes both changes on the live
+  catalogue once; events that use Terracotta still open.
+- Photos of people on the samples and home page tiles, from Pexels (free for commercial use). Sources
+  are in `app/stock.py`. Heritage shows a photo only on the edition it belongs to (Zulu for now).
+- Extras (`/products`): camera-cover phone sleeves and lens stickers (guests keep their phones but can't
+  take photos), QR and NFC table tags, name and place tags, and an unplugged-ceremony sign. Quote requests
+  go to Support. Admin → Products sets prices, order, what shows on the home page, and hides products.
+  `migrations/007_products.sql` adds the table.
+- Finishing pass: home page photo tiles line up and stay readable; the "Finished event websites" row
+  stands on one line; numbered "How it works" steps; pricing cards line up their limits; template cards
+  put the name above its one-line description; the "Sample content" ribbon no longer shows as a black
+  corner on thumbnails; the template page shows three related templates and never shows a local
+  address; event-type choices are even in height; no empty band above the footer; tablet-sized phone
+  mock-ups are capped; the hero's floating cards no longer cover the names on phones.
+- Memorial keeps its candle when a photo of the loved one is added: it stands lit in front of the photo.
+- On Railway, when BASE_URL isn't set and Railway gives no address of its own, links now use
+  https://aureliastudios.co.za instead of the local test address (emails, payment returns, sitemap).
+
+**Checked**
+- 134 tests pass, including the rename and retirement on an existing catalogue, the Extras form and
+  admin pricing, thumbnails without the ribbon, and each culture showing only its own photo.
+- Screenshots of the home page, templates, a template page, pricing, create, Extras, Memorial and a
+  category page on desktop and phone; no page scrolls sideways.
+
+**Open**
+- Prices for the Extras (Admin → Products).
+- Set BASE_URL=https://aureliastudios.co.za in Railway → Variables to make the address explicit.
+
 ## 2026-11-24 (later): cultural editions, funeral, baby shower and gender reveal
 
 **Changes**

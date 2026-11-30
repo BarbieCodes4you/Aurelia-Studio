@@ -28,6 +28,7 @@ NAV = [
     ("Parties", "/parties"),
     ("Other events", "/celebrations"),
     ("Templates", "/templates"),
+    ("Extras", "/products"),
     ("Pricing", "/pricing"),
     ("How it works", "/how-it-works"),
 ]
@@ -108,7 +109,7 @@ def footer() -> str:
 <div class="footer-grid"><div class="stack" style="--stack:14px">{brand()}<p class="muted" style="max-width:38ch">{esc(config.BRAND_TAGLINE)} {esc(config.BRAND_LINE)}</p>
 <p class="small muted">{esc(config.COMPANY_ADDRESS)}<br><a class="text-link" href="mailto:{esc(config.SUPPORT_EMAIL)}">{esc(config.SUPPORT_EMAIL)}</a></p></div>
 <div><h3>Events</h3><ul><li><a href="/weddings">Weddings</a></li><li><a href="/baby-celebrations">Baby celebrations</a></li><li><a href="/parties">Parties</a></li><li><a href="/celebrations">Other events</a></li></ul></div>
-<div><h3>Platform</h3><ul><li><a href="/templates">Templates</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/help-me-set-up">We'll set it up for you</a></li><li><a href="/faq">FAQ</a></li></ul></div>
+<div><h3>Platform</h3><ul><li><a href="/templates">Templates</a></li><li><a href="/products">Extras</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/help-me-set-up">We'll set it up for you</a></li><li><a href="/faq">FAQ</a></li></ul></div>
 <div><h3>Company</h3><ul><li><a href="/contact">Contact &amp; support</a></li><li><a href="/privacy">Privacy (POPIA)</a></li><li><a href="/terms">Terms of service</a></li><li><a href="/refunds">Refund policy</a></li></ul></div></div>
 <div class="footer-bottom"><span>© {year} {esc(config.BRAND_NAME)}. Prices in South African Rand{', VAT inclusive' if config.VAT_REGISTERED else ''}.</span><div class="socials">{social}</div></div>
 <div class="wordmark-giant" aria-hidden="true"><span>A</span>urelia</div></div></footer>{chat}"""

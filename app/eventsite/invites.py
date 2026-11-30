@@ -816,7 +816,8 @@ def memorial(ctx) -> str:
     """Memorial: calm and respectful, with a candle that gently flickers and white lilies."""
     secs = [(k, h) for k, h in D.collect(ctx) if k != "countdown"]
     years = life_years(ctx)
-    portrait = (f'<div class="mm-portrait">{D.hero_image(ctx, "ev-photo mm-photo")}</div>' if ctx["hero"]
+    portrait = (f'<div class="mm-portrait">{D.hero_image(ctx, "ev-photo mm-photo")}</div>'
+                f'<div class="mm-candle" aria-hidden="true">{CANDLE}</div>' if ctx["hero"]          # a candle lit in front of the photo
                 else f'<div class="mm-portrait mm-portrait--candle" aria-hidden="true">{CANDLE}</div>')
     name = ctx["hosts"]
     hero = (f'<header class="mm-hero" id="welcome"><div class="mm-stage">'

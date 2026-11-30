@@ -1,5 +1,11 @@
 # Photos of people for the template samples
 
+**Now in place:** the samples and home page tiles use photos from [Pexels](https://www.pexels.com/license/)
+(free for commercial use, no attribution required). The source of every file is listed in `app/stock.py`
+(`CREDITS`). To replace one, add a file with the same name to `static/img/stock/`, for example
+`tpl-festive.jpg`, or `tpl-heritage-xhosa.jpg` for one cultural edition of Heritage. The prompts below
+are for anyone who would rather generate their own.
+
 Each template sample can show its own photo of people, so visitors can picture their own event. Use an
 AI image tool **whose terms allow commercial use** (for example ChatGPT, Adobe Firefly or Canva's Magic
 Media; check the tool's current terms). AI-generated people aren't real people, so there's no one whose
@@ -17,8 +23,7 @@ in the chat, or put the originals in a Google Drive folder for full quality. Cla
 
 | File | Template (style) | Prompt |
 | --- | --- | --- |
-| `nguni.jpg` | Nguni, cowhide envelope | Photorealistic photo of a Black South African couple at their traditional wedding, bride in a beaded headpiece and an ochre and cream outfit, groom in a traditional shirt with a cowhide accent, standing beside woven baskets and dried pampas grass, warm afternoon light, joyful and elegant, landscape 3:2, couple centred, no text. |
-| `terracotta.jpg` | Terracotta, lobola | Photorealistic photo of two South African families meeting at a lobola celebration at a family home, elders in traditional dress greeting each other warmly, terracotta pots and woven mats in the yard, golden sunlight, landscape 3:2, no text. |
+| `nguni.jpg` | Traditional wedding, cowhide envelope | Photorealistic photo of a Black South African couple at their traditional wedding, bride in a beaded headpiece and an ochre and cream outfit, groom in a traditional shirt with a cowhide accent, standing beside woven baskets and dried pampas grass, warm afternoon light, joyful and elegant, landscape 3:2, couple centred, no text. |
 | `ribbon.jpg` | Ribbon, romantic | Photorealistic photo of a smiling Black South African bride and groom in a garden, bride in a simple ivory gown with an olive-green satin bow in her hair, groom in a sage suit, soft afternoon light, romantic and modern, landscape 3:2, no text. |
 | `weave.jpg` | Weave, colourful modern | Photorealistic photo of a stylish South African couple at a colourful modern wedding, bride in a pink gown, groom in a burnt-orange suit, a backdrop of woven fabric in red, orange and pink, joyful, landscape 3:2, no text. |
 | `glitter.jpg` | Glitter, 21st birthdays | Photorealistic photo of a young South African woman celebrating her 21st birthday with friends, silver chrome "21" balloons, a disco ball and sequin outfits, sparkling party lights, energetic and stylish, landscape 3:2, no text. |

@@ -118,7 +118,11 @@ ON_RAILWAY = any(env(k) for k in ("RAILWAY_ENVIRONMENT_NAME", "RAILWAY_ENVIRONME
 APP_ENV = env("APP_ENV", "production" if ON_RAILWAY else "development")   # development | production
 DEBUG = APP_ENV != "production"
 _RAILWAY_URL = f"https://{env('RAILWAY_PUBLIC_DOMAIN')}" if env("RAILWAY_PUBLIC_DOMAIN") else ""
-BASE_URL = env("BASE_URL", _RAILWAY_URL or "http://127.0.0.1:8040").rstrip("/")
+# Last resort on Railway (no BASE_URL and no Railway-generated domain): the live domain, so links in emails,
+# payment returns and the sitemap never point at this machine's local address.
+SITE_DOMAIN = "aureliastudios.co.za"
+BASE_URL_ASSUMED = ON_RAILWAY and not env("BASE_URL") and not _RAILWAY_URL
+BASE_URL = env("BASE_URL", _RAILWAY_URL or (f"https://{SITE_DOMAIN}" if ON_RAILWAY else "http://127.0.0.1:8040")).rstrip("/")
 # The site's own domain (e.g. aureliastudios.co.za), once BASE_URL is set to it. Visitors who arrive on
 # www. or on Railway's generated address are then sent there (page views only; see app._canonical_redirect).
 _BASE_HOST = (BASE_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0]).lower()

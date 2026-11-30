@@ -25,7 +25,26 @@ SLOTS = {
 TEMPLATES = ("festive", "matcha", "heritage", "nguni", "terracotta", "ribbon", "weave", "teddy", "reveal", "glitter",
              "cheers", "memorial", "atelier", "folio", "bloom", "champagne", "linea", "confetti", "pulse", "aurora", "laureate", "cradle")
 
-CREDITS: dict = {}   # slot -> "Photographer, source link, licence" (or the AI tool used)
+# A Heritage cultural edition can have its own photo too: tpl-heritage-<culture>.jpg (e.g. tpl-heritage-zulu.jpg).
+
+# Where each photo came from. All are from Pexels, free for commercial use under the Pexels licence
+# (https://www.pexels.com/license/): no attribution needed, but don't suggest the people endorse us.
+CREDITS: dict = {
+    "tpl-festive": "Pexels, https://www.pexels.com/photo/people-on-dinner-5728177/",
+    "tpl-matcha": "Pexels, https://www.pexels.com/photo/delighted-friends-having-lunch-in-cafe-4349791/",
+    "tpl-nguni": "Pexels, https://www.pexels.com/photo/vibrant-zulu-cultural-dance-celebration-outdoors-30333025/",
+    "traditional": "Pexels, https://www.pexels.com/photo/vibrant-zulu-cultural-dance-celebration-outdoors-30333025/",
+    "tpl-heritage-zulu": "Pexels, https://www.pexels.com/photo/young-woman-in-traditional-zulu-attire-outdoors-30333078/",
+    "weddings": "Pexels, https://www.pexels.com/photo/photo-of-married-couple-smiling-3818088/",
+    "tpl-weave": "Pexels, https://www.pexels.com/photo/beautiful-nigerian-wedding-couple-portrait-33737505/",
+    "tpl-teddy": "Pexels, https://www.pexels.com/photo/a-pregnant-woman-in-a-black-dress-14885346/ (background extended)",
+    "baby": "Pexels, https://www.pexels.com/photo/a-pregnant-woman-in-a-black-dress-14885346/ (background extended)",
+    "tpl-reveal": "Pexels, https://www.pexels.com/photo/happy-people-looking-at-the-pink-confetti-in-the-air-6463610/",
+    "parties": "Pexels, https://www.pexels.com/photo/celebratory-portrait-with-21-gold-balloons-28785347/",
+    "tpl-cheers": "Pexels, https://www.pexels.com/photo/snow-fashion-love-art-6224715/",
+    "tpl-memorial": "Pexels, https://www.pexels.com/photo/portrait-of-elderly-woman-smiling-11106825/",
+    "other": "Pexels, https://www.pexels.com/photo/graduation-celebration-with-confetti-and-gown-30350457/",
+}
 
 
 def url(slot: str) -> str:

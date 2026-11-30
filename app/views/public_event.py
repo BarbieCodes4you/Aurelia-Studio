@@ -300,6 +300,9 @@ def template_preview(req, slug):
     from ..eventsite import themes
     if req.arg("palette") in [p[0] for p in themes.palettes(t["design"])]:
         ev["design"] = dict(ev.get("design") or {}, palette=req.arg("palette"))   # e.g. a cultural style on the template page
+        if themes.culture(t["design"], req.arg("palette")):
+            from .. import stock
+            ev["_hero"] = stock.url(f"tpl-{slug}-{req.arg('palette')}")         # that culture's own photo, if there is one
     r = Response(R.render(ev, "demo", None, req))
     r.header("Cache-Control", "no-cache")
     return r

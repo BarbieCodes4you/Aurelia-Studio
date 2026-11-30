@@ -237,6 +237,9 @@ def launch_checks() -> list:
         out.append(("error" if not config.DEBUG else "info",
                     f"Links in emails and payment returns point to {config.BASE_URL}. Set BASE_URL to your public address, "
                     "e.g. https://aureliastudios.co.za."))
+    elif config.BASE_URL_ASSUMED:
+        out.append(("info", f"BASE_URL isn't set, so links use {config.BASE_URL}. Set BASE_URL in Railway → Variables "
+                            "if the site's address ever changes."))
     elif config.BASE_URL.endswith(".up.railway.app"):
         out.append(("info", f"Using Railway's address ({config.BASE_URL}). Once aureliastudios.co.za shows as active in Railway, "
                             "set BASE_URL=https://aureliastudios.co.za (deploy guide, part 3)."))
@@ -910,6 +913,69 @@ def template_edit(req, slug):
             + page_head(t["name"], f"Renderer <span class=mono>{esc(t['design'])}</span>. Layout and styling live in code; names and visibility are managed here.")
             + form)
     resp = _page(req, t["name"], body, "/admin/templates")
+    return Response(resp, status=400) if errors else resp
+
+
+# --- products --------------------------------------------------------------------------------------
+@router.get("/admin/products")
+def products_list(req):
+    auth.require_admin(req)
+    asked = db.val("SELECT COUNT(*) FROM support_requests WHERE topic = 'products' AND status = 'open'", (), 0)
+    rows = [[f'<a href="/admin/products/{esc(p["slug"])}">{esc(p["name"])}</a><span class="table__sub">{esc(p["summary"])}</span>',
+             esc(catalog.product_price(p)), _pill("ok", "Shown") if p["active"] else _pill("cancelled", "Hidden"),
+             "Yes" if p["featured"] else "", str(p["sort"])] for p in catalog.products(active_only=False)]
+    link = f'<a class="arrow-link" href="/admin/support?q=Products+requested"><span>{asked} open request{"" if asked == 1 else "s"}</span>{i("arrow")}</a>'
+    body = (page_head("Products", "Extras sold with event websites. Until a price is set they show as \"Price on request\". "
+                      "Requests from the products page arrive in Support.", link)
+            + _table(["Product", "Price", "Status", "Home page", ">Order"], rows))
+    return _page(req, "Products", body, "/admin/products")
+
+
+@router.route("/admin/products/<slug:slug>", methods=("GET", "POST"))
+def product_edit(req, slug):
+    admin = auth.require_admin(req)
+    p = catalog.product(slug)
+    if not p:
+        raise HTTPError(404)
+    errors = {}
+    vals = {"name": p["name"], "summary": p["summary"], "description": p["description"], "unit": p["unit"],
+            "price": f'{p["price_cents"] / 100:.2f}' if p["price_cents"] else "", "sort": p["sort"],
+            "featured": bool(p["featured"]), "active": bool(p["active"])}
+    if req.method == "POST":
+        f = Form(req)
+        vals = {"name": f.text("name", "Name", required=True, max=80), "summary": f.text("summary", "Summary", max=160),
+                "description": f.text("description", "Description", max=800), "unit": f.text("unit", "Sold as", max=40),
+                "price": (req.get("price") or "").strip().replace(",", "").replace("R", ""),
+                "sort": f.integer("sort", "Order", min=0, max=1000), "featured": f.flag("featured"), "active": f.flag("active")}
+        cents = 0
+        if vals["price"]:
+            try:
+                cents = round(float(vals["price"]) * 100)
+                if cents < 0 or cents > 100_000_000:
+                    raise ValueError
+            except ValueError:
+                f.error("price", "Enter the price in rand, e.g. 450 or 450.00. Leave it empty for \"Price on request\".")
+        if f.ok:
+            db.run("""UPDATE products SET name = ?, summary = ?, description = ?, unit = ?, price_cents = ?, sort = ?, featured = ?,
+                      active = ?, updated_at = ? WHERE slug = ?""",
+                   (vals["name"], vals["summary"], vals["description"], vals["unit"], cents, vals["sort"],
+                    1 if vals["featured"] else 0, 1 if vals["active"] else 0, db.now(), slug))
+            auth.audit(admin["id"], "product.update", slug, price_cents=cents, active=vals["active"])
+            req.flash("success", f"{vals['name']} saved.")
+            return redirect(f"/admin/products/{slug}")
+        errors = f.errors
+    form = f"""{errors_summary(errors)}<form method="post" class="form box">{csrf(req)}
+<div class="form-row form-row--2">{field("name", "Name", vals["name"], required=True, errors=errors)}{field("summary", "One-line summary", vals["summary"], errors=errors)}</div>
+{field("description", "Description", vals["description"], type="textarea", errors=errors, attrs={"rows": 4})}
+<div class="form-row form-row--3">{field("price", "Price in rand (empty = price on request)", vals["price"], errors=errors, attrs={"inputmode": "decimal"})}
+{field("unit", "Sold as (e.g. pack of 10)", vals["unit"], errors=errors)}{field("sort", "Order", vals["sort"], type="number", errors=errors)}</div>
+<div class="form-row form-row--2"><div class="field"><span class="label">Visibility</span>{switch("active", "Show on the products page", vals["active"])}</div>
+<div class="field"><span class="label">Home page</span>{switch("featured", "Feature on the home page (first three)", vals["featured"])}</div></div>
+<div class="btn-row"><button class="btn btn--primary" type="submit">Save product</button>
+<a class="btn btn--secondary" href="/products#p-{esc(slug)}" target="_blank" rel="noopener">{i("eye")}View on the site</a></div></form>"""
+    body = (f'<p><a class="arrow-link" href="/admin/products">{i("arrow-left")}<span>All products</span></a></p>'
+            + page_head(p["name"], "Names, prices and visibility are managed here; the drawing comes with the product.") + form)
+    resp = _page(req, p["name"], body, "/admin/products")
     return Response(resp, status=400) if errors else resp
 
 

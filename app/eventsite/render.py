@@ -301,6 +301,9 @@ def banner(ctx) -> str:
         return (f'<div class="ev-banner" role="note">Preview · {esc(status)} · not visible to guests'
                 f'{(" · " + esc(ctx["notice"])) if ctx["notice"] else ""}</div>')
     if ctx["mode"] == "demo":
+        req = ctx.get("req")
+        if req is not None and req.arg("thumb") == "1":   # scaled-down thumbnails on the marketing pages: no corner ribbon
+            return ""
         return '<div class="ev-ribbon" role="note">Sample content</div>'
     if ctx["notice"]:
         return f'<div class="ev-banner ev-banner--notice" role="status">{esc(ctx["notice"])}</div>'

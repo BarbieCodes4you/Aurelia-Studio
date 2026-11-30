@@ -726,6 +726,9 @@
   box-shadow: 0 0 0 6px var(--ev-surface), 0 0 0 7.5px color-mix(in srgb, var(--ev-accent) 70%, transparent), 0 30px 50px -30px rgb(0 0 0 / .45); }
 .mm-portrait .ev-photo { width: 100%; height: 100%; }
 .mm-portrait--candle .candle { width: 46%; height: auto; margin-top: 8%; overflow: visible; }
+.mm-candle { position: absolute; z-index: 3; left: 50%; bottom: -42px; width: 36px; translate: -50% 0; filter: drop-shadow(0 10px 10px rgb(0 0 0 / .16)); }
+.mm-candle .candle { display: block; width: 100%; height: auto; overflow: visible; }
+.mm-frame:has(.mm-candle) { margin-bottom: 60px; }
 .cd-holder { fill: color-mix(in srgb, var(--ev-accent) 80%, #6b5320); }
 .cd-flame { transform-box: fill-box; transform-origin: 50% 100%; }
 .cd-glow { transform-box: fill-box; transform-origin: center; }

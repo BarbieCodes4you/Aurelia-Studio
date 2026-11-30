@@ -69,6 +69,7 @@ ADMIN_NAV = [
     ("/admin/packages", "Packages", "tag"),
     ("/admin/templates", "Templates", "layout"),
     ("/admin/categories", "Categories", "list"),
+    ("/admin/products", "Products", "gift"),
     ("/admin/emails", "Email templates", "mail"),
     ("/admin/outbox", "Email log", "send"),
     ("/admin/support", "Support", "support"),

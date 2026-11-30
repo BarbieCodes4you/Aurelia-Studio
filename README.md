@@ -81,10 +81,16 @@ aurelia/
   tests/                      in-process test client and 97 tests
 ```
 
+**Extras** (`/products`, `app/views/products.py`): physical pieces sold alongside the website:
+camera-cover phone sleeves and lens stickers for unplugged ceremonies, QR and NFC table tags that open
+the event website, name and place tags, and an unplugged-ceremony sign. Prices show "Price on request"
+until an admin sets them in `/admin/products`; quote requests arrive in `/admin/support` with the topic
+"Products and extras". The three featured products also appear on the home page.
+
 **Data model:** users, sessions, user_tokens, categories, templates, packages, events, event_admins,
 event_functions, schedule_items, menus, menu_items, guests, guest_functions, rsvp_responses,
 seating_tables, seat_assignments, uploads, orders, payments, email_templates, email_logs, sent_markers,
-support_requests, report_runs, audit_log. See `app/migrations/001_init.sql`.
+support_requests, report_runs, audit_log, products. See `app/migrations/001_init.sql` and later migrations.
 
 **Design:** the marketing site and dashboards follow the STS playbook's structure (one signal colour,
 Geist with tight tracking, hairline grids, a glass header) in a pastel palette: lilac as the signal colour
@@ -93,13 +99,14 @@ text and checked controls so contrast stays AA. Footer and menu drawer are deep 
 glossy, transparent layer (frosted glass panels with a specular edge) and an Instrument Serif keyword.
 All colours are tokens at the top of `static/css/app.css`.
 Event websites open like a real invitation, then carry on as the full website. The catalogue offers
-twelve designs, each with its own layout and animation: Festive (Christmas stripes and snow), Pilates and
+eleven designs, each with its own layout and animation: Festive (Christmas stripes and snow), Pilates and
 matcha (pink stripes and an olive bow), Heritage (a traditional wedding in an edition for each culture),
-Nguni (a cowhide envelope with a gold wax seal), Terracotta (beadwork and a Nguni cow crest), Ribbon (a
-hand-drawn ribbon and bow), Weave (a woven chevron envelope), Teddy (a teddy bear with balloons, for baby
-showers), Reveal (a balloon that pops into pink and blue confetti, for gender reveals), Glitter (chrome
-balloons and a disco ball), Cheers (a champagne pop and a golden ticket) and Memorial (a candle and white
-lilies, for funerals and memorial services). They live in `app/eventsite/invites.py`,
+Traditional wedding (a cowhide envelope with a gold wax seal; slug `nguni`), Ribbon (a hand-drawn ribbon
+and bow), Weave (a woven chevron envelope), Teddy (a teddy bear with balloons, for baby showers), Reveal
+(a balloon that pops into pink and blue confetti, for gender reveals), Glitter (chrome balloons and a
+disco ball), Cheers (a champagne pop and a golden ticket) and Memorial (a candle and white lilies, for
+funerals and memorial services). Terracotta was retired in `migrations/006_traditional_wedding.sql`;
+events that already use it still open. They live in `app/eventsite/invites.py`,
 `app/eventsite/cultures.py` (Heritage) and `static/css/invites.css`. The animations are CSS only, and they
 switch off for visitors who choose reduced motion; the finished invitation is the default.
 

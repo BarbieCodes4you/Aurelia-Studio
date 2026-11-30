@@ -266,15 +266,15 @@ def _stock_hero(slug: str, group: str) -> str:
     from .. import stock
     if stock.url(f"tpl-{slug}"):
         return stock.url(f"tpl-{slug}")
-    if slug == "heritage" and stock.url("traditional"):
-        return stock.url("traditional")
+    if slug == "heritage":
+        return ""          # each cultural edition has its own photo (tpl-heritage-<culture>), never another's
     return stock.url(group)
 
 
 def _stock_gallery(slug: str, group: str) -> list:
     """Real photos when they have been added (static/img/stock/gallery/<slot>/), else six art tiles."""
     from .. import stock
-    slot = "traditional" if slug == "heritage" and stock.gallery("traditional") else group
+    slot = "traditional" if slug in ("heritage", "nguni") and stock.gallery("traditional") else group
     photos = stock.gallery(slot) or (stock.gallery("weddings") if group == "weddings" else [])
     if photos:
         return [{"url": u, "caption": ""} for u in photos[:9]]
