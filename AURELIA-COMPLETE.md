@@ -1071,7 +1071,7 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=fed65620c73e435deed2b8164b88b88c5a2f773d64614cbf366bbbe8d6154c35 nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=67de056dd5f25a28ad976baf1ea48054975fae8ad7abe2eef2ff44e46d7eadf6 nl=1 -->
 ```markdown
 # Aurelia project log
 
@@ -1086,11 +1086,13 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
   not paint a gradient from a hidden element. Each copy now has its own gradient.
 - The top bar's logo no longer breaks onto two lines on phones ("STUDIOS" is left out there below 480 px),
   and on 320 px phones the bar and the event's web address on the overview no longer spill past the edge.
+- Emails: long web addresses now wrap. The "your website is live" email was 525 px wide on a 390 px phone
+  because its links didn't wrap, so mail apps shrank the whole email and its text.
 - Found while recording the real screens for the TikTok, Instagram and Facebook ads.
 
 **Checked**
-- 138 tests pass. The top bar at 320, 360, 390 and 430 px: rings showing, one line, nothing wider than
-  the screen.
+- 139 tests pass. The top bar at 320, 360, 390 and 430 px: rings showing, one line, nothing wider than
+  the screen. Every outgoing email measured at 390 px: none wider than the screen.
 
 ## 2026-11-30 (evening): wristbands instead of NFC tags
 
@@ -7469,7 +7471,7 @@ def run() -> None:
 
 ### `app/services/email.py`
 
-<!-- FILE: app/services/email.py sha256=2925efd540667fe2e3077d6fdae83bd3e60dccd5c837893b38de8d6ec240d62f nl=1 -->
+<!-- FILE: app/services/email.py sha256=40e88c2df14ea07fb25173dc98c190d51df94bd4108cba7268a0bacf887e4681 nl=1 -->
 ```python
 """Email delivery behind a provider interface, with editable templates and a delivery log.
 
@@ -7653,7 +7655,7 @@ def wrap(inner: str, preheader: str = "", footer_note: str = "") -> str:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td style="padding:0 8px 18px;font:italic 400 26px/1 Georgia,'Times New Roman',serif;color:#1F1A12">
 <span style="color:#C99A3C">&#10022;</span>&nbsp;{brand}</td></tr>
-<tr><td style="background:#ffffff;border:1px solid #EDE4D2;border-radius:20px;padding:32px 30px;font:400 16px/1.6 Helvetica,Arial,sans-serif;color:#1F1A12">
+<tr><td style="background:#ffffff;border:1px solid #EDE4D2;border-radius:20px;padding:32px 30px;font:400 16px/1.6 Helvetica,Arial,sans-serif;color:#1F1A12;overflow-wrap:anywhere;word-break:break-word">
 <div style="height:2px;width:48px;margin:0 0 24px;background:linear-gradient(96deg,#C99A3C,#EBCB7E,#C99A3C);border-radius:2px"></div>
 {inner}</td></tr>
 <tr><td style="padding:20px 10px;font:400 12px/1.6 Helvetica,Arial,sans-serif;color:#6A6152;text-align:center">
@@ -23342,7 +23344,7 @@ class BackupTest(unittest.TestCase):
 
 ### `tests/test_core.py`
 
-<!-- FILE: tests/test_core.py sha256=148cd100dc0497d3bdcbe8a1ca1dba0512ce378a8993b8c1e48c89dc78fd4661 nl=1 -->
+<!-- FILE: tests/test_core.py sha256=5c8ce64ad3bc4e085e318a6043ccecc8ac49cd91ace66af83e9cb7d344b0dcb2 nl=1 -->
 ```python
 """Accounts, marketing pages, the create flow, the wizard and payments."""
 import json
@@ -23432,6 +23434,15 @@ class AccountsTest(unittest.TestCase):
         r = self.c.post("/contact", {"name": "Sam", "email": "sam@example.com", "topic": "general", "message": "Hello, a question about pricing."})
         self.assertIn("reference is S-", r.text)
         self.assertEqual(db.val("SELECT COUNT(*) FROM support_requests"), 1)
+
+
+class EmailLayoutTest(unittest.TestCase):
+    def test_long_links_wrap_on_phones(self):
+        """Web addresses in an email wrap instead of pushing the email wider than a phone."""
+        from app.services import email as mail
+        html = mail.wrap("<p>https://aureliastudios.co.za/dashboard/events/48e0d0c52c4e</p>")
+        self.assertIn("overflow-wrap:anywhere", html)
+        self.assertIn("word-break:break-word", html)
 
 
 class WizardTest(unittest.TestCase):

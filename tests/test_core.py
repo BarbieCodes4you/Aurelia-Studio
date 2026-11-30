@@ -88,6 +88,15 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(db.val("SELECT COUNT(*) FROM support_requests"), 1)
 
 
+class EmailLayoutTest(unittest.TestCase):
+    def test_long_links_wrap_on_phones(self):
+        """Web addresses in an email wrap instead of pushing the email wider than a phone."""
+        from app.services import email as mail
+        html = mail.wrap("<p>https://aureliastudios.co.za/dashboard/events/48e0d0c52c4e</p>")
+        self.assertIn("overflow-wrap:anywhere", html)
+        self.assertIn("word-break:break-word", html)
+
+
 class WizardTest(unittest.TestCase):
     def setUp(self):
         self.app = fresh_app("wizard")

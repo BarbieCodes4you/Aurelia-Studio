@@ -11,11 +11,13 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
   not paint a gradient from a hidden element. Each copy now has its own gradient.
 - The top bar's logo no longer breaks onto two lines on phones ("STUDIOS" is left out there below 480 px),
   and on 320 px phones the bar and the event's web address on the overview no longer spill past the edge.
+- Emails: long web addresses now wrap. The "your website is live" email was 525 px wide on a 390 px phone
+  because its links didn't wrap, so mail apps shrank the whole email and its text.
 - Found while recording the real screens for the TikTok, Instagram and Facebook ads.
 
 **Checked**
-- 138 tests pass. The top bar at 320, 360, 390 and 430 px: rings showing, one line, nothing wider than
-  the screen.
+- 139 tests pass. The top bar at 320, 360, 390 and 430 px: rings showing, one line, nothing wider than
+  the screen. Every outgoing email measured at 390 px: none wider than the screen.
 
 ## 2026-11-30 (evening): wristbands instead of NFC tags
 
