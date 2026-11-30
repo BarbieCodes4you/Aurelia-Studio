@@ -1065,7 +1065,7 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=3190eff76c6aedf354f6eb2bc91c5b303c705aa8ba57d64708a0d1fa0939e0aa nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=a11b76bf0d29fa19a088e44598930a74ca935b66eaaef53dbd925dbecfa4bb21 nl=1 -->
 ```markdown
 # Aurelia project log
 
@@ -1092,8 +1092,11 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
   address; event-type choices are even in height; no empty band above the footer; tablet-sized phone
   mock-ups are capped; the hero's floating cards no longer cover the names on phones.
 - Memorial keeps its candle when a photo of the loved one is added: it stands lit in front of the photo.
-- On Railway, when BASE_URL isn't set and Railway gives no address of its own, links now use
-  https://aureliastudios.co.za instead of the local test address (emails, payment returns, sitemap).
+- On Railway, links use https://aureliastudios.co.za when BASE_URL isn't set (and Railway gives no address
+  of its own) or is set to a local test address such as http://127.0.0.1:8040, which can't work there.
+  The live site was found serving that local address in its sitemap and running in test mode, which
+  suggests the local example settings were pasted into Railway. Admin launch checks now also warn when
+  BASE_URL was a local address and when TRUST_PROXY is off on Railway.
 
 **Checked**
 - 134 tests pass, including the rename and retirement on an existing catalogue, the Extras form and
@@ -1103,7 +1106,8 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
 
 **Open**
 - Prices for the Extras (Admin → Products).
-- Set BASE_URL=https://aureliastudios.co.za in Railway → Variables to make the address explicit.
+- Railway → Variables: set BASE_URL=https://aureliastudios.co.za, and delete APP_ENV and TRUST_PROXY if
+  they hold the local example values (development, 0). Check EMAIL_PROVIDER and PAYMENT_GATEWAY too.
 
 ## 2026-11-24 (later): cultural editions, funeral, baby shower and gender reveal
 
@@ -2789,7 +2793,7 @@ def limit(event, key: str, default: int = 0) -> int:
 
 ### `app/config.py`
 
-<!-- FILE: app/config.py sha256=19fb1a589783050564932d9f95c81f89bb53040e7ce59f1ff407b2b7a9ab3b15 nl=1 -->
+<!-- FILE: app/config.py sha256=ecaa91edb40dce061af96dbde705430fd010a65016333513384474371d818331 nl=1 -->
 ```python
 """Runtime configuration.
 
@@ -2912,14 +2916,19 @@ APP_ENV = env("APP_ENV", "production" if ON_RAILWAY else "development")   # deve
 DEBUG = APP_ENV != "production"
 _RAILWAY_URL = f"https://{env('RAILWAY_PUBLIC_DOMAIN')}" if env("RAILWAY_PUBLIC_DOMAIN") else ""
 # Last resort on Railway (no BASE_URL and no Railway-generated domain): the live domain, so links in emails,
-# payment returns and the sitemap never point at this machine's local address.
+# payment returns and the sitemap never point at this machine's local address. A local address set on
+# Railway (usually the local example settings pasted in) can never work there, so it counts as not set.
 SITE_DOMAIN = "aureliastudios.co.za"
-BASE_URL_ASSUMED = ON_RAILWAY and not env("BASE_URL") and not _RAILWAY_URL
-BASE_URL = env("BASE_URL", _RAILWAY_URL or (f"https://{SITE_DOMAIN}" if ON_RAILWAY else "http://127.0.0.1:8040")).rstrip("/")
+_BASE_ENV = env("BASE_URL")
+BASE_URL_IGNORED = ON_RAILWAY and _BASE_ENV.split("://", 1)[-1].startswith(("127.0.0.1", "localhost"))
+if BASE_URL_IGNORED:
+    _BASE_ENV = ""
+BASE_URL_ASSUMED = ON_RAILWAY and not _BASE_ENV and not _RAILWAY_URL
+BASE_URL = (_BASE_ENV or _RAILWAY_URL or (f"https://{SITE_DOMAIN}" if ON_RAILWAY else "http://127.0.0.1:8040")).rstrip("/")
 # The site's own domain (e.g. aureliastudios.co.za), once BASE_URL is set to it. Visitors who arrive on
 # www. or on Railway's generated address are then sent there (page views only; see app._canonical_redirect).
 _BASE_HOST = (BASE_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0]).lower()
-CANONICAL_HOST = (_BASE_HOST if env("BASE_URL") and BASE_URL.startswith("https://")
+CANONICAL_HOST = (_BASE_HOST if _BASE_ENV and BASE_URL.startswith("https://")
                   and not _BASE_HOST.endswith(".up.railway.app") and env_bool("CANONICAL_REDIRECT", True) else "")
 SECRET_KEY = _secret_key()
 DATABASE_PATH = Path(env("DATABASE_PATH", str(DATA_DIR / "aurelia.sqlite3")))
@@ -10086,7 +10095,7 @@ def export_data(req):
 
 ### `app/views/admin.py`
 
-<!-- FILE: app/views/admin.py sha256=ebd2ef14892e13ba3b28fd956664151bba6aa6502f77a1efc31b8f7ba1d82af1 nl=1 -->
+<!-- FILE: app/views/admin.py sha256=f3f99b1eadd26d454eda559056c5a49f5b283ef01b6025338d99508bab2d6588 nl=1 -->
 ```python
 """Platform administrator dashboard.
 
@@ -10318,6 +10327,9 @@ def launch_checks() -> list:
                                                                                             config.PAYFAST_MERCHANT_KEY)):
         out.append(("error", "PAYMENT_GATEWAY is payfast, but the PayFast merchant ID or key is missing, so checkout can't work. "
                              "Add them (deploy guide, part 5), or delete PAYMENT_GATEWAY to use the test checkout until then."))
+    if config.ON_RAILWAY and not config.TRUST_PROXY:
+        out.append(("warn", "TRUST_PROXY is off, so every visitor looks like the same address and the limits on forms and "
+                            "sign-in apply to everyone at once. In Railway → Variables, delete TRUST_PROXY (it's on by default there)."))
     if config.ON_RAILWAY and config.APP_ENV != "production":
         out.append(("warn", "APP_ENV isn't production, so test-only behaviour is switched on. Set APP_ENV=production, or delete it "
                             "(production is the default)."))
@@ -10327,6 +10339,9 @@ def launch_checks() -> list:
         out.append(("error" if not config.DEBUG else "info",
                     f"Links in emails and payment returns point to {config.BASE_URL}. Set BASE_URL to your public address, "
                     "e.g. https://aureliastudios.co.za."))
+    elif config.BASE_URL_IGNORED:
+        out.append(("warn", "BASE_URL is set to a local test address, which can't work on a live site, so links use "
+                            f"{config.BASE_URL} instead. In Railway → Variables, set BASE_URL=https://aureliastudios.co.za."))
     elif config.BASE_URL_ASSUMED:
         out.append(("info", f"BASE_URL isn't set, so links use {config.BASE_URL}. Set BASE_URL in Railway → Variables "
                             "if the site's address ever changes."))
@@ -22886,7 +22901,7 @@ def find(pattern: str, text: str) -> str:
 
 ### `tests/test_admin.py`
 
-<!-- FILE: tests/test_admin.py sha256=da8b8889423233289320c1b82e4016c1e0801c5463e7fc75249534f3c1905975 nl=1 -->
+<!-- FILE: tests/test_admin.py sha256=ba2d3f54f6517a1665007078bde88f7d101dd2977b42d94b1870f0b2cfdb95de nl=1 -->
 ```python
 """Admin dashboard permissions and actions, plus the background scheduler."""
 from __future__ import annotations
@@ -23008,6 +23023,11 @@ class AdminActions(unittest.TestCase):
             self.assertTrue(any("No volume is attached" in t for _, t in admin_view.launch_checks()))
         with mock.patch.object(config, "BASE_URL", "https://aurelia.up.railway.app"):
             self.assertTrue(any("Railway's address" in t for _, t in admin_view.launch_checks()))
+        with mock.patch.object(config, "ON_RAILWAY", True), mock.patch.object(config, "TRUST_PROXY", False), \
+                mock.patch.object(config, "BASE_URL_IGNORED", True), mock.patch.object(config, "BASE_URL", "https://aureliastudios.co.za"):
+            texts = [t for _, t in admin_view.launch_checks()]
+            self.assertTrue(any("TRUST_PROXY is off" in t for t in texts))
+            self.assertTrue(any("local test address" in t for t in texts))
 
     def test_launch_checks_catch_example_values_and_missing_keys(self):
         from unittest import mock
@@ -23219,7 +23239,7 @@ class BackupTest(unittest.TestCase):
 
 ### `tests/test_core.py`
 
-<!-- FILE: tests/test_core.py sha256=f83f209327f0fc92e387b5b1049202ba75285bd828515852fdd321392e10a005 nl=1 -->
+<!-- FILE: tests/test_core.py sha256=148cd100dc0497d3bdcbe8a1ca1dba0512ce378a8993b8c1e48c89dc78fd4661 nl=1 -->
 ```python
 """Accounts, marketing pages, the create flow, the wizard and payments."""
 import json
@@ -23627,6 +23647,9 @@ class HostingDefaultsTest(unittest.TestCase):
         self.assertEqual(self.settings()[:2], ["http://127.0.0.1:8040", "False"])     # elsewhere: nothing assumed
         bare = self.settings(RAILWAY_ENVIRONMENT_NAME="production")                      # Railway, no generated domain
         self.assertEqual((bare[0], bare[3], bare[4]), ("https://aureliastudios.co.za", "-", "True"))
+        pasted = self.settings(RAILWAY_ENVIRONMENT_NAME="production", BASE_URL="http://127.0.0.1:8040")
+        self.assertEqual((pasted[0], pasted[3], pasted[4]), ("https://aureliastudios.co.za", "-", "True"))   # local address ignored there
+        self.assertEqual(self.settings(BASE_URL="http://127.0.0.1:9000")[0], "http://127.0.0.1:9000")  # but kept on this machine
         self.assertEqual(self.settings()[5], "development")                              # and test mode stays the local default
 
 

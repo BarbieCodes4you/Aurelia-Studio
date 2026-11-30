@@ -404,6 +404,9 @@ class HostingDefaultsTest(unittest.TestCase):
         self.assertEqual(self.settings()[:2], ["http://127.0.0.1:8040", "False"])     # elsewhere: nothing assumed
         bare = self.settings(RAILWAY_ENVIRONMENT_NAME="production")                      # Railway, no generated domain
         self.assertEqual((bare[0], bare[3], bare[4]), ("https://aureliastudios.co.za", "-", "True"))
+        pasted = self.settings(RAILWAY_ENVIRONMENT_NAME="production", BASE_URL="http://127.0.0.1:8040")
+        self.assertEqual((pasted[0], pasted[3], pasted[4]), ("https://aureliastudios.co.za", "-", "True"))   # local address ignored there
+        self.assertEqual(self.settings(BASE_URL="http://127.0.0.1:9000")[0], "http://127.0.0.1:9000")  # but kept on this machine
         self.assertEqual(self.settings()[5], "development")                              # and test mode stays the local default
 
 

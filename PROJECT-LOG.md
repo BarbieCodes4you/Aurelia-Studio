@@ -23,8 +23,11 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
   address; event-type choices are even in height; no empty band above the footer; tablet-sized phone
   mock-ups are capped; the hero's floating cards no longer cover the names on phones.
 - Memorial keeps its candle when a photo of the loved one is added: it stands lit in front of the photo.
-- On Railway, when BASE_URL isn't set and Railway gives no address of its own, links now use
-  https://aureliastudios.co.za instead of the local test address (emails, payment returns, sitemap).
+- On Railway, links use https://aureliastudios.co.za when BASE_URL isn't set (and Railway gives no address
+  of its own) or is set to a local test address such as http://127.0.0.1:8040, which can't work there.
+  The live site was found serving that local address in its sitemap and running in test mode, which
+  suggests the local example settings were pasted into Railway. Admin launch checks now also warn when
+  BASE_URL was a local address and when TRUST_PROXY is off on Railway.
 
 **Checked**
 - 134 tests pass, including the rename and retirement on an existing catalogue, the Extras form and
@@ -34,7 +37,8 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
 
 **Open**
 - Prices for the Extras (Admin → Products).
-- Set BASE_URL=https://aureliastudios.co.za in Railway → Variables to make the address explicit.
+- Railway → Variables: set BASE_URL=https://aureliastudios.co.za, and delete APP_ENV and TRUST_PROXY if
+  they hold the local example values (development, 0). Check EMAIL_PROVIDER and PAYMENT_GATEWAY too.
 
 ## 2026-11-24 (later): cultural editions, funeral, baby shower and gender reveal
 

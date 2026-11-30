@@ -118,6 +118,11 @@ class AdminActions(unittest.TestCase):
             self.assertTrue(any("No volume is attached" in t for _, t in admin_view.launch_checks()))
         with mock.patch.object(config, "BASE_URL", "https://aurelia.up.railway.app"):
             self.assertTrue(any("Railway's address" in t for _, t in admin_view.launch_checks()))
+        with mock.patch.object(config, "ON_RAILWAY", True), mock.patch.object(config, "TRUST_PROXY", False), \
+                mock.patch.object(config, "BASE_URL_IGNORED", True), mock.patch.object(config, "BASE_URL", "https://aureliastudios.co.za"):
+            texts = [t for _, t in admin_view.launch_checks()]
+            self.assertTrue(any("TRUST_PROXY is off" in t for t in texts))
+            self.assertTrue(any("local test address" in t for t in texts))
 
     def test_launch_checks_catch_example_values_and_missing_keys(self):
         from unittest import mock

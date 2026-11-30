@@ -228,6 +228,9 @@ def launch_checks() -> list:
                                                                                             config.PAYFAST_MERCHANT_KEY)):
         out.append(("error", "PAYMENT_GATEWAY is payfast, but the PayFast merchant ID or key is missing, so checkout can't work. "
                              "Add them (deploy guide, part 5), or delete PAYMENT_GATEWAY to use the test checkout until then."))
+    if config.ON_RAILWAY and not config.TRUST_PROXY:
+        out.append(("warn", "TRUST_PROXY is off, so every visitor looks like the same address and the limits on forms and "
+                            "sign-in apply to everyone at once. In Railway → Variables, delete TRUST_PROXY (it's on by default there)."))
     if config.ON_RAILWAY and config.APP_ENV != "production":
         out.append(("warn", "APP_ENV isn't production, so test-only behaviour is switched on. Set APP_ENV=production, or delete it "
                             "(production is the default)."))
@@ -237,6 +240,9 @@ def launch_checks() -> list:
         out.append(("error" if not config.DEBUG else "info",
                     f"Links in emails and payment returns point to {config.BASE_URL}. Set BASE_URL to your public address, "
                     "e.g. https://aureliastudios.co.za."))
+    elif config.BASE_URL_IGNORED:
+        out.append(("warn", "BASE_URL is set to a local test address, which can't work on a live site, so links use "
+                            f"{config.BASE_URL} instead. In Railway → Variables, set BASE_URL=https://aureliastudios.co.za."))
     elif config.BASE_URL_ASSUMED:
         out.append(("info", f"BASE_URL isn't set, so links use {config.BASE_URL}. Set BASE_URL in Railway → Variables "
                             "if the site's address ever changes."))

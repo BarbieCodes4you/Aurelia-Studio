@@ -119,14 +119,19 @@ APP_ENV = env("APP_ENV", "production" if ON_RAILWAY else "development")   # deve
 DEBUG = APP_ENV != "production"
 _RAILWAY_URL = f"https://{env('RAILWAY_PUBLIC_DOMAIN')}" if env("RAILWAY_PUBLIC_DOMAIN") else ""
 # Last resort on Railway (no BASE_URL and no Railway-generated domain): the live domain, so links in emails,
-# payment returns and the sitemap never point at this machine's local address.
+# payment returns and the sitemap never point at this machine's local address. A local address set on
+# Railway (usually the local example settings pasted in) can never work there, so it counts as not set.
 SITE_DOMAIN = "aureliastudios.co.za"
-BASE_URL_ASSUMED = ON_RAILWAY and not env("BASE_URL") and not _RAILWAY_URL
-BASE_URL = env("BASE_URL", _RAILWAY_URL or (f"https://{SITE_DOMAIN}" if ON_RAILWAY else "http://127.0.0.1:8040")).rstrip("/")
+_BASE_ENV = env("BASE_URL")
+BASE_URL_IGNORED = ON_RAILWAY and _BASE_ENV.split("://", 1)[-1].startswith(("127.0.0.1", "localhost"))
+if BASE_URL_IGNORED:
+    _BASE_ENV = ""
+BASE_URL_ASSUMED = ON_RAILWAY and not _BASE_ENV and not _RAILWAY_URL
+BASE_URL = (_BASE_ENV or _RAILWAY_URL or (f"https://{SITE_DOMAIN}" if ON_RAILWAY else "http://127.0.0.1:8040")).rstrip("/")
 # The site's own domain (e.g. aureliastudios.co.za), once BASE_URL is set to it. Visitors who arrive on
 # www. or on Railway's generated address are then sent there (page views only; see app._canonical_redirect).
 _BASE_HOST = (BASE_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0]).lower()
-CANONICAL_HOST = (_BASE_HOST if env("BASE_URL") and BASE_URL.startswith("https://")
+CANONICAL_HOST = (_BASE_HOST if _BASE_ENV and BASE_URL.startswith("https://")
                   and not _BASE_HOST.endswith(".up.railway.app") and env_bool("CANONICAL_REDIRECT", True) else "")
 SECRET_KEY = _secret_key()
 DATABASE_PATH = Path(env("DATABASE_PATH", str(DATA_DIR / "aurelia.sqlite3")))
