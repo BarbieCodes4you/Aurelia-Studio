@@ -133,10 +133,11 @@ PRODUCTS = [
      "Table numbers that open your event website.",
      "Standing table cards with the table name and a QR code. Guests scan it to see the menu, the programme "
      "and where they sit, and to RSVP or send a message to the couple.", "each", "qr", 1),
-    ("nfc-tags", "NFC tap tags",
-     "Guests tap their phone to open your event website.",
-     "A small tag with a chip inside: guests hold their phone near it and your event website opens, no app or "
-     "camera needed. For the entrance, the bar or each table.", "each", "nfc", 1),
+    ("wristbands", "Guest wristbands",
+     "Wristbands for your guests, with your names and the date.",
+     "Wristbands in your template's colours, printed with your names and the date. Colour-code family, "
+     "guests and VIPs so the people at the door know who goes where, and guests keep them as a memento.",
+     "each", "wristband", 1),
     ("name-tags", "Name and place tags",
      "Printed tags for place settings, gifts and favours.",
      "Tags printed with each guest's name in your template's colours and fonts, with a ribbon or string. For "

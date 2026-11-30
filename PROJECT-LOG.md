@@ -3,6 +3,18 @@
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
 
+## 2026-11-30 (evening): wristbands instead of NFC tags
+
+**Changes**
+- Extras: the NFC tap tags are gone; guest wristbands take their place (colour-coded for family, guests and
+  VIPs, printed with the couple's names and the date). The phone sleeves and QR table tags stay as they
+  were. `migrations/008_wristbands.sql` removes the NFC product from the live catalogue; the wristbands are
+  added on start and show on the home page with the sleeves and QR tags.
+
+**Checked**
+- 138 tests pass, including the removal on an existing catalogue. Screenshots of the home page strip and
+  the Extras page on desktop and phone.
+
 ## 2026-11-30 (later): full-HD photos of every background
 
 **Changes**

@@ -1,5 +1,5 @@
-"""Products sold alongside event websites: camera-cover phone sleeves, lens stickers, QR and NFC table
-tags, name tags and an unplugged-ceremony sign.
+"""Products sold alongside event websites: camera-cover phone sleeves, lens stickers, QR table tags, guest
+wristbands, name tags and an unplugged-ceremony sign.
 
 Prices start "on request" and are set by the admin (/admin/products). A request from the form lands in
 the support queue with topic "products" and the customer gets the usual acknowledgement email.
@@ -53,10 +53,16 @@ ART = {
     "qr": ('<path d="M54 128 70 22h60l16 106Z" class="pa-soft pa-line"/><path d="M62 124 76 30h48l14 94Z" class="pa-fill pa-line"/>'
            '<text x="100" y="48" text-anchor="middle" class="pa-label">Table 7</text>' + _qr(80, 56, 40) +
            '<path d="M84 108h32" class="pa-line"/><path d="M90 116h20" class="pa-line"/>'),
-    "nfc": ('<circle cx="100" cy="100" r="34" class="pa-gold"/><circle cx="100" cy="100" r="26" class="pa-fill"/>'
-            '<g class="pa-waves"><path d="M94 90a14 14 0 0 1 0 20"/><path d="M100 84a22 22 0 0 1 0 32"/><path d="M106 78a30 30 0 0 1 0 44"/></g>'
-            '<g transform="rotate(14 120 40)"><rect x="98" y="8" width="44" height="74" rx="9" class="pa-fill pa-line"/>'
-            '<rect x="104" y="16" width="32" height="54" rx="3" class="pa-soft"/><path d="M110 34h20M110 42h14" class="pa-line"/></g>'),
+    "wristband": ('<g transform="rotate(12 114 88)">'
+                  '<path d="M60 88a54 24 0 1 0 108 0a54 24 0 1 0-108 0ZM69 83a45 16 0 1 0 90 0a45 16 0 1 0-90 0Z" fill-rule="evenodd" class="pa-blush"/>'
+                  '<ellipse cx="114" cy="88" rx="54" ry="24" class="pa-line"/><ellipse cx="114" cy="83" rx="45" ry="16" class="pa-line"/>'
+                  '<rect x="100" y="101" width="28" height="9" rx="2.5" class="pa-fill pa-line"/>'
+                  '<text x="114" y="108.2" text-anchor="middle" class="pa-mono">VIP</text></g>'
+                  '<path d="M34 64a62 30 0 1 0 124 0a62 30 0 1 0-124 0ZM45 57a51 20 0 1 0 102 0a51 20 0 1 0-102 0Z" fill-rule="evenodd" class="pa-gold"/>'
+                  '<ellipse cx="96" cy="64" rx="62" ry="30" class="pa-line"/><ellipse cx="96" cy="57" rx="51" ry="20" class="pa-line"/>'
+                  '<rect x="72" y="80" width="48" height="12" rx="3" class="pa-fill pa-line"/>'
+                  '<text x="96" y="89" text-anchor="middle" class="pa-mono">L &amp; S</text>'
+                  '<circle cx="150" cy="70" r="3.5" class="pa-fill pa-line"/>'),
     "tag": ('<path d="M46 52h86l22 24-22 24H46a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8Z" class="pa-fill pa-line"/>'
             '<circle cx="136" cy="76" r="5" class="pa-soft pa-line"/><path d="M141 76c14 0 20-10 30-20" class="pa-string"/>'
             '<text x="86" y="73" text-anchor="middle" class="pa-script">Thandi</text><path d="M62 84h48" class="pa-line"/>'
@@ -91,7 +97,7 @@ def home_section() -> str:
     cards = "".join(product_card(p) for p in items)
     side = f'<a class="arrow-link" href="/products"><span>All extras</span>{i("arrow")}</a>'
     return (f'<section class="section"><div class="container">'
-            f'{section_head("Extras for the day", "Tags that open your event website at every table, and sleeves that cover phone cameras so the ceremony stays unplugged.", side, "split")}'
+            f'{section_head("Extras for the day", "Sleeves that cover phone cameras so the ceremony stays unplugged, wristbands for your guests, and table tags that open your event website.", side, "split")}'
             f'<div class="grid grid--3" data-stagger>{cards}</div></div></section>')
 
 
@@ -191,11 +197,11 @@ def products_page(req):
 <div class="btn-row"><button class="btn btn--primary" type="submit">{i("send")} Ask for a quote</button></div>
 <p class="tiny muted">We only use your details to reply about this request.</p></form>"""
     body = (page_hero('Extras for the <span class="serif grad">day</span>',
-                      "Printed and physical pieces that work with your event website: tags that open it at every table, and "
-                      "sleeves that cover phone cameras so the ceremony stays unplugged.", [("Extras", "")])
+                      "Printed and physical pieces that work with your event website: sleeves that cover phone cameras so the "
+                      "ceremony stays unplugged, wristbands for your guests, and tags that open your website at every table.", [("Extras", "")])
             + f'<section class="section"><div class="container"><div class="grid grid--3 products-grid">{cards}</div></div></section>'
             + f'<section class="section section--surface" id="request"><div class="container container--narrow">'
               f'{section_head("Ask for a quote", "Tell us what you need and when. We confirm the price, the design and the delivery date before you pay anything.")}'
               f'{steps}{form_html}</div></section>')
-    return page(req, "Extras: phone sleeves, QR and NFC tags", body, "/products",
-                description="Camera-cover phone sleeves for unplugged ceremonies, QR and NFC table tags that open your event website, name tags and signs.")
+    return page(req, "Extras: phone sleeves, wristbands and table tags", body, "/products",
+                description="Camera-cover phone sleeves for unplugged ceremonies, guest wristbands, QR table tags that open your event website, name tags and signs.")

@@ -82,10 +82,11 @@ aurelia/
 ```
 
 **Extras** (`/products`, `app/views/products.py`): physical pieces sold alongside the website:
-camera-cover phone sleeves and lens stickers for unplugged ceremonies, QR and NFC table tags that open
-the event website, name and place tags, and an unplugged-ceremony sign. Prices show "Price on request"
-until an admin sets them in `/admin/products`; quote requests arrive in `/admin/support` with the topic
-"Products and extras". The three featured products also appear on the home page.
+camera-cover phone sleeves and lens stickers for unplugged ceremonies, guest wristbands (colour-coded,
+printed with the couple's names and date), QR table tags that open the event website, name and place tags,
+and an unplugged-ceremony sign. Prices show "Price on request" until an admin sets them in
+`/admin/products`; quote requests arrive in `/admin/support` with the topic "Products and extras". The
+three featured products (sleeves, QR table tags, wristbands) also appear on the home page.
 
 **Data model:** users, sessions, user_tokens, categories, templates, packages, events, event_admins,
 event_functions, schedule_items, menus, menu_items, guests, guest_functions, rsvp_responses,

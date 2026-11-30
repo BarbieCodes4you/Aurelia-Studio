@@ -292,7 +292,7 @@ class ExtrasAndTidyUpTests(unittest.TestCase):
         self.assertIn('href="/products"', home)
         page = c.get("/products?want=camera-sleeves")
         self.assertEqual(page.status, 200)
-        for name in ("Camera-cover phone sleeves", "QR table tags", "NFC tap tags", "Price on request"):
+        for name in ("Camera-cover phone sleeves", "QR table tags", "Guest wristbands", "Price on request"):
             self.assertIn(name, page.text)
         self.assertRegex(page.text, r'name="qty_camera-sleeves"[^>]*value="1"')         # the product they tapped
         empty = c.post("/products", {"name": "Lindi", "email": "lindi@example.com"})
@@ -303,8 +303,25 @@ class ExtrasAndTidyUpTests(unittest.TestCase):
         req = db.one("SELECT * FROM support_requests WHERE topic = 'products'")
         self.assertIn("Camera-cover phone sleeves: 15", req["message"])
         self.assertIn("QR table tags: 20", req["message"])
-        bad = c.post("/products", {"name": "Lindi", "email": "lindi@example.com", "qty_nfc-tags": "lots"})
+        bad = c.post("/products", {"name": "Lindi", "email": "lindi@example.com", "qty_wristbands": "lots"})
         self.assertIn("Enter a whole number", bad.text)
+
+    def test_wristbands_replace_the_nfc_tags(self):
+        c = Client(self.app)
+        home, page = c.get("/").text, c.get("/products").text
+        self.assertIn("Guest wristbands", home)                         # one of the three on the home page
+        self.assertIn("Guest wristbands", page)
+        for text in (home, page):
+            self.assertNotIn("NFC", text)
+        self.assertIsNone(catalog.product("nfc-tags"))
+        fresh_app("eventsite-extras-nfc")                                # a live catalogue that still has the NFC tags
+        db.insert("products", {"slug": "nfc-tags", "name": "NFC tap tags", "summary": "", "description": "", "unit": "each",
+                               "art": "nfc", "featured": 1, "sort": 3, "updated_at": db.now()})
+        db.run("DELETE FROM schema_migrations WHERE name = '008_wristbands.sql'")
+        self.assertIn("008_wristbands.sql", db.migrate())
+        self.assertIsNone(catalog.product("nfc-tags"))
+        self.assertIsNotNone(catalog.product("wristbands"))
+        self.__class__.app = fresh_app("eventsite-extras")
 
     def test_admin_sets_a_product_price(self):
         admin = make_user("extras-admin@example.com", role="admin")

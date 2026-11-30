@@ -1,6 +1,6 @@
 # Aurelia Studios: complete project and hosting guide
 
-Generated 2026-11-30 from the working project. **89 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
+Generated 2026-11-30 from the working project. **90 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
 
 ## Contents
 
@@ -571,6 +571,7 @@ is manual today, by design).
 - `app/migrations/005_names_and_order.sql`
 - `app/migrations/006_traditional_wedding.sql`
 - `app/migrations/007_products.sql`
+- `app/migrations/008_wristbands.sql`
 - `app/notify.py`
 - `app/seed.py`
 - `app/services/__init__.py`
@@ -1070,12 +1071,24 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=9596ee85684ab29fa8f0c04ad75ad2a2a903ad47d15671cd2518944f3d072f0b nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=43aa7e56700611dbd4ae549fbf9c7d26e1e3aaac0a20c08660b9c5e29ea403d4 nl=1 -->
 ```markdown
 # Aurelia project log
 
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
+
+## 2026-11-30 (evening): wristbands instead of NFC tags
+
+**Changes**
+- Extras: the NFC tap tags are gone; guest wristbands take their place (colour-coded for family, guests and
+  VIPs, printed with the couple's names and the date). The phone sleeves and QR table tags stay as they
+  were. `migrations/008_wristbands.sql` removes the NFC product from the live catalogue; the wristbands are
+  added on start and show on the home page with the sleeves and QR tags.
+
+**Checked**
+- 138 tests pass, including the removal on an existing catalogue. Screenshots of the home page strip and
+  the Extras page on desktop and phone.
 
 ## 2026-11-30 (later): full-HD photos of every background
 
@@ -1612,7 +1625,7 @@ The 21 pain points from the journey review, fixed in both the hosted app and the
 
 ### `README.md`
 
-<!-- FILE: README.md sha256=895c1b2e60a340d5bf8a012e03ebdb51ea2755ad99c2d1a116aaf7a6f22e1bd4 nl=1 -->
+<!-- FILE: README.md sha256=731c29aed3a1f1411ce20cbf036965b20cd7fa0d76c74efceec96b319b81acd4 nl=1 -->
 ````markdown
 # Aurelia Studios — digital event experience platform
 
@@ -1698,10 +1711,11 @@ aurelia/
 ```
 
 **Extras** (`/products`, `app/views/products.py`): physical pieces sold alongside the website:
-camera-cover phone sleeves and lens stickers for unplugged ceremonies, QR and NFC table tags that open
-the event website, name and place tags, and an unplugged-ceremony sign. Prices show "Price on request"
-until an admin sets them in `/admin/products`; quote requests arrive in `/admin/support` with the topic
-"Products and extras". The three featured products also appear on the home page.
+camera-cover phone sleeves and lens stickers for unplugged ceremonies, guest wristbands (colour-coded,
+printed with the couple's names and date), QR table tags that open the event website, name and place tags,
+and an unplugged-ceremony sign. Prices show "Price on request" until an admin sets them in
+`/admin/products`; quote requests arrive in `/admin/support` with the topic "Products and extras". The
+three featured products (sleeves, QR table tags, wristbands) also appear on the home page.
 
 **Data model:** users, sessions, user_tokens, categories, templates, packages, events, event_admins,
 event_functions, schedule_items, menus, menu_items, guests, guest_functions, rsvp_responses,
@@ -2474,7 +2488,7 @@ def audit(actor_id, action: str, target: str = "", **meta) -> None:
 
 ### `app/catalog.py`
 
-<!-- FILE: app/catalog.py sha256=590ea04e9a4b5c431101a1715d0d4b426d5af16b427ec2a8ac93c33a632acea8 nl=1 -->
+<!-- FILE: app/catalog.py sha256=e68f155408854f6847a4fc745e761090fccee0b925e451dc3dd3650a6e5e4c0d nl=1 -->
 ```python
 """Event categories, website templates and packages: defaults, seeding and lookups.
 
@@ -2611,10 +2625,11 @@ PRODUCTS = [
      "Table numbers that open your event website.",
      "Standing table cards with the table name and a QR code. Guests scan it to see the menu, the programme "
      "and where they sit, and to RSVP or send a message to the couple.", "each", "qr", 1),
-    ("nfc-tags", "NFC tap tags",
-     "Guests tap their phone to open your event website.",
-     "A small tag with a chip inside: guests hold their phone near it and your event website opens, no app or "
-     "camera needed. For the entrance, the bar or each table.", "each", "nfc", 1),
+    ("wristbands", "Guest wristbands",
+     "Wristbands for your guests, with your names and the date.",
+     "Wristbands in your template's colours, printed with your names and the date. Colour-code family, "
+     "guests and VIPs so the people at the door know who goes where, and guests keep them as a memento.",
+     "each", "wristband", 1),
     ("name-tags", "Name and place tags",
      "Printed tags for place settings, gifts and favours.",
      "Tags printed with each guest's name in your template's colours and fonts, with a ribbon or string. For "
@@ -7041,6 +7056,15 @@ CREATE TABLE IF NOT EXISTS products (
   active INTEGER NOT NULL DEFAULT 1,
   updated_at TEXT
 );
+```
+
+### `app/migrations/008_wristbands.sql`
+
+<!-- FILE: app/migrations/008_wristbands.sql sha256=50e083bba6849ccaaee31ef0c7db7c4319fd0c3b7fb27f77a070d756ca62a7a9 nl=1 -->
+```sql
+-- Guest wristbands replace the NFC tap tags among the extras. Wristbands are added on start (catalog.py);
+-- the NFC product is removed from the live catalogue here. Quote requests that named it keep their text.
+DELETE FROM products WHERE slug = 'nfc-tags';
 ```
 
 ### `app/notify.py`
@@ -15097,10 +15121,10 @@ def receipt(req, order_uid):
 
 ### `app/views/products.py`
 
-<!-- FILE: app/views/products.py sha256=1563a51c036b139a0b68dd4f99d6bc023ee93fe176917b0f2206367e7094bbc6 nl=1 -->
+<!-- FILE: app/views/products.py sha256=3da65a406296a15c0e8e897a27b6a2bdfd94c3861c8ccc5f38f1c6c875d352b4 nl=1 -->
 ```python
-"""Products sold alongside event websites: camera-cover phone sleeves, lens stickers, QR and NFC table
-tags, name tags and an unplugged-ceremony sign.
+"""Products sold alongside event websites: camera-cover phone sleeves, lens stickers, QR table tags, guest
+wristbands, name tags and an unplugged-ceremony sign.
 
 Prices start "on request" and are set by the admin (/admin/products). A request from the form lands in
 the support queue with topic "products" and the customer gets the usual acknowledgement email.
@@ -15154,10 +15178,16 @@ ART = {
     "qr": ('<path d="M54 128 70 22h60l16 106Z" class="pa-soft pa-line"/><path d="M62 124 76 30h48l14 94Z" class="pa-fill pa-line"/>'
            '<text x="100" y="48" text-anchor="middle" class="pa-label">Table 7</text>' + _qr(80, 56, 40) +
            '<path d="M84 108h32" class="pa-line"/><path d="M90 116h20" class="pa-line"/>'),
-    "nfc": ('<circle cx="100" cy="100" r="34" class="pa-gold"/><circle cx="100" cy="100" r="26" class="pa-fill"/>'
-            '<g class="pa-waves"><path d="M94 90a14 14 0 0 1 0 20"/><path d="M100 84a22 22 0 0 1 0 32"/><path d="M106 78a30 30 0 0 1 0 44"/></g>'
-            '<g transform="rotate(14 120 40)"><rect x="98" y="8" width="44" height="74" rx="9" class="pa-fill pa-line"/>'
-            '<rect x="104" y="16" width="32" height="54" rx="3" class="pa-soft"/><path d="M110 34h20M110 42h14" class="pa-line"/></g>'),
+    "wristband": ('<g transform="rotate(12 114 88)">'
+                  '<path d="M60 88a54 24 0 1 0 108 0a54 24 0 1 0-108 0ZM69 83a45 16 0 1 0 90 0a45 16 0 1 0-90 0Z" fill-rule="evenodd" class="pa-blush"/>'
+                  '<ellipse cx="114" cy="88" rx="54" ry="24" class="pa-line"/><ellipse cx="114" cy="83" rx="45" ry="16" class="pa-line"/>'
+                  '<rect x="100" y="101" width="28" height="9" rx="2.5" class="pa-fill pa-line"/>'
+                  '<text x="114" y="108.2" text-anchor="middle" class="pa-mono">VIP</text></g>'
+                  '<path d="M34 64a62 30 0 1 0 124 0a62 30 0 1 0-124 0ZM45 57a51 20 0 1 0 102 0a51 20 0 1 0-102 0Z" fill-rule="evenodd" class="pa-gold"/>'
+                  '<ellipse cx="96" cy="64" rx="62" ry="30" class="pa-line"/><ellipse cx="96" cy="57" rx="51" ry="20" class="pa-line"/>'
+                  '<rect x="72" y="80" width="48" height="12" rx="3" class="pa-fill pa-line"/>'
+                  '<text x="96" y="89" text-anchor="middle" class="pa-mono">L &amp; S</text>'
+                  '<circle cx="150" cy="70" r="3.5" class="pa-fill pa-line"/>'),
     "tag": ('<path d="M46 52h86l22 24-22 24H46a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8Z" class="pa-fill pa-line"/>'
             '<circle cx="136" cy="76" r="5" class="pa-soft pa-line"/><path d="M141 76c14 0 20-10 30-20" class="pa-string"/>'
             '<text x="86" y="73" text-anchor="middle" class="pa-script">Thandi</text><path d="M62 84h48" class="pa-line"/>'
@@ -15192,7 +15222,7 @@ def home_section() -> str:
     cards = "".join(product_card(p) for p in items)
     side = f'<a class="arrow-link" href="/products"><span>All extras</span>{i("arrow")}</a>'
     return (f'<section class="section"><div class="container">'
-            f'{section_head("Extras for the day", "Tags that open your event website at every table, and sleeves that cover phone cameras so the ceremony stays unplugged.", side, "split")}'
+            f'{section_head("Extras for the day", "Sleeves that cover phone cameras so the ceremony stays unplugged, wristbands for your guests, and table tags that open your event website.", side, "split")}'
             f'<div class="grid grid--3" data-stagger>{cards}</div></div></section>')
 
 
@@ -15292,14 +15322,14 @@ def products_page(req):
 <div class="btn-row"><button class="btn btn--primary" type="submit">{i("send")} Ask for a quote</button></div>
 <p class="tiny muted">We only use your details to reply about this request.</p></form>"""
     body = (page_hero('Extras for the <span class="serif grad">day</span>',
-                      "Printed and physical pieces that work with your event website: tags that open it at every table, and "
-                      "sleeves that cover phone cameras so the ceremony stays unplugged.", [("Extras", "")])
+                      "Printed and physical pieces that work with your event website: sleeves that cover phone cameras so the "
+                      "ceremony stays unplugged, wristbands for your guests, and tags that open your website at every table.", [("Extras", "")])
             + f'<section class="section"><div class="container"><div class="grid grid--3 products-grid">{cards}</div></div></section>'
             + f'<section class="section section--surface" id="request"><div class="container container--narrow">'
               f'{section_head("Ask for a quote", "Tell us what you need and when. We confirm the price, the design and the delivery date before you pay anything.")}'
               f'{steps}{form_html}</div></section>')
-    return page(req, "Extras: phone sleeves, QR and NFC tags", body, "/products",
-                description="Camera-cover phone sleeves for unplugged ceremonies, QR and NFC table tags that open your event website, name tags and signs.")
+    return page(req, "Extras: phone sleeves, wristbands and table tags", body, "/products",
+                description="Camera-cover phone sleeves for unplugged ceremonies, guest wristbands, QR table tags that open your event website, name tags and signs.")
 ```
 
 ### `app/views/public_event.py`
@@ -19427,7 +19457,7 @@ os.execv(sys.executable, [sys.executable, "run.py", *sys.argv[1:]])
 
 ### `static/css/app.css`
 
-<!-- FILE: static/css/app.css sha256=e05a9afef29ed5c2dcfcd1ffce85a7ad6d08b971c066035e3f7cb2c990341727 nl=1 -->
+<!-- FILE: static/css/app.css sha256=eeb0102c0e71056becbd68170f60ccf855a25a295321e7d40492de7727570e7e nl=1 -->
 ```css
 /* Aurelia design system
    Built from docs/website-style-playbook.md (STS Holdings, Oct 2026). Colours since 25 Nov 2026:
@@ -20550,11 +20580,11 @@ main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last 
 .pa-fill.pa-line, .pa-soft.pa-line { stroke: currentColor; stroke-width: 2; }
 .pa-soft { fill: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface)); }
 .pa-gold { fill: var(--color-accent); }
+.pa-blush { fill: color-mix(in srgb, rgb(var(--glow-blush)) 62%, var(--color-surface)); }
 .pa-ink rect, .pa-ink { fill: currentColor; }
 .pa-stitch { fill: none; stroke: rgb(255 255 255 / .7); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .pa-mark { fill: none; stroke: var(--color-surface); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .product__art svg .pa-mark { stroke: currentColor; }
-.pa-waves path { fill: none; stroke: var(--color-accent-text); stroke-width: 2.4; stroke-linecap: round; }
 .pa-string { fill: none; stroke: var(--color-accent-text); stroke-width: 1.6; }
 .pa-label { font: 600 9px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; fill: currentColor; }
 .pa-script { font: italic 400 15px var(--font-serif); fill: currentColor; }
@@ -23998,7 +24028,7 @@ class GuestImportTests(unittest.TestCase):
 
 ### `tests/test_eventsite.py`
 
-<!-- FILE: tests/test_eventsite.py sha256=5e775900babe0cc46f39cd03a04b34db9d4f30179176698f814499e34f40777a nl=1 -->
+<!-- FILE: tests/test_eventsite.py sha256=2f1d6b1202d5768da61053217f5037719a15a1e09955f2de9f3a78cece3ab86e nl=1 -->
 ```python
 """Event websites, template previews, RSVP and media access."""
 from __future__ import annotations
@@ -24294,7 +24324,7 @@ class ExtrasAndTidyUpTests(unittest.TestCase):
         self.assertIn('href="/products"', home)
         page = c.get("/products?want=camera-sleeves")
         self.assertEqual(page.status, 200)
-        for name in ("Camera-cover phone sleeves", "QR table tags", "NFC tap tags", "Price on request"):
+        for name in ("Camera-cover phone sleeves", "QR table tags", "Guest wristbands", "Price on request"):
             self.assertIn(name, page.text)
         self.assertRegex(page.text, r'name="qty_camera-sleeves"[^>]*value="1"')         # the product they tapped
         empty = c.post("/products", {"name": "Lindi", "email": "lindi@example.com"})
@@ -24305,8 +24335,25 @@ class ExtrasAndTidyUpTests(unittest.TestCase):
         req = db.one("SELECT * FROM support_requests WHERE topic = 'products'")
         self.assertIn("Camera-cover phone sleeves: 15", req["message"])
         self.assertIn("QR table tags: 20", req["message"])
-        bad = c.post("/products", {"name": "Lindi", "email": "lindi@example.com", "qty_nfc-tags": "lots"})
+        bad = c.post("/products", {"name": "Lindi", "email": "lindi@example.com", "qty_wristbands": "lots"})
         self.assertIn("Enter a whole number", bad.text)
+
+    def test_wristbands_replace_the_nfc_tags(self):
+        c = Client(self.app)
+        home, page = c.get("/").text, c.get("/products").text
+        self.assertIn("Guest wristbands", home)                         # one of the three on the home page
+        self.assertIn("Guest wristbands", page)
+        for text in (home, page):
+            self.assertNotIn("NFC", text)
+        self.assertIsNone(catalog.product("nfc-tags"))
+        fresh_app("eventsite-extras-nfc")                                # a live catalogue that still has the NFC tags
+        db.insert("products", {"slug": "nfc-tags", "name": "NFC tap tags", "summary": "", "description": "", "unit": "each",
+                               "art": "nfc", "featured": 1, "sort": 3, "updated_at": db.now()})
+        db.run("DELETE FROM schema_migrations WHERE name = '008_wristbands.sql'")
+        self.assertIn("008_wristbands.sql", db.migrate())
+        self.assertIsNone(catalog.product("nfc-tags"))
+        self.assertIsNotNone(catalog.product("wristbands"))
+        self.__class__.app = fresh_app("eventsite-extras")
 
     def test_admin_sets_a_product_price(self):
         admin = make_user("extras-admin@example.com", role="admin")
