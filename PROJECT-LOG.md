@@ -3,6 +3,20 @@
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
 
+## 2026-11-30 (night): the logo in the dashboard bar on phones
+
+**Changes**
+- The gold rings of the logo were invisible in the dashboard's top bar on phones and tablets: each copy of
+  the logo shared one gradient, defined inside the desktop sidebar, which phones hide, and a browser does
+  not paint a gradient from a hidden element. Each copy now has its own gradient.
+- The top bar's logo no longer breaks onto two lines on phones ("STUDIOS" is left out there below 480 px),
+  and on 320 px phones the bar and the event's web address on the overview no longer spill past the edge.
+- Found while recording the real screens for the TikTok, Instagram and Facebook ads.
+
+**Checked**
+- 138 tests pass. The top bar at 320, 360, 390 and 430 px: rings showing, one line, nothing wider than
+  the screen.
+
 ## 2026-11-30 (evening): wristbands instead of NFC tags
 
 **Changes**

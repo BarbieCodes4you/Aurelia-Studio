@@ -1071,12 +1071,26 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=43aa7e56700611dbd4ae549fbf9c7d26e1e3aaac0a20c08660b9c5e29ea403d4 nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=fed65620c73e435deed2b8164b88b88c5a2f773d64614cbf366bbbe8d6154c35 nl=1 -->
 ```markdown
 # Aurelia project log
 
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
+
+## 2026-11-30 (night): the logo in the dashboard bar on phones
+
+**Changes**
+- The gold rings of the logo were invisible in the dashboard's top bar on phones and tablets: each copy of
+  the logo shared one gradient, defined inside the desktop sidebar, which phones hide, and a browser does
+  not paint a gradient from a hidden element. Each copy now has its own gradient.
+- The top bar's logo no longer breaks onto two lines on phones ("STUDIOS" is left out there below 480 px),
+  and on 320 px phones the bar and the event's web address on the overview no longer spill past the edge.
+- Found while recording the real screens for the TikTok, Instagram and Facebook ads.
+
+**Checked**
+- 138 tests pass. The top bar at 320, 360, 390 and 430 px: rings showing, one line, nothing wider than
+  the screen.
 
 ## 2026-11-30 (evening): wristbands instead of NFC tags
 
@@ -11587,7 +11601,7 @@ def audit_log(req):
 
 ### `app/views/dashboard.py`
 
-<!-- FILE: app/views/dashboard.py sha256=e23ce54074fe3f51d400e7d2933873330f2858775c119bae0043e8967ad170cc nl=1 -->
+<!-- FILE: app/views/dashboard.py sha256=b20942f57bd08dbfbd6377d596fc41ca58ac129926e565c9f26a2f2dd6ac003e nl=1 -->
 ```python
 """Organiser dashboard: event list, event overview, sharing (WhatsApp, QR), reports and settings."""
 from __future__ import annotations
@@ -11765,7 +11779,7 @@ def _booking_box(ev, paid, live) -> str:
         rows.append(("Reference", f'<span class="mono">{esc(order["invoice_no"] or order["uid"])}</span> · '
                                   f'<a class="text-link" href="/dashboard/orders/{esc(order["uid"])}/receipt">Receipt</a>'))
     pill = '<span class="pill pill--ok">Live</span>' if live else '<span class="pill pill--draft">Not live</span>'
-    rows.append(("Website", f'<a class="text-link" href="{esc(events.public_path(ev))}" target="_blank" rel="noopener">{esc(events.public_url(ev))}</a> {pill}'))
+    rows.append(("Website", f'<a class="text-link" style="overflow-wrap:anywhere" href="{esc(events.public_path(ev))}" target="_blank" rel="noopener">{esc(events.public_url(ev))}</a> {pill}'))
     if ev.get("hosting_until"):
         rows.append(("Online until", esc(forms.fmt_date(ev["hosting_until"]))))
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
@@ -12506,7 +12520,7 @@ def slugify(text: str, max_len: int = 60) -> str:
 
 ### `app/views/layout.py`
 
-<!-- FILE: app/views/layout.py sha256=83167e47658f5fcef9d6430109f304b047c42a7b508c35416ea7df1918189217 nl=1 -->
+<!-- FILE: app/views/layout.py sha256=3aa9b194391146a30ec4082869f10b62223b3cafaa585f8e83e6b8994f530fa6 nl=1 -->
 ```python
 """Page shells: the marketing site (header, drawer, footer), the app shell (dashboard and admin),
 toasts, and the error page."""
@@ -12544,10 +12558,15 @@ NAV = [
 ]
 
 
-def brand(href: str = "/") -> str:
+def brand(href: str = "/", key: str = "") -> str:
+    """The logo. `key` makes the mark's gradient ids unique on the page: a page shows the logo several times
+    (header, drawer, footer, sidebar), and a gradient defined inside a hidden copy (the sidebar on phones)
+    is not painted, which left the rings invisible in the dashboard's top bar."""
     first, _, rest = config.BRAND_NAME.partition(" ")
     name = esc(first) + (f' <span class="brand__sub">{esc(rest)}</span>' if rest else "")
-    return f'<a class="brand" href="{href}" aria-label="{esc(config.BRAND_NAME)} home">{BRAND_MARK}<span class="brand__name">{name}</span></a>'
+    mark = BRAND_MARK.replace('id="bm"', f'id="bm{key}"').replace('url(#bm)', f'url(#bm{key})') \
+                     .replace('id="bs"', f'id="bs{key}"').replace('url(#bs)', f'url(#bs{key})') if key else BRAND_MARK
+    return f'<a class="brand" href="{href}" aria-label="{esc(config.BRAND_NAME)} home">{mark}<span class="brand__name">{name}</span></a>'
 
 
 def head(title: str, description: str = "", extra: str = "", noindex: bool = False) -> str:
@@ -12598,11 +12617,11 @@ def header(req, current: str = "") -> str:
         cta = '<a class="btn btn--primary btn--sm" href="/create">Create your event</a>'
         drawer_acc = '<a class="btn btn--secondary" href="/login">Log in</a>'
     return f"""<a class="btn btn--primary skip-link" href="#main">Skip to content</a>
-<header class="site-header" data-header><div class="site-header__bar">{brand()}
+<header class="site-header" data-header><div class="site-header__bar">{brand(key="h")}
 <nav class="nav" aria-label="Main"><ul>{links}</ul></nav>
 <div class="header-actions">{theme_toggle()}<span class="hide-sm">{account}</span>{cta}
 <button class="btn btn--ghost btn--icon menu-btn" type="button" data-drawer-open aria-label="Open menu" aria-controls="drawer">{i("menu")}</button></div></div></header>
-<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand()}<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand(key="d")}<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>
 <nav aria-label="Mobile">{drawer_links}</nav><div class="drawer__foot on-dark"><a class="btn btn--primary" href="/create">Create your event</a>{drawer_acc}</div></dialog>"""
 
 
@@ -12616,7 +12635,7 @@ def footer() -> str:
     chat = (f'<a class="wa-float" href="{esc(config.whatsapp_link("Hi " + config.BRAND_NAME + ", I have a question about my event."))}" target="_blank" rel="noopener">'
             f'{i("chat")}<span>Chat on WhatsApp</span></a>') if wa else ""
     return f"""<footer class="site-footer on-dark"><div class="container">
-<div class="footer-grid"><div class="stack" style="--stack:14px">{brand()}<p class="muted" style="max-width:38ch">{esc(config.BRAND_TAGLINE)} {esc(config.BRAND_LINE)}</p>
+<div class="footer-grid"><div class="stack" style="--stack:14px">{brand(key="f")}<p class="muted" style="max-width:38ch">{esc(config.BRAND_TAGLINE)} {esc(config.BRAND_LINE)}</p>
 <p class="small muted">{esc(config.COMPANY_ADDRESS)}<br><a class="text-link" href="mailto:{esc(config.SUPPORT_EMAIL)}">{esc(config.SUPPORT_EMAIL)}</a></p></div>
 <div><h3>Events</h3><ul><li><a href="/weddings">Weddings</a></li><li><a href="/baby-celebrations">Baby celebrations</a></li><li><a href="/parties">Parties</a></li><li><a href="/celebrations">Other events</a></li></ul></div>
 <div><h3>Platform</h3><ul><li><a href="/templates">Templates</a></li><li><a href="/products">Extras</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/help-me-set-up">We'll set it up for you</a></li><li><a href="/faq">FAQ</a></li></ul></div>
@@ -12648,15 +12667,15 @@ def app_shell(req, title: str, body: str, nav_html: str, current_event=None, ext
     return (head(title, "", extra_head, True) +
             f'<body class="app-body"><meta name="csrf" content="{esc(req.csrf)}">'
             f'<a class="btn btn--primary skip-link" href="#main">Skip to content</a><div class="app">'
-            f'<aside class="sidebar" aria-label="App">{brand("/dashboard")}{nav_html}'
+            f'<aside class="sidebar" aria-label="App">{brand("/dashboard", "s")}{nav_html}'
             f'<div class="sidebar__foot"><div class="row" style="gap:10px;padding:6px 8px">'
             f'<span class="icon-tile" style="width:36px;height:36px;border-radius:50%;font-size:.8rem;font-weight:600">{esc(initials)}</span>'
             f'<span class="small" style="line-height:1.3"><b>{esc(user["name"] if user else "")}</b><br><span class="muted tiny">{esc(user["email"] if user else "")}</span></span></div>'
             f'<form method="post" action="/logout">{_csrf(req)}<button class="side-link" style="width:100%;border:0;background:none;cursor:pointer" type="submit">{i("logout")}Log out</button></form></div></aside>'
-            f'<div class="app-main"><header class="topbar">{brand("/dashboard")}<div class="topbar__actions">'
+            f'<div class="app-main"><header class="topbar">{brand("/dashboard", "t")}<div class="topbar__actions">'
             f'{theme_toggle()}<a class="btn btn--ghost btn--sm" href="/" >View site</a>'
             f'<button class="btn btn--ghost btn--icon menu-btn-app" type="button" data-drawer-open aria-controls="drawer" aria-label="Open menu" style="display:var(--show-menu,inline-flex)">{i("menu")}</button></div></header>'
-            f'<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand("/dashboard")}'
+            f'<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand("/dashboard", "d")}'
             f'<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>'
             f'<div class="app-drawer-nav on-dark" style="padding:12px">{nav_html}'
             f'<form method="post" action="/logout" style="margin-top:12px">{_csrf(req)}<button class="btn btn--secondary btn--block" type="submit">Log out</button></form></div></dialog>'
@@ -19457,7 +19476,7 @@ os.execv(sys.executable, [sys.executable, "run.py", *sys.argv[1:]])
 
 ### `static/css/app.css`
 
-<!-- FILE: static/css/app.css sha256=eeb0102c0e71056becbd68170f60ccf855a25a295321e7d40492de7727570e7e nl=1 -->
+<!-- FILE: static/css/app.css sha256=ceb600743c0c85045c31288c2fa2fe0ff5e1110440a1dca338d3f405bf16e699 nl=1 -->
 ```css
 /* Aurelia design system
    Built from docs/website-style-playbook.md (STS Holdings, Oct 2026). Colours since 25 Nov 2026:
@@ -20258,7 +20277,11 @@ legend { padding: 0; font-weight: 600; font-size: 1rem; margin-bottom: 10px; }
 .side-event span { font-size: .8125rem; color: var(--color-muted); }
 .sidebar__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-line); }
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 var(--gutter); border-bottom: 1px solid var(--color-line); background: var(--glass-strong); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
-.topbar .brand { display: inline-flex; }
+.topbar .brand { display: inline-flex; flex: none; }
+.brand__mark { flex: none; }
+.brand__name { white-space: nowrap; }
+@media (max-width: 479px) { .topbar .brand__sub { display: none; } .topbar__actions { gap: 2px; } }
+@media (max-width: 359px) { .topbar { gap: 6px; } .topbar__actions .btn--sm { padding-inline: 8px; } }   /* phones: the logo stays on one line, rings included */
 @media (min-width: 1024px) { .topbar .brand { display: none; } }
 .topbar__actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .app-main { min-width: 0; }

@@ -174,7 +174,7 @@ def _booking_box(ev, paid, live) -> str:
         rows.append(("Reference", f'<span class="mono">{esc(order["invoice_no"] or order["uid"])}</span> · '
                                   f'<a class="text-link" href="/dashboard/orders/{esc(order["uid"])}/receipt">Receipt</a>'))
     pill = '<span class="pill pill--ok">Live</span>' if live else '<span class="pill pill--draft">Not live</span>'
-    rows.append(("Website", f'<a class="text-link" href="{esc(events.public_path(ev))}" target="_blank" rel="noopener">{esc(events.public_url(ev))}</a> {pill}'))
+    rows.append(("Website", f'<a class="text-link" style="overflow-wrap:anywhere" href="{esc(events.public_path(ev))}" target="_blank" rel="noopener">{esc(events.public_url(ev))}</a> {pill}'))
     if ev.get("hosting_until"):
         rows.append(("Online until", esc(forms.fmt_date(ev["hosting_until"]))))
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
