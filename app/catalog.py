@@ -201,15 +201,15 @@ LIMIT_LABELS = {
 
 PACKAGES = [
     {"code": "essential", "name": "Essential Experience", "tagline": "A beautiful event website with RSVPs.",
-     "price_cents": 899_900, "features": ESSENTIAL, "rank": 1, "highlight": 0,
+     "price_cents": 778_000, "features": ESSENTIAL, "rank": 1, "highlight": 0,
      "limits": {"email_sends": 300, "hosting_months": 6, "functions": 1, "admins": 1, "gallery_photos": 0},
      "bullets": [FEATURES[k] for k in ESSENTIAL]},
     {"code": "premium", "name": "Premium Experience", "tagline": "Guests, seating, menus and reports, all managed.",
-     "price_cents": 1_299_900, "features": PREMIUM, "rank": 2, "highlight": 1,
+     "price_cents": 1_286_000, "features": PREMIUM, "rank": 2, "highlight": 1,
      "limits": {"email_sends": 1500, "hosting_months": 9, "functions": 3, "admins": 1, "gallery_photos": 40},
      "bullets": ["Everything in Essential"] + [FEATURES[k] for k in PREMIUM if k not in ESSENTIAL]},
     {"code": "signature", "name": "Signature Experience", "tagline": "For multi-day, multi-family and formal events.",
-     "price_cents": 1_799_900, "features": SIGNATURE, "rank": 3, "highlight": 0,
+     "price_cents": 1_982_000, "features": SIGNATURE, "rank": 3, "highlight": 0,
      "limits": {"email_sends": 5000, "hosting_months": 18, "functions": 8, "admins": 4, "gallery_photos": 150},
      "bullets": ["Everything in Premium"] + [FEATURES[k] for k in SIGNATURE if k not in PREMIUM]},
 ]
@@ -317,7 +317,7 @@ def package_limits(code: Optional[str]) -> dict:
 
 
 def money(cents: int, decimals: bool = False) -> str:
-    """R12,999 style; Rand uses a comma as thousands separator here for readability."""
+    """R12,860 style; Rand uses a comma as thousands separator here for readability."""
     rands = cents / 100
     if decimals:
         return "R" + f"{rands:,.2f}"

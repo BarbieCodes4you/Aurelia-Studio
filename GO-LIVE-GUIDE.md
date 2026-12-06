@@ -30,7 +30,7 @@ Netlify only collects form submissions when form detection is on.
 ### Get an email for every booking (once)
 
 1. **Site configuration → Notifications → Emails and webhooks → Form submission notifications**.
-2. **Add notification → Email notification**, choose "Any form", and enter `invitesaurelia@gmail.com`.
+2. **Add notification → Email notification**, choose "Any form", and enter `contactaureliastudioza@gmail.com`.
 
 Each booking includes: reference (e.g. `AUR-7K2QD`), package and amount, the client's name, email and
 mobile, every detail they entered, their guest list, and their photos as attachments. Gallery photos come
@@ -61,16 +61,16 @@ receive the notification email. Also send yourself a message from **Contact** an
 
 ### Option A (recommended): a "Pay now" button for each package
 
-The booking page then shows **Pay R12,999 securely**, and clients pay straight away.
+The booking page then shows **Pay R12,860 securely**, and clients pay straight away.
 
 1. In the PayFast dashboard, find **Pay Now buttons** and click **Generate** (or Create).
 2. Make one button per package, with a fixed amount:
 
    | Package | Item name | Amount |
    |---|---|---|
-   | Essential | Aurelia Studios Essential | 8999.00 |
-   | Premium | Aurelia Studios Premium | 12999.00 |
-   | Signature | Aurelia Studios Signature | 17999.00 |
+   | Essential | Aurelia Studios Essential | 7780.00 |
+   | Premium | Aurelia Studios Premium | 12860.00 |
+   | Signature | Aurelia Studios Signature | 19820.00 |
 
 3. If it asks for return or cancel pages, use your site address, e.g. `https://aurelia-invites.netlify.app/`.
 4. Click **Create button** and copy the code it shows. If PayFast also gives you a link for the button,

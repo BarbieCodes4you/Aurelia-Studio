@@ -96,7 +96,7 @@ secure web connection instead.
 EMAIL_PROVIDER=resend
 RESEND_API_KEY=<the key from Resend>
 EMAIL_FROM=Aurelia Studios <invites@aureliastudios.co.za>
-EMAIL_REPLY_TO=invitesaurelia@gmail.com
+EMAIL_REPLY_TO=contactaureliastudioza@gmail.com
 ```
 
 5. Test: `/admin/emails` → open any template → **Send test to me**.

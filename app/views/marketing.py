@@ -672,12 +672,19 @@ def contact(req):
 
 
 # --- legal ---------------------------------------------------------------------------------------
-LEGAL_NOTE = '<p class="demo-flag" style="margin-bottom:24px">Draft for legal review before launch</p>'
+LEGAL_UPDATED = "6 December 2026"
+
+
+def legal_contact() -> str:
+    """Who we are and how to reach us, at the end of each legal page."""
+    return (f'<h2>Contact us</h2><p>{esc(config.BRAND_NAME)}, {esc(config.COMPANY_ADDRESS)}. Email '
+            f'<a href="mailto:{esc(config.SUPPORT_EMAIL)}">{esc(config.SUPPORT_EMAIL)}</a> or use our '
+            f'<a href="/contact">contact page</a>.</p>')
 
 
 def legal(req, title, path, html):
-    body = page_hero(esc(title), "Last updated 16 November 2026.", [(title, "")]) + \
-        f'<section class="section"><div class="container"><article class="prose">{LEGAL_NOTE}{html}</article></div></section>'
+    body = page_hero(esc(title), f"Last updated {LEGAL_UPDATED}.", [(title, "")]) + \
+        f'<section class="section"><div class="container"><article class="prose">{html}{legal_contact()}</article></div></section>'
     return page(req, title, body, path)
 
 
@@ -685,7 +692,7 @@ def legal(req, title, path, html):
 def privacy(req):
     b = esc(config.BRAND_NAME)
     return legal(req, "Privacy notice", "/privacy", f"""
-<p>{b} ("we") is the responsible party for the personal information of our customers, and an operator for the guest information our customers add to their events. We process personal information in line with the Protection of Personal Information Act, 2013 (POPIA).</p>
+<p>{b} ("we"), {esc(config.COMPANY_ADDRESS)}, is the responsible party for the personal information of our customers, and an operator for the guest information our customers add to their events. We process personal information in line with the Protection of Personal Information Act, 2013 (POPIA).</p>
 <h2>What we collect</h2><ul><li><b>Customers:</b> name, email, phone (optional), password (stored only as a salted hash), event details and payment records. Card details are handled by our payment gateway; we never see or store them.</li>
 <li><b>Guests:</b> the details an organiser adds or a guest submits when replying: name, email or phone, attendance, plus-ones, children, meal choice, dietary needs and special requests.</li>
 <li><b>Technical:</b> a session cookie to keep you signed in, a security cookie that protects forms, and basic server logs. We use no advertising or tracking cookies.</li></ul>

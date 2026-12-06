@@ -119,7 +119,7 @@ every button and form works and saves data.
 - **Background jobs:** RSVP summaries, deadline reminders, automatic guest reminders, event reminders,
   post-event report, hosting expiry, cleanup.
 
-Packages (editable in the admin): Essential R8,999 · Premium R12,999 · Signature R17,999.
+Packages (editable in the admin): Essential R7,780 · Premium R12,860 · Signature R19,820.
 
 **Technology:** Python 3.9+ standard library only (no `pip install`), SQLite, plain HTML/CSS/JS. It
 runs anywhere Python runs.
@@ -185,7 +185,7 @@ APP_ENV=production
 BASE_URL=https://your-domain.co.za
 SECRET_KEY=<paste the output of: python3 -c "import secrets;print(secrets.token_hex(32))">
 TRUST_PROXY=1
-SUPPORT_EMAIL=invitesaurelia@gmail.com
+SUPPORT_EMAIL=contactaureliastudioza@gmail.com
 ```
 
    Add the email and payment settings from sections 4 and 5.
@@ -271,16 +271,16 @@ PayFast.
 In development, emails are written to `data/outbox/` and can be read at `/admin/outbox`. For real
 delivery, choose one of these:
 
-- **Gmail SMTP (simplest, low volume, sends as invitesaurelia@gmail.com):** turn on 2-step verification
+- **Gmail SMTP (simplest, low volume, sends as contactaureliastudioza@gmail.com):** turn on 2-step verification
   on the Google account, create an **App password**, then set:
 
 ```ini
 EMAIL_PROVIDER=smtp
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=invitesaurelia@gmail.com
+SMTP_USER=contactaureliastudioza@gmail.com
 SMTP_PASSWORD=<the 16-character app password>
-EMAIL_FROM=Aurelia Studios <invitesaurelia@gmail.com>
+EMAIL_FROM=Aurelia Studios <contactaureliastudioza@gmail.com>
 ```
 
   Gmail allows about 500 messages a day, which suits launch volumes.
@@ -292,7 +292,7 @@ EMAIL_FROM=Aurelia Studios <invitesaurelia@gmail.com>
 EMAIL_PROVIDER=resend
 RESEND_API_KEY=re_...
 EMAIL_FROM=Aurelia Studios <invites@your-domain.co.za>
-EMAIL_REPLY_TO=invitesaurelia@gmail.com
+EMAIL_REPLY_TO=contactaureliastudioza@gmail.com
 ```
 
   Resend can't send *from* a Gmail address; replies can still go to Gmail.
@@ -354,7 +354,7 @@ Only a private staging or demo copy should set `ALLOW_SANDBOX_PAYMENTS=1`.
 | `SESSION_DAYS` | 14 | Login lifetime |
 | `MAX_BODY_BYTES`, `MAX_UPLOAD_BYTES` | 25 MB, 6 MB | Request and image size limits |
 | `BRAND_NAME`, `BRAND_TAGLINE` | Aurelia Studios | Name and tagline everywhere |
-| `SUPPORT_EMAIL` | invitesaurelia@gmail.com | Contact address on the site and in emails |
+| `SUPPORT_EMAIL` | contactaureliastudioza@gmail.com | Contact address on the site and in emails |
 | `COMPANY_ADDRESS`, `VAT_NUMBER`, `INFORMATION_OFFICER_EMAIL` | placeholders | Footer, receipts, POPIA |
 | `VAT_RATE` | 0.15 | VAT split on receipts (prices include VAT) |
 | `EMAIL_PROVIDER` | outbox | `outbox`, `smtp` or `resend` |

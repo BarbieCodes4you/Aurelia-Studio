@@ -87,8 +87,8 @@ def _secret_key() -> str:
 BRAND_NAME = env("BRAND_NAME", "Aurelia Studios")
 BRAND_TAGLINE = env("BRAND_TAGLINE", "Affordable luxury. Everything for your event in one place.")
 BRAND_LINE = "One event. One platform. One link. Everything organised."
-SUPPORT_EMAIL = env("SUPPORT_EMAIL", "invitesaurelia@gmail.com")
-COMPANY_ADDRESS = env("COMPANY_ADDRESS", "Johannesburg, South Africa")  # [TBC]
+SUPPORT_EMAIL = env("SUPPORT_EMAIL", "contactaureliastudioza@gmail.com")
+COMPANY_ADDRESS = env("COMPANY_ADDRESS", "Johannesburg, South Africa")
 INFORMATION_OFFICER = env("INFORMATION_OFFICER_EMAIL", SUPPORT_EMAIL)   # POPIA contact
 # Support on WhatsApp: set a number (e.g. 082 123 4567) to show a chat button on every page. Empty hides it.
 WHATSAPP_NUMBER = env("WHATSAPP_NUMBER", "")
@@ -167,7 +167,7 @@ PAYFAST_SANDBOX = env_bool("PAYFAST_SANDBOX", True)
 # unless this is set (use only on a private staging/demo copy).
 ALLOW_SANDBOX_PAYMENTS = env_bool("ALLOW_SANDBOX_PAYMENTS", DEBUG)
 VAT_RATE = float(env("VAT_RATE", "0.15"))
-VAT_NUMBER = env("VAT_NUMBER", "")                 # [TBC] shown on receipts when set
+VAT_NUMBER = env("VAT_NUMBER", "")                 # set once VAT-registered: shown on receipts, prices then say "VAT incl."
 # Only a VAT-registered business may charge VAT or issue tax invoices (SARS). Until VAT_NUMBER is set,
 # prices and receipts say nothing about VAT and receipts are plain receipts, not tax invoices.
 VAT_REGISTERED = bool(VAT_NUMBER)

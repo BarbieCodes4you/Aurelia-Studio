@@ -19,6 +19,32 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
 - 139 tests pass. The top bar at 320, 360, 390 and 430 px: rings showing, one line, nothing wider than
   the screen. Every outgoing email measured at 390 px: none wider than the screen.
 
+## 2026-12-06: confirmed prices, contact email and final legal pages
+
+**Decisions (from you)**
+- Prices: Essential R7,780, Premium R12,860, Signature R19,820 (once-off).
+- Contact email and POPIA information officer: contactaureliastudioza@gmail.com.
+
+**Changes**
+- `migrations/009_prices.sql` sets the new prices once on the live catalogue; new catalogues get them from
+  `catalog.py`. Orders already placed keep what they were charged.
+- Legal pages (`/privacy`, `/terms`, `/refunds`): the "Draft for legal review" banner is gone, dated
+  6 December 2026, each ends with the company and contact email; the privacy notice names the company's
+  address as the responsible party.
+- The `[TBC]` markers are gone from the settings; README lists the confirmed business details instead.
+- Launch checks no longer ask for a VAT number (only once you're registered); they still ask for the
+  company address and information officer if missing.
+- Launch checks no longer mistake a real `Name <address>` sender for example text.
+- Railway: admin login fixed (it was the placeholder `<your email>`), APP_ENV removed (production),
+  BASE_URL, EMAIL_FROM and EMAIL_REPLY_TO set, ADMIN_PASSWORD removed; the placeholder admin is suspended.
+- Social media kit in `brand/social/`: profile pictures, logos, covers, highlight covers, launch posts, bios.
+
+**Checked**
+- 141 tests pass, including the price migration on an existing catalogue and the final legal pages.
+
+**Open**
+- Resend (email), then a full client run-through on the live site; PayFast.
+
 ## 2026-11-30 (evening): wristbands instead of NFC tags
 
 **Changes**

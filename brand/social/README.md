@@ -36,8 +36,7 @@ from your own events as soon as you have some.
   categories). Instagram business account: *Event Planner*.
 - **Location:** Johannesburg, South Africa (or leave out the city if you serve the whole country).
 - **Website link:** https://aureliastudios.co.za
-- **Email:** invitesaurelia@gmail.com (the address the website shows; change it everywhere if you switch
-  to another one).
+- **Email:** contactaureliastudioza@gmail.com (the address the website shows).
 
 ## Bios
 
@@ -88,7 +87,7 @@ Pinterest and Google Business Profile.
 **Short version** (fits WhatsApp Business, 512 characters max)
 
 ```
-Aurelia Studios makes beautiful event websites for South African celebrations. Choose a template, add your details and share one link. Guests RSVP on their phones, with no app, and your guest list, meal choices and seating come together on your dashboard. For weddings, traditional weddings and lobola, baby showers, gender reveals, 21sts, year-end functions and memorial services. Pay once, from R8,999. aureliastudios.co.za
+Aurelia Studios makes beautiful event websites for South African celebrations. Choose a template, add your details and share one link. Guests RSVP on their phones, with no app, and your guest list, meal choices and seating come together on your dashboard. For weddings, traditional weddings and lobola, baby showers, gender reveals, 21sts, year-end functions and memorial services. Pay once, from R7,780. aureliastudios.co.za
 ```
 
 **Full version** (Facebook, LinkedIn, Google Business Profile)
@@ -114,12 +113,12 @@ How it works
 2. Add your details: it saves as you go
 3. Pay once and share your link
 
-Packages start at R8,999, paid once. Your website stays online until at least a month after your event.
+Packages start at R7,780, paid once. Your website stays online until at least a month after your event.
 
 Prefer not to do it yourself? Ask us to set it up for you.
 
 🌐 aureliastudios.co.za
-✉️ invitesaurelia@gmail.com
+✉️ contactaureliastudioza@gmail.com
 ```
 
 ## Captions for the first posts

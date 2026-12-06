@@ -264,8 +264,10 @@ def launch_checks() -> list:
         out.append(("info", "PayFast is in sandbox mode: no real money moves. Set PAYFAST_SANDBOX=0 with your live merchant details to go live."))
     elif config.ALLOW_SANDBOX_PAYMENTS and not config.DEBUG:
         out.append(("warn", "Delete ALLOW_SANDBOX_PAYMENTS: PayFast is live, and the test checkout shouldn't be available."))
-    if not config.VAT_NUMBER or "INFORMATION_OFFICER_EMAIL" not in os.environ:
-        out.append(("info", "Before you announce it: add COMPANY_ADDRESS, VAT_NUMBER (if registered) and INFORMATION_OFFICER_EMAIL."))
+    missing = [k for k in ("COMPANY_ADDRESS", "INFORMATION_OFFICER_EMAIL") if not os.environ.get(k, "").strip()]
+    if missing:
+        out.append(("info", f"Before you announce it: add {' and '.join(missing)} in Railway → Variables. "
+                            "Add VAT_NUMBER too once you're VAT-registered."))
     return out
 
 
@@ -1088,7 +1090,7 @@ def sample_vars() -> dict:
         "verify_url": f"{base}/verify/sample", "reset_url": f"{base}/reset-password/sample", "receipt_url": f"{base}/dashboard/billing",
         "guest_first": "Lerato", "guest_name": "Lerato Dlamini", "invite_url": f"{base}/events/sarah-and-john/i/sample",
         "unsubscribe_url": f"{base}/events/sarah-and-john/u/sample", "deadline": "Friday, 20 November 2026",
-        "package": "Premium Experience", "amount": "R12,999.00", "invoice_no": "AUR-2026-0001", "order_ref": "ord_sample",
+        "package": "Premium Experience", "amount": "R12,860.00", "invoice_no": "AUR-2026-0001", "order_ref": "ord_sample",
         "status_text": "is attending", "attending": 86, "declined": 9, "pending": 55, "completion": 63, "new_count": 12,
         "days_to_go": "26 days to go", "tables": 15, "seated": 142, "days_text": "7 days to go", "days_text_lower": "in 7 days",
         "hosting_until": "Saturday, 11 September 2027", "inviter": "Thandi Mokoena", "ref": "SR-1042", "priority_note": "",

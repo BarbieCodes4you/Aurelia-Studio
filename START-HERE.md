@@ -25,7 +25,7 @@ The two preview links are private until you share them from the page's Share men
 
 - `DEPLOY-RAILWAY.md`: **the launch guide**, covering Railway, domain, email and PayFast, step by step
 - `PROJECT-LOG.md`: decisions, changes and open items, newest first
-- `README.md`: how the code is organised, settings, and what's still to confirm
+- `README.md`: how the code is organised, settings, and business details
 - `GO-LIVE-GUIDE.md`: an older, simpler route (static site on Netlify), kept for reference
 - `AURELIA-COMPLETE.md`: the whole project bundled into one file
 

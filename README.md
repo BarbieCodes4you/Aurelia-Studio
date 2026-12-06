@@ -154,13 +154,15 @@ The PayFast integration builds the MD5 signature, checks the ITN signature, sour
 confirms each notification with PayFast's validate endpoint. It has been unit-tested for signatures but
 **not yet run against the PayFast sandbox**, because that needs merchant credentials and a public URL.
 
-## Still to confirm before launch
+## Business details (confirmed 6 December 2026)
 
-- Brand name, company address, VAT number, information officer (the domain is aureliastudios.co.za) (support email is invitesaurelia@gmail.com; no phone number is shown)
-  (`.env`; placeholders are marked `[TBC]`).
-- Legal pages (`/privacy`, `/terms`, `/refunds`) are drafts marked for legal review.
+- Brand: Aurelia Studios, aureliastudios.co.za. Contact and information officer: contactaureliastudioza@gmail.com.
+  Address shown: Johannesburg, South Africa. No phone number is shown.
+- Packages: Essential R7,780, Premium R12,860, Signature R19,820 (once-off; edit at `/admin/packages`).
+- No VAT number set, so prices don't mention VAT. Set `VAT_NUMBER` once registered and receipts and prices show it.
+- Legal pages (`/privacy`, `/terms`, `/refunds`) are published without the draft banner.
 - Customer reviews: the home page section stays hidden until real reviews are added (`TESTIMONIALS`).
-- WhatsApp support number and social links: hidden until set (`WHATSAPP_NUMBER`, `SOCIAL_*` in `.env`).
+- WhatsApp support number and social links: hidden until set (`WHATSAPP_NUMBER`, `SOCIAL_*`).
 - Package limits (email allowance, hosting months, functions, admins, gallery photos) are proposals.
   Edit them at `/admin/packages`.
 - Custom domain support (Signature) is listed as a feature, but domain mapping needs hosting-level setup

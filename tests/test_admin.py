@@ -162,7 +162,26 @@ class AdminActions(unittest.TestCase):
     def test_bad_price_rejected(self):
         r = self.c.post("/admin/packages/premium", {"name": "Premium", "price": "abc", "rank": "2"})
         self.assertEqual(r.status, 400)
-        self.assertEqual(catalog.package("premium")["price_cents"], 1_299_900)
+        self.assertEqual(catalog.package("premium")["price_cents"], 1_286_000)
+
+    def test_confirmed_prices_reach_a_live_catalogue(self):
+        db.run("UPDATE packages SET price_cents = 899900 WHERE code = 'essential'")    # the old launch prices
+        db.run("UPDATE packages SET price_cents = 1799900 WHERE code = 'signature'")
+        db.run("DELETE FROM schema_migrations WHERE name = '009_prices.sql'")
+        self.assertIn("009_prices.sql", db.migrate())
+        self.assertEqual([catalog.package(c)["price_cents"] for c in ("essential", "premium", "signature")],
+                         [778_000, 1_286_000, 1_982_000])
+        self.assertEqual(self.c.get("/pricing").status, 200)
+        page = self.c.get("/pricing").text
+        for price in ("R7,780", "R12,860", "R19,820"):
+            self.assertIn(price, page)
+
+    def test_legal_pages_are_final_and_show_the_contact_email(self):
+        for path in ("/privacy", "/terms", "/refunds"):
+            page = self.c.get(path).text
+            self.assertNotIn("Draft for legal review", page)
+            self.assertIn(config.SUPPORT_EMAIL, page)
+            self.assertIn("6 December 2026", page)
 
     def test_suspend_makes_event_not_live(self):
         ev = live_event(new_user())
