@@ -180,7 +180,7 @@ def wrap(inner: str, preheader: str = "", footer_note: str = "") -> str:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td style="padding:0 8px 18px;font:italic 400 26px/1 Georgia,'Times New Roman',serif;color:#1F1A12">
 <span style="color:#C99A3C">&#10022;</span>&nbsp;{brand}</td></tr>
-<tr><td style="background:#ffffff;border:1px solid #EDE4D2;border-radius:20px;padding:32px 30px;font:400 16px/1.6 Helvetica,Arial,sans-serif;color:#1F1A12">
+<tr><td style="background:#ffffff;border:1px solid #EDE4D2;border-radius:20px;padding:32px 30px;font:400 16px/1.6 Helvetica,Arial,sans-serif;color:#1F1A12;overflow-wrap:anywhere;word-break:break-word">
 <div style="height:2px;width:48px;margin:0 0 24px;background:linear-gradient(96deg,#C99A3C,#EBCB7E,#C99A3C);border-radius:2px"></div>
 {inner}</td></tr>
 <tr><td style="padding:20px 10px;font:400 12px/1.6 Helvetica,Arial,sans-serif;color:#6A6152;text-align:center">

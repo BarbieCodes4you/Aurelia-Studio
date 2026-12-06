@@ -34,10 +34,15 @@ NAV = [
 ]
 
 
-def brand(href: str = "/") -> str:
+def brand(href: str = "/", key: str = "") -> str:
+    """The logo. `key` makes the mark's gradient ids unique on the page: a page shows the logo several times
+    (header, drawer, footer, sidebar), and a gradient defined inside a hidden copy (the sidebar on phones)
+    is not painted, which left the rings invisible in the dashboard's top bar."""
     first, _, rest = config.BRAND_NAME.partition(" ")
     name = esc(first) + (f' <span class="brand__sub">{esc(rest)}</span>' if rest else "")
-    return f'<a class="brand" href="{href}" aria-label="{esc(config.BRAND_NAME)} home">{BRAND_MARK}<span class="brand__name">{name}</span></a>'
+    mark = BRAND_MARK.replace('id="bm"', f'id="bm{key}"').replace('url(#bm)', f'url(#bm{key})') \
+                     .replace('id="bs"', f'id="bs{key}"').replace('url(#bs)', f'url(#bs{key})') if key else BRAND_MARK
+    return f'<a class="brand" href="{href}" aria-label="{esc(config.BRAND_NAME)} home">{mark}<span class="brand__name">{name}</span></a>'
 
 
 def head(title: str, description: str = "", extra: str = "", noindex: bool = False) -> str:
@@ -88,11 +93,11 @@ def header(req, current: str = "") -> str:
         cta = '<a class="btn btn--primary btn--sm" href="/create">Create your event</a>'
         drawer_acc = '<a class="btn btn--secondary" href="/login">Log in</a>'
     return f"""<a class="btn btn--primary skip-link" href="#main">Skip to content</a>
-<header class="site-header" data-header><div class="site-header__bar">{brand()}
+<header class="site-header" data-header><div class="site-header__bar">{brand(key="h")}
 <nav class="nav" aria-label="Main"><ul>{links}</ul></nav>
 <div class="header-actions">{theme_toggle()}<span class="hide-sm">{account}</span>{cta}
 <button class="btn btn--ghost btn--icon menu-btn" type="button" data-drawer-open aria-label="Open menu" aria-controls="drawer">{i("menu")}</button></div></div></header>
-<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand()}<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>
+<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand(key="d")}<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>
 <nav aria-label="Mobile">{drawer_links}</nav><div class="drawer__foot on-dark"><a class="btn btn--primary" href="/create">Create your event</a>{drawer_acc}</div></dialog>"""
 
 
@@ -106,7 +111,7 @@ def footer() -> str:
     chat = (f'<a class="wa-float" href="{esc(config.whatsapp_link("Hi " + config.BRAND_NAME + ", I have a question about my event."))}" target="_blank" rel="noopener">'
             f'{i("chat")}<span>Chat on WhatsApp</span></a>') if wa else ""
     return f"""<footer class="site-footer on-dark"><div class="container">
-<div class="footer-grid"><div class="stack" style="--stack:14px">{brand()}<p class="muted" style="max-width:38ch">{esc(config.BRAND_TAGLINE)} {esc(config.BRAND_LINE)}</p>
+<div class="footer-grid"><div class="stack" style="--stack:14px">{brand(key="f")}<p class="muted" style="max-width:38ch">{esc(config.BRAND_TAGLINE)} {esc(config.BRAND_LINE)}</p>
 <p class="small muted">{esc(config.COMPANY_ADDRESS)}<br><a class="text-link" href="mailto:{esc(config.SUPPORT_EMAIL)}">{esc(config.SUPPORT_EMAIL)}</a></p></div>
 <div><h3>Events</h3><ul><li><a href="/weddings">Weddings</a></li><li><a href="/baby-celebrations">Baby celebrations</a></li><li><a href="/parties">Parties</a></li><li><a href="/celebrations">Other events</a></li></ul></div>
 <div><h3>Platform</h3><ul><li><a href="/templates">Templates</a></li><li><a href="/products">Extras</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/how-it-works">How it works</a></li><li><a href="/help-me-set-up">We'll set it up for you</a></li><li><a href="/faq">FAQ</a></li></ul></div>
@@ -138,15 +143,15 @@ def app_shell(req, title: str, body: str, nav_html: str, current_event=None, ext
     return (head(title, "", extra_head, True) +
             f'<body class="app-body"><meta name="csrf" content="{esc(req.csrf)}">'
             f'<a class="btn btn--primary skip-link" href="#main">Skip to content</a><div class="app">'
-            f'<aside class="sidebar" aria-label="App">{brand("/dashboard")}{nav_html}'
+            f'<aside class="sidebar" aria-label="App">{brand("/dashboard", "s")}{nav_html}'
             f'<div class="sidebar__foot"><div class="row" style="gap:10px;padding:6px 8px">'
             f'<span class="icon-tile" style="width:36px;height:36px;border-radius:50%;font-size:.8rem;font-weight:600">{esc(initials)}</span>'
             f'<span class="small" style="line-height:1.3"><b>{esc(user["name"] if user else "")}</b><br><span class="muted tiny">{esc(user["email"] if user else "")}</span></span></div>'
             f'<form method="post" action="/logout">{_csrf(req)}<button class="side-link" style="width:100%;border:0;background:none;cursor:pointer" type="submit">{i("logout")}Log out</button></form></div></aside>'
-            f'<div class="app-main"><header class="topbar">{brand("/dashboard")}<div class="topbar__actions">'
+            f'<div class="app-main"><header class="topbar">{brand("/dashboard", "t")}<div class="topbar__actions">'
             f'{theme_toggle()}<a class="btn btn--ghost btn--sm" href="/" >View site</a>'
             f'<button class="btn btn--ghost btn--icon menu-btn-app" type="button" data-drawer-open aria-controls="drawer" aria-label="Open menu" style="display:var(--show-menu,inline-flex)">{i("menu")}</button></div></header>'
-            f'<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand("/dashboard")}'
+            f'<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand("/dashboard", "d")}'
             f'<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>'
             f'<div class="app-drawer-nav on-dark" style="padding:12px">{nav_html}'
             f'<form method="post" action="/logout" style="margin-top:12px">{_csrf(req)}<button class="btn btn--secondary btn--block" type="submit">Log out</button></form></div></dialog>'

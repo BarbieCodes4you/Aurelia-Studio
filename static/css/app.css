@@ -797,7 +797,11 @@ legend { padding: 0; font-weight: 600; font-size: 1rem; margin-bottom: 10px; }
 .side-event span { font-size: .8125rem; color: var(--color-muted); }
 .sidebar__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-line); }
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 var(--gutter); border-bottom: 1px solid var(--color-line); background: var(--glass-strong); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
-.topbar .brand { display: inline-flex; }
+.topbar .brand { display: inline-flex; flex: none; }
+.brand__mark { flex: none; }
+.brand__name { white-space: nowrap; }
+@media (max-width: 479px) { .topbar .brand__sub { display: none; } .topbar__actions { gap: 2px; } }
+@media (max-width: 359px) { .topbar { gap: 6px; } .topbar__actions .btn--sm { padding-inline: 8px; } }   /* phones: the logo stays on one line, rings included */
 @media (min-width: 1024px) { .topbar .brand { display: none; } }
 .topbar__actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .app-main { min-width: 0; }
