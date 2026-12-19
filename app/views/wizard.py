@@ -9,7 +9,7 @@ import json
 import re
 
 from .. import auth, catalog, config, db, events, suggestions
-from ..eventsite import themes
+from ..eventsite import render as site_render, themes
 from ..icons import i
 from ..services import places, storage
 from ..web import HTTPError, asset, esc, json_response, redirect, router, url
@@ -29,6 +29,14 @@ KINDS = [("ceremony", "Ceremony"), ("reception", "Reception"), ("speech", "Speec
          ("meal", "Meal"), ("activity", "Activity"), ("other", "Other")]
 DRESS_CODES = ["", "Black tie", "Formal", "Cocktail", "Smart casual", "Traditional attire", "Cultural attire", "All white",
                "Garden party", "Casual", "Themed"]
+
+
+def suggest(text: str, example: str = "") -> dict:
+    """Attributes for a box with a suggestion: its grey text is the suggestion itself, and Tab (or "Use
+    suggestion" on a phone) copies it in, see app.js. Without one, the box keeps an ordinary example."""
+    if text:
+        return {"placeholder": text, "data-suggest": text}
+    return {"placeholder": example} if example else {}
 
 
 def step_url(ev, n: int) -> str:
@@ -254,10 +262,11 @@ WIZARD_JS = """<script>(function(){
 var plan=document.querySelector('[data-plan-package]');if(plan){var b=plan.querySelector('[data-plan-submit]');if(b)b.hidden=true;plan.querySelector('select').addEventListener('change',function(){plan.submit();});}
 var f=document.querySelector('[data-wizard-form]');if(!f)return;var dirty=false;
 function fire(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
-f.addEventListener('input',function(e){dirty=true;if(e.target.name==='name')e.target.setAttribute('data-autoname','0');
-if(e.target.name==='hosts'||e.target.name==='category'){var n=f.querySelector('[data-autoname="1"]');if(n){var h=f.querySelector('[name=hosts]').value.trim(),c=f.querySelector('[name=category]');
-var nn=JSON.parse(n.getAttribute('data-nouns')||'{}')[c?c.value:''];n.value=!h||!nn?h:h+(/s$/.test(h)&&!/'s$/.test(h)?"' ":"'s ")+nn;}}});
-f.addEventListener('change',function(e){if(e.target.name==='category')f.dispatchEvent(new Event('input'));});
+function autoName(){var n=f.querySelector('[data-suggest-name]'),hb=f.querySelector('[name=hosts]');if(!n||!hb)return;var h=hb.value.trim(),c=f.querySelector('[name=category]');c=c?c.value:'';
+var nn=JSON.parse(n.getAttribute('data-suggest-name')||'{}')[c],s=!h?'':c==='funeral'?'Funeral service for '+h:!nn?h:h+(/s$/.test(h)&&!/'s$/.test(h)?"' ":"'s ")+nn;
+n.setAttribute('data-suggest',s);n.placeholder=s;}
+f.addEventListener('input',function(e){dirty=true;if(e.target.name==='hosts'||e.target.name==='category')autoName();});
+f.addEventListener('change',function(e){if(e.target.name==='category')autoName();});
 f.addEventListener('submit',function(){dirty=false;});
 document.querySelectorAll('[data-step-link]').forEach(function(a){a.addEventListener('click',function(e){if(dirty&&!confirm('You have unsaved changes on this step. Leave without saving?'))e.preventDefault();});});
 f.addEventListener('click',function(e){var t=e.target.closest('[data-fill],[data-confirm]');if(!t)return;
@@ -348,6 +357,8 @@ def step_details(req, ev):
     label, ph = HOST_LABEL.get(g, ("Hosts", ""))
     cats = [(c["slug"], f'{catalog.GROUPS[c["group_slug"]]["name"]}: {c["name"]}') for c in catalog.categories()]
     more_open = " open" if any(v.get(k) for k in ("parking", "directions", "accommodation")) or d.get("description") or (f.errors.keys() & {"map_url"}) else ""
+    auto = suggestions.auto_event_name(d.get("category") or "", d.get("hosts") or "")
+    name_attrs = {"placeholder": auto, "data-suggest": auto, "data-suggest-name": json.dumps(suggestions.NAME_NOUN)}
     inner = f"""{errors_summary(f.errors)}
 {field("hosts", label, d.get("hosts"), required=True, errors=f.errors, attrs={"placeholder": ph, "autofocus": not d.get("hosts")}, hint="Shown large on your website and used for your link, e.g. /events/lerato-and-sipho.")}
 <div class="form-row form-row--3">{field("event_date", "Date", d.get("event_date"), type="date", required=True, errors=f.errors)}
@@ -361,7 +372,7 @@ def step_details(req, ev):
 {field("parking", "Parking", v.get("parking"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="Where to park, security, drop-off.")}
 {field("directions", "Directions", v.get("directions"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="Landmarks, gate codes, the last turn that GPS gets wrong.")}
 {field("description", "A short welcome", d.get("description"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="One or two sentences guests read first.")}
-<div class="form-row form-row--2">{field("name", "Event name", d.get("name"), errors=f.errors, hint="Used in invitation messages. Filled in from your names.")}
+<div class="form-row form-row--2">{field("name", "Event name", d.get("name"), errors=f.errors, hint="Used in invitation messages. Filled in from your names.", attrs=name_attrs)}
 {select("category", "Occasion", cats, d.get("category"), errors=f.errors)}</div></div></details>"""
     return wizard_frame(req, ev, 1, inner)
 
@@ -489,7 +500,8 @@ def step_design(req, ev):
         filled = {k: suggestions.fill_wording(opt[k], ev["hosts"] or "", deadline) for k in ("welcome", "invitation", "rsvp_note", "closing")}
         payload = esc(json.dumps({"w_" + k: v for k, v in filled.items()}))
         cards.append(f'<div class="suggest-card"><b>{esc(opt["label"])}</b><p>{esc(filled["welcome"])}</p><p>{esc(filled["invitation"])}</p>'
-                     f'<button class="btn btn--secondary btn--sm" type="button" data-fill="{payload}" data-done="Wording added. Edit it as you like.">Use this wording</button></div>')
+                     f'<button class="btn btn--magic btn--sm" type="button" data-fill="{payload}" data-done="Wording added. Edit it as you like.">{i("sparkle")}Use this wording</button></div>')
+    dw = site_render.default_wording(ev)
     inner = f"""{errors_summary(f.errors)}
 <fieldset><legend>Template</legend><div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">{"".join(tpl_opts)}</div>
 <p class="hint" style="margin-top:8px">Switching template resets colours and fonts to that template's defaults. Your content stays.</p></fieldset>
@@ -500,13 +512,13 @@ def step_design(req, ev):
 <div class="form-row form-row--2">{select("background", "Background", bgs, res["background"])}</div>
 <input type="hidden" name="photo_focus" value="{esc(focus)}" data-photo-focus>
 <div class="form-row form-row--3">{thumb("hero", "Main photo", "Any photo: it is resized and cropped to fit.")}{thumb("background", "Background image", "Shown behind your welcome, under a soft veil.")}{thumb("logo", "Logo or crest", "Shown whole above your names. PNG with transparency works best.")}</div>
-{field("monogram", "Monogram or initials", (ev["design"] or {}).get("monogram", ""), errors=f.errors, attrs={"maxlength": 12, "placeholder": "L & S"}, hint="Shown where the template uses a monogram, if you don't upload a logo.")}
-<fieldset><legend>Your wording</legend><p class="hint" style="margin-bottom:12px">Pick ready-made wording for your occasion, then change anything you like. Leave a box empty to use the template's own wording.</p>
+{field("monogram", "Monogram or initials", (ev["design"] or {}).get("monogram", ""), errors=f.errors, attrs={"maxlength": 12, **suggest(site_render.default_monogram(ev), "L & S")}, hint="Shown where the template uses a monogram, if you don't upload a logo.")}
+<fieldset><legend>Your wording</legend><p class="hint" style="margin-bottom:12px">Pick ready-made wording for your occasion, or start from the grey words in each box: they're what your website shows if you leave the box empty. Press <kbd>Tab</kbd> in a box to copy them in, then make them yours.</p>
 <div class="suggest-grid">{"".join(cards)}</div><div class="form-row">
-{field("w_welcome", "Welcome line", w.get("welcome", ""), attrs={"placeholder": "Together with their families"})}
-{field("w_invitation", "Invitation wording", w.get("invitation", ""), type="textarea", attrs={"rows": 4, "placeholder": "Request the pleasure of your company as they celebrate their marriage."})}
-<div class="form-row form-row--2">{field("w_rsvp_note", "RSVP note", w.get("rsvp_note", ""), attrs={"placeholder": "Kindly reply by 1 February."})}
-{field("w_closing", "Closing line", w.get("closing", ""), attrs={"placeholder": "We can't wait to celebrate with you."})}</div></div></fieldset>"""
+{field("w_welcome", "Welcome line", w.get("welcome", ""), attrs=suggest(dw["welcome"]))}
+{field("w_invitation", "Invitation wording", w.get("invitation", ""), type="textarea", attrs={"rows": 4, **suggest(dw["invitation"])})}
+{field("w_rsvp_note", "RSVP note", w.get("rsvp_note", ""), attrs=suggest(dw["rsvp_note"]))}
+{field("w_closing", "Closing line", w.get("closing", ""), attrs=suggest(dw["closing"]))}</div></fieldset>"""
     html = wizard_frame(req, ev, 2, inner, wide_preview=True, enctype="multipart/form-data")
     return html.replace("data-wizard-form", "data-wizard-form data-autosave", 1)
 
@@ -660,7 +672,7 @@ def step_guests(req, ev):
 <p class="small" data-guest-file-name hidden></p>
 <details data-paste-box{" open" if req.get("guest_paste") or f.errors.get("guest_paste") else ""}><summary class="small" style="cursor:pointer;font-weight:500">Paste a list <span class="muted" data-pending-count></span></summary>
 {field("guest_paste", "Names to add", req.get("guest_paste") if f.errors else "", type="textarea", errors=f.errors, attrs={"rows": 7, "placeholder": "Mokoena family:" + chr(10) + "Thandi Mokoena, 082 123 4567" + chr(10) + "Gogo Nomsa" + chr(10) + "Friends:" + chr(10) + "Sipho Dlamini, sipho@example.com"}, hint="One guest per line, with a mobile or email if you have it. A line ending in a colon, like “Mokoena family:”, groups the names below it. Copying a column from Excel, Google Sheets or your phone's notes works too.")}</details>
-<p class="small muted">No list yet? That's fine. Skip this step: when guests reply through your link, they're added to your list for you.</p></fieldset>"""
+<div class="notice notice--tip">{i("users")}<p><b>No list yet? That's fine.</b> Skip this step: when guests reply through your link, they're added to your list for you.</p></div></fieldset>"""
     else:
         paste = (f'<div class="notice">{i("users")}<span>With Essential, guests reply through your one link and appear in your dashboard as they do. '
                  f'Keeping your own guest list, with a personal link for each guest, is part of Premium.</span></div>')
@@ -855,8 +867,8 @@ def step_programme(req, ev):
            if multi else "")
     occasion = esc(catalog.category_name(ev["category"]).lower())
     inner = f"""{errors_summary(f.errors)}{feature_note(ev, "programme", "The programme")}
-<div class="notice" style="margin-bottom:6px">{i("wand")}<div><span>Start from a typical {occasion} programme{" timed from " + esc(ev["start_time"]) if ev["start_time"] else ""}, then change the times and titles.</span>
-<div style="margin-top:10px"><button class="btn btn--secondary btn--sm" type="submit" name="nav" value="sample" formnovalidate{' data-confirm="This replaces the items for the first day with a sample. Continue?"' if sched else ""}>Use a sample programme</button></div></div></div>
+<div class="notice notice--magic" style="margin-bottom:6px">{i("wand")}<div><span>Start from a typical {occasion} programme{" timed from " + esc(ev["start_time"]) if ev["start_time"] else ""}, then change the times and titles.</span>
+<div style="margin-top:10px"><button class="btn btn--magic btn--sm" type="submit" name="nav" value="sample" formnovalidate{' data-confirm="This replaces the items for the first day with a sample. Continue?"' if sched else ""}>{i("sparkle")}Use a sample programme</button></div></div></div>
 <div class="days" data-days data-next-day="{nd}" data-next-item="{k}" data-max-days="{max_days}">{"".join(blocks)}</div>
 <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn btn--secondary btn--sm" type="button" data-add-day>{i("calendar")} Add another day</button>
 <p class="small muted" style="margin:0">{tip}{f"Your package includes up to {max_days} days." if max_days > 1 else ""}</p>
@@ -1083,16 +1095,19 @@ def step_extras(req, ev):
                      f'<button class="btn btn--sm btn--glass" style="position:absolute;right:6px;bottom:6px" type="submit" name="remove_upload" value="{g["id"]}" formnovalidate aria-label="Remove photo">{i("trash")}</button></div>'
                      for g in gallery)
     dc_opts = [(d, d or "No dress code") for d in DRESS_CODES]
+    dress_example = "Shades of emerald and gold; comfortable shoes for the lawn"
+    dress_attrs = {"placeholder": suggestions.DRESS_NOTES.get(info.get("dress_code", "")) or dress_example, "data-suggest": "",
+                   "data-suggest-key": "dress_code", "data-suggest-map": json.dumps(suggestions.DRESS_NOTES), "data-suggest-example": dress_example}
     inner = f"""{errors_summary(f.errors)}
 <div class="form-row form-row--2">{select("dress_code", "Dress code", dc_opts, info.get("dress_code", ""))}
-{field("dress_code_notes", "Dress code notes", info.get("dress_code_notes", ""), attrs={"placeholder": "Shades of emerald and gold; comfortable shoes for the lawn"})}</div>
+{field("dress_code_notes", "Dress code notes", info.get("dress_code_notes", ""), attrs=dress_attrs)}</div>
 <fieldset><legend>Gift registry</legend>{_repeat("rg", "", rg_rows, rg_t, "Add a registry", 10)}
-{field("gift_note", "Gift preferences", info.get("gift_note", ""), type="textarea", attrs={"rows": 2, "placeholder": "Your presence is our present. If you'd like to give, a contribution to our honeymoon fund is welcome."})}</fieldset>
+{field("gift_note", "Gift preferences", info.get("gift_note", ""), type="textarea", attrs={"rows": 2, **suggest(suggestions.GIFT_NOTES.get(ev["category"], ""), "How guests can give, if they'd like to")})}</fieldset>
 <details class="box" style="padding:14px 16px"{" open" if info.get("contacts") else ""}><summary style="cursor:pointer;font-weight:500">Someone guests can call on the day (optional)</summary>
 <p class="hint" style="margin:10px 0 12px">For guests who are lost, running late or need help on the day, e.g. your planner, MC or a cousin. It shows on your website, so you're not the one answering calls. Leave it empty if you don't need it.</p>
 {_repeat("ct", "", ct_rows, crow("__i__"), "Add a person", 8)}</details>
 <fieldset><legend>Accommodation</legend>{_repeat("ac", "", ac_rows, ac_t, "Add a place to stay", 10)}</fieldset>
-{field("instructions", "Special instructions", info.get("instructions", ""), type="textarea", attrs={"rows": 3, "placeholder": "Unplugged ceremony: please keep phones away until the reception."})}
+{field("instructions", "Special instructions", info.get("instructions", ""), type="textarea", attrs={"rows": 3, **suggest(suggestions.INSTRUCTION_NOTES.get(ev["category"], ""), "Anything guests should know, e.g. parking is limited, so please share lifts")})}
 <fieldset><legend>Photo gallery</legend>{feature_note(ev, "gallery", "The photo gallery")}
 <p class="hint" style="margin-bottom:12px">Add a few photos now, like your engagement shoot, or come back after the event and add photos from the day. Guests see them on the same link they already have.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:12px">{thumbs}</div>

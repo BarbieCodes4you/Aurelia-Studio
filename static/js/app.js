@@ -379,6 +379,106 @@
     setFocus(box, parseFloat(dot.style.left) + step[0], parseFloat(dot.style.top) + step[1]);
   });
 
+  // Suggestions you can take with Tab. A box marked [data-suggest] shows its suggestion as grey text; Tab in
+  // the empty box copies it in, and typing the start of it shows the rest in grey for Tab to finish. Shift+Tab
+  // never fills, Escape hides the suggestion until you leave the box, and once it's taken Tab moves on as usual.
+  // Phones have no Tab key: the "Use suggestion" chip does the same. A box can follow another field:
+  // [data-suggest-key="dress_code"] with [data-suggest-map] suggests the words for that field's value.
+  var touchOnly = window.matchMedia("(pointer: coarse)").matches && !finePointer, sgLive;
+  var GHOST = ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing", "wordSpacing", "lineHeight", "textTransform", "textIndent",
+    "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"];
+  function sgSay(t) {
+    if (!sgLive) { sgLive = doc.createElement("div"); sgLive.className = "sr-only"; sgLive.setAttribute("aria-live", "polite"); doc.body.appendChild(sgLive); }
+    sgLive.textContent = ""; setTimeout(function () { sgLive.textContent = t; }, 40);
+  }
+  function sgText(el) {
+    var key = el.getAttribute("data-suggest-key");
+    if (key) {
+      var src = el.form && el.form.elements[key], map = {};
+      try { map = JSON.parse(el.getAttribute("data-suggest-map") || "{}"); } catch (x) { /* no suggestion */ }
+      return (src && map[src.value]) || "";
+    }
+    return el.getAttribute("data-suggest") || "";
+  }
+  function sgRest(el) {               // what Tab would add, or null when there's nothing to take
+    if (el._sgOff || el.readOnly || el.disabled) return null;
+    var s = sgText(el), v = el.value;
+    if (!s) return null;
+    if (!v.trim()) return s;
+    return v.length < s.length && s.slice(0, v.length).toLowerCase() === v.toLowerCase() ? s.slice(v.length) : null;
+  }
+  function sgPaint(el) {
+    var sg = el._sg; if (!sg) return;
+    var r = doc.activeElement === el ? sgRest(el) : null, v = el.value, area = el.tagName === "TEXTAREA";
+    sg.chip.classList.toggle("is-on", r !== null);
+    var ghostOn = r !== null && v.trim() !== "" && (area || el.scrollWidth <= el.clientWidth + 1);   // an empty box shows it as its placeholder
+    sg.ghost.hidden = !ghostOn;
+    if (!ghostOn) return;
+    var cs = getComputedStyle(el), gs = sg.ghost.style;
+    GHOST.forEach(function (k) { gs[k] = cs[k]; });
+    gs.width = el.offsetWidth + "px"; gs.height = el.offsetHeight + "px";
+    if (area) {                       // a scroll bar narrows the text: leave the same room
+      var bar = el.offsetWidth - el.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+      gs.paddingRight = (parseFloat(cs.paddingRight) + Math.max(0, bar)) + "px";
+    }
+    sg.ghost.firstChild.textContent = v; sg.ghost.lastChild.textContent = r;
+    sg.ghost.scrollTop = el.scrollTop;
+  }
+  function sgTake(el) {
+    var r = sgRest(el); if (r === null) return;
+    el.value = el.value.trim() ? el.value + r : sgText(el);
+    var end = el.value.length;
+    try { el.setSelectionRange(end, end); } catch (x) { /* not a text box */ }
+    if (el.tagName === "TEXTAREA") el.scrollTop = el.scrollHeight;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    sgPaint(el);
+    sgSay("Suggestion added. Edit it as you like.");
+  }
+  function sgSetup(el) {
+    if (el._sg) return;
+    var field = el.closest(".field") || el.parentNode, wrap = doc.createElement("span");
+    wrap.className = "suggest-wrap";
+    el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+    var ghost = doc.createElement("span");
+    ghost.className = "suggest-ghost" + (el.tagName === "TEXTAREA" ? " suggest-ghost--area" : "");
+    ghost.setAttribute("aria-hidden", "true"); ghost.hidden = true;
+    ghost.innerHTML = '<span class="suggest-ghost__typed"></span><span class="suggest-ghost__rest"></span>';
+    wrap.appendChild(ghost);
+    var chip = doc.createElement("button");
+    chip.type = "button"; chip.className = "suggest-chip"; chip.tabIndex = -1;
+    chip.id = (el.id || "sg-" + Math.random().toString(36).slice(2, 8)) + "-suggest";
+    chip.innerHTML = '<i class="i i--sparkle" aria-hidden="true"></i>' + (touchOnly ? "Use suggestion" : "<kbd>Tab</kbd> to use suggestion");
+    field.classList.add("has-suggest");
+    field.appendChild(chip);
+    el.setAttribute("aria-describedby", ((el.getAttribute("aria-describedby") || "") + " " + chip.id).trim());
+    chip.addEventListener("mousedown", function (e) { e.preventDefault(); });   // the box keeps focus (and the phone keyboard)
+    chip.addEventListener("click", function () { el._sgOff = false; sgTake(el); el.focus(); });
+    el._sg = { ghost: ghost, chip: chip };
+  }
+  doc.querySelectorAll("[data-suggest]").forEach(sgSetup);
+  doc.addEventListener("keydown", function (e) {
+    var el = e.target; if (!el._sg) return;
+    if (e.key === "Tab" && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing && sgRest(el) !== null) {
+      e.preventDefault(); sgTake(el);
+    } else if (e.key === "Escape" && sgRest(el) !== null) {
+      el._sgOff = true; sgPaint(el);
+    }
+  });
+  doc.addEventListener("focusin", function (e) { var el = e.target; if (el._sg) { el._sgOff = false; sgPaint(el); } });
+  doc.addEventListener("focusout", function (e) {
+    var el = e.target; if (!el._sg) return;
+    setTimeout(function () { if (doc.activeElement !== el) { el._sg.chip.classList.remove("is-on"); el._sg.ghost.hidden = true; } }, 150);
+  });
+  doc.addEventListener("input", function (e) { if (e.target._sg) sgPaint(e.target); });
+  doc.addEventListener("scroll", function (e) { var el = e.target; if (el && el._sg && !el._sg.ghost.hidden) el._sg.ghost.scrollTop = el.scrollTop; }, true);
+  doc.addEventListener("change", function (e) {     // a box that follows this field shows the matching suggestion
+    var n = e.target.name, form = e.target.form; if (!n || !form) return;
+    form.querySelectorAll('[data-suggest-key="' + (window.CSS && CSS.escape ? CSS.escape(n) : n) + '"]').forEach(function (el) {
+      el.placeholder = sgText(el) || el.getAttribute("data-suggest-example") || "";
+    });
+  });
+
   // Theme
   doc.addEventListener("click", function (e) {
     var b = e.target.closest("[data-theme-toggle]");

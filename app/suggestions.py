@@ -200,6 +200,33 @@ def auto_event_name(category: str, hosts: str) -> str:
     return f"{hosts}' {noun}" if hosts.endswith("s") and not hosts.endswith("'s") else f"{hosts}'s {noun}"
 
 
+# Suggestions for the Extras step, shown as each box's grey text (Tab copies one in). Only where the
+# words suit every event of that kind: nothing for funerals, corporate events or a themed dress code.
+DRESS_NOTES = {
+    "Black tie": "Floor-length gowns; tuxedos or dark suits with a bow tie.",
+    "Formal": "Evening or cocktail dresses; suits and ties.",
+    "Cocktail": "Knee-length or midi dresses; a suit or blazer, tie optional.",
+    "Smart casual": "Smart dresses or tailored trousers; collared shirts, no tie needed.",
+    "Traditional attire": "Wear your traditional attire with pride.",
+    "Cultural attire": "Wear your cultural attire with pride.",
+    "All white": "White from head to toe; accessories in any colour.",
+    "Garden party": "Light dresses and linen; flat or block heels for the lawn.",
+    "Casual": "Come as you are: comfortable and relaxed.",
+}
+_WEDDING_GIFT = "Your presence is our present. If you'd like to give, a contribution to our honeymoon fund is welcome."
+_BABY_GIFT = "Your love is the best gift. If you'd like to bring something, nappies in any size are always welcome."
+_PARTY_GIFT = "Your company is the best gift. No presents needed."
+GIFT_NOTES = {
+    "white-wedding": _WEDDING_GIFT, "traditional-wedding": _WEDDING_GIFT, "multi-day-wedding": _WEDDING_GIFT,
+    "engagement": "Your presence is the only gift we need.",
+    "baby-shower": _BABY_GIFT, "welcome-baby": _BABY_GIFT, "gender-reveal": "No gifts needed: just bring your best guess.",
+    "birthday": _PARTY_GIFT, "anniversary": _PARTY_GIFT, "private-celebration": _PARTY_GIFT,
+    "graduation": "Your support means the world. If you'd like to give, a contribution towards the next chapter is welcome.",
+}
+_UNPLUGGED = "Unplugged ceremony: please keep phones away until the reception."
+INSTRUCTION_NOTES = {"white-wedding": _UNPLUGGED, "traditional-wedding": _UNPLUGGED, "multi-day-wedding": _UNPLUGGED}
+
+
 def wording_options(category: str) -> list[dict]:
     return WORDING.get(category) or WORDING["private-celebration"]
 

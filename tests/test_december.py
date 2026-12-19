@@ -1,5 +1,6 @@
 """The December 2026 changes: the signed-in profile, uploads that show in the preview, the design step,
 testimonials, calendar links and the other customer-facing improvements."""
+import html
 import re
 import struct
 import unittest
@@ -357,3 +358,64 @@ class PhotoUploadTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HelpersTest(unittest.TestCase):
+    """The readable "No list yet" note, helpers that glint, and suggestions Tab copies into a box."""
+    def setUp(self):
+        self.app = fresh_app("helpers")
+        self.c = Client(self.app)
+        make_user()
+        login(self.c)
+
+    def new_event(self, category="white-wedding", template="ribbon", hosts="Emma & Daniel"):
+        r = self.c.post("/create", {"category": category, "template": template, "hosts": hosts})
+        return r.location.split("/events/")[1].split("/")[0]
+
+    def attr(self, text, name, attr):
+        tag = re.search(r'<(?:input|textarea)[^>]*\sname="%s"[^>]*>' % name, text)
+        self.assertIsNotNone(tag, name)
+        a = re.search(r'\s%s="([^"]*)"' % attr, tag.group(0))
+        return html.unescape(a.group(1)) if a else None
+
+    def test_no_list_yet_note_is_easy_to_read(self):
+        text = self.c.get(f"/dashboard/events/{self.new_event()}/setup/3").text
+        self.assertIn('<div class="notice notice--tip">', text)
+        self.assertIn("<b>No list yet? That's fine.</b>", text)
+        self.assertNotIn('<p class="small muted">No list yet', text)
+
+    def test_helpers_that_write_for_you_glint(self):
+        uid = self.new_event()
+        self.assertRegex(self.c.get(f"/dashboard/events/{uid}/setup/4").text, r'class="btn btn--magic btn--sm" type="submit" name="nav" value="sample"')
+        design = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        self.assertIn('class="btn btn--magic btn--sm" type="button" data-fill=', design)
+
+    def test_wording_boxes_suggest_what_the_website_shows_when_empty(self):
+        uid = self.new_event()
+        text = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        invitation = "Together with their families, Emma & Daniel invite you to share in the joy of their celebration."
+        self.assertEqual(self.attr(text, "w_invitation", "data-suggest"), invitation)
+        self.assertEqual(self.attr(text, "w_invitation", "placeholder"), invitation)
+        self.assertEqual(self.attr(text, "w_welcome", "data-suggest"), "We're getting married")
+        self.assertEqual(self.attr(text, "w_closing", "data-suggest"), "We can't wait to celebrate with you.")
+        self.assertEqual(self.attr(text, "monogram", "data-suggest"), "ED")       # the initials the template uses
+        self.assertIn("<kbd>Tab</kbd>", text)
+        preview = self.c.get(f"/dashboard/events/{uid}/preview").text            # the same words on the website
+        self.assertIn("Together with their families, Emma &amp; Daniel invite you to share in the joy", preview)
+
+    def test_event_name_suggests_the_automatic_name(self):
+        text = self.c.get(f"/dashboard/events/{self.new_event()}/setup/1").text
+        self.assertEqual(self.attr(text, "name", "data-suggest"), "Emma & Daniel's wedding")
+        self.assertIn('"white-wedding": "wedding"', self.attr(text, "name", "data-suggest-name"))
+
+    def test_extras_suggestions_suit_the_occasion(self):
+        wedding = self.c.get(f"/dashboard/events/{self.new_event()}/setup/7").text
+        self.assertIn("honeymoon fund", self.attr(wedding, "gift_note", "data-suggest"))
+        self.assertIn("Unplugged ceremony", self.attr(wedding, "instructions", "data-suggest"))
+        self.assertEqual(self.attr(wedding, "dress_code_notes", "data-suggest-key"), "dress_code")
+        self.assertIn('"Black tie": "Floor-length gowns', self.attr(wedding, "dress_code_notes", "data-suggest-map"))
+        funeral = self.c.get(f"/dashboard/events/{self.new_event('funeral', 'ribbon', 'Gogo Nomsa Dlamini')}/setup/7").text
+        self.assertIsNone(self.attr(funeral, "gift_note", "data-suggest"))           # no gift wording for a funeral
+        self.assertEqual(self.attr(funeral, "gift_note", "placeholder"), "How guests can give, if they'd like to")
+        self.assertIsNone(self.attr(funeral, "instructions", "data-suggest"))
+        self.assertNotIn("honeymoon", funeral)

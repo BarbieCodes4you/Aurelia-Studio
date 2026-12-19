@@ -166,6 +166,26 @@ def allowances(ev, guest=None) -> dict:
     return {"plus_ones": max(0, min(plus, 10)), "children": max(0, min(kids, 10))}
 
 
+def _deadline_text(gs: dict) -> str:
+    return fmt_date(gs.get("rsvp_deadline")) if gs.get("rsvp_deadline") else "the date on your invitation"
+
+
+def _default_wording_raw(ev) -> dict:
+    return dict(GROUP_WORDING.get(_group(ev), GROUP_WORDING["other"]), **CATEGORY_WORDING.get(ev.get("category") or "", {}))
+
+
+def default_wording(ev) -> dict:
+    """The words a template shows when a wording box is left empty, with the names and RSVP date filled in.
+    The design step shows them as each box's grey suggestion (Tab copies one in)."""
+    hosts, deadline = events.title(ev), _deadline_text(ev.get("guest_settings") or {})
+    return {k: v.replace("{hosts}", hosts).replace("{deadline}", deadline) for k, v in _default_wording_raw(ev).items()}
+
+
+def default_monogram(ev) -> str:
+    """The initials a template shows when no monogram is typed, e.g. "LS" for Lerato & Sipho."""
+    return "".join(n[:1] for n in split_names(events.title(ev)) if n)[:3].upper()
+
+
 def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = "", form: Optional[dict] = None) -> dict:
     public = mode != "preview"
     group = _group(ev)
@@ -181,11 +201,10 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
     venue = ev.get("venue") or {}
     info = ev.get("info") or {}
     hosts = events.title(ev)
-    deadline = fmt_date(gs.get("rsvp_deadline")) if gs.get("rsvp_deadline") else "the date on your invitation"
-    defaults = dict(GROUP_WORDING.get(group, GROUP_WORDING["other"]), **CATEGORY_WORDING.get(ev.get("category") or "", {}))
+    deadline = _deadline_text(gs)
     raw_w = design.get("wording") or {}
     wording = {}
-    for k, v in defaults.items():
+    for k, v in _default_wording_raw(ev).items():
         text = (raw_w.get(k) or "").strip() or v
         wording[k] = text.replace("{hosts}", hosts).replace("{deadline}", deadline)
     d = None
@@ -210,7 +229,7 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
         "waze_url": waze_for(venue.get("map_url", "")),
         "functions": functions, "schedule": rel["schedule"], "menus": rel["menus"], "meals": meals,
         "hero": rel["hero"], "logo": rel["logo"], "background": rel["background"], "gallery": rel["gallery"],
-        "monogram": (design.get("monogram") or "").strip() or "".join(n[:1] for n in split_names(hosts) if n)[:3].upper(),
+        "monogram": (design.get("monogram") or "").strip() or default_monogram(ev),
         "wording": wording, "deadline_text": deadline,
         "table": guest_table(ev, guest) if guest else ("Table 4 · Jacaranda" if mode == "demo" else ""),
         "closed": "" if mode == "demo" else rsvp_closed(ev),

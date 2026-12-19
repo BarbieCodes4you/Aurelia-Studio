@@ -1276,3 +1276,66 @@ main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last 
 .focus-pick img { display: block; max-width: 100%; max-height: 220px; width: auto; height: auto; }
 .focus-pick__dot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; pointer-events: none;
   border: 2px solid #fff; background: rgb(255 255 255 / .25); box-shadow: 0 0 0 2px rgb(0 0 0 / .35), 0 2px 10px rgb(0 0 0 / .4); transition: left .2s var(--ease-out), top .2s var(--ease-out); }
+
+/* Helpers that write or plan for you (sample programme, ready-made wording, automatic seating): gold that
+   glints, with a few twinkling sparkles, so they're noticed. Still when the visitor asks for less motion. */
+.btn--magic {
+  color: #2B2008; font-weight: 600; border-color: #C9A04A;
+  background-image: linear-gradient(115deg, #F3DE9F 0%, #E9C772 22%, #FFF4CF 40%, #E2B95C 58%, #F6E2A8 78%, #DDB25A 100%);
+  background-size: 220% 100%;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 0 0 0 rgb(226 185 92 / 0), 0 8px 22px -10px rgb(176 128 24 / .75);
+  animation: magic-pan 5s ease-in-out infinite, magic-halo 2.8s ease-in-out infinite;
+}
+.btn--magic::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 32%, rgb(255 255 255 / .9) 48%, transparent 64%); translate: -130% 0; animation: magic-sheen 3.6s ease-in-out infinite; }
+.btn--magic::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(circle at 12% 30%, #fff 0 1.1px, transparent 2px), radial-gradient(circle at 27% 76%, #fff 0 .9px, transparent 1.7px),
+    radial-gradient(circle at 58% 18%, #fff 0 1px, transparent 1.8px), radial-gradient(circle at 80% 72%, #fff 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 93% 28%, #fff 0 .8px, transparent 1.6px);
+  animation: magic-twinkle 1.6s ease-in-out infinite alternate; }
+.btn--magic:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 0 0 6px rgb(226 185 92 / .22), 0 14px 28px -12px rgb(176 128 24 / .8); }
+.btn--magic .i--sparkle, .btn--magic .i--wand { animation: magic-glint 3.6s ease-in-out infinite; }
+.suggest-card:nth-child(2) .btn--magic::before { animation-delay: 1.2s; }
+.suggest-card:nth-child(3) .btn--magic::before { animation-delay: 2.4s; }
+@keyframes magic-pan { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes magic-sheen { 0%, 50% { translate: -130% 0; } 80%, 100% { translate: 130% 0; } }
+@keyframes magic-twinkle { from { opacity: .2; } to { opacity: 1; } }
+@keyframes magic-halo { 0%, 100% { box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 0 0 0 rgb(226 185 92 / 0), 0 8px 22px -10px rgb(176 128 24 / .75); }
+  50% { box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 0 0 5px rgb(226 185 92 / .2), 0 8px 22px -10px rgb(176 128 24 / .75); } }
+@keyframes magic-glint { 0%, 70%, 100% { transform: rotate(0) scale(1); } 80% { transform: rotate(-14deg) scale(1.18); } 90% { transform: rotate(8deg) scale(1.05); } }
+.notice--magic { border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--color-accent-soft) 90%, transparent), transparent 60%), var(--color-surface); }
+.notice--magic > .i { color: var(--color-accent-dark); }
+@media (prefers-reduced-motion: reduce) {
+  .btn--magic, .btn--magic::before, .btn--magic::after, .btn--magic .i { animation: none; }
+  .btn--magic::before { display: none; }
+}
+
+/* Guests step: the "No list yet?" note, easy to read */
+.notice--tip { margin-top: 14px; border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); background: color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface)); color: var(--color-text); font-size: 1rem; line-height: 1.5; }
+.notice--tip p { margin: 0; }
+.notice--tip b { font-weight: 700; }
+.notice--tip > .i { color: var(--color-accent-dark); }
+
+/* Suggestions you can take with Tab (app.js): the rest of a suggestion shows in grey after what's typed,
+   and a chip on the label row says how to take it */
+.field.has-suggest { position: relative; }
+.suggest-wrap { position: relative; display: block; }
+.suggest-ghost { position: absolute; left: 0; top: 0; z-index: 1; display: flex; align-items: center; box-sizing: border-box; overflow: hidden;
+  white-space: pre; border-style: solid; border-color: transparent; pointer-events: none; }
+.suggest-ghost--area { display: block; white-space: pre-wrap; overflow-wrap: break-word; }
+.suggest-ghost[hidden] { display: none; }
+.suggest-ghost__typed { color: transparent; }
+.suggest-ghost__rest { color: var(--color-muted); opacity: .8; }
+.suggest-chip { position: absolute; top: -4px; right: 0; display: none; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent); background: var(--color-accent-soft); color: var(--color-text);
+  font: 500 .75rem/1 var(--font-sans); white-space: nowrap; cursor: pointer; }
+.suggest-chip.is-on { display: inline-flex; animation: chip-in .18s var(--ease-out); }
+.suggest-chip .i { width: 14px; height: 14px; color: var(--color-accent-dark); }
+.suggest-chip kbd, .hint kbd { font: 600 .6875rem/1 var(--font-mono, monospace); padding: 2px 5px; border-radius: 5px; border: 1px solid var(--color-border-strong); border-bottom-width: 2px; background: var(--color-surface); color: var(--color-text); }
+@keyframes chip-in { from { opacity: 0; translate: 0 3px; } }
+@media (prefers-reduced-motion: reduce) { .suggest-chip.is-on { animation: none; } }
+/* the set-up steps' sticky Save bar never covers the box you're typing in */
+@media (min-width: 768px) { html:has(.wizard-actions) { scroll-padding-bottom: 104px; } }
+.suggest-card { display: flex; flex-direction: column; }
+.suggest-card .btn { margin-top: auto; }

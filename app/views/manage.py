@@ -715,7 +715,7 @@ def seating(req, uid):
 <span class="small">tables of</span><input class="input input--sm" name="capacity" type="number" min="1" max="40" value="10" style="width:80px" aria-label="Seats per table">
 <button class="btn btn--secondary btn--sm" type="submit">Create</button></form></details>
 <div data-table-editor hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--color-line)"></div>
-<hr><button class="btn btn--primary btn--sm btn--block" type="button" data-autoseat>{i("wand")}Seat everyone automatically</button>
+<hr><button class="btn btn--magic btn--sm btn--block" type="button" data-autoseat>{i("wand")}Seat everyone automatically</button>
 <p class="tiny muted" style="margin:6px 0 0">Keeps families and groups together. Guests you've already placed stay where they are.</p>
 <hr><div class="row row--between"><h2 style="font-size:1rem">Not seated</h2><label class="switch small"><input type="checkbox" data-include-pending><span>Include pending</span></label></div>
 <p class="small muted" style="margin:4px 0 10px">Drag a guest onto a table, or tap a guest then tap a table.</p>
