@@ -1262,3 +1262,17 @@ main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last 
 .font-more { margin-top: 12px; }
 .font-more > summary { cursor: pointer; font-weight: 500; font-size: .9375rem; padding: 6px 0; }
 .font-more > .choice-grid { margin-top: 10px; }
+
+/* Design step: photos upload as soon as they're chosen; the main photo has a focal-point picker */
+.file-drop.is-busy { opacity: .65; pointer-events: none; cursor: progress; }
+.file-drop.is-busy [data-drop-label]::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -1px;
+  border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+.upload-field [data-thumb]:not(:empty) { display: grid; gap: 8px; margin-bottom: 8px; }
+.thumb-img { width: 88px; height: 64px; border-radius: 10px; background: var(--color-bg); border: 1px solid var(--color-border); }
+.thumb-img--logo { padding: 6px; }
+.focus-wrap { text-align: center; background: var(--color-bg); border-radius: 14px; padding: 8px; }
+.focus-pick { position: relative; display: inline-block; line-height: 0; border-radius: 10px; overflow: hidden; cursor: crosshair; vertical-align: top; }
+.focus-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.focus-pick img { display: block; max-width: 100%; max-height: 220px; width: auto; height: auto; }
+.focus-pick__dot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; pointer-events: none;
+  border: 2px solid #fff; background: rgb(255 255 255 / .25); box-shadow: 0 0 0 2px rgb(0 0 0 / .35), 0 2px 10px rgb(0 0 0 / .4); transition: left .2s var(--ease-out), top .2s var(--ease-out); }

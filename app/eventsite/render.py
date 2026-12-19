@@ -75,6 +75,18 @@ def split_names(text: str) -> list[str]:
     return [text.strip()]
 
 
+_FOCUS = __import__("re").compile(r"^(\d{1,3})% (\d{1,3})%$")
+
+
+def photo_focus(ev) -> str:
+    """Where the main photo stays in view when it is cropped to fit ("50% 30%"), as the client chose it."""
+    d = ev.get("design") if isinstance(ev, dict) else None
+    m = _FOCUS.match(str((d or {}).get("photo_focus") or "")) if isinstance(d, dict) else None
+    if not m or int(m.group(1)) > 100 or int(m.group(2)) > 100:
+        return ""
+    return f"{int(m.group(1))}% {int(m.group(2))}%"
+
+
 def waze_for(map_url: str) -> str:
     """Waze directions to a pinned venue (the set-up pins one when the host picks a suggested place)."""
     from ..services.places import coords_from_link, waze_link
@@ -326,7 +338,11 @@ def document(ctx, body: str) -> str:
     robots = '<meta name="robots" content="noindex">'  # event pages are private by default
     bg_img = ctx["background"] or (ctx["hero"] if t["background"] == "image" else "")
     style = themes.css_vars(t) + contrast_vars(t["colors"]) + (f"--ev-bg-image:url('{esc(bg_img)}');" if bg_img else "")
-    classes = f"ev d-{ctx['design']} bg-{t['background']} grp-{ctx['group']}" + (" has-hero" if ctx["hero"] else "")
+    focus = photo_focus(ctx["ev"])
+    if focus:
+        style += f"--ev-photo-pos:{focus};"
+    classes = (f"ev d-{ctx['design']} bg-{t['background']} grp-{ctx['group']}" + (" has-hero" if ctx["hero"] else "")
+               + (" has-bg-photo" if t["background"] == "image" and bg_img else ""))
     cult = themes.culture(ctx["design"], t.get("palette", ""))
     if cult:
         classes += f" cult-{cult}"

@@ -293,6 +293,92 @@
     });
   })();
 
+  // Photos that upload the moment they're chosen ([data-instant-upload]): shrunk in the browser, stored,
+  // shown in place, and the live preview reloads and scrolls to them
+  doc.addEventListener("change", function (e) {
+    var input = e.target;
+    if (!input.matches || !input.matches("[data-instant-upload]") || !input.files || !input.files[0]) return;
+    var kind = input.getAttribute("data-instant-upload"), field = input.closest("[data-upload-field]");
+    var drop = input.closest(".file-drop"), label = drop && drop.querySelector("[data-drop-label]");
+    var form = input.form, file = input.files[0];
+    if (drop) drop.classList.add("is-busy");
+    if (label) { label.setAttribute("data-was", label.textContent); label.textContent = "Uploading\u2026"; }
+    var failed = "That photo didn't upload. Please try again.";
+    Aurelia.shrinkImage(file, parseInt(input.getAttribute("data-max-side") || "2400", 10), input.hasAttribute("data-keep-png")).then(function (small) {
+      var fd = new FormData();
+      fd.append("file", small, small.name || file.name);
+      return fetch(input.getAttribute("data-upload-url"), { method: "POST", body: fd, credentials: "same-origin",
+        headers: { "X-CSRF-Token": csrf, "Accept": "application/json", "X-Requested-With": "fetch" } });
+    }).then(function (r) {
+      return r.json().catch(function () { throw new Error(r.status === 413 ? "That photo is too big. Try a smaller one." : failed); });
+    }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || failed);
+      input.value = "";
+      var thumb = field && field.querySelector("[data-thumb]");
+      if (thumb) thumb.innerHTML = j.html;
+      if (label) label.setAttribute("data-was", label.getAttribute("data-was").replace(/^Upload/, "Replace"));
+      var sel = form && form.querySelector("select[name=background]");
+      if (sel && j.background) sel.value = j.background;
+      Aurelia.toast({ hero: "Photo added. Here it is in your preview.", background: "Background photo added behind your welcome.",
+                      logo: "Logo added above your names." }[kind] || "Uploaded.");
+      Aurelia.refreshPreview(kind === "hero" ? "ev-photo" : "welcome");
+    }).catch(function (err) {
+      Aurelia.toast(err && err.message && err.message.length < 140 ? err.message : failed, "error");
+    }).then(function () {
+      if (drop) drop.classList.remove("is-busy");
+      if (label && label.getAttribute("data-was")) label.textContent = label.getAttribute("data-was");
+      var names = drop && drop.querySelector("[data-files]"); if (names) names.textContent = "";
+    });
+  });
+  // Photo pickers marked [data-shrink]: big phone photos are made smaller in the browser as soon as they're
+  // chosen, so they upload quickly and never hit the size limit (the form then sends the small copies)
+  doc.addEventListener("change", function (e) {
+    var input = e.target;
+    if (!input.matches || !input.matches("input[type=file][data-shrink]") || input._shrunk || !window.DataTransfer) return;
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) return;
+    var form = input.form, btns = form ? form.querySelectorAll("button[type=submit]") : [];
+    btns.forEach(function (b) { b.disabled = true; });
+    Promise.all(files.map(function (f) { return Aurelia.shrinkImage(f, parseInt(input.getAttribute("data-max-side") || "2000", 10)); }))
+      .then(function (small) {
+        var dt = new DataTransfer();
+        small.forEach(function (f, k) { dt.items.add(f instanceof File ? f : new File([f], files[k].name, { type: f.type })); });
+        input._shrunk = true; input.files = dt.files; input._shrunk = false;
+      }).catch(function () {}).then(function () { btns.forEach(function (b) { b.disabled = false; }); });
+  });
+
+  // Reload the live preview and, once it has loaded, bring a part of the page into view
+  Aurelia.refreshPreview = function (targetId) {
+    var live = doc.querySelector("[data-live-preview]"); if (!live) return;
+    if (targetId) live.addEventListener("load", function once() {
+      live.removeEventListener("load", once);
+      try { var el = live.contentDocument.getElementById(targetId); if (el) el.scrollIntoView({ block: "center" }); } catch (err) {}
+    });
+    live.src = live.src;
+  };
+
+  // Main photo: tap (or use the arrow keys on) the spot that must always stay in view when it's cropped to fit
+  function setFocus(box, x, y) {
+    x = Math.round(Math.min(100, Math.max(0, x))); y = Math.round(Math.min(100, Math.max(0, y)));
+    var dot = box.querySelector(".focus-pick__dot"), val = x + "% " + y + "%";
+    if (dot) { dot.style.left = x + "%"; dot.style.top = y + "%"; }
+    box.setAttribute("aria-valuetext", val);
+    var form = box.closest("form"), input = form && form.querySelector("[data-photo-focus]");
+    if (input) { input.value = val; input.dispatchEvent(new Event("change", { bubbles: true })); }
+  }
+  doc.addEventListener("click", function (e) {
+    var box = e.target.closest("[data-focus-pick]"); if (!box) return;
+    var r = box.getBoundingClientRect();
+    setFocus(box, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+  });
+  doc.addEventListener("keydown", function (e) {
+    var box = e.target.closest && e.target.closest("[data-focus-pick]"); if (!box) return;
+    var step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (!step) return;
+    e.preventDefault();
+    var dot = box.querySelector(".focus-pick__dot");
+    setFocus(box, parseFloat(dot.style.left) + step[0], parseFloat(dot.style.top) + step[1]);
+  });
+
   // Theme
   doc.addEventListener("click", function (e) {
     var b = e.target.closest("[data-theme-toggle]");

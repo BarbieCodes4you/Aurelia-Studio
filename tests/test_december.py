@@ -273,5 +273,87 @@ class DesignStepTest(unittest.TestCase):
         self.assertNotIn("Classic colours", text)
 
 
+class PhotoUploadTest(unittest.TestCase):
+    def setUp(self):
+        self.app = fresh_app("photos")
+        self.c = Client(self.app)
+        make_user()
+        login(self.c)
+        r = self.c.post("/create", {"category": "white-wedding", "template": "ribbon", "hosts": "Emma & Daniel"})
+        self.uid = r.location.split("/events/")[1].split("/")[0]
+        self.ev_id = db.val("SELECT id FROM events WHERE uid = ?", (self.uid,))
+
+    def up(self, kind, data=None, client=None):
+        import json
+        r = (client or self.c).multipart(f"/dashboard/events/{self.uid}/upload/{kind}", {}, {"file": ("p.png", data or tiny_png(), "image/png")})
+        return r, (json.loads(r.text) if r.header("Content-Type") == "application/json" else None)
+
+    def design(self):
+        return db.loads(db.val("SELECT design FROM events WHERE id = ?", (self.ev_id,)), {})
+
+    def test_design_step_photos_upload_as_soon_as_they_are_chosen(self):
+        text = self.c.get(f"/dashboard/events/{self.uid}/setup/2").text
+        for kind in ("hero", "background", "logo"):
+            self.assertIn(f'data-instant-upload="{kind}"', text)
+            self.assertIn(f'data-upload-url="/dashboard/events/{self.uid}/upload/{kind}"', text)
+        self.assertIn("data-keep-png", text)                                   # logos keep their transparency
+
+    def test_main_photo_shows_in_the_preview_with_its_focal_point(self):
+        r, j = self.up("hero")
+        self.assertEqual(r.status, 200)
+        self.assertTrue(j["ok"])
+        self.assertIn("data-focus-pick", j["html"])
+        self.assertIn(j["url"], self.c.get(f"/dashboard/events/{self.uid}/preview").text)
+        self.assertIn('id="ev-photo"', self.c.get(f"/dashboard/events/{self.uid}/preview").text)
+        # a second photo replaces the first
+        r, j2 = self.up("hero")
+        self.assertEqual(db.val("SELECT COUNT(*) FROM uploads WHERE event_id = ? AND kind = 'hero'", (self.ev_id,)), 1)
+        # the spot that stays in view
+        self.c.post(f"/dashboard/events/{self.uid}/setup/2", {"template": "ribbon", "font_pair": "playfair-lato", "background": "paper",
+                                                               "photo_focus": "30% 20%", "nav": "stay"})
+        self.assertEqual(self.design()["photo_focus"], "30% 20%")
+        self.assertIn("--ev-photo-pos:30% 20%;", self.c.get(f"/dashboard/events/{self.uid}/preview").text)
+        self.c.post(f"/dashboard/events/{self.uid}/setup/2", {"template": "ribbon", "photo_focus": "url(x) 1%", "nav": "stay"})
+        self.assertNotIn("photo_focus", self.design())                         # nonsense is never stored
+
+    def test_background_photo_shows_behind_the_welcome(self):
+        r, j = self.up("background")
+        self.assertTrue(j["ok"])
+        self.assertEqual(j["background"], "image")
+        self.assertEqual(self.design()["background"], "image")
+        page = self.c.get(f"/dashboard/events/{self.uid}/preview").text
+        self.assertRegex(page, r'<body class="[^"]*bg-image[^"]*has-bg-photo')
+        self.assertIn(f"--ev-bg-image:url('{j['url']}')", page)
+
+    def test_logo_shows_whole_above_the_names_in_every_template(self):
+        r, j = self.up("logo")
+        self.assertTrue(j["ok"])
+        from app.eventsite.invites import LAYOUTS
+        for tpl in ("ribbon", "nguni", "glitter", "heritage"):
+            db.run("UPDATE events SET template = ? WHERE id = ?", (tpl, self.ev_id))
+            page = self.c.get(f"/dashboard/events/{self.uid}/preview").text
+            self.assertIn(f'<div class="iv-crest"><img src="{j["url"]}" alt=""></div>', page, tpl)
+        self.assertTrue(set(LAYOUTS) >= {"ribbon", "nguni", "glitter", "heritage"})
+
+    def test_upload_refuses_strangers_and_non_images(self):
+        r, j = self.up("hero", b"definitely not a picture")
+        self.assertEqual(r.status, 400)
+        self.assertFalse(j["ok"])
+        self.assertIn("JPG, PNG, WebP or GIF", j["error"])
+        self.assertEqual(self.c.multipart(f"/dashboard/events/{self.uid}/upload/gallery", {}, {"file": ("p.png", tiny_png(), "image/png")}).status, 404)
+        other = Client(self.app)
+        make_user("someone@example.com")
+        login(other, "someone@example.com")
+        r, j = self.up("hero", client=other)
+        self.assertIn(r.status, (403, 404))
+        self.assertEqual(db.val("SELECT COUNT(*) FROM uploads WHERE event_id = ?", (self.ev_id,)), 0)
+
+    def test_gallery_photos_are_shrunk_before_they_upload(self):
+        db.run("UPDATE events SET paid_package = 'premium' WHERE id = ?", (self.ev_id,))
+        text = self.c.get(f"/dashboard/events/{self.uid}/setup/7").text
+        self.assertIn('name="gallery" multiple', text)
+        self.assertIn("data-shrink", text)
+
+
 if __name__ == "__main__":
     unittest.main()

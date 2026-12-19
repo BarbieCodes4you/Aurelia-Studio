@@ -128,7 +128,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
 @media (min-width: 720px) { .ev-gal { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ev-gal__item { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--ev-radius); background: color-mix(in srgb, var(--ev-accent) 18%, var(--ev-surface)); }
 .ev-gal__item:nth-child(5n+1) { grid-row: span 2; aspect-ratio: auto; }
-.ev-gal__item img { width: 100%; height: 100%; object-fit: cover; transition: scale .7s cubic-bezier(.16,1,.3,1); }
+.ev-gal__item img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; transition: scale .7s cubic-bezier(.16,1,.3,1); }
 .ev-gal__item:hover img { scale: 1.03; }
 .ev-gal__item figcaption { position: absolute; inset: auto 0 0; padding: 10px 12px; font-size: .8125rem; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / .55)); }
 .ev-gal__art { min-height: 140px; }

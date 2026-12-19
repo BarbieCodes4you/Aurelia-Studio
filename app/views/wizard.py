@@ -398,6 +398,11 @@ def step_design(req, ev):
                 design["colors"] = {k: f.color(f"color_{k}", base[k]) for k in ("bg", "text", "accent", "accent2")}
             else:
                 design.pop("colors", None)
+        focus = (req.get("photo_focus") or "").strip()
+        if re.fullmatch(r"(100|\d{1,2})% (100|\d{1,2})%", focus):
+            design["photo_focus"] = focus
+        elif "photo_focus" in req.form:
+            design.pop("photo_focus", None)
         design["monogram"] = f.text("monogram", "Monogram", max=12)
         design["wording"] = {
             "welcome": f.text("w_welcome", "Welcome line", max=160),
@@ -465,15 +470,18 @@ def step_design(req, ev):
     color_fields = "".join(forms.color(f"color_{k}", label, res["colors"][k]) for k, label in
                            (("bg", "Background"), ("text", "Text"), ("accent", "Accent"), ("accent2", "Second accent")))
 
+    focus = (ev["design"] or {}).get("photo_focus") or "50% 35%"
+
     def thumb(kind, label, hint):
         ups = events.uploads(ev["id"], kind)
-        cur = ""
-        if ups:
-            cur = (f'<div class="row" style="gap:10px"><img src="{events.upload_url(ups[0])}" alt="" style="width:72px;height:54px;object-fit:cover;border-radius:8px">'
-                   f'<button class="btn btn--sm btn--ghost" type="submit" name="remove_upload" value="{ups[0]["id"]}" formnovalidate>{i("trash")} Remove</button></div>')
-        return (f'<div class="field"><span class="label">{esc(label)}</span>{cur}<label class="file-drop" style="position:relative">{i("upload")}'
-                f'<span>{"Replace" if ups else "Upload"} {esc(label.lower())}</span><span class="hint">{esc(hint)}</span><span class="tiny" data-files></span>'
-                f'<input type="file" name="{kind}" accept="image/jpeg,image/png,image/webp,image/gif"></label></div>')
+        cur = current_image(kind, ups[0] if ups else None, focus)
+        max_side = "1000" if kind == "logo" else "2400"
+        return (f'<div class="field upload-field" data-upload-field="{kind}"><span class="label">{esc(label)}</span><div data-thumb>{cur}</div>'
+                f'<label class="file-drop" style="position:relative">{i("upload")}'
+                f'<span data-drop-label>{"Replace" if ups else "Upload"} {esc(label.lower())}</span><span class="hint">{esc(hint)}</span><span class="tiny" data-files></span>'
+                f'<input type="file" name="{kind}" accept="image/jpeg,image/png,image/webp,image/gif" data-instant-upload="{kind}" data-max-side="{max_side}"'
+                f' data-upload-url="/dashboard/events/{esc(ev["uid"])}/upload/{kind}"'
+                f'{" data-keep-png" if kind == "logo" else ""}></label></div>')
 
     deadline = forms.fmt_date((ev["guest_settings"] or {}).get("rsvp_deadline")) if (ev["guest_settings"] or {}).get("rsvp_deadline") else ""
     cards = []
@@ -490,7 +498,8 @@ def step_design(req, ev):
 <div id="custom-colors" class="form-row form-row--4" style="margin-top:12px"{"" if custom else " hidden"}>{color_fields}</div></div>
 {font_block}
 <div class="form-row form-row--2">{select("background", "Background", bgs, res["background"])}</div>
-<div class="form-row form-row--3">{thumb("hero", "Main photo", "Landscape, at least 1600px wide.")}{thumb("background", "Background image", "Used when Background is set to your photo.")}{thumb("logo", "Logo or crest", "PNG with transparency works best.")}</div>
+<input type="hidden" name="photo_focus" value="{esc(focus)}" data-photo-focus>
+<div class="form-row form-row--3">{thumb("hero", "Main photo", "Any photo: it is resized and cropped to fit.")}{thumb("background", "Background image", "Shown behind your welcome, under a soft veil.")}{thumb("logo", "Logo or crest", "Shown whole above your names. PNG with transparency works best.")}</div>
 {field("monogram", "Monogram or initials", (ev["design"] or {}).get("monogram", ""), errors=f.errors, attrs={"maxlength": 12, "placeholder": "L & S"}, hint="Shown where the template uses a monogram, if you don't upload a logo.")}
 <fieldset><legend>Your wording</legend><p class="hint" style="margin-bottom:12px">Pick ready-made wording for your occasion, then change anything you like. Leave a box empty to use the template's own wording.</p>
 <div class="suggest-grid">{"".join(cards)}</div><div class="form-row">
@@ -500,6 +509,24 @@ def step_design(req, ev):
 {field("w_closing", "Closing line", w.get("closing", ""), attrs={"placeholder": "We can't wait to celebrate with you."})}</div></div></fieldset>"""
     html = wizard_frame(req, ev, 2, inner, wide_preview=True, enctype="multipart/form-data")
     return html.replace("data-wizard-form", "data-wizard-form data-autosave", 1)
+
+
+def current_image(kind: str, up, focus: str = "50% 35%") -> str:
+    """What the design step shows for an uploaded image: the main photo large enough to choose what stays in
+    view when it's cropped (tap a spot), the background and logo as small previews; each with Remove."""
+    if not up:
+        return ""
+    url = esc(events.upload_url(up))
+    remove = (f'<button class="btn btn--sm btn--ghost" type="submit" name="remove_upload" value="{up["id"]}" formnovalidate>'
+              f'{i("trash")} Remove</button>')
+    if kind == "hero":
+        x, _, y = focus.partition(" ")
+        return (f'<div class="focus-wrap"><div class="focus-pick" data-focus-pick tabindex="0" role="slider" aria-label="What stays in view when your photo is cropped"'
+                f' aria-valuetext="{esc(focus)}" title="Tap the part of the photo that must always show">'
+                f'<img src="{url}" alt="Your main photo"><span class="focus-pick__dot" style="left:{esc(x)};top:{esc(y)}"></span></div></div>'
+                f'<div class="row" style="gap:10px;justify-content:space-between"><span class="tiny muted">Tap the photo to choose what always stays in view.</span>{remove}</div>')
+    fit = "contain" if kind == "logo" else "cover"
+    return (f'<div class="row" style="gap:10px"><img class="thumb-img thumb-img--{kind}" src="{url}" alt="" style="object-fit:{fit}">{remove}</div>')
 
 
 def font_cards(ev, dsg, current: str) -> str:
@@ -1069,7 +1096,7 @@ def step_extras(req, ev):
 <fieldset><legend>Photo gallery</legend>{feature_note(ev, "gallery", "The photo gallery")}
 <p class="hint" style="margin-bottom:12px">Add a few photos now, like your engagement shoot, or come back after the event and add photos from the day. Guests see them on the same link they already have.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:12px">{thumbs}</div>
-{('<label class="file-drop" style="position:relative">' + i("image") + f'<span>Add photos ({len(gallery)} of {glimit})</span><span class="hint">JPG, PNG or WebP up to {config.MAX_UPLOAD_BYTES // 1048576} MB each.</span><span class="tiny" data-files></span><input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/gif"></label>') if glimit else '<p class="hint">Your current package has no gallery. Premium includes 40 photos.</p>'}</fieldset>"""
+{('<label class="file-drop" style="position:relative">' + i("image") + f'<span>Add photos ({len(gallery)} of {glimit})</span><span class="hint">JPG, PNG or WebP. Big phone photos are made smaller for you before they upload.</span><span class="tiny" data-files></span><input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/gif" data-shrink data-max-side="2000"></label>') if glimit else '<p class="hint">Your current package has no gallery. Premium includes 40 photos.</p>'}</fieldset>"""
     return wizard_frame(req, ev, 7, inner, enctype="multipart/form-data")
 
 
@@ -1223,4 +1250,36 @@ def places_pin(req, place_id):
     if not d:
         raise HTTPError(404)
     return {**d, "map_url": places.pin_link(d["lat"], d["lng"], d["id"], ", ".join(x for x in (d["name"], d["address"]) if x))}
+
+
+# --- photos upload the moment they're chosen --------------------------------------------------------------
+@router.post("/dashboard/events/<uid>/upload/<kind>")
+def instant_upload(req, uid, kind):
+    """The design step's main photo, background and logo: stored at once (already shrunk by the browser) so
+    the client sees them in the live preview straight away. Answers JSON."""
+    if kind not in ("hero", "background", "logo"):
+        raise HTTPError(404)
+    ev = events.parse(auth.event_for(req, uid))
+    up = req.file("file") or req.file(kind)
+    try:
+        for old in events.uploads(ev["id"], kind):
+            storage.delete_upload(old["id"], ev["id"])
+        row = storage.save_image(up, ev, req.user["id"], kind)
+    except storage.UploadError as e:
+        return json_response({"ok": False, "error": str(e)}, 400)
+    design = dict(ev["design"] or {})
+    t_row = catalog.template(ev["template"])
+    dsg = themes.design(t_row["design"] if t_row else "atelier")
+    if kind == "background" and "image" in dsg["backgrounds"] and design.get("background") != "image":
+        design["background"] = "image"               # a background photo is meant to be seen
+        events.touch(ev["id"], design=db.dumps(design))
+    focus = design.get("photo_focus") or "50% 35%"
+    auth.audit(req.user["id"], "event.upload", ev["uid"], kind=kind)
+    return {"ok": True, "kind": kind, "id": row["id"], "url": events.upload_url(row),
+            "background": themes.resolve(dsg_key(ev), design)["background"], "html": current_image(kind, row, focus)}
+
+
+def dsg_key(ev) -> str:
+    t_row = catalog.template(ev["template"])
+    return t_row["design"] if t_row else "atelier"
 

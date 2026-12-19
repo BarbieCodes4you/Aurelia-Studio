@@ -278,7 +278,7 @@ def heritage(ctx) -> str:
     secs = D.collect(ctx)
     fam = I.families(ctx)
     card = (f'<article class="cu-card" aria-labelledby="cu-names">{band("cu-band--top")}<div class="cu-in">'
-            f'{emblem(key)}{D.greeting(ctx)}'
+            f'{emblem(key)}{I.crest(ctx)}{D.greeting(ctx)}'
             f'{f"<p class=cu-word>{esc(word)}</p>" if word else ""}<p class="cu-line">{esc(line)}</p>'
             f'<h1 class="cu-names" id="cu-names">{D.names_html(ctx, "&amp;")}</h1>'
             f'{fam}<p class="cu-welcome">{esc(ctx["wording"]["welcome"])}</p>'

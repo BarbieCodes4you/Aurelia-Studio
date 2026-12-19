@@ -879,3 +879,17 @@
   .ev-motion .rv { opacity: 1 !important; translate: none !important; }
   .snow, .iv-scatter, .gl-sequins, .gl-hero::before { display: none !important; }
 }
+
+/* --- Client photos, December 2026 -------------------------------------------------------------------
+   Every photo fits its frame: cropped to fill (keeping the spot the client chose in view, faces by
+   default), while a logo is shown whole. "Your photo behind the welcome" puts the photo behind the
+   welcome card under a soft veil in the template's own colours, so the words stay readable. */
+.ev-photo img { object-position: var(--ev-photo-pos, 50% 35%); }
+.iv-crest { display: flex; justify-content: center; margin: 0 auto clamp(10px, 2vw, 16px); }
+.iv-crest img { display: block; width: auto; height: auto; max-width: min(180px, 55%); max-height: 88px; object-fit: contain; }
+.ev.bg-image.has-bg-photo #ev-main > header:first-child {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ev-bg) 38%, transparent) 0%, color-mix(in srgb, var(--ev-bg) 62%, transparent) 60%, var(--ev-bg) 100%), var(--ev-bg-image);
+  background-size: cover; background-position: var(--ev-photo-pos, 50% 35%); background-repeat: no-repeat; }
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .ev.bg-image.has-bg-photo #ev-main > header:first-child { background-image: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .8)), var(--ev-bg-image); }
+}
