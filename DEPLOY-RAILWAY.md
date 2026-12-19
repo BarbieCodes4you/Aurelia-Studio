@@ -1,13 +1,13 @@
 # Aurelia Studios: launch on Railway with your own domain
 
-The full platform: accounts and "My events", guest RSVPs, seating, WhatsApp invitations, PayFast
+The full platform: accounts and "My events", guest RSVPs, seating, WhatsApp invitations, Paystack
 checkout that publishes the website by itself, emails and the admin area. Follow the parts in order.
 Menu names can shift slightly when Railway, Cloudflare or Resend update their dashboards; look for the
 closest match, or send me a screenshot.
 
 **Monthly cost, roughly:** Railway Hobby about US$5 (card needed) · domain: a yearly fee at a South
 African registrar · Cloudflare DNS: free · Resend email: free plan to start (check its daily limit) ·
-PayFast: a fee per transaction.
+Paystack: a fee per transaction.
 
 ---
 
@@ -101,32 +101,30 @@ EMAIL_REPLY_TO=contactaureliastudioza@gmail.com
 
 5. Test: `/admin/emails` → open any template → **Send test to me**.
 
-## Part 5: PayFast (real payments)
+## Part 5: Paystack (real payments)
 
-1. Open and verify a PayFast merchant account (see `GO-LIVE-GUIDE.md`, Part 2, for documents).
-2. In PayFast, set a **passphrase** (developer or integration settings) and copy your merchant ID and key.
-3. Railway variables, first against PayFast's sandbox:
+1. Sign in at **dashboard.paystack.com**. Your business must be activated (verified) before live payments work;
+   test payments work straight away.
+2. Go to **Settings → API Keys & Webhooks**. With the **Test mode** switch on, copy the **Test Secret Key**
+   (`sk_test_...`). Never the public key (`pk_...`), and never paste a secret key into a chat.
+3. On the same page, set **Test Webhook URL** to `https://aureliastudios.co.za/webhooks/payments/paystack`
+   and save.
+4. Railway → Variables: `PAYMENT_GATEWAY=paystack` and `PAYSTACK_SECRET_KEY=` the test secret key.
+5. Test a payment with Paystack's test card (shown on Paystack's checkout page in test mode). The event
+   should go live by itself, and the order shows in `/admin/orders` marked "sandbox".
+6. Go live: switch Paystack to **Live mode**, set the **Live Webhook URL** to the same address, put the
+   **Live Secret Key** (`sk_live_...`) in `PAYSTACK_SECRET_KEY`, and **delete `ALLOW_SANDBOX_PAYMENTS`**
+   so nobody can publish without paying.
 
-```ini
-PAYMENT_GATEWAY=payfast
-PAYFAST_MERCHANT_ID=<id>
-PAYFAST_MERCHANT_KEY=<key>
-PAYFAST_PASSPHRASE=<passphrase>
-PAYFAST_SANDBOX=1
-PAYFAST_CHECK_IP=1
-```
-
-   PayFast tells the platform about each payment at `BASE_URL/webhooks/payments/payfast`; there's
-   nothing to set up for that in PayFast.
-4. Test a payment, see the order in `/admin/orders`, then switch to live: `PAYFAST_SANDBOX=0` and your
-   live merchant details. **Delete `ALLOW_SANDBOX_PAYMENTS`** so nobody can publish without paying.
+PayFast is still supported (`PAYMENT_GATEWAY=payfast`, `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`,
+`PAYFAST_PASSPHRASE`, `PAYFAST_SANDBOX`), if you ever switch back.
 
 ## Part 6: before you announce it
 
 - [ ] Your domain opens with the padlock (HTTPS), and `BASE_URL` is that address
 - [ ] `ADMIN_PASSWORD` and `ALLOW_SANDBOX_PAYMENTS` variables deleted
 - [ ] `/admin` → **Launch checks** shows nothing left to fix
-- [ ] A test email arrived; a PayFast payment published an event by itself
+- [ ] A test email arrived; a Paystack payment published an event by itself
 - [ ] Company address, VAT number and information officer set (`COMPANY_ADDRESS`, `VAT_NUMBER`,
       `INFORMATION_OFFICER_EMAIL`)
 - [ ] Legal pages reviewed (`/privacy`, `/terms`, `/refunds`)

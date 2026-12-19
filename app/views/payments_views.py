@@ -108,10 +108,25 @@ def webhook_payfast(req):
     return Response("OK", content_type="text/plain")   # PayFast expects 200 regardless
 
 
+@router.post("/webhooks/payments/paystack", csrf=False)
+def webhook_paystack(req):
+    if config.PAYMENT_GATEWAY != "paystack":
+        raise HTTPError(404)
+    notif = payments.PaystackGateway().verify_webhook(req.body, req.headers.get("x-paystack-signature", ""))
+    if notif is None:                                   # an event we don't act on
+        return Response("OK", content_type="text/plain")
+    payments.apply(notif, "paystack")
+    if not notif.valid and notif.reason == "Bad signature":
+        return Response("Bad signature", status=401, content_type="text/plain")
+    return Response("OK", content_type="text/plain")
+
+
 # --- status / return page ---------------------------------------------------------------------------
 @router.get("/api/orders/<order_uid>/status")
 def order_status(req, order_uid):
     order = _own_order(req, order_uid)
+    payments.check_with_gateway(order)
+    order = db.one("SELECT * FROM orders WHERE id = ?", (order["id"],))
     ev = events.by_id(order["event_id"])
     return {"status": order["status"], "live": events.is_live(ev), "public_url": events.public_path(ev)}
 
@@ -122,6 +137,9 @@ def payment_return(req, uid, order_uid):
     order = _own_order(req, order_uid)
     if order["event_id"] != ev["id"]:
         raise HTTPError(404)
+    payments.check_with_gateway(order)
+    order = db.one("SELECT * FROM orders WHERE id = ?", (order["id"],))
+    ev = events.by_id(ev["id"])
     st = order["status"]
     if st == "paid":
         live = events.is_live(ev)

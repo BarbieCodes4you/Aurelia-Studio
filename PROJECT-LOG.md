@@ -3,6 +3,32 @@
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
 
+## 2026-12-19: Paystack checkout; email live through Resend
+
+**Decisions (from you)**
+- Payments go through **Paystack** for now (you already have an account), not PayFast.
+
+**Changes**
+- New Paystack gateway (`PAYMENT_GATEWAY=paystack`, `PAYSTACK_SECRET_KEY`). Checkout opens Paystack's
+  payment page for the order's amount in rand, with the order number as Paystack's reference. An order is
+  marked paid only by Paystack's signed webhook (`/webhooks/payments/paystack`, HMAC-SHA512 with the secret
+  key) or by our server asking Paystack's verify API when the customer comes back; amount and currency must
+  match. Test or live follows the key (`sk_test_` orders are marked sandbox). PayFast stays available.
+- Launch checks: a missing key, a public key pasted by mistake, test mode, and the webhook address to set
+  in Paystack.
+- Guides: `DEPLOY-RAILWAY.md` part 5 is now Paystack; `START-HERE.md` checklist brought up to date.
+
+**Done outside the code (15 Dec)**
+- Resend: domain verified in the contact2bbgroup account (records added through Cloudflare), API key in
+  Railway, `EMAIL_PROVIDER=resend`. Password reset and a test email arrived; admin sign-in works again.
+
+**Checked**
+- 148 tests pass, 7 of them new for Paystack (checkout request, signed webhook, forged and underpaid
+  webhooks, return page confirming with Paystack, Paystack unreachable, launch checks).
+
+**Open**
+- Paystack keys and webhook URL in Railway and Paystack, a test-card payment on the live site, then live keys.
+
 ## 2026-11-30 (night): the logo in the dashboard bar on phones
 
 **Changes**

@@ -10,6 +10,8 @@ Gateways (PAYMENT_GATEWAY):
   sandbox - built-in test checkout for development. No money moves. Its notification is signed with
             HMAC-SHA256 using SECRET_KEY and goes through the same verification path as a real webhook.
   payfast - PayFast (South Africa). PAYFAST_SANDBOX=1 uses sandbox.payfast.co.za.
+  paystack - Paystack. Test or live follows the secret key (sk_test_... or sk_live_...). A payment is
+            confirmed by Paystack's signed webhook, or by our server asking Paystack's verify API.
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ import hmac
 import json
 import secrets
 import socket
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -171,7 +174,123 @@ class PayFastGateway:
         return n
 
 
+class PaystackGateway:
+    name = "paystack"
+    label = "Paystack"
+    api = "https://api.paystack.co"
+
+    @property
+    def mode(self) -> str:
+        return "sandbox" if config.PAYSTACK_SECRET_KEY.startswith("sk_test_") else "live"
+
+    def _call(self, method: str, path: str, payload: Optional[dict] = None) -> dict:
+        body = json.dumps(payload).encode() if payload is not None else None
+        req = urllib.request.Request(f"{self.api}{path}", data=body, method=method,
+                                     headers={"Authorization": f"Bearer {config.PAYSTACK_SECRET_KEY}",
+                                              "Content-Type": "application/json", "User-Agent": "aurelia/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            try:
+                msg = json.loads(e.read().decode()).get("message", "")
+            except ValueError:
+                msg = ""
+            raise PaymentError(f"Paystack {e.code}: {msg or e.reason}")
+        except (urllib.error.URLError, ValueError) as e:
+            raise PaymentError(f"Paystack unreachable: {e}")
+
+    def checkout(self, order) -> dict:
+        if not config.PAYSTACK_SECRET_KEY:
+            raise PaymentError("Online payments aren't connected yet. Please contact us to complete your booking.")
+        user = db.one("SELECT * FROM users WHERE id = ?", (order["user_id"],))
+        ev = db.one("SELECT uid FROM events WHERE id = ?", (order["event_id"],))
+        try:
+            res = self._call("POST", "/transaction/initialize", {
+                "email": user["email"], "amount": int(order["amount_cents"]), "currency": order["currency"] or "ZAR",
+                "reference": order["uid"],
+                "callback_url": f"{config.BASE_URL}/dashboard/events/{ev['uid']}/payment/{order['uid']}",
+                "metadata": {"order": order["uid"], "description": order["description"],
+                             "cancel_action": f"{config.BASE_URL}/pay/cancel/{order['uid']}"}})
+        except PaymentError as e:
+            print(f"[payments] {e}", file=sys.stderr)
+            raise PaymentError("We couldn't open the payment page just now. Please try again in a minute.")
+        url = (res.get("data") or {}).get("authorization_url", "") if res.get("status") else ""
+        if not url.startswith("https://"):
+            print(f"[payments] Paystack initialize refused: {res.get('message', '')}", file=sys.stderr)
+            raise PaymentError("We couldn't open the payment page just now. Please try again in a minute.")
+        return {"redirect": url}
+
+    @staticmethod
+    def _notification(data: dict) -> Notification:
+        status = {"success": "paid", "failed": "failed", "reversed": "failed"}.get(str(data.get("status", "")), "")
+        try:
+            cents = int(data.get("amount", -1))
+        except (TypeError, ValueError):
+            cents = -1
+        n = Notification(str(data.get("reference", "")), status, cents, str(data.get("id", "")),
+                         {k: data.get(k) for k in ("id", "reference", "status", "amount", "currency", "channel",
+                                                   "gateway_response", "paid_at")})
+        if (data.get("currency") or "").upper() != "ZAR":
+            n.reason = "Unexpected currency"
+        elif not status:
+            n.reason = "Payment not finished"
+        else:
+            n.valid = True
+        if status == "failed":
+            n.raw["reason"] = str(data.get("gateway_response") or "")
+        return n
+
+    def verify_webhook(self, body: bytes, signature: str) -> Optional[Notification]:
+        """None for an event we don't act on. A bad signature gives an invalid notification."""
+        expected = hmac.new(config.PAYSTACK_SECRET_KEY.encode(), body, hashlib.sha512).hexdigest()
+        try:
+            payload = json.loads(body.decode())
+        except ValueError:
+            payload = {}
+        data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+        if not config.PAYSTACK_SECRET_KEY or not signature or not hmac.compare_digest(signature, expected):
+            n = Notification(str(data.get("reference", "")), "", 0)
+            n.reason = "Bad signature"
+            return n
+        if payload.get("event") != "charge.success":
+            return None
+        return self._notification(data)
+
+    def verify_reference(self, reference: str) -> Optional[Notification]:
+        """Ask Paystack directly. None while the payment isn't finished or Paystack can't be reached."""
+        try:
+            res = self._call("GET", "/transaction/verify/" + urllib.parse.quote(reference, safe=""))
+        except PaymentError as e:
+            print(f"[payments] {e}", file=sys.stderr)
+            return None
+        data = res.get("data") if res.get("status") and isinstance(res.get("data"), dict) else None
+        if not data or str(data.get("reference", "")) != reference:
+            return None
+        n = self._notification(data)
+        return n if n.status else None
+
+
+_last_check: dict = {}
+
+
+def check_with_gateway(order) -> None:
+    """For a pending Paystack order, ask Paystack whether it's paid (at most every 5 seconds per order).
+    This is a server-to-server answer, so it may mark the order paid like a webhook would."""
+    if order["status"] != "pending" or order["gateway"] != "paystack" or config.PAYMENT_GATEWAY != "paystack":
+        return
+    now = time.time()
+    if now - _last_check.get(order["uid"], 0) < 5:
+        return
+    _last_check[order["uid"]] = now
+    notif = PaystackGateway().verify_reference(order["uid"])
+    if notif is not None:
+        apply(notif, "paystack")
+
+
 def gateway():
+    if config.PAYMENT_GATEWAY == "paystack":
+        return PaystackGateway()
     return PayFastGateway() if config.PAYMENT_GATEWAY == "payfast" else SandboxGateway()
 
 

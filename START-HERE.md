@@ -4,7 +4,7 @@ Everything for Aurelia Studios now lives in this repository, and future work hap
 
 ## What this is
 
-A platform where clients choose a template, add their event details, pay once through PayFast and get
+A platform where clients choose a template, add their event details, pay once through Paystack and get
 an event website. It covers RSVPs, the guest list, seating, menus, the programme, WhatsApp invitations,
 emails and reports, plus an admin area for us. It runs on Python's standard library, with no packages to
 install, and stores data in SQLite on a disk mounted at `/data`.
@@ -23,7 +23,7 @@ The two preview links are private until you share them from the page's Share men
 
 ## Guides in this repository
 
-- `DEPLOY-RAILWAY.md`: **the launch guide**, covering Railway, domain, email and PayFast, step by step
+- `DEPLOY-RAILWAY.md`: **the launch guide**, covering Railway, domain, email and Paystack, step by step
 - `PROJECT-LOG.md`: decisions, changes and open items, newest first
 - `README.md`: how the code is organised, settings, and business details
 - `GO-LIVE-GUIDE.md`: an older, simpler route (static site on Netlify), kept for reference
@@ -39,28 +39,27 @@ The two preview links are private until you share them from the page's Share men
       a mismatch shows "Application failed to respond".
 - [x] Add a **Volume** with mount path **`/data`**. Without it, all data is lost on every update.
 - [x] Variables → Raw Editor: `PORT=8040`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ALLOW_SANDBOX_PAYMENTS=1`
-- [ ] Sign in at `/login`, open `/admin` and follow **Launch checks**. Delete `ADMIN_PASSWORD` afterwards.
+- [x] Sign in at `/login`, open `/admin` and follow **Launch checks**. `ADMIN_PASSWORD` deleted.
 - [ ] Test the full journey with the test checkout: create an event, pay, see it go live, RSVP as a guest
 
 **3. Domain** (Part 3)
 - [x] Domain bought: **aureliastudios.co.za** (GoDaddy)
-- [ ] Move its DNS to Cloudflare (free; nameservers changed at GoDaddy), then add `aureliastudios.co.za` and `www.aureliastudios.co.za` as
-      Custom Domains in Railway
-- [ ] Set `BASE_URL=https://aureliastudios.co.za` once both show a green tick
+- [x] DNS moved to Cloudflare; `aureliastudios.co.za` and `www.aureliastudios.co.za` added as Custom Domains in Railway
+- [x] `BASE_URL=https://aureliastudios.co.za` (the Railway address and www. redirect there)
 
 **4. Email through Resend** (Part 4)
-- [ ] Verify the domain in Resend and create an API key
-- [ ] Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`
-- [ ] `/admin/emails` → **Send test to me**
+- [x] Domain verified in Resend (account contact2bbgroup, region Ireland, records added through Cloudflare) and API key created (15 Dec 2026)
+- [x] `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` set
+- [x] Test email received (`/admin/emails` → open an email → **Send test to me**)
 
-**5. PayFast** (Part 5)
-- [ ] Open and verify a merchant account; set a passphrase
-- [ ] Test in sandbox (`PAYFAST_SANDBOX=1`), then switch to live (`PAYFAST_SANDBOX=0`)
+**5. Paystack** (Part 5)
+- [ ] Test Webhook URL in Paystack: `https://aureliastudios.co.za/webhooks/payments/paystack`
+- [ ] `PAYMENT_GATEWAY=paystack`, `PAYSTACK_SECRET_KEY=sk_test_...`; a test-card payment publishes an event by itself
+- [ ] Go live: Live Webhook URL, `PAYSTACK_SECRET_KEY=sk_live_...` (business must be activated in Paystack)
 - [ ] **Delete `ALLOW_SANDBOX_PAYMENTS`** so nobody can publish without paying
 
 **6. Before announcing**
-- [ ] Company address, VAT number, information officer (`COMPANY_ADDRESS`, `VAT_NUMBER`,
-      `INFORMATION_OFFICER_EMAIL`)
+- [x] Company address and information officer set (`VAT_NUMBER` once VAT-registered)
 - [ ] Legal pages reviewed by someone qualified: `/privacy`, `/terms`, `/refunds`
 - [ ] Package limits checked at `/admin/packages`
 - [ ] Optional: `WHATSAPP_NUMBER`, social links, real customer reviews
