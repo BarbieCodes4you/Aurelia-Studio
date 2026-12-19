@@ -13,7 +13,7 @@ from urllib.parse import quote_plus
 
 from .. import catalog, config, db, events
 from ..views.forms import fmt_date, fmt_time
-from ..web import esc
+from ..web import asset, esc
 from . import themes
 
 GROUP_WORDING = {
@@ -327,7 +327,7 @@ def document(ctx, body: str) -> str:
     if extra:
         style += f"--ev-extra:'{extra}',var(--ev-display);"
     from .invites import LAYOUTS as INVITES
-    invite_css = '<link rel="stylesheet" href="/static/css/invites.css">' if ctx["design"] in INVITES else ""
+    invite_css = f'<link rel="stylesheet" href="{asset("css/invites.css")}">' if ctx["design"] in INVITES else ""
     return f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">{robots}
@@ -336,10 +336,10 @@ def document(ctx, body: str) -> str:
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{esc(themes.fonts_url(t['display'], t['body'], *([extra] if extra else [])))}">
-<link rel="stylesheet" href="/static/css/eventsite.css">{invite_css}
+<link rel="stylesheet" href="{asset("css/eventsite.css")}">{invite_css}
 </head><body class="{classes}" style="{style}">
 <a class="ev-skip" href="#ev-main">Skip to content</a>{banner(ctx)}
 <main id="ev-main">{body}</main>
 <footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>
 <p class="ev-made"><a href="/" target="_blank" rel="noopener">Made with {esc(config.BRAND_NAME)}</a></p></footer>
-<script src="/static/js/eventsite.js" defer></script></body></html>"""
+<script src="{asset("js/eventsite.js")}" defer></script></body></html>"""

@@ -9,7 +9,7 @@ from ..eventsite import render as R
 from ..eventsite import themes
 from ..eventsite.demo import demo_event
 from ..services import email as mail
-from ..web import HTTPError, Response, esc, redirect, router
+from ..web import HTTPError, Response, asset, esc, redirect, router
 from .forms import EMAIL_RE, Form
 
 
@@ -36,7 +36,7 @@ def simple_page(ev, title: str, body: str, status: int = 200) -> Response:
         fonts = f'<link rel="stylesheet" href="{esc(themes.fonts_url(t["display"], t["body"]))}">'
     html = f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml">{fonts}
-<link rel="stylesheet" href="/static/css/eventsite.css"></head>
+<link rel="stylesheet" href="{asset("css/eventsite.css")}"></head>
 <body class="ev ev-simple" style="{style}"><main class="ev-simple__card">{body}
 <p class="ev-made"><a href="/">Made with {esc(config.BRAND_NAME)}</a></p></main></body></html>"""
     return Response(html, status=status)

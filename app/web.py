@@ -282,6 +282,25 @@ def serve_file(root: Path, rel: str, cache: str = "public, max-age=3600") -> Res
     return r
 
 
+_ASSET_VERSIONS: dict = {}
+
+
+def asset(path: str) -> str:
+    """The address of a file under /static/ with a short fingerprint of its contents (?v=...), so browsers
+    fetch it again as soon as it changes and can keep it for a year until then."""
+    target = config.STATIC_DIR / path
+    try:
+        mtime = target.stat().st_mtime
+    except OSError:
+        return f"/static/{path}"
+    known = _ASSET_VERSIONS.get(path)
+    if not known or known[0] != mtime:
+        import hashlib
+        known = (mtime, hashlib.sha1(target.read_bytes()).hexdigest()[:10])
+        _ASSET_VERSIONS[path] = known
+    return f"/static/{path}?v={known[1]}"
+
+
 # --- helpers ------------------------------------------------------------------------------
 def esc(value: Any) -> str:
     if value is None:

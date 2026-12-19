@@ -29,6 +29,83 @@
     }
   };
 
+  // Show or hide a password (the eye beside every password box)
+  doc.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pw-toggle]");
+    if (!b) return;
+    var input = doc.getElementById(b.getAttribute("aria-controls"));
+    if (!input) return;
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    b.setAttribute("aria-pressed", show ? "true" : "false");
+    b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    var ic = b.querySelector(".i");
+    if (ic) ic.className = "i " + (show ? "i--eye-off" : "i--eye");
+    input.focus();
+    try { var n = input.value.length; input.setSelectionRange(n, n); } catch (err) {}
+  });
+  // a typed password is never left showing when the form is sent
+  doc.addEventListener("submit", function (e) {
+    e.target.querySelectorAll && e.target.querySelectorAll("[data-pw-toggle][aria-pressed=true]").forEach(function (b) {
+      var input = doc.getElementById(b.getAttribute("aria-controls"));
+      if (input) input.type = "password";
+    });
+  }, true);
+
+  // Shrink a photo in the browser before it is sent, so big phone photos upload quickly and never
+  // hit the size limit. Resolves with the original file when it is already small, isn't a photo the
+  // browser can draw (GIF animations are kept), or the browser can't do it.
+  Aurelia.shrinkImage = function (file, maxSide, keepPng) {
+    return new Promise(function (resolve) {
+      if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || !window.createImageBitmap || !window.HTMLCanvasElement) { resolve(file); return; }
+      createImageBitmap(file).then(function (bmp) {
+        var scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+        if (scale === 1 && file.size < 1.5 * 1024 * 1024) { resolve(file); return; }
+        var c = doc.createElement("canvas");
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        var png = keepPng && file.type === "image/png";
+        c.toBlob(function (blob) {
+          if (!blob || blob.size >= file.size) { resolve(file); return; }
+          var name = file.name.replace(/\.[a-z0-9]+$/i, "") + (png ? ".png" : ".jpg");
+          try { resolve(new File([blob], name, { type: blob.type })); } catch (err) { blob.name = name; resolve(blob); }
+        }, png ? "image/png" : "image/jpeg", 0.86);
+      }).catch(function () { resolve(file); });
+    });
+  };
+
+  // Profile menu in the header: closes on a click elsewhere, on Escape, or after choosing a link
+  doc.addEventListener("click", function (e) {
+    doc.querySelectorAll("[data-profile-menu][open]").forEach(function (m) {
+      if (!m.contains(e.target) || e.target.closest(".profile-menu__panel a")) m.removeAttribute("open");
+    });
+  });
+  doc.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    doc.querySelectorAll("[data-profile-menu][open]").forEach(function (m) {
+      m.removeAttribute("open");
+      var s = m.querySelector("summary"); if (s) s.focus();
+    });
+  });
+
+  // Profile photo: choosing a file shrinks it and saves it straight away
+  doc.querySelectorAll("[data-photo-input]").forEach(function (input) {
+    input.addEventListener("change", function () {
+      var form = input.closest("[data-photo-form]"), file = input.files && input.files[0];
+      if (!form || !file) return;
+      var label = input.closest("label");
+      if (label) label.classList.add("is-busy");
+      Aurelia.shrinkImage(file, parseInt(input.getAttribute("data-max-side") || "640", 10)).then(function (small) {
+        var fd = new FormData(form);
+        fd.delete("remove");
+        fd.set("photo", small, small.name || file.name);
+        // getAttribute: the form's hidden field named "action" hides the form.action property
+        return fetch(form.getAttribute("action") || location.pathname, { method: "POST", body: fd, credentials: "same-origin" });
+      }).then(function (r) { location.href = r.url || location.href; })
+        .catch(function () { if (label) label.classList.remove("is-busy"); Aurelia.toast("That photo didn't upload. Please try again.", "error"); });
+    });
+  });
+
   // Theme
   doc.addEventListener("click", function (e) {
     var b = e.target.closest("[data-theme-toggle]");

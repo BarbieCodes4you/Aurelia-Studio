@@ -11,7 +11,7 @@ from urllib.parse import quote
 from .. import auth, catalog, db, events, notify
 from ..icons import i
 from ..services import email as mail
-from ..web import HTTPError, Response, download, esc, json_response, redirect, router, url
+from ..web import HTTPError, Response, asset, download, esc, json_response, redirect, router, url
 from . import forms
 from .forms import Form, csrf
 from .shell import locked_panel, organiser_page, page_head
@@ -723,7 +723,7 @@ def seating(req, uid):
 <div><div class="floor" data-floor><span class="floor__label">Floor plan</span></div>
 <p class="small muted" style="margin-top:10px">Party sizes include plus-ones and children. Tables turn amber when full and red when over capacity.</p></div>
 </div><script type="application/json" id="seating-data">{data}</script>"""
-    return organiser_page(req, ev, "Seating", body, "/seating", extra_scripts='<script src="/static/js/seating.js" defer></script>')
+    return organiser_page(req, ev, "Seating", body, "/seating", extra_scripts=f'<script src="{asset("js/seating.js")}" defer></script>')
 
 
 @router.get("/dashboard/events/<uid>/seating/api/state")

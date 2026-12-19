@@ -15,11 +15,11 @@ from typing import Optional
 from .. import auth, catalog, config, db, events, notify
 from ..icons import i
 from ..services import email as mail
-from ..web import HTTPError, Response, download, esc, redirect, router, url
+from ..web import HTTPError, Response, asset, download, esc, redirect, router, url
 from .forms import SLUG_RE, Form, check, csrf, errors_summary, field, fmt_date, fmt_dt, select, switch
 from .shell import admin_page, page_head
 
-EXTRA_HEAD = '<link rel="stylesheet" href="/static/css/admin.css">'
+EXTRA_HEAD = f'<link rel="stylesheet" href="{asset("css/admin.css")}">'
 PER_PAGE = 50
 
 
@@ -1090,7 +1090,7 @@ def sample_vars() -> dict:
         "verify_url": f"{base}/verify/sample", "reset_url": f"{base}/reset-password/sample", "receipt_url": f"{base}/dashboard/billing",
         "guest_first": "Lerato", "guest_name": "Lerato Dlamini", "invite_url": f"{base}/events/sarah-and-john/i/sample",
         "unsubscribe_url": f"{base}/events/sarah-and-john/u/sample", "deadline": "Friday, 20 November 2026",
-        "package": "Premium Experience", "amount": "R12,860.00", "invoice_no": "AUR-2026-0001", "order_ref": "ord_sample",
+        "package": "Premium Experience", "amount": "R9,860.00", "invoice_no": "AUR-2026-0001", "order_ref": "ord_sample",
         "status_text": "is attending", "attending": 86, "declined": 9, "pending": 55, "completion": 63, "new_count": 12,
         "days_to_go": "26 days to go", "tables": 15, "seated": 142, "days_text": "7 days to go", "days_text_lower": "in 7 days",
         "hosting_until": "Saturday, 11 September 2027", "inviter": "Thandi Mokoena", "ref": "SR-1042", "priority_note": "",

@@ -1141,3 +1141,85 @@ main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last 
 .steps--3 { margin-bottom: 24px; }
 @media (min-width: 760px) { .steps--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .qty-row { grid-template-columns: minmax(0, 1fr) 84px; } .qty-row > span { display: none; } }
+
+/* ---------- 21. December 2026 additions ---------- */
+/* Password boxes: an eye button shows or hides what was typed */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap .input { padding-right: 54px; }
+.pw-toggle { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 42px; height: 42px; display: grid; place-items: center;
+  border: 0; border-radius: 12px; background: transparent; color: var(--color-muted); cursor: pointer; transition: color var(--t-fast), background-color var(--t-fast); }
+.pw-toggle:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+.pw-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.pw-toggle[aria-pressed="true"] { color: var(--color-accent-text); }
+.pw-toggle .i { width: 20px; height: 20px; }
+.pw-wrap .input::-ms-reveal { display: none; }   /* Edge's own eye would sit on top of ours */
+
+/* Checkout: the no-refund agreement is an explicit tick */
+.check.final-sale { align-items: flex-start; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  border-radius: var(--radius); background: color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface)); }
+.check.final-sale input { margin-top: 1px; }
+.check.final-sale b { color: var(--color-text); }
+
+/* Signed-in customers: their photo or initials, in the header, the menu, the dashboard and the account page */
+.avatar { position: relative; flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+  font: 600 .8125rem/1 var(--font-sans); letter-spacing: .02em; color: #3A2A08;
+  background: radial-gradient(120% 120% at 30% 20%, #FFF6DC 0%, #F3DC9F 45%, #DDB563 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), 0 0 0 2px var(--color-surface), 0 0 0 3.5px color-mix(in srgb, var(--color-accent) 75%, transparent), 0 6px 14px -6px rgb(150 110 30 / .55); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.avatar--lg { width: 48px; height: 48px; font-size: 1rem; }
+.avatar--xl { width: 88px; height: 88px; font-size: 1.6rem; box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), 0 0 0 3px var(--color-surface), 0 0 0 5px color-mix(in srgb, var(--color-accent) 80%, transparent), 0 14px 30px -14px rgb(150 110 30 / .6); }
+.nav a { white-space: nowrap; }
+@media (min-width: 1100px) and (max-width: 1279px) { .nav a { padding: 0 9px; font-size: .8125rem; } .site-header__bar { gap: 12px; } }
+
+.profile-menu { position: relative; }
+.profile-chip { list-style: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px 0 4px; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border)); background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--shadow-cell); transition: border-color var(--t-fast), box-shadow var(--t-fast); }
+.profile-chip::-webkit-details-marker { display: none; }
+.profile-chip:hover, .profile-menu[open] .profile-chip { border-color: color-mix(in srgb, var(--color-accent) 70%, var(--color-border)); box-shadow: var(--shadow); }
+.profile-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.profile-chip .avatar { width: 34px; height: 34px; font-size: .75rem; }
+.profile-chip__name { font-size: .875rem; font-weight: 600; max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-chip__chev { width: 16px; height: 16px; opacity: .7; transition: rotate var(--t-fast); }
+.profile-menu[open] .profile-chip__chev { rotate: 180deg; }
+@media (max-width: 1279px) { .profile-chip__name, .profile-chip__chev { display: none; } .profile-chip { padding: 0 4px; } }
+.profile-menu__panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: min(300px, calc(100vw - 24px)); padding: 8px;
+  border-radius: 20px; border: 1px solid var(--glass-border); background: var(--color-surface); box-shadow: var(--shadow-lg); animation: menu-in 220ms var(--ease-out); }
+@keyframes menu-in { from { opacity: 0; translate: 0 -6px; } }
+.profile-menu__who { display: flex; align-items: center; gap: 12px; padding: 12px 12px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--color-border); }
+.profile-menu__who > div { display: grid; min-width: 0; }
+.profile-menu__who b { font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu__who span:not(.avatar) { font-size: .8125rem; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu__panel a, .profile-menu__panel button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: none; color: var(--color-text); font: 500 .9375rem var(--font-sans); text-decoration: none; text-align: left; cursor: pointer; }
+.profile-menu__panel a:hover, .profile-menu__panel button:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+.profile-menu__panel .i { width: 18px; height: 18px; opacity: .75; }
+.profile-menu__panel form { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--color-border); }
+.drawer-profile { display: flex; align-items: center; gap: 14px; padding: 4px 2px 10px; }
+.drawer-profile > div { display: grid; min-width: 0; }
+.drawer-profile b { font-size: 1.0625rem; }
+.drawer-profile span:not(.avatar) { font-size: .875rem; color: var(--band-muted); overflow: hidden; text-overflow: ellipsis; }
+.drawer-profile .avatar { box-shadow: 0 0 0 2px var(--band-bg), 0 0 0 3.5px var(--color-accent); }
+.side-profile { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; color: inherit; text-decoration: none; transition: background-color var(--t-fast); }
+.side-profile:hover { background: color-mix(in srgb, var(--color-text) 6%, transparent); }
+.side-profile__mail { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.topbar__me { display: inline-flex; margin-left: 4px; border-radius: 50%; text-decoration: none; }
+.topbar__me:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.topbar__me .avatar { width: 34px; height: 34px; font-size: .75rem; }
+.profile-photo { display: flex; align-items: center; gap: 18px; padding: 4px 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--color-border); }
+.profile-photo__text { display: grid; gap: 2px; min-width: 0; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.signed-as { display: flex; align-items: center; gap: 14px; }
+.signed-as > div { display: grid; gap: 2px; }
+.file-btn.is-busy { opacity: .6; pointer-events: none; cursor: progress; }
+.welcome-card { display: grid; gap: 22px; padding: clamp(22px, 4vw, 36px); background:
+  radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 60%), var(--color-surface); }
+.welcome-card__who { display: flex; align-items: center; gap: 16px; }
+.welcome-card__who h2 { font-size: clamp(1.375rem, 2.6vw, 1.75rem); margin: 0 0 2px; }
+.welcome-card__who p { margin: 0; }
+.welcome-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.welcome-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 16px; border: 1px solid var(--color-border); background: var(--color-bg); }
+.welcome-steps li > div { display: grid; gap: 4px; }
+.welcome-steps span:not(.icon-tile) { color: var(--color-muted); font-size: .9375rem; line-height: 1.5; }
+.welcome-steps .icon-tile { flex: none; width: 40px; height: 40px; }

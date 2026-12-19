@@ -6,7 +6,7 @@ from typing import Optional
 
 from .. import config
 from ..icons import i
-from ..web import esc
+from ..web import asset, esc
 
 FONTS = ("https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600"
          "&family=Instrument+Serif:ital@0;1&family=Great+Vibes&display=swap")
@@ -45,6 +45,44 @@ def brand(href: str = "/", key: str = "") -> str:
     return f'<a class="brand" href="{href}" aria-label="{esc(config.BRAND_NAME)} home">{mark}<span class="brand__name">{name}</span></a>'
 
 
+def initials(name: str) -> str:
+    """"Thandi Mokoena" → "TM"; a single name gives one letter."""
+    parts = [p for p in (name or "").replace("&", " ").split() if p[:1].isalpha()]
+    return ("".join(p[0] for p in parts[:2]) or "?").upper()
+
+
+def first_name(user) -> str:
+    return ((user["name"] or "").split() or [""])[0] if user else ""
+
+
+def avatar(user, size: str = "") -> str:
+    """The customer's profile photo, or their initials on a gold ring."""
+    cls = "avatar" + (f" avatar--{size}" if size else "")
+    key = user["avatar_key"] if user is not None and "avatar_key" in user.keys() else None
+    if key:
+        return f'<span class="{cls}"><img src="/account/photo?v={esc(key.rsplit("-", 1)[-1][:8])}" alt=""></span>'
+    return f'<span class="{cls}" aria-hidden="true">{esc(initials(user["name"] if user else ""))}</span>'
+
+
+def profile_links(user) -> list:
+    links = [("/dashboard", "My events", "home"), ("/account", "Profile and account", "user"),
+             ("/dashboard/billing", "Orders and receipts", "card")]
+    if user["role"] == "admin":
+        links.append(("/admin", "Admin dashboard", "shield"))
+    return links
+
+
+def profile_menu(req) -> str:
+    """The signed-in customer's button in the site header: photo or initials and first name, opening a menu."""
+    user = req.user
+    links = "".join(f'<a href="{h}">{i(ic)}<span>{esc(t)}</span></a>' for h, t, ic in profile_links(user))
+    return (f'<details class="profile-menu" data-profile-menu><summary class="profile-chip" aria-label="Your account: {esc(user["name"])}">'
+            f'{avatar(user)}<span class="profile-chip__name">{esc(first_name(user))}</span>{i("chevron", "profile-chip__chev")}</summary>'
+            f'<div class="profile-menu__panel"><div class="profile-menu__who">{avatar(user, "lg")}<div><b>{esc(user["name"])}</b>'
+            f'<span>{esc(user["email"])}</span></div></div><nav aria-label="Your account">{links}</nav>'
+            f'<form method="post" action="/logout">{_csrf(req)}<button type="submit">{i("logout")}<span>Log out</span></button></form></div></details>')
+
+
 def head(title: str, description: str = "", extra: str = "", noindex: bool = False) -> str:
     full = title if config.BRAND_NAME in title else f"{title} · {config.BRAND_NAME}"
     desc = description or config.BRAND_TAGLINE
@@ -57,7 +95,7 @@ def head(title: str, description: str = "", extra: str = "", noindex: bool = Fal
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/icons.css">
+<link rel="stylesheet" href="{asset("css/app.css")}"><link rel="stylesheet" href="{asset("css/icons.css")}">
 {THEME_SCRIPT}{extra}</head>"""
 
 
@@ -84,18 +122,21 @@ def header(req, current: str = "") -> str:
         for label, href in NAV)
     drawer_links = "".join(
         f'<a href="{href}"{" aria-current=page" if current == href else ""}>{esc(label)}</a>' for label, href in NAV)
-    if req.user:
-        account = (f'<a class="btn btn--ghost btn--sm" href="/dashboard">My events</a>')
+    user = getattr(req, "user", None)
+    if user:
+        account = profile_menu(req)
         cta = '<a class="btn btn--primary btn--sm" href="/create">Create your event</a>'
-        drawer_acc = '<a class="btn btn--secondary" href="/dashboard">My events</a>'
+        drawer_acc = (f'<div class="drawer-profile">{avatar(user, "lg")}<div><b>{esc(user["name"])}</b><span>{esc(user["email"])}</span></div></div>'
+                      f'<a class="btn btn--secondary" href="/dashboard">My events</a><a class="btn btn--ghost on-dark" href="/account">Profile and account</a>'
+                      f'<form method="post" action="/logout">{_csrf(req)}<button class="btn btn--ghost btn--block on-dark" type="submit">{i("logout")} Log out</button></form>')
     else:
-        account = '<a class="btn btn--ghost btn--sm" href="/login">Log in</a>'
+        account = '<span class="hide-sm"><a class="btn btn--ghost btn--sm" href="/login">Log in</a></span>'
         cta = '<a class="btn btn--primary btn--sm" href="/create">Create your event</a>'
         drawer_acc = '<a class="btn btn--secondary" href="/login">Log in</a>'
     return f"""<a class="btn btn--primary skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header><div class="site-header__bar">{brand(key="h")}
 <nav class="nav" aria-label="Main"><ul>{links}</ul></nav>
-<div class="header-actions">{theme_toggle()}<span class="hide-sm">{account}</span>{cta}
+<div class="header-actions">{theme_toggle()}{account}{cta}
 <button class="btn btn--ghost btn--icon menu-btn" type="button" data-drawer-open aria-label="Open menu" aria-controls="drawer">{i("menu")}</button></div></div></header>
 <dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand(key="d")}<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>
 <nav aria-label="Mobile">{drawer_links}</nav><div class="drawer__foot on-dark"><a class="btn btn--primary" href="/create">Create your event</a>{drawer_acc}</div></dialog>"""
@@ -125,31 +166,30 @@ def page(req, title: str, body: str, current: str = "", description: str = "", b
     return (head(title, description, extra_head, noindex) +
             f'<body class="{body_class}"><meta name="csrf" content="{esc(req.csrf)}">' + header(req, current) +
             f'<main id="main">{body}</main>' + footer() + toasts(req) +
-            '<script src="/static/js/app.js" defer></script></body></html>')
+            f'<script src="{asset("js/app.js")}" defer></script></body></html>')
 
 
 def bare(req, title: str, body: str, noindex: bool = True, body_class: str = "site", extra_head: str = "") -> str:
     """Header without footer (auth pages)."""
     return (head(title, "", extra_head, noindex) + f'<body class="{body_class}"><meta name="csrf" content="{esc(req.csrf)}">'
             + header(req) + f'<main id="main">{body}</main>' + toasts(req)
-            + '<script src="/static/js/app.js" defer></script></body></html>')
+            + f'<script src="{asset("js/app.js")}" defer></script></body></html>')
 
 
 # --- app shell ---------------------------------------------------------------------------------
 def app_shell(req, title: str, body: str, nav_html: str, current_event=None, extra_head: str = "",
               extra_scripts: str = "") -> str:
     user = req.user
-    initials = "".join(p[0] for p in (user["name"] or "?").split()[:2]).upper() if user else ""
     return (head(title, "", extra_head, True) +
             f'<body class="app-body"><meta name="csrf" content="{esc(req.csrf)}">'
             f'<a class="btn btn--primary skip-link" href="#main">Skip to content</a><div class="app">'
             f'<aside class="sidebar" aria-label="App">{brand("/dashboard", "s")}{nav_html}'
-            f'<div class="sidebar__foot"><div class="row" style="gap:10px;padding:6px 8px">'
-            f'<span class="icon-tile" style="width:36px;height:36px;border-radius:50%;font-size:.8rem;font-weight:600">{esc(initials)}</span>'
-            f'<span class="small" style="line-height:1.3"><b>{esc(user["name"] if user else "")}</b><br><span class="muted tiny">{esc(user["email"] if user else "")}</span></span></div>'
+            f'<div class="sidebar__foot"><a class="side-profile" href="/account" title="Profile and account">{avatar(user)}'
+            f'<span class="small" style="line-height:1.3;min-width:0"><b>{esc(user["name"] if user else "")}</b><br><span class="muted tiny side-profile__mail">{esc(user["email"] if user else "")}</span></span></a>'
             f'<form method="post" action="/logout">{_csrf(req)}<button class="side-link" style="width:100%;border:0;background:none;cursor:pointer" type="submit">{i("logout")}Log out</button></form></div></aside>'
             f'<div class="app-main"><header class="topbar">{brand("/dashboard", "t")}<div class="topbar__actions">'
             f'{theme_toggle()}<a class="btn btn--ghost btn--sm" href="/" >View site</a>'
+            f'<a class="topbar__me" href="/account" aria-label="Profile and account: {esc(user["name"] if user else "")}">{avatar(user)}</a>'
             f'<button class="btn btn--ghost btn--icon menu-btn-app" type="button" data-drawer-open aria-controls="drawer" aria-label="Open menu" style="display:var(--show-menu,inline-flex)">{i("menu")}</button></div></header>'
             f'<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand("/dashboard", "d")}'
             f'<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>'
@@ -157,7 +197,7 @@ def app_shell(req, title: str, body: str, nav_html: str, current_event=None, ext
             f'<form method="post" action="/logout" style="margin-top:12px">{_csrf(req)}<button class="btn btn--secondary btn--block" type="submit">Log out</button></form></div></dialog>'
             f'<main id="main" class="app-content">{body}</main></div></div>{toasts(req)}'
             f'<style>@media (min-width:1024px){{.menu-btn-app{{display:none!important}}}}</style>'
-            f'<script src="/static/js/app.js" defer></script>{extra_scripts}</body></html>')
+            f'<script src="{asset("js/app.js")}" defer></script>{extra_scripts}</body></html>')
 
 
 def _csrf(req) -> str:

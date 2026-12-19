@@ -158,7 +158,8 @@ confirms each notification with PayFast's validate endpoint. It has been unit-te
 
 - Brand: Aurelia Studios, aureliastudios.co.za. Contact and information officer: contactaureliastudioza@gmail.com.
   Address shown: Johannesburg, South Africa. No phone number is shown.
-- Packages: Essential R7,780, Premium R12,860, Signature R19,820 (once-off; edit at `/admin/packages`).
+- Packages: Essential R7,780, Premium R9,860, Signature R12,670 (once-off; edit at `/admin/packages`).
+  Guest emails included: 300, 600 and 1,500 (confirmed 19 December 2026).
 - No VAT number set, so prices don't mention VAT. Set `VAT_NUMBER` once registered and receipts and prices show it.
 - Legal pages (`/privacy`, `/terms`, `/refunds`) are published without the draft banner.
 - Customer reviews: the home page section stays hidden until real reviews are added (`TESTIMONIALS`).

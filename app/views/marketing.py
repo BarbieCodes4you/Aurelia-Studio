@@ -98,7 +98,7 @@ def price_cards(highlight_cta: bool = True) -> str:
             f'<li class="{"is-first" if n == 0 and b.startswith("Everything") else ""}">{i("check")}<span>{esc(b)}</span></li>'
             for n, b in enumerate(bullets))
         lim = "".join(
-            f'<div><span>{esc(label)}</span><b>{esc(limits.get(k, "-")) if limits.get(k, 0) else "Not included"}</b></div>'
+            f'<div><span>{esc(label)}</span><b>{esc(catalog.limit_text(limits.get(k))) if limits.get(k, 0) else "Not included"}</b></div>'
             for k, label in catalog.LIMIT_LABELS.items())
         badge = '<span class="price__badge">Recommended</span>' if p["highlight"] else ""
         btn = "btn--primary" if p["highlight"] else "btn--secondary"
@@ -129,6 +129,10 @@ FAQ = [
      "Your website stays online for your hosting period (6 to 18 months depending on package, counted from publishing), and never goes offline before a month after your event, so guests can revisit the gallery. You can download every report before it closes."),
     ("Can I upgrade later?",
      "Yes. Upgrade from your dashboard and pay only the difference between packages. Your content carries over."),
+    ("Can I get a refund?",
+     "No. All payments are final, so we make sure you know exactly what you're buying first: build your whole website "
+     "for free, see the full preview on a phone and a computer, and send a draft link to family before you pay. Your "
+     "website goes live the moment your payment is confirmed. If something on our side doesn't work, we fix it."),
     ("What if I need help?",
      "Write to us from the contact page or your dashboard. Signature Experience customers get priority replies."),
 ]
@@ -482,13 +486,14 @@ def pricing(req):
             for p in pkgs)
         rows.append(f"<tr><th scope='row' style='font-weight:400'>{esc(label)}</th>{cells}</tr>")
     for key, label in catalog.LIMIT_LABELS.items():
-        cells = "".join(f'<td class="mono">{esc(db.loads(p["limits"], {}).get(key, 0)) or "—"}</td>' for p in pkgs)
+        cells = "".join(f'<td class="mono">{esc(catalog.limit_text(db.loads(p["limits"], {}).get(key))) if db.loads(p["limits"], {}).get(key) else "—"}</td>' for p in pkgs)
         rows.append(f"<tr><th scope='row' style='font-weight:400'>{esc(label)}</th>{cells}</tr>")
     notes = [
         ("Unlimited link sharing", "Share your event link with as many people as you like, on any channel. It is not unlimited email: each package includes the guest email allowance shown above."),
         ("Pay once", "One payment per event. No subscriptions, no per-guest or per-invitation charges."),
         ("Upgrade any time", "Move to a bigger package from your dashboard and pay only the difference."),
         ("Hosting period", "Your website stays online for the months shown, counted from when it is published, and never goes offline before a month after your event. Extensions are available."),
+        ("Preview first, no refunds", "Build and preview your whole website for free, and pay only when you're happy with it. All payments are final: we don't offer refunds."),
     ]
     note_html = "".join(f'<div class="box"><h3 style="font-size:1rem">{esc(t)}</h3><p class="muted small" style="margin-top:8px">{esc(d)}</p></div>' for t, d in notes)
     body = page_hero('Simple pricing, <span class="serif grad">paid once</span>',
@@ -672,7 +677,8 @@ def contact(req):
 
 
 # --- legal ---------------------------------------------------------------------------------------
-LEGAL_UPDATED = "6 December 2026"
+LEGAL_UPDATED = "6 December 2026"          # the privacy notice
+TERMS_UPDATED = "19 December 2026"         # terms and refund policy: all payments final, no refunds
 
 
 def legal_contact() -> str:
@@ -682,8 +688,8 @@ def legal_contact() -> str:
             f'<a href="/contact">contact page</a>.</p>')
 
 
-def legal(req, title, path, html):
-    body = page_hero(esc(title), f"Last updated {LEGAL_UPDATED}.", [(title, "")]) + \
+def legal(req, title, path, html, updated: str = LEGAL_UPDATED):
+    body = page_hero(esc(title), f"Last updated {updated}.", [(title, "")]) + \
         f'<section class="section"><div class="container"><article class="prose">{html}{legal_contact()}</article></div></section>'
     return page(req, title, body, path)
 
@@ -713,17 +719,29 @@ def terms(req):
 <h2>Your account</h2><p>Keep your password safe. You are responsible for activity on your account and for the content you publish, including photos you upload, which must be yours to use.</p>
 <h2>Guests and communication</h2><p>You confirm you have a lawful basis to add each guest's details and to email them about your event. Don't use the platform for marketing, spam or anything unlawful. We may suspend events that break these terms.</p>
 <h2>Payments</h2><p>Prices are in South African Rand{' and include VAT' if config.VAT_REGISTERED else ''}. Your website is published only once our payment gateway confirms payment. Upgrades are charged as the difference between packages.</p>
+<h2>No refunds</h2><p>All payments are final and we don't give refunds, including for a change of mind, a cancelled or postponed event, or features and email allowance you didn't use. You can build and preview your whole website for free before you pay, and paying starts the service straight away. See our <a href="/refunds">refund policy</a>.</p>
 <h2>Hosting period</h2><p>Your event website stays online for the hosting period of your package from the date it is first published. Whenever you book, it never goes offline before one month after your event date, including if you move the date. We'll remind you before it ends.</p>
 <h2>Email allowance</h2><p>Unlimited link sharing means you can share your link as often as you like. Emails sent through the platform are limited to your package's allowance.</p>
 <h2>Liability</h2><p>We work hard to keep the service available, but we can't guarantee it will be uninterrupted. To the extent the law allows, our liability is limited to the amount you paid for the event concerned. Nothing in these terms limits your rights under the Consumer Protection Act.</p>
-<h2>Changes</h2><p>We'll tell you about material changes to these terms by email before they take effect.</p>""")
+<h2>Changes</h2><p>We'll tell you about material changes to these terms by email before they take effect.</p>""", TERMS_UPDATED)
 
 
 @router.get("/refunds")
 def refunds(req):
     return legal(req, "Refund policy", "/refunds", """
-<p>We want you to be happy with your event website.</p>
-<h2>Before you publish</h2><p>If you've paid but haven't published your website or emailed any guests, you can ask for a full refund within 14 days of payment.</p>
-<h2>After you publish</h2><p>Once your website is live or guest emails have been sent, the service has been delivered and payments aren't refundable, except where the law requires it or the service failed because of a fault on our side.</p>
-<h2>Cancelled or postponed events</h2><p>Change your date and details at any time at no cost. If your event is postponed beyond your hosting period, ask us about a free extension.</p>
-<h2>How to ask</h2><p>Use the contact page and choose "Payments and receipts". Approved refunds go back to the original payment method within 10 working days.</p>""")
+<p><b>All payments are final. We don't offer refunds</b>, including for a change of mind, a cancelled or postponed event,
+guests who don't use the website, or features and email allowance you didn't use.</p>
+<h2>See everything before you pay</h2><p>You can build your whole website first, for free: choose your template, add your
+details, photos, guest list, programme and menu, and check the full preview on a phone and a computer. You can also send a
+draft link to family for their opinion. You pay only when you're happy with it.</p>
+<h2>Why payments are final</h2><p>Your website is made for your event and goes live as soon as your payment is confirmed, so
+the service starts the moment you pay. When you pay, you ask us to start it straight away, which means the seven-day
+cooling-off period for online purchases doesn't apply (Electronic Communications and Transactions Act, section 42).</p>
+<h2>Upgrades</h2><p>Moving to a bigger package is charged as the difference between the two, and is final too.</p>
+<h2>Postponed events</h2><p>Change your date, venue and details at any time at no cost. If your event moves beyond your
+hosting period, ask us about an extension.</p>
+<h2>Printed extras</h2><p>Sleeves, wristbands, tags and signs are printed to order with your names and details, so they
+can't be returned or refunded. If one arrives damaged or with a printing mistake on our side, we reprint it at no cost.</p>
+<h2>If something doesn't work</h2><p>If a feature you paid for doesn't work because of a fault on our side, tell us through the
+contact page (choose "Payments and receipts") and we'll fix it promptly. This policy doesn't affect any rights you have
+under the Consumer Protection Act that can't be excluded.</p>""", TERMS_UPDATED)

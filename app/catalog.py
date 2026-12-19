@@ -205,12 +205,12 @@ PACKAGES = [
      "limits": {"email_sends": 300, "hosting_months": 6, "functions": 1, "admins": 1, "gallery_photos": 0},
      "bullets": [FEATURES[k] for k in ESSENTIAL]},
     {"code": "premium", "name": "Premium Experience", "tagline": "Guests, seating, menus and reports, all managed.",
-     "price_cents": 1_286_000, "features": PREMIUM, "rank": 2, "highlight": 1,
-     "limits": {"email_sends": 1500, "hosting_months": 9, "functions": 3, "admins": 1, "gallery_photos": 40},
+     "price_cents": 986_000, "features": PREMIUM, "rank": 2, "highlight": 1,
+     "limits": {"email_sends": 600, "hosting_months": 9, "functions": 3, "admins": 1, "gallery_photos": 40},
      "bullets": ["Everything in Essential"] + [FEATURES[k] for k in PREMIUM if k not in ESSENTIAL]},
     {"code": "signature", "name": "Signature Experience", "tagline": "For multi-day, multi-family and formal events.",
-     "price_cents": 1_982_000, "features": SIGNATURE, "rank": 3, "highlight": 0,
-     "limits": {"email_sends": 5000, "hosting_months": 18, "functions": 8, "admins": 4, "gallery_photos": 150},
+     "price_cents": 1_267_000, "features": SIGNATURE, "rank": 3, "highlight": 0,
+     "limits": {"email_sends": 1500, "hosting_months": 18, "functions": 8, "admins": 4, "gallery_photos": 150},
      "bullets": ["Everything in Premium"] + [FEATURES[k] for k in SIGNATURE if k not in PREMIUM]},
 ]
 
@@ -316,8 +316,16 @@ def package_limits(code: Optional[str]) -> dict:
     return db.loads(p["limits"], {}) if p else {}
 
 
+def limit_text(value) -> str:
+    """A package limit for display: 1500 → "1,500"; anything that isn't a number is shown as it is."""
+    try:
+        return f"{int(value):,}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
 def money(cents: int, decimals: bool = False) -> str:
-    """R12,860 style; Rand uses a comma as thousands separator here for readability."""
+    """R9,860 style; Rand uses a comma as thousands separator here for readability."""
     rands = cents / 100
     if decimals:
         return "R" + f"{rands:,.2f}"

@@ -12,7 +12,7 @@ from .. import auth, catalog, config, db, events, suggestions
 from ..eventsite import themes
 from ..icons import i
 from ..services import storage
-from ..web import HTTPError, esc, json_response, redirect, router, url
+from ..web import HTTPError, asset, esc, json_response, redirect, router, url
 from . import forms
 from .forms import Form, check, csrf, errors_summary, field, select
 from .layout import page
@@ -170,6 +170,11 @@ def create(req):
 <div class="form-row form-row--2">{new_password_fields(f)}</div>
 <div class="field{' has-error' if 'terms' in f.errors else ''}" data-field="terms">{check("terms", 'I accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and the <a class="text-link" href="/privacy" target="_blank">privacy notice</a>.', bool(req.get("terms")))}</div>
 {forms.honeypot()}</div>"""
+    else:
+        from .layout import avatar
+        about = (f'<div class="box signed-as">{avatar(req.user, "lg")}<div><b>Saving to your account</b>'
+                 f'<span class="muted small">Signed in as {esc(req.user["name"])} ({esc(req.user["email"])}). Not you? '
+                 f'<button class="text-link" type="submit" formaction="/logout" formnovalidate style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Log out</button></span></div></div>')
     body = f"""<section class="page-hero"><div class="grid-texture"></div><div class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Create your event</span></nav>
 <h1>Let's create your <span class="serif grad">event</span></h1><p class="lead">Three quick questions, then we build your website as you go. Nothing is published or charged until you're ready.</p>
@@ -879,7 +884,7 @@ GUEST_CHOICES = [("round", "Round tables", "Easy conversation. 8 to 10 per table
                  ("long", "Long tables", "Family style, in rows. Seats more in the same space."),
                  ("mixed", "A mix", "Round tables with a few long ones for big families.")]
 
-SEATING_STEP_JS = """<script src="/static/js/floorplan.js"></script><script>(function(){var f=document.querySelector('[data-wizard-form]');if(!f||!window.AureliaFloor)return;
+SEATING_STEP_JS = '<script src="' + asset("js/floorplan.js") + '"></script>' + """<script>(function(){var f=document.querySelector('[data-wizard-form]');if(!f||!window.AureliaFloor)return;
 f.querySelectorAll('[data-fp-icon]').forEach(function(el){el.innerHTML=AureliaFloor.icon(el.getAttribute('data-fp-icon'));});
 var box=f.querySelector('[data-plan-preview]');function v(n){var el=f.querySelector('[name='+n+']:checked')||f.querySelector('[name='+n+']');return el?el.value:'';}
 function draw(){box.innerHTML=AureliaFloor.plan({top:v('top_table'),guest:v('guest_tables'),count:v('table_count'),cap:v('capacity'),dance:box.getAttribute('data-dance')==='1'});}
@@ -1071,7 +1076,7 @@ def step_review_pay(req, ev):
         bullets = db.loads(p["bullets"], [])
         limits = db.loads(p["limits"], {})
         bl = "".join(f'<li>{i("check")}<span>{esc(b)}</span></li>' for b in bullets)
-        lim = "".join(f'<div><span>{esc(label)}</span><b>{esc(limits.get(k, 0)) or "—"}</b></div>' for k, label in catalog.LIMIT_LABELS.items())
+        lim = "".join(f'<div><span>{esc(label)}</span><b>{esc(catalog.limit_text(limits.get(k))) if limits.get(k) else "—"}</b></div>' for k, label in catalog.LIMIT_LABELS.items())
         p_gaps = [] if is_paid else events.package_gaps(ev, p["code"])
         gap_html = (f'<p class="small price__gap">{i("lock")} Won\'t show {esc(_join(p_gaps))}.</p>' if p_gaps else "")
         if is_paid:
@@ -1121,9 +1126,10 @@ def step_review_pay(req, ev):
     pay_note = ("Finish the details marked “needed” above, then pay." if missing_needed else
                 "Secure payment by card or instant EFT. Your website goes live as soon as the payment is confirmed, and you get a receipt by email.")
     inner = f"""{status}{sandbox}{checklist}
-<form method="post" action="/dashboard/events/{ev['uid']}/checkout" class="form" novalidate>{csrf(req)}<input type="hidden" name="accept" value="1">
+<form method="post" action="/dashboard/events/{ev['uid']}/checkout" class="form" data-checkout>{csrf(req)}
+<label class="check final-sale"><input type="checkbox" name="accept" value="1" required><span>I accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and understand that <b>all payments are final: there are no refunds</b>. <a class="text-link" href="/refunds" target="_blank">Refund policy</a></span></label>
 <div class="price-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">{"".join(cards)}</div>
-<p class="small muted">{pay_note} By paying, you accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and <a class="text-link" href="/refunds" target="_blank">refund policy</a>.</p></form>
+<p class="small muted">{pay_note}</p></form>
 {share}
 <details class="box" style="padding:14px 16px"><summary style="cursor:pointer;font-weight:500">See everything you've entered</summary><div style="display:grid;gap:16px;margin-top:16px">
 <div class="notice">{i("link")}<span>Your website address will be <b class="mono">{esc(events.public_url(ev))}</b>. Change it in Settings.</span></div>

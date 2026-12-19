@@ -24,7 +24,7 @@ def checkout(req, uid):
     if ev["owner_id"] != req.user["id"]:
         raise HTTPError(403, "Only the event owner can make payments.")
     if not req.get("accept"):
-        req.flash("error", "Please accept the terms and refund policy to continue.")
+        req.flash("error", "Tick the box to accept the terms and the no-refund policy, then choose your package again.")
         return redirect(f"/dashboard/events/{uid}/setup/8")
     if ev["status"] == "suspended":
         req.flash("error", "This event is suspended. Contact support.")

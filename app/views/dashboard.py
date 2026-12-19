@@ -32,11 +32,7 @@ def dashboard_home(req):
         head += (f'<div class="notice notice--warn" style="margin-bottom:18px">{i("mail")}<div>Please confirm your email address '
                  f'so RSVP updates and reports reach you. <a class="text-link" href="/account">Resend the email</a></div></div>')
     if not rows:
-        body = head + (f'<div class="empty"><span class="icon-tile icon-tile--soft">{i("sparkle")}</span>'
-                       f'<h2 style="font-size:1.375rem">Create your first event</h2>'
-                       f'<p>Choose a category and template, add your details, and get one link for invitations, RSVPs, '
-                       f'menus, seating and more. Your progress saves as you go.</p>'
-                       f'<a class="btn btn--primary btn--lg" href="/create">Create your event</a></div>')
+        body = head + new_customer_welcome(user)
         return account_page(req, "My events", body, "/dashboard")
     cards = []
     for e in rows:
@@ -48,10 +44,12 @@ def dashboard_home(req):
         if days is not None and days >= 0:
             when += f" · {days} day{'s' if days != 1 else ''} to go" if days else " · today"
         if ev["status"] == "draft":
-            done = len(ev.get("wizard_done") or [])
-            action = (f'<a class="btn btn--primary btn--sm" href="{base(ev)}/setup/{ev["wizard_step"] or 1}">Continue setup</a>'
-                      f'<span class="small muted">{done} of 10 steps done</span>')
-            progress = f'<div class="progress"><span style="width:{done * 10}%"></span></div>'
+            from .wizard import LAST_STEP
+            done = len({n for n in (ev.get("wizard_done") or []) if isinstance(n, int) and 1 <= n <= LAST_STEP})
+            step = min(int(ev["wizard_step"] or 1), LAST_STEP)
+            action = (f'<a class="btn btn--primary btn--sm" href="{base(ev)}/setup/{step}">Continue setup</a>'
+                      f'<span class="small muted">{done} of {LAST_STEP} steps done</span>')
+            progress = f'<div class="progress"><span style="width:{round(done * 100 / LAST_STEP)}%"></span></div>'
         else:
             action = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}">Open dashboard</a>'
                       f'<a class="arrow-link" href="{events.public_path(ev)}" target="_blank" rel="noopener"><span>View website</span>{i("external")}</a>')
@@ -63,6 +61,24 @@ def dashboard_home(req):
 <div class="cluster">{role}{status_pill_event(ev)}</div></div>{progress}<div class="row">{action}</div></article>""")
     body = head + f'<div class="grid grid--2">{"".join(cards)}</div>'
     return account_page(req, "My events", body, "/dashboard")
+
+
+def new_customer_welcome(user) -> str:
+    """What a customer sees on their first visit, before they have an event: who they're signed in
+    as, the three steps to a finished website, and the reassurance that previewing is free."""
+    from .layout import avatar, first_name
+    steps = (("layout", "Choose a template", "Pick your celebration and a design you love. You can change it later."),
+             ("edit", "Add your details", "Names, date, venue, programme, photos and RSVP questions. Everything saves as you go."),
+             ("eye", "Preview it free", "See your whole website before you pay, then publish it and share one link."))
+    items = "".join(f'<li><span class="icon-tile icon-tile--soft">{i(ic)}</span><div><b>{n}. {esc(t)}</b><span>{esc(d)}</span></div></li>'
+                    for n, (ic, t, d) in enumerate(steps, 1))
+    photo = ("" if user["avatar_key"] else
+             f'<a class="btn btn--ghost" href="/account">{i("user")}Add a profile photo</a>')
+    return (f'<section class="box welcome-card"><div class="welcome-card__who">{avatar(user, "lg")}<div>'
+            f'<h2>Hi {esc(first_name(user))}, your account is ready</h2>'
+            f'<p class="muted">You\'re signed in as {esc(user["email"])}. Here\'s how your event website comes together.</p></div></div>'
+            f'<ol class="welcome-steps">{items}</ol>'
+            f'<div class="btn-row"><a class="btn btn--primary btn--lg" href="/create">{i("sparkle")}Create your event</a>{photo}</div></section>')
 
 
 def status_pill_event(ev) -> str:
