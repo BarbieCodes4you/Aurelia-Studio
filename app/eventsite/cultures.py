@@ -288,11 +288,11 @@ def heritage(ctx) -> str:
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>'
              f'<div class="cu-door cu-door--r" aria-hidden="true"><div class="cu-face cu-face--out">{panel_fill()}</div>'
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>')
-    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate">{doors}{card}{medallion(ctx["monogram"])}</div></header>')
+    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate" data-tilt>{doors}{card}{medallion(ctx["monogram"])}</div></header>')
     sections = []
-    for k, html in secs:
+    for n, (k, html) in enumerate(secs):
         title = "The ceremonies" if (k == "venue" and len(ctx["functions"]) > 1) else ""
-        sections.append(D.section(k, html, title=title, cls="iv-sec cu-sec rv").replace(
+        sections.append(I.numbered(D.section(k, html, title=title, cls="iv-sec cu-sec rv"), n + 1).replace(
             '<div class="ev-sec__in">', f'<div class="ev-sec__in">{band("cu-band--sec", small=True)}', 1))
     return (hero + D.nav(ctx, secs, "ev-nav iv-nav cu-nav") + I.photo(ctx, "cu-photo")
             + f'<div class="cu-body">{"".join(sections)}</div>')

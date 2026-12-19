@@ -419,3 +419,67 @@ class HelpersTest(unittest.TestCase):
         self.assertEqual(self.attr(funeral, "gift_note", "placeholder"), "How guests can give, if they'd like to")
         self.assertIsNone(self.attr(funeral, "instructions", "data-suggest"))
         self.assertNotIn("honeymoon", funeral)
+
+
+class SignatureFinishTest(unittest.TestCase):
+    """Item 16: every invitation template gets the same premium finish (light, halo, numbered sections, a
+    signed footer, a reading line and an RSVP shortcut), and the review step shows the website on devices."""
+    ACTIVE = ("festive", "matcha", "heritage", "nguni", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial")
+
+    def setUp(self):
+        self.app = fresh_app("signature")
+        self.c = Client(self.app)
+
+    def test_every_active_template_has_the_finish(self):
+        for slug in self.ACTIVE:
+            text = self.c.get(f"/templates/{slug}/preview").text
+            body = re.search(r'<body class="([^"]*)"', text)
+            self.assertIsNotNone(body, slug)
+            self.assertIn("ev-sig", body.group(1).split(), slug)
+            self.assertIn('class="sig-light"', text, slug)
+            self.assertIn('class="sig-progress"', text, slug)
+            self.assertIn('class="sig-rail"', text, slug)
+            self.assertIn('<header class="ev-h" data-n="01">', text, slug)          # numbered sections
+            self.assertIn('data-n="02"', text, slug)
+            self.assertIn('class="ev-foot__sign"', text, slug)                       # the names sign the footer
+            if slug not in ("glitter", "memorial"):                                   # no card to tilt; and not at a funeral
+                self.assertIn("data-tilt", text, slug)                               # the invitation tilts
+            self.assertIn('class="sig-halo"', text, slug)
+
+    def test_dust_only_where_the_design_has_none_of_its_own(self):
+        for slug in ("festive", "glitter", "cheers", "reveal"):                       # snow, sparks and confetti already
+            self.assertNotIn('class="sig-dust"', self.c.get(f"/templates/{slug}/preview").text, slug)
+        for slug in ("ribbon", "nguni", "matcha"):
+            self.assertIn('class="sig-dust"', self.c.get(f"/templates/{slug}/preview").text, slug)
+
+    def test_rsvp_shortcut_but_never_on_a_memorial(self):
+        self.assertIn('class="sig-rsvp" href="#rsvp" data-sig-rsvp hidden', self.c.get("/templates/ribbon/preview").text)
+        self.assertNotIn("data-sig-rsvp", self.c.get("/templates/memorial/preview").text)
+
+    def test_menu_and_programme_headings_keep_their_spacing(self):
+        """`.ev h3/h4 { margin: 0 }` used to flatten the menu's course labels and the programme's groups."""
+        from pathlib import Path
+        css = (Path(__file__).resolve().parent.parent / "static/css/eventsite.css").read_text()
+        self.assertIn(".ev .ev-menu__course { margin: 22px 0 8px;", css)
+        self.assertIn(".ev .ev-prog__group { margin: 28px 0 12px;", css)
+
+    def test_review_step_shows_the_website_on_a_laptop_and_a_phone(self):
+        make_user()
+        login(self.c)
+        r = self.c.post("/create", {"category": "white-wedding", "template": "ribbon", "hosts": "Emma & Daniel"})
+        uid = r.location.split("/events/")[1].split("/")[0]
+        text = self.c.get(f"/dashboard/events/{uid}/setup/8").text
+        self.assertIn('<section class="showroom"', text)
+        self.assertLess(text.index('class="showroom"'), text.index('class="price-grid"'))   # before the prices
+        self.assertIn(f'<iframe src="/dashboard/events/{uid}/preview?thumb=1" width="1440"', text)
+        self.assertRegex(text, rf'<iframe src="/dashboard/events/{uid}/preview\?thumb=1" width="390"[^>]*data-autoscroll')
+        self.assertIn("<b>The Ribbon design</b>", text)
+        self.assertIn("<b>A personal RSVP link</b>", text)
+        self.assertIn("<b>Private</b>: kept out of search engines", text)
+        showroom = re.search(r'<section class="showroom".*?</section>', text, re.S).group(0)
+        self.assertNotIn("Waze", showroom)                                       # no pin yet, so no Waze promise
+        # on the devices: no strip across the top, but an unpaid draft keeps its watermark
+        thumb = self.c.get(f"/dashboard/events/{uid}/preview?thumb=1").text
+        self.assertNotIn('class="ev-banner', thumb)
+        self.assertIn('class="ev-watermark"', thumb)
+        self.assertIn('class="ev-banner ev-banner--draft"', self.c.get(f"/dashboard/events/{uid}/preview").text)

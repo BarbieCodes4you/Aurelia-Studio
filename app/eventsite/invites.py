@@ -616,13 +616,18 @@ def actions(ctx, label: str = "RSVP") -> str:
     return f'<div class="ev-actions iv-actions">{btns}</div>' if btns else ""
 
 
+def numbered(section_html: str, n: int) -> str:
+    """Give a section its number, drawn large and faint behind its title (invites.css "Signature")."""
+    return section_html.replace('<header class="ev-h">', f'<header class="ev-h" data-n="{n:02d}">', 1)
+
+
 def body(ctx, secs, cls: str, divider: str = "") -> str:
     out = []
     for n, (k, html) in enumerate(secs):
         title = ""
         if k == "venue" and len(ctx["functions"]) > 1:
             title = "The ceremonies" if ctx["group"] in ("weddings", "other") else "Where and when"
-        out.append(D.section(k, html, title=title, cls=f"iv-sec {cls} rv"))
+        out.append(numbered(D.section(k, html, title=title, cls=f"iv-sec {cls} rv"), n + 1))
         if divider and n < len(secs) - 1:
             out.append(divider)
     return "".join(out)
@@ -665,7 +670,7 @@ def nguni(ctx) -> str:
             f'<h1 class="nv-names" id="nv-names">{D.names_html(ctx, "and")}</h1>'
             f'<div class="nv-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "nv-date")}{where(ctx, "nv-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article>')
-    env = (f'<div class="env-scene nv-scene">{pampas("nv-pampas nv-pampas--l", 3)}{pampas("nv-pampas nv-pampas--r", 8)}{BASKETS}'
+    env = (f'<div class="env-scene nv-scene" data-tilt>{pampas("nv-pampas nv-pampas--l", 3)}{pampas("nv-pampas nv-pampas--r", 8)}{BASKETS}'
            f'<div class="env-flapwrap" aria-hidden="true"><div class="env-flap"><div class="env-flap__out">{hide_fill()}</div>'
            f'<div class="env-flap__in"></div>{seal(ctx["monogram"], "nv-seal-f", "env-flap__seal")}</div></div>'
            f'{card}<div class="env-pocket" aria-hidden="true">{hide_fill()}<span class="env-pocket__seams"></span></div></div>')
@@ -703,7 +708,7 @@ def terracotta(ctx) -> str:
 def ribbon(ctx) -> str:
     """Ribbon: a card framed by a hand-drawn ribbon that draws itself, then ties into a bow."""
     secs = D.collect(ctx)
-    hero = (f'<header class="rb-hero" id="welcome">{scatter("rb-bows", 9, 5, MINI_BOW)}<article class="rb-card" aria-labelledby="rb-names">'
+    hero = (f'<header class="rb-hero" id="welcome">{scatter("rb-bows", 9, 5, MINI_BOW)}<article class="rb-card" aria-labelledby="rb-names" data-tilt>'
             f'{ribbon_frame("rb-frame")}{BOW_RB}<div class="rb-in">'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="rb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="rb-names" id="rb-names">{D.names_html(ctx, "&amp;")}</h1>{families(ctx)}'
@@ -719,7 +724,7 @@ def weave(ctx) -> str:
             f'{crest(ctx)}{D.greeting(ctx)}<p class="wv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="wv-names" id="wv-names">{D.names_html(ctx, "&amp;")}</h1>{families(ctx)}'
             f'{date_row(ctx, "wv-date")}{where(ctx, "wv-where")}{actions(ctx, "RSVP")}{reply_by(ctx)}</article>')
-    env = (f'<div class="env-scene wv-scene">'
+    env = (f'<div class="env-scene wv-scene" data-tilt>'
            f'<div class="env-flapwrap" aria-hidden="true"><div class="env-flap"><div class="env-flap__out">{cloth_fill()}</div>'
            f'<div class="env-flap__in"></div>{seal(ctx["monogram"], "wv-seal-f", "env-flap__seal")}</div></div>'
            f'{card}<div class="env-pocket" aria-hidden="true">{cloth_fill()}<span class="env-pocket__seams"></span></div></div>')
@@ -743,7 +748,7 @@ def matcha(ctx) -> str:
     """Matcha: pink cabana stripes, an olive bow, a matcha latte and a pilates ball."""
     secs = D.collect(ctx)
     hero = (f'<header class="mt-hero" id="welcome"><div class="mt-awning" aria-hidden="true"></div>'
-            f'<div class="mt-card">{BOW_MT}'
+            f'<div class="mt-card" data-tilt>{BOW_MT}'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="mt-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="mt-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "mt-date")}{where(ctx, "mt-where")}'
             f'{actions(ctx, "Save my spot")}{reply_by(ctx)}</div>'
@@ -755,7 +760,7 @@ def matcha(ctx) -> str:
 def festive(ctx) -> str:
     """Festive: candy stripes, an arched card tied with red ribbon, a tree with bows and falling snow."""
     secs = D.collect(ctx)
-    hero = (f'<header class="fs-hero" id="welcome">{snow()}<div class="fs-arch">'
+    hero = (f'<header class="fs-hero" id="welcome">{snow()}<div class="fs-arch" data-tilt>'
             f'{BOW_FS}<div class="fs-in">'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="fs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="fs-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "fs-date")}{where(ctx, "fs-where")}'
@@ -772,7 +777,7 @@ def cheers(ctx) -> str:
             f'<b>{esc(dp["day"] or "")}</b><span>{esc(dp["mon"])}</span><span>{esc(dp["year"])}</span></div>') if dp["day"] else ""
     hero = (f'<header class="cs-hero" id="welcome">{confetti()}<div class="cs-stage">'
             f'<div class="cs-bottlewrap" aria-hidden="true">{BOTTLE}{fizz()}</div>'
-            f'<article class="cs-ticket" aria-labelledby="cs-names"><div class="cs-main">{crest(ctx)}{D.greeting(ctx)}'
+            f'<article class="cs-ticket" aria-labelledby="cs-names" data-tilt><div class="cs-main">{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="cs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="cs-names" id="cs-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "cs-date")}{where(ctx, "cs-where")}'
             f'{actions(ctx, "Count me in")}{reply_by(ctx)}</div>{stub}</article></div></header>')
@@ -787,7 +792,7 @@ def teddy(ctx) -> str:
     secs = D.collect(ctx)
     tag = '<p class="tb-tag">We can bearly wait!</p>' if ctx["group"] == "baby" else ""
     hero = (f'<header class="tb-hero" id="welcome">{clouds()}<div class="tb-stage">'
-            f'<article class="tb-card" aria-labelledby="tb-names">{TEDDY}{tag}{crest(ctx)}{D.greeting(ctx)}'
+            f'<article class="tb-card" aria-labelledby="tb-names" data-tilt>{TEDDY}{tag}{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="tb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="tb-names" id="tb-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "tb-date")}{where(ctx, "tb-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article></div></header>')
@@ -800,7 +805,7 @@ def reveal(ctx) -> str:
     secs = D.collect(ctx)
     hero = (f'<header class="rv-hero" id="welcome"><div class="rv-pop" aria-hidden="true">{QBALLOON}{burst()}</div>'
             f'<div class="rv-stage">{pastel_balloon("pb--pink")}'
-            f'<article class="rv-card" aria-labelledby="rv-names">{crest(ctx)}{D.greeting(ctx)}<p class="rv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'<article class="rv-card" aria-labelledby="rv-names" data-tilt>{crest(ctx)}{D.greeting(ctx)}<p class="rv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="rv-names" id="rv-names">{D.names_html(ctx, "&amp;")}</h1>'
             f'<p class="rv-teams" aria-hidden="true"><span class="rv-team rv-team--pink">Team pink</span><span class="rv-or">or</span>'
             f'<span class="rv-team rv-team--blue">Team blue</span></p>'
@@ -832,8 +837,8 @@ def memorial(ctx) -> str:
             f'<div class="mm-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "mm-date")}{where(ctx, "mm-where")}'
             f'{actions(ctx, "Let the family know")}{reply_by(ctx)}</div></header>')
     out = []
-    for k, html in secs:
-        out.append(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"))
+    for n, (k, html) in enumerate(secs):
+        out.append(numbered(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"), n + 1))
     nav = D.nav(ctx, secs, "ev-nav iv-nav mm-nav")
     for k, label in MEMORIAL_NAV.items():
         nav = nav.replace(f'href="#{k}">{esc(D.NAV_LABELS[k])}<', f'href="#{k}">{esc(label)}<')

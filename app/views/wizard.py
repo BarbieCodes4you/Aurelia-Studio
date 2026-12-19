@@ -1125,6 +1125,43 @@ def _q(text: str) -> str:
 
 
 # --- step 8: review and pay ------------------------------------------------------------------------------
+def showroom(ev, t_row, n_guests: int) -> str:
+    """The top of the review step: their own website on a laptop and a phone (the phone scrolls through it),
+    and what it does for their guests, in their own details. Every line is something the website really does."""
+    from ..eventsite import designs as D
+    show = events.visible_sections(ev, public=False)
+    secs = [label for k, label in D.NAV_LABELS.items() if show.get(k)]
+    venue = ev["venue"] or {}
+    tpl = t_row["name"] if t_row else "Your"
+    items = [("sparkle", f"<b>The {esc(tpl)} design</b>, finished with soft moving light, foil lettering "
+                         "and an invitation that catches the light")]
+    if len(secs) >= 3:
+        listed = ", ".join(secs[:5]) + (" and more" if len(secs) > 5 else "")
+        items.append(("list", f"<b>{len(secs)} sections</b> guests can tap through: {esc(listed)}"))
+    if show.get("rsvp"):
+        so_far = f" ({n_guests} guest{'s' if n_guests != 1 else ''} so far)" if n_guests else ""
+        items.append(("send", f"<b>A personal RSVP link</b> for every guest{so_far}, with replies straight to your dashboard"))
+    if show.get("countdown") and ev["event_date"]:
+        items.append(("clock", f"<b>A live countdown</b> to {esc(forms.fmt_date(ev['event_date']))}"))
+    if show.get("venue") and (venue.get("address") or venue.get("map_url")):
+        items.append(("pin", "<b>Directions</b> with your map pin, and Google Maps and Waze in one tap"
+                      if site_render.waze_for(venue.get("map_url", "")) else "<b>Directions</b>: Google Maps opens at your venue in one tap"))
+    items.append(("phone", "<b>Made for phones</b>: it opens straight from WhatsApp, with no app to install"))
+    items.append(("shield", "<b>Private</b>: kept out of search engines, so only people with your link find it"))
+    lis = "".join(f'<li><span class="showroom__ic">{i(ic)}</span><span>{text}</span></li>' for ic, text in items)
+    src = f"/dashboard/events/{ev['uid']}/preview?thumb=1"
+    return f"""<section class="showroom" aria-labelledby="showroom-h">
+<figure class="showroom__devices">
+<div class="device device--browser showroom__laptop"><div class="device__screen" data-fit><iframe src="{src}" width="1440" title="Your website on a computer" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div>
+<div class="device device--phone showroom__phone"><div class="device__screen" data-fit><iframe src="{src}" width="390" title="Your website on a phone" loading="lazy" tabindex="-1" aria-hidden="true" data-autoscroll></iframe></div></div>
+<figcaption class="sr-only">Your website as guests will see it, on a computer and on a phone.</figcaption></figure>
+<div class="showroom__copy"><p class="showroom__live"><span aria-hidden="true"></span>Your website, as it is now</p>
+<h3 id="showroom-h">This is what your guests will open</h3>
+<ul class="showroom__list">{lis}</ul>
+<div class="btn-row showroom__actions"><a class="btn btn--primary btn--sm" href="/dashboard/events/{ev['uid']}/preview" target="_blank" rel="noopener">{i("eye")} Open the full preview</a>
+<a class="btn btn--ghost btn--sm" href="{step_url(ev, 2)}">{i("palette")} Change the design</a></div></div></section>"""
+
+
 def step_review_pay(req, ev):
     """One page to check and pay: what's still needed, the packages with a Pay button each, a draft link to
     show family, and everything entered so far (folded away)."""
@@ -1219,7 +1256,7 @@ def step_review_pay(req, ev):
     ])
     pay_note = ("Finish the details marked “needed” above, then pay." if missing_needed else
                 "Secure payment by card or instant EFT. Your website goes live as soon as the payment is confirmed, and you get a receipt by email.")
-    inner = f"""{status}{sandbox}{checklist}
+    inner = f"""{status}{showroom(ev, t_row, n_guests)}{sandbox}{checklist}
 <form method="post" action="/dashboard/events/{ev['uid']}/checkout" class="form" data-checkout>{csrf(req)}
 <label class="check final-sale"><input type="checkbox" name="accept" value="1" required><span>I accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and understand that <b>all payments are final: there are no refunds</b>. <a class="text-link" href="/refunds" target="_blank">Refund policy</a></span></label>
 <div class="price-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">{"".join(cards)}</div>

@@ -630,6 +630,31 @@
   fit();
   window.addEventListener("resize", fit);
 
+  // The review step's phone glides through the whole website, rests at the end, then returns to the top.
+  // Only while it's on screen, and not at all for anyone who prefers less motion (they see the opening).
+  doc.querySelectorAll("iframe[data-autoscroll]").forEach(function (f) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var on = !("IntersectionObserver" in window), raf = 0, last = 0, y = 0, rest = 2600;
+    function tick(t) {
+      raf = 0;
+      var w = f.contentWindow, de;
+      try { de = w.document.documentElement; } catch (e) { return; }
+      if (!on || doc.hidden || !de) { last = 0; return; }
+      de.style.scrollBehavior = "auto";                      // the website scrolls smoothly by itself; not here
+      var dt = last ? Math.min(50, t - last) : 0, max = de.scrollHeight - w.innerHeight;
+      last = t;
+      if (rest > 0) { rest -= dt; }
+      else if (y >= max) { y = 0; rest = 2600; w.scrollTo({ top: 0, behavior: "smooth" }); }
+      else { y = Math.min(max, y + dt * 0.11); w.scrollTo(0, y); if (y >= max) rest = 2200; }
+      raf = requestAnimationFrame(tick);
+    }
+    function go() { if (!raf && on) raf = requestAnimationFrame(tick); }
+    if (!on) new IntersectionObserver(function (es) { on = es[0].isIntersecting; go(); }).observe(f);
+    f.addEventListener("load", function () { y = 0; rest = 2600; go(); });
+    doc.addEventListener("visibilitychange", go);
+    go();
+  });
+
   // File drop zones show chosen file names
   doc.querySelectorAll(".file-drop").forEach(function (z) {
     var input = z.querySelector("input[type=file]"), label = z.querySelector("[data-files]");

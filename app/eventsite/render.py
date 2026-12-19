@@ -7,6 +7,7 @@ in designs.py.
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Optional
 from urllib.parse import quote_plus
@@ -320,6 +321,10 @@ WATERMARK = ("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' wi
 def banner(ctx) -> str:
     if ctx["mode"] == "preview":
         ev = ctx["ev"]
+        req = ctx.get("req")
+        if req is not None and req.arg("thumb") == "1":
+            # The review step's laptop and phone: no strip across the top, but an unpaid draft keeps its watermark.
+            return "" if ev.get("paid_package") else f'<div class="ev-watermark" aria-hidden="true" style="background-image:url(&quot;{WATERMARK}&quot;)"></div>'
         if not ev.get("paid_package"):
             # Unpaid: an unmissable strip and a watermark over the whole page (on screen and in print),
             # so a draft can't stand in for the real invitation.
@@ -349,6 +354,21 @@ def banner(ctx) -> str:
     return ""
 
 
+# A glow and two orbit rings behind the invitation, and gold dust rising, for the designs whose own art
+# leaves room for it (the festive, glitter, cheers and reveal designs bring their own snow, sparks and confetti).
+SIG_HERO = re.compile(r'<header class="[a-z]{2}-hero"[^>]*>')
+NO_DUST = {"festive", "glitter", "cheers", "reveal"}
+
+
+def sig_halo(design: str) -> str:
+    halo = '<div class="sig-halo" aria-hidden="true"><i></i></div>'
+    if design in NO_DUST:
+        return halo
+    dots = "".join(f'<i style="--x:{(k * 37 + 11) % 97}%;--d:{9 + (k * 7) % 8}s;--w:{-((k * 13) % 17)}s;--s:{2 + (k * 5) % 4}px"></i>'
+                   for k in range(18))
+    return halo + f'<div class="sig-dust" aria-hidden="true">{dots}</div>'
+
+
 def document(ctx, body: str) -> str:
     t = ctx["theme"]
     ev = ctx["ev"]
@@ -370,7 +390,24 @@ def document(ctx, body: str) -> str:
     if extra:
         style += f"--ev-extra:'{extra}',var(--ev-display);"
     from .invites import LAYOUTS as INVITES
-    invite_css = f'<link rel="stylesheet" href="{asset("css/invites.css")}">' if ctx["design"] in INVITES else ""
+    invite = ctx["design"] in INVITES
+    invite_css = f'<link rel="stylesheet" href="{asset("css/invites.css")}">' if invite else ""
+    # The invitation collection shares a finish on top of each design (invites.css "Signature"): a soft light
+    # that drifts behind the page, a reading-progress line, a closing signature and an RSVP shortcut.
+    sig_top = sig_foot = ""
+    if invite:
+        classes += " ev-sig"
+        sig_top = ('<div class="sig-light" aria-hidden="true"><i></i><i></i><i></i></div>'
+                   '<div class="sig-progress" aria-hidden="true"><i></i></div>')
+        names = esc(" & ".join(ctx["names"])) if ctx["names"] else esc(ctx["hosts"])
+        # wide screens: the names and date run up the left edge (the section dots on the right come from eventsite.js)
+        sig_top += (f'<div class="sig-rail" aria-hidden="true"><span>{names}</span>'
+                    + (f'<span>{esc(ctx["date"].strftime("%d.%m.%Y"))}</span>' if ctx["date"] else "") + '</div>')
+        body = SIG_HERO.sub(lambda m: m.group(0) + sig_halo(ctx["design"]), body, count=1)
+        sig_foot = (f'<p class="ev-foot__sign">{names}</p>'
+                    + (f'<p class="ev-foot__date">{esc(ctx["date_text"])}</p>' if ctx["date"] else ""))
+        if ctx["show"].get("rsvp") and ctx["design"] != "memorial":
+            sig_foot += '<a class="sig-rsvp" href="#rsvp" data-sig-rsvp hidden>RSVP</a>'
     return f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">{robots}
@@ -381,8 +418,8 @@ def document(ctx, body: str) -> str:
 <link rel="stylesheet" href="{esc(themes.fonts_url(t['display'], t['body'], *([extra] if extra else [])))}">
 <link rel="stylesheet" href="{asset("css/eventsite.css")}">{invite_css}
 </head><body class="{classes}" style="{style}">
-<a class="ev-skip" href="#ev-main">Skip to content</a>{banner(ctx)}
+<a class="ev-skip" href="#ev-main">Skip to content</a>{banner(ctx)}{sig_top}
 <main id="ev-main">{body}</main>
-<footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>
+<footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>{sig_foot}
 <p class="ev-made"><a href="/" target="_blank" rel="noopener">Made with {esc(config.BRAND_NAME)}</a></p></footer>
 <script src="{asset("js/eventsite.js")}" defer></script></body></html>"""

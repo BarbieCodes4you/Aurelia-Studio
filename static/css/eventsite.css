@@ -94,16 +94,16 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
 .ev-func__venue { color: var(--ev-muted); font-size: .9375rem; }
 .ev-func .ev-btn { justify-self: start; margin-top: 6px; }
 
-.ev-prog__group { margin: 28px 0 12px; font-size: 1.125rem; }
-.ev-prog__group:first-child { margin-top: 0; }
+.ev .ev-prog__group { margin: 28px 0 12px; font-size: 1.125rem; }
+.ev .ev-prog__group:first-child { margin-top: 0; }
 .ev-prog { list-style: none; margin: 0; padding: 0; display: grid; }
 .ev-prog__item { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--ev-line); }
 .ev-prog__item time { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ev-ink); letter-spacing: .04em; }
 .ev-prog__item h4 { font-family: var(--ev-display); font-weight: 500; font-size: 1.15rem; }
 
 .ev-menu + .ev-menu { margin-top: 32px; }
-.ev-menu__name { margin-bottom: 6px; }
-.ev-menu__course { margin: 22px 0 8px; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-ink); }
+.ev .ev-menu__name { margin-bottom: 6px; }
+.ev .ev-menu__course { margin: 22px 0 8px; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-ink); }
 .ev-menu__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .ev-menu__dish { font-family: var(--ev-display); font-size: 1.2rem; }
 .ev-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

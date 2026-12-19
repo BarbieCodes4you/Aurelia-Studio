@@ -893,3 +893,161 @@
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   .ev.bg-image.has-bg-photo #ev-main > header:first-child { background-image: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .8)), var(--ev-bg-image); }
 }
+
+/* ---------- Signature: the shared finish of the whole collection (render.document adds .ev-sig) ----------
+   Each design keeps its own artwork; this layer adds what makes the page feel made rather than printed:
+   a soft light drifting behind the page, glass cards with a foil edge, the invitation tilting towards the
+   pointer and catching the light, names with a foil glint, numbered sections, a programme timeline, a
+   reading-progress line, a closing signature and an RSVP shortcut. Motion only for visitors happy to see
+   it; without JavaScript every part is still there, just still. */
+.ev-sig { --sig-a: var(--ev-accent); --sig-b: var(--ev-accent2, var(--ev-accent)); }
+
+/* a light that drifts behind everything (under the content, over the page colour) */
+.sig-light { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sig-light i { position: absolute; width: 72vmax; height: 72vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sig-a) 40%, transparent), color-mix(in srgb, var(--sig-a) 11%, transparent) 55%, transparent); }
+.sig-light i:nth-child(1) { left: -30vmax; top: -26vmax; }
+.sig-light i:nth-child(2) { right: -34vmax; top: 18vh; width: 64vmax; height: 64vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sig-b) 34%, transparent), color-mix(in srgb, var(--sig-b) 9%, transparent) 55%, transparent); }
+.sig-light i:nth-child(3) { left: 18vw; bottom: -46vmax; width: 60vmax; height: 60vmax; opacity: .8; }
+.sig-light::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference) {
+  .sig-light i:nth-child(1) { animation: sig-drift-a 34s ease-in-out infinite alternate; }
+  .sig-light i:nth-child(2) { animation: sig-drift-b 40s ease-in-out infinite alternate; }
+  .sig-light i:nth-child(3) { animation: sig-drift-a 46s ease-in-out -12s infinite alternate-reverse; }
+}
+@keyframes sig-drift-a { to { transform: translate3d(9vw, 7vh, 0) scale(1.14); } }
+@keyframes sig-drift-b { to { transform: translate3d(-10vw, 12vh, 0) scale(.9); } }
+
+/* behind the invitation: a glow, two orbit rings with a travelling light, and gold dust rising */
+.ev-sig #ev-main > header { isolation: isolate; }
+.sig-halo { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1180px, 160vw); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.sig-halo::before { content: ""; position: absolute; inset: 22%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sig-a) 42%, transparent), color-mix(in srgb, var(--sig-a) 12%, transparent) 60%, transparent); }
+.sig-halo i, .sig-halo::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--sig-a) 32%, transparent); }
+.sig-halo i::before { content: ""; position: absolute; inset: -9%; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--sig-a) 22%, transparent); }
+.sig-halo::after { border: 0; padding: 1.5px;
+  background: conic-gradient(from 0deg, transparent 0 62%, color-mix(in srgb, var(--sig-a) 90%, #fff) 80%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.d-festive .sig-halo, .d-glitter .sig-halo, .d-cheers .sig-halo { display: none; }
+.d-memorial .sig-halo i, .d-memorial .sig-halo::after { display: none; }        /* candlelight only */
+.sig-dust { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sig-dust i { position: absolute; left: var(--x); bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff, color-mix(in srgb, var(--sig-a) 80%, #fff) 45%, transparent 70%); box-shadow: 0 0 6px color-mix(in srgb, var(--sig-a) 80%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .sig-halo::after { animation: sig-orbit 16s linear infinite; }
+  .sig-halo i::before { animation: sig-orbit 90s linear infinite reverse; }
+  .sig-dust i { animation: sig-rise var(--d) linear var(--w) infinite; }
+}
+@keyframes sig-orbit { to { rotate: 360deg; } }
+@keyframes sig-rise { 0% { opacity: 0; translate: 0 0; } 12% { opacity: .9; } 70% { opacity: .55; } 100% { opacity: 0; translate: 18px -78vh; } }
+@media (prefers-reduced-motion: reduce) { .sig-dust { display: none; } }
+
+/* wide screens: the names and date up the left edge, a dot for each section down the right */
+.sig-rail, .sig-dots { display: none; }
+@media (min-width: 1360px) {
+  .sig-rail { position: fixed; z-index: 20; left: 22px; top: 50%; display: flex; gap: 22px; align-items: center; translate: 0 -50%; writing-mode: vertical-rl; rotate: 180deg;
+    font-size: .6875rem; font-weight: 600; letter-spacing: .34em; text-transform: uppercase; color: var(--ev-muted); pointer-events: none; }
+  .sig-rail span + span::before { content: ""; display: inline-block; width: 1px; height: 36px; margin-bottom: 22px; vertical-align: middle; background: color-mix(in srgb, var(--sig-a) 70%, transparent); }
+  .sig-dots { position: fixed; z-index: 20; right: 22px; top: 50%; translate: 0 -50%; display: grid; gap: 4px; }
+  .sig-dots a { position: relative; display: grid; place-items: center; width: 28px; height: 24px; text-decoration: none; }
+  .sig-dots a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ev-text) 28%, transparent); transition: background-color .3s, scale .3s, box-shadow .3s; }
+  .sig-dots a[aria-current="true"]::before { background: var(--sig-a); scale: 1.5; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sig-a) 22%, transparent), 0 0 12px var(--sig-a); }
+  .sig-dots span { position: absolute; right: 30px; top: 50%; translate: 6px -50%; padding: 4px 10px; border-radius: 999px; white-space: nowrap; font-size: .75rem; font-weight: 500;
+    background: var(--ev-surface); color: var(--ev-text); box-shadow: 0 6px 18px -8px rgb(0 0 0 / .35); opacity: 0; pointer-events: none; transition: opacity .25s, translate .25s; }
+  .sig-dots a:hover span, .sig-dots a:focus-visible span { opacity: 1; translate: 0 -50%; }
+}
+
+/* reading progress */
+.sig-progress { position: fixed; z-index: 45; inset: 0 0 auto; height: 2px; pointer-events: none; }
+.sig-progress i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(var(--sig-p, 0));
+  background: linear-gradient(90deg, var(--sig-a), var(--sig-b), var(--sig-a)); box-shadow: 0 0 10px color-mix(in srgb, var(--sig-a) 70%, transparent); }
+
+/* the invitation tilts towards the pointer and a light glides over it (eventsite.js) */
+.ev-sig [data-tilt] { transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.ev-sig [data-tilt].is-tilting { transition: transform .15s linear; }
+.sig-glare { position: absolute; inset: 0; z-index: 30; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / .6), rgb(255 255 255 / .14) 28%, transparent 58%); mix-blend-mode: soft-light; }
+.is-tilting .sig-glare { opacity: 1; }
+
+/* names with a foil glint (eventsite.js sets the ink and the glint colour from the design) */
+.ev-sig .sig-foil { color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(105deg, var(--sig-ink) 0 40%, var(--sig-hi) 50%, var(--sig-ink) 60% 100%); background-size: 280% 100%; background-position: 100% 0; }
+.ev-sig .sig-foil .ev-name { color: transparent; }
+@media (prefers-reduced-motion: no-preference) { .ev-sig .sig-foil { animation: sig-foil 8s ease-in-out 3s infinite; } }
+@keyframes sig-foil { 0% { background-position: 100% 0; } 30%, 100% { background-position: 0 0; } }
+
+/* the photo eases into frame */
+.ev-sig .iv-photo .ev-photo { box-shadow: 0 0 0 1px color-mix(in srgb, var(--sig-a) 35%, transparent), 0 40px 80px -50px rgb(0 0 0 / .55); }
+@media (prefers-reduced-motion: no-preference) {
+  .ev-motion .ev-sig .iv-photo .ev-photo img { scale: 1.08; transition: scale 2.6s cubic-bezier(.16, 1, .3, 1); }
+  .ev-motion .ev-sig .iv-photo.is-in .ev-photo img { scale: 1; }
+}
+
+/* glass cards with a foil edge and a light that follows the pointer */
+.ev-sig .iv-sec .ev-sec__in { position: relative; isolation: isolate;
+  background-image: radial-gradient(560px circle at var(--mx, 50%) var(--my, -30%), color-mix(in srgb, var(--sig-a) 11%, transparent), transparent 62%); }
+.ev-sig .iv-sec .ev-sec__in::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--sig-a) 75%, transparent), transparent 30%, transparent 70%, color-mix(in srgb, var(--sig-b) 65%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.ev-sig .iv-sec .ev-sec__in { background-color: color-mix(in srgb, var(--ev-surface) 86%, transparent); }   /* the light shows faintly through */
+
+/* numbered sections: the number drawn large and faint behind the title, a foil hairline under it */
+.ev-sig .iv-sec .ev-h[data-n] { position: relative; }
+.ev-sig .iv-sec .ev-h[data-n]::after { content: attr(data-n) / ""; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -52%;
+  font: 400 clamp(5.5rem, 3.6rem + 7vw, 9.5rem)/1 var(--ev-display); letter-spacing: -.02em; color: transparent; pointer-events: none;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--sig-a) 45%, transparent); opacity: .55; }
+.ev-sig .iv-sec .ev-h h2::after { content: ""; display: block; width: 72px; height: 1px; margin: 16px auto 0;
+  background: linear-gradient(90deg, transparent, var(--sig-a), transparent); }
+
+/* countdown: glass tiles; each number drops in as it changes */
+.ev-sig .ev-count__cell { position: relative; overflow: hidden; background: color-mix(in srgb, var(--ev-surface) 72%, transparent);
+  border-color: color-mix(in srgb, var(--sig-a) 32%, var(--ev-line)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 16px 34px -24px rgb(0 0 0 / .5); }
+.ev-sig .ev-count__cell::before { content: ""; position: absolute; inset: 0 0 52%; background: linear-gradient(rgb(255 255 255 / .16), transparent); pointer-events: none; }
+.ev-sig .ev-count__cell b { display: block; }
+@media (prefers-reduced-motion: no-preference) { .ev-sig .ev-count__cell b.is-tick { animation: sig-tick .5s cubic-bezier(.2, .8, .2, 1); } }
+@keyframes sig-tick { from { opacity: .15; translate: 0 -35%; filter: blur(2px); } }
+
+/* programme: a timeline with a glowing thread */
+.ev-sig .iv-sec .ev-prog__item { grid-template-columns: 70px 20px minmax(0, 1fr); gap: 0 14px; padding: 12px 0; border-bottom: 0;
+  background: linear-gradient(color-mix(in srgb, var(--sig-a) 50%, transparent), color-mix(in srgb, var(--sig-a) 50%, transparent)) calc(70px + 14px + 10px - .5px) 0 / 1px 100% no-repeat; }
+.ev-sig .iv-sec .ev-prog__item:first-child { background-position-y: 22px; }
+.ev-sig .iv-sec .ev-prog__item:last-child { background-size: 1px 22px; }
+.ev-sig .iv-sec .ev-prog__item > time { grid-column: 1; grid-row: 1; text-align: right; }
+.ev-sig .iv-sec .ev-prog__item > :not(time) { grid-column: 3; grid-row: 1; }
+.ev-sig .iv-sec .ev-prog__item::before { content: ""; grid-column: 2; grid-row: 1; justify-self: center; width: 11px; height: 11px; margin-top: .5em; border-radius: 50%;
+  background: var(--ev-surface); border: 2px solid var(--sig-a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sig-a) 16%, transparent), 0 0 14px color-mix(in srgb, var(--sig-a) 55%, transparent); }
+
+/* the section menu shows where you are */
+.ev-sig .ev-nav a[aria-current="true"] { opacity: 1; background: color-mix(in srgb, var(--sig-a) 18%, transparent); box-shadow: inset 0 -2px 0 var(--sig-a); }
+
+/* closing signature */
+.ev-sig .ev-foot { position: relative; padding: clamp(64px, 10vw, 120px) var(--ev-pad) 48px; border-top: 0; }
+.ev-sig .ev-foot::before { content: ""; display: block; width: min(260px, 50%); height: 1px; margin: 0 auto clamp(40px, 6vw, 64px);
+  background: linear-gradient(90deg, transparent, var(--sig-a), transparent); }
+.ev-sig .ev-foot > p:first-child { font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem); }
+.ev-foot__sign { margin-top: 14px !important; font: 400 clamp(2.4rem, 1.6rem + 4vw, 4.4rem)/1.05 var(--ev-extra, var(--ev-display)); color: var(--ev-ink); overflow-wrap: anywhere; }
+.ev-foot__date { margin-top: 12px !important; font-size: .75rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--ev-muted); }
+.ev-sig .ev-made { margin-top: 36px !important; }
+
+/* RSVP shortcut, once the invitation has scrolled away (eventsite.js) */
+.sig-rsvp { position: fixed; z-index: 35; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px;
+  background: var(--ev-btn); color: var(--ev-btn-text) !important; font-weight: 600; font-size: .9375rem; letter-spacing: .02em; text-decoration: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 18px 36px -14px rgb(0 0 0 / .55); visibility: visible;
+  transition: opacity .35s ease, translate .35s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.sig-rsvp[hidden] { display: inline-flex; opacity: 0; translate: 0 18px; visibility: hidden; pointer-events: none;
+  transition: opacity .3s ease, translate .3s ease, visibility 0s linear .3s; }
+.sig-rsvp:hover { translate: 0 -2px; }
+@media print { .sig-light, .sig-progress, .sig-rsvp { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ev-sig [data-tilt] { transform: none; } .sig-rsvp, .sig-rsvp[hidden] { transition: none; } }
+
+@property --sig-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ev-sig .iv-sec .ev-sec__in::after { background: conic-gradient(from var(--sig-ang), color-mix(in srgb, var(--sig-a) 85%, transparent), transparent 16%, transparent 46%,
+      color-mix(in srgb, var(--sig-b) 75%, transparent) 58%, transparent 74%, color-mix(in srgb, var(--sig-a) 85%, transparent)); animation: sig-ang 12s linear infinite; }
+  .ev-motion .ev-sig .rv { filter: blur(8px); scale: .985; transition: opacity .9s cubic-bezier(.16, 1, .3, 1), translate .9s cubic-bezier(.16, 1, .3, 1), filter .9s ease, scale .9s cubic-bezier(.16, 1, .3, 1); }
+  .ev-motion .ev-sig .rv.is-in { filter: none; scale: 1; }
+}
+@keyframes sig-ang { to { --sig-ang: 360deg; } }
