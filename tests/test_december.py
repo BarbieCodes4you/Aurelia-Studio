@@ -223,5 +223,55 @@ class PlacesTest(unittest.TestCase):
             config.PLACES_PROVIDER = old
 
 
+class DesignStepTest(unittest.TestCase):
+    def setUp(self):
+        self.app = fresh_app("designstep")
+        self.c = Client(self.app)
+        make_user()
+        login(self.c)
+
+    def new_event(self, template="ribbon", category="white-wedding"):
+        r = self.c.post("/create", {"category": category, "template": template, "hosts": "Emma & Daniel"})
+        return r.location.split("/events/")[1].split("/")[0]
+
+    def test_no_palette_blocks_and_no_try_another_look(self):
+        uid = self.new_event()
+        text = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        self.assertNotIn('name="palette"', text)
+        self.assertNotIn("Try another look", text)
+        self.assertNotIn("data-surprise", text)
+        self.assertNotIn("Colour palette", text)
+        self.assertIn("Use my own colours", text)                   # Premium's own colours stay
+
+    def test_typography_is_shown_in_the_real_fonts(self):
+        uid = self.new_event()
+        text = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        self.assertIn('class="choice font-choice"', text)
+        self.assertRegex(text, r'font-choice__names" style="font-family:&#x27;Instrument Serif&#x27;|font-choice__names" style="font-family:\'Instrument Serif\'')
+        self.assertIn(">Emma &amp; Daniel</span>", text)            # their own names, in each style
+        self.assertIn("More typography (", text)
+        link = next(h for h in re.findall(r'<link rel="stylesheet" href="(https://fonts.googleapis.com/css2\?[^"]+)"', text) if "text=" in h)
+        self.assertIn("family=Pinyon+Script", link)
+        self.assertIn("&amp;text=", link)                           # only the letters shown are downloaded
+        self.assertEqual(text.count('name="font_pair"'), 16)
+
+    def test_saving_keeps_the_palette_chosen_earlier(self):
+        uid = self.new_event()
+        ev_id = db.val("SELECT id FROM events WHERE uid = ?", (uid,))
+        db.run("UPDATE events SET design = ? WHERE id = ?", (db.dumps({"palette": "burgundy"}), ev_id))
+        r = self.c.post(f"/dashboard/events/{uid}/setup/2", {"template": "ribbon", "font_pair": "playfair-lato", "background": "plain", "nav": "stay"})
+        self.assertEqual(r.status, 303)
+        design = db.loads(db.val("SELECT design FROM events WHERE id = ?", (ev_id,)), {})
+        self.assertEqual(design["palette"], "burgundy")
+        self.assertEqual(design["font_pair"], "playfair-lato")
+
+    def test_heritage_keeps_its_cultural_editions(self):
+        uid = self.new_event("heritage", "traditional-wedding")
+        text = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        self.assertIn("Cultural style", text)
+        self.assertEqual(text.count('name="palette"'), 8)            # the classic colours and seven cultures
+        self.assertNotIn("Classic colours", text)
+
+
 if __name__ == "__main__":
     unittest.main()

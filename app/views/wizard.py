@@ -260,12 +260,11 @@ var nn=JSON.parse(n.getAttribute('data-nouns')||'{}')[c?c.value:''];n.value=!h||
 f.addEventListener('change',function(e){if(e.target.name==='category')f.dispatchEvent(new Event('input'));});
 f.addEventListener('submit',function(){dirty=false;});
 document.querySelectorAll('[data-step-link]').forEach(function(a){a.addEventListener('click',function(e){if(dirty&&!confirm('You have unsaved changes on this step. Leave without saving?'))e.preventDefault();});});
-f.addEventListener('click',function(e){var t=e.target.closest('[data-fill],[data-surprise],[data-confirm]');if(!t)return;
+f.addEventListener('click',function(e){var t=e.target.closest('[data-fill],[data-confirm]');if(!t)return;
 if(t.hasAttribute('data-confirm')&&!confirm(t.getAttribute('data-confirm'))){e.preventDefault();return;}
 if(t.hasAttribute('data-fill')){var v=JSON.parse(t.getAttribute('data-fill'));Object.keys(v).forEach(function(k){var el=f.querySelector('[name="'+k+'"]');if(el){el.value=v[k];fire(el);}});
 if(window.Aurelia&&Aurelia.toast)Aurelia.toast(t.getAttribute('data-done')||'Added. Edit it as you like.');}
-if(t.hasAttribute('data-surprise')){var pals=f.querySelectorAll('input[name=palette]');if(pals.length){var p=pals[Math.floor(Math.random()*pals.length)];p.checked=true;fire(p);}
-['font_pair','background'].forEach(function(k){var s=f.querySelector('select[name='+k+']');if(s&&s.options.length){s.selectedIndex=Math.floor(Math.random()*Math.min(s.options.length,k==='font_pair'?4:s.options.length));fire(s);}});}});
+});
 var live=document.querySelector('[data-live-preview]');if(!live||!f.hasAttribute('data-autosave'))return;var t=0;
 f.addEventListener('change',function(e){if(e.target.type==='file')return;clearTimeout(t);t=setTimeout(function(){var fd=new FormData(f);fd.set('nav','autosave');
 ['hero','logo','background'].forEach(function(k){fd.delete(k);});
@@ -387,7 +386,11 @@ def step_design(req, ev):
             design.pop("background", None)
             design.pop("colors", None)
         else:
-            design["palette"] = f.choice("palette", [p[0] for p in dsg["palettes"]], "palettes", default=dsg["palettes"][0][0])
+            # Colours come with the template (and its cultural edition); the step no longer asks for a palette,
+            # so a palette chosen earlier is kept rather than reset.
+            pal_keys = [p[0] for p in dsg["palettes"]]
+            keep = design.get("palette") if design.get("palette") in pal_keys else pal_keys[0]
+            design["palette"] = f.choice("palette", pal_keys, "palettes", default=keep)
             design["font_pair"] = f.choice("font_pair", list(themes.FONT_PAIRS), "fonts", default=dsg["font_pair"])
             design["background"] = f.choice("background", list(themes.BACKGROUND_LABELS), "backgrounds", default=dsg["background"])
             if req.get("custom_colors") and catalog.has_feature(ev, "advanced_design"):
@@ -443,19 +446,19 @@ def step_design(req, ev):
         return (f'<label class="choice"><input type="radio" name="palette" value="{esc(k)}"{" checked" if k == res["palette"] else ""}>'
                 f'<span><span class="palette-swatches">{"".join(f"<i style=background:{c}></i>" for c in colours)}</span>{esc(label)}'
                 f'{f"<small>{esc(sub)}</small>" if sub else ""}</span></label>')
+    # The template sets the colours (the client chose it for its look), so there is no palette to pick here.
+    # Heritage keeps its cultural editions: those are patterns as much as colours.
     cults = dsg.get("cultures") or []
-    pal_opts = "".join(pal_choice(k, label, [c[x] for x in ("bg", "text", "accent", "accent2")])
-                       for k, label, c in dsg["palettes"] if k not in cults)
-    surprise = f'<button class="btn btn--ghost btn--sm" type="button" data-surprise style="margin-top:10px">{i("sparkle")} Try another look</button>'
-    pal_block = f'<fieldset><legend>Colour palette</legend><div class="choice-grid">{pal_opts}</div>{surprise}</fieldset>'
+    pal_block = ""
     if cults:
-        cult_opts = "".join(pal_choice(k, themes.CULTURES[k][0], themes.CULTURES[k][3][:4], themes.CULTURES[k][1]) for k in cults)
+        classic = next((k for k, _, _ in dsg["palettes"] if k not in cults), dsg["palettes"][0][0])
+        cult_opts = (pal_choice(classic, "Classic", [c[x] for k, _, c in dsg["palettes"] if k == classic for x in ("bg", "text", "accent", "accent2")],
+                                "The template's own colours")
+                     + "".join(pal_choice(k, themes.CULTURES[k][0], themes.CULTURES[k][3][:4], themes.CULTURES[k][1]) for k in cults))
         pal_block = (f'<fieldset><legend>Cultural style</legend><p class="hint" style="margin-bottom:10px">Patterns and colours from '
-                     f'Ndebele, Zulu, Xhosa, Pedi, Venda, Tsonga and Swati design. Choose yours, or a classic palette below.</p>'
-                     f'<div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">{cult_opts}</div></fieldset>'
-                     f'<fieldset><legend>Classic colours</legend><div class="choice-grid">{pal_opts}</div>{surprise}</fieldset>')
-    fonts = [(k, themes.FONT_PAIRS[k][0] + f" ({themes.FONT_PAIRS[k][1]} + {themes.FONT_PAIRS[k][2]})") for k in dsg["fonts"]]
-    fonts += [(k, v[0] + f" ({v[1]} + {v[2]})") for k, v in themes.FONT_PAIRS.items() if k not in dsg["fonts"]]
+                     f'Ndebele, Zulu, Xhosa, Pedi, Venda, Tsonga and Swati design.</p>'
+                     f'<div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">{cult_opts}</div></fieldset>')
+    font_block = font_cards(ev, dsg, res["font_pair"])
     bgs = [(k, themes.BACKGROUND_LABELS[k]) for k in dsg["backgrounds"]]
     custom = bool((ev["design"] or {}).get("colors"))
     adv = catalog.has_feature(ev, "advanced_design")
@@ -485,7 +488,8 @@ def step_design(req, ev):
 {pal_block}
 <div class="box" style="padding:16px">{check("custom_colors", "Use my own colours" + ("" if adv else " <span class='pill pill--gold pill--plain'>Premium</span>"), custom, attrs={"data-reveals": "#custom-colors", "disabled": not adv})}
 <div id="custom-colors" class="form-row form-row--4" style="margin-top:12px"{"" if custom else " hidden"}>{color_fields}</div></div>
-<div class="form-row form-row--2">{select("font_pair", "Typography", fonts, res["font_pair"])}{select("background", "Background", bgs, res["background"])}</div>
+{font_block}
+<div class="form-row form-row--2">{select("background", "Background", bgs, res["background"])}</div>
 <div class="form-row form-row--3">{thumb("hero", "Main photo", "Landscape, at least 1600px wide.")}{thumb("background", "Background image", "Used when Background is set to your photo.")}{thumb("logo", "Logo or crest", "PNG with transparency works best.")}</div>
 {field("monogram", "Monogram or initials", (ev["design"] or {}).get("monogram", ""), errors=f.errors, attrs={"maxlength": 12, "placeholder": "L & S"}, hint="Shown where the template uses a monogram, if you don't upload a logo.")}
 <fieldset><legend>Your wording</legend><p class="hint" style="margin-bottom:12px">Pick ready-made wording for your occasion, then change anything you like. Leave a box empty to use the template's own wording.</p>
@@ -496,6 +500,39 @@ def step_design(req, ev):
 {field("w_closing", "Closing line", w.get("closing", ""), attrs={"placeholder": "We can't wait to celebrate with you."})}</div></div></fieldset>"""
     html = wizard_frame(req, ev, 2, inner, wide_preview=True, enctype="multipart/form-data")
     return html.replace("data-wizard-form", "data-wizard-form data-autosave", 1)
+
+
+def font_cards(ev, dsg, current: str) -> str:
+    """Typography as cards drawn in the real fonts: the client's own names in the display font and a line
+    of their details in the body font, so they see what they pick. The template's suggested pairs come
+    first; the rest open under "More typography". Fonts load as a small subset (only these letters)."""
+    from urllib.parse import quote
+    names = (ev["hosts"] or "").strip() or "Lerato & Sipho"
+    when = forms.fmt_date(ev["event_date"]) if ev["event_date"] else "Saturday, 14 February 2027"
+    venue = ((ev["venue"] or {}).get("name") or "").strip()
+    sample = when + (f" · {venue}" if venue else "")
+    suggested = [k for k in dsg["fonts"] if k in themes.FONT_PAIRS]
+    others = [k for k in themes.FONT_PAIRS if k not in suggested]
+    if current in others:                     # the client's own choice is always in view
+        others.remove(current)
+        suggested.append(current)
+    families = sorted({f for k in themes.FONT_PAIRS for f in themes.FONT_PAIRS[k][1:]})
+    letters = "".join(sorted(set(names + sample + "0123456789 &,·")))
+    href = ("https://fonts.googleapis.com/css2?" + "&".join("family=" + quote(fam).replace("%20", "+") for fam in families)
+            + "&text=" + quote(letters) + "&display=swap")
+
+    def card(k):
+        label, display, body = themes.FONT_PAIRS[k]
+        return (f'<label class="choice font-choice"><input type="radio" name="font_pair" value="{esc(k)}"{" checked" if k == current else ""}>'
+                f'<span><span class="font-choice__names" style="font-family:\'{esc(display)}\',Georgia,serif">{esc(names)}</span>'
+                f'<span class="font-choice__line" style="font-family:\'{esc(body)}\',system-ui,sans-serif">{esc(sample)}</span>'
+                f'<small><b>{esc(label)}</b> · {esc(display)}{"" if display == body else " + " + esc(body)}</small></span></label>')
+    more = "".join(card(k) for k in others)
+    return (f'<link rel="stylesheet" href="{esc(href)}">'
+            f'<fieldset class="font-pick"><legend>Typography</legend><p class="hint" style="margin-bottom:10px">Your names and date in each style. '
+            f'The preview shows the whole website.</p><div class="choice-grid font-grid">{"".join(card(k) for k in suggested)}</div>'
+            + (f'<details class="font-more"><summary>More typography ({len(others)})</summary><div class="choice-grid font-grid">{more}</div></details>' if more else "")
+            + '</fieldset>')
 
 
 # --- step 3: guests --------------------------------------------------------------------------------

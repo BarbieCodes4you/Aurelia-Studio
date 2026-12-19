@@ -1251,3 +1251,14 @@ main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last 
 .places-pin.is-stale { border-color: color-mix(in srgb, #C77700 55%, var(--color-border)); }
 .places-pin.is-stale .places-pin__note { color: var(--color-text); }
 @media (max-width: 559px) { .places-pin { grid-template-columns: 1fr; } }
+
+/* Design step: typography cards drawn in the real fonts */
+.font-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.font-choice > span { display: grid; gap: 6px; }
+.font-choice__names { font-size: 1.75rem; line-height: 1.15; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 0; }
+.font-choice__line { font-size: .9375rem; line-height: 1.4; color: var(--color-text); opacity: .85; }
+.font-choice small { color: var(--color-muted); font-size: .75rem; }
+.font-choice small b { color: var(--color-text); font-weight: 600; }
+.font-more { margin-top: 12px; }
+.font-more > summary { cursor: pointer; font-weight: 500; font-size: .9375rem; padding: 6px 0; }
+.font-more > .choice-grid { margin-top: 10px; }
