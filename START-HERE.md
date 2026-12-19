@@ -53,8 +53,9 @@ The two preview links are private until you share them from the page's Share men
 - [x] Test email received (`/admin/emails` → open an email → **Send test to me**)
 
 **5. Paystack** (Part 5)
-- [ ] Test Webhook URL in Paystack: `https://aureliastudios.co.za/webhooks/payments/paystack`
-- [ ] `PAYMENT_GATEWAY=paystack`, `PAYSTACK_SECRET_KEY=sk_test_...`; a test-card payment publishes an event by itself
+- [x] Test Webhook URL in Paystack (Developers → API configuration → Test → Legacy API keys):
+      `https://aureliastudios.co.za/webhooks/payments/paystack`
+- [x] `PAYMENT_GATEWAY=paystack`, `PAYSTACK_SECRET_KEY=sk_test_...`; a test-card payment published an event by itself (19 Dec 2026)
 - [ ] Go live: Live Webhook URL, `PAYSTACK_SECRET_KEY=sk_live_...` (business must be activated in Paystack)
 - [ ] **Delete `ALLOW_SANDBOX_PAYMENTS`** so nobody can publish without paying
 
