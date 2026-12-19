@@ -11,7 +11,7 @@ import re
 from .. import auth, catalog, config, db, events, suggestions
 from ..eventsite import themes
 from ..icons import i
-from ..services import storage
+from ..services import places, storage
 from ..web import HTTPError, asset, esc, json_response, redirect, router, url
 from . import forms
 from .forms import Form, check, csrf, errors_summary, field, select
@@ -354,8 +354,8 @@ def step_details(req, ev):
 <div class="form-row form-row--3">{field("event_date", "Date", d.get("event_date"), type="date", required=True, errors=f.errors)}
 {field("start_time", "Starts", d.get("start_time"), type="time", errors=f.errors)}{field("end_time", "Ends", d.get("end_time"), type="time", errors=f.errors)}</div>
 {check("ends_next_day", "Ends after midnight", bool(req.get("ends_next_day")))}
-<div class="form-row form-row--2">{field("venue_name", "Venue", v.get("name"), required=True, errors=f.errors, attrs={"placeholder": "Oakhaven Wine Estate"})}
-{field("address", "Address", v.get("address"), required=True, errors=f.errors, hint="Guests get directions and a map from this.")}</div>
+<div class="form-row form-row--2">{field("venue_name", "Venue", v.get("name"), required=True, errors=f.errors, attrs={"placeholder": "Oakhaven Wine Estate", **places_attrs("name", "venue_name", "address", "map_url")})}
+{field("address", "Address", v.get("address"), required=True, errors=f.errors, hint=places_hint(), attrs={"placeholder": "Start typing, then pick it from the list", **places_attrs("address", "venue_name", "address", "map_url")})}</div>
 <p class="tiny muted">More than one day, or a second venue? Add each day in the Programme step.</p>
 <details class="box" style="padding:14px 16px"{more_open}><summary style="cursor:pointer;font-weight:500">More details (optional): map pin, parking, directions, a short welcome</summary><div style="display:grid;gap:16px;margin-top:16px">
 {field("map_url", "Google Maps link", v.get("map_url"), type="url", errors=f.errors, hint="For an exact pin, e.g. a farm gate. Paste the share link from Google Maps.")}
@@ -632,9 +632,24 @@ def _rm():
     return f'<button class="btn btn--ghost btn--icon" type="button" data-remove-row aria-label="Remove row">{i("trash")}</button>'
 
 
-def _in(name, value="", type="text", ph="", label=""):
+def _in(name, value="", type="text", ph="", label="", attrs=None):
+    extra = "".join(f' {k}="{esc(v)}"' for k, v in (attrs or {}).items())
     return (f'<div class="field"><label class="tiny muted" for="{name}">{esc(label)}</label><input class="input input--sm" id="{name}" name="{name}" type="{type}" '
-            f'value="{esc(value)}" placeholder="{esc(ph)}"></div>')
+            f'value="{esc(value)}" placeholder="{esc(ph)}"{extra}></div>')
+
+
+def places_attrs(role: str, name_field: str, address_field: str, map_field: str) -> dict:
+    """Turns a venue or address box into one that suggests places as you type (see app.js, "Places")."""
+    if places.provider() == "off":
+        return {}
+    return {"data-places": role, "data-places-name": name_field, "data-places-address": address_field,
+            "data-places-map": map_field, "autocomplete": "off"}
+
+
+def places_hint() -> str:
+    if places.provider() == "off":
+        return "Guests get directions and a map from this."
+    return "Start typing and pick your venue from the list to pin it on the map. Guests get directions from the pin."
 
 
 def _sel(name, options, value, label):
@@ -668,8 +683,8 @@ def _day_block(d, fn, rows: list, single_hint: bool) -> str:
 <div class="form-row form-row--4">{_in(f"fn-{d}-name", g("name"), ph="e.g. Negotiations, or Ceremony", label="What's on this day")}{_in(f"fn-{d}-date", g("func_date"), "date", label="Date")}
 {_in(f"fn-{d}-start", g("start_time"), "time", label="Starts")}{_in(f"fn-{d}-end", g("end_time"), "time", label="Ends")}</div>
 <details{" open" if has_place else ""}><summary class="small" style="cursor:pointer">Different venue for this day?</summary>
-<div class="form-row form-row--3" style="margin-top:10px">{_in(f"fn-{d}-venue", g("venue_name"), ph="Leave empty for the main venue", label="Venue")}
-{_in(f"fn-{d}-address", g("address"), ph="Address", label="Address")}{_in(f"fn-{d}-map", g("map_url"), "url", ph="Google Maps link", label="Map link")}</div></details></div>
+<div class="form-row form-row--3" style="margin-top:10px">{_in(f"fn-{d}-venue", g("venue_name"), ph="Leave empty for the main venue", label="Venue", attrs=places_attrs("name", f"fn-{d}-venue", f"fn-{d}-address", f"fn-{d}-map"))}
+{_in(f"fn-{d}-address", g("address"), ph="Start typing the address", label="Address", attrs=places_attrs("address", f"fn-{d}-venue", f"fn-{d}-address", f"fn-{d}-map"))}{_in(f"fn-{d}-map", g("map_url"), "url", ph="Filled in when you pick a place", label="Map link")}</div></details></div>
 <div data-items>{"".join(rows)}</div>
 <div><button class="btn btn--sm btn--secondary" type="button" data-add-item>{i("plus")} Add to this day</button></div></section>"""
 
@@ -1143,3 +1158,32 @@ def step_review_pay(req, ev):
 
 STEP_HANDLERS = {1: step_details, 2: step_design, 3: step_guests, 4: step_programme, 5: step_food, 6: step_seating, 7: step_extras,
                  8: step_review_pay}
+
+
+# --- address suggestions ------------------------------------------------------------------------------
+@router.get("/api/places")
+def places_suggest(req):
+    """Places matching what a signed-in customer has typed into a venue or address box."""
+    user = auth.require_user(req)
+    if auth.rate_limited(f"places:{user['id']}", 400, 3600):
+        return json_response({"results": [], "error": "That's a lot of searching. Type the rest of the address in full."}, 429)
+    try:
+        return {"results": places.suggest(req.arg("q"), req.arg("s")), "provider": places.provider()}
+    except places.PlacesError:
+        return json_response({"results": [], "error": "Suggestions aren't available right now. Type the address in full."}, 503)
+
+
+@router.get("/api/places/<place_id>")
+def places_pin(req, place_id):
+    """The exact pin for a suggestion that came without one (Google suggestions)."""
+    user = auth.require_user(req)
+    if auth.rate_limited(f"places:{user['id']}", 400, 3600):
+        raise HTTPError(429)
+    try:
+        d = places.details(place_id, req.arg("s"))
+    except places.PlacesError:
+        d = None
+    if not d:
+        raise HTTPError(404)
+    return {**d, "map_url": places.pin_link(d["lat"], d["lng"], d["id"], ", ".join(x for x in (d["name"], d["address"]) if x))}
+

@@ -75,6 +75,13 @@ def split_names(text: str) -> list[str]:
     return [text.strip()]
 
 
+def waze_for(map_url: str) -> str:
+    """Waze directions to a pinned venue (the set-up pins one when the host picks a suggested place)."""
+    from ..services.places import coords_from_link, waze_link
+    c = coords_from_link(map_url)
+    return waze_link(*c) if c else ""
+
+
 def maps_link(name: str, address: str, url: str = "") -> str:
     if url:
         return url
@@ -188,6 +195,7 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
         "time_text": " – ".join(x for x in (fmt_time(ev.get("start_time")), fmt_time(ev.get("end_time"))) if x),
         "countdown_iso": countdown_iso, "venue": venue, "info": info, "gs": gs,
         "map_url": maps_link(venue.get("name", ""), venue.get("address", ""), venue.get("map_url", "")),
+        "waze_url": waze_for(venue.get("map_url", "")),
         "functions": functions, "schedule": rel["schedule"], "menus": rel["menus"], "meals": meals,
         "hero": rel["hero"], "logo": rel["logo"], "background": rel["background"], "gallery": rel["gallery"],
         "monogram": (design.get("monogram") or "").strip() or "".join(n[:1] for n in split_names(hosts) if n)[:3].upper(),

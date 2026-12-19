@@ -106,6 +106,193 @@
     });
   });
 
+  // Places: venue and address boxes ([data-places]) suggest matching places as you type. Picking one
+  // (click, or Enter / Tab on the highlighted one) fills the venue and address and pins the map link.
+  // Delegated, so it also works in programme days added on the page.
+  (function () {
+    var timer = 0, ctrl = null, list = null, owner = null, items = [], active = -1, lastQ = "", quiet = false;
+    var session = newSession();
+    function newSession() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    function scope(el) { return el.form || el.closest("form") || doc; }
+    function partner(el, key) {
+      var n = el.getAttribute("data-places-" + key);
+      return n ? scope(el).querySelector('[name="' + n + '"]') : null;
+    }
+    function fire(el) { if (el) { quiet = true; el.dispatchEvent(new Event("input", { bubbles: true })); quiet = false; } }
+    function close() {
+      if (list) { list.remove(); list = null; }
+      if (owner) { owner.setAttribute("aria-expanded", "false"); owner.removeAttribute("aria-activedescendant"); }
+      items = []; active = -1;
+    }
+    function open(input) {
+      if (list && owner === input) return list;
+      close();
+      owner = input;
+      list = doc.createElement("ul");
+      list.className = "places-list";
+      list.id = "places-" + (input.id || input.name).replace(/[^\w-]/g, "");
+      list.setAttribute("role", "listbox");
+      list.setAttribute("aria-label", "Matching places");
+      input.parentElement.classList.add("places-anchor");
+      list.style.top = (input.offsetTop + input.offsetHeight + 6) + "px";
+      input.insertAdjacentElement("afterend", list);
+      input.setAttribute("role", "combobox");
+      input.setAttribute("aria-autocomplete", "list");
+      input.setAttribute("aria-controls", list.id);
+      input.setAttribute("aria-expanded", "true");
+      return list;
+    }
+    function render(input, results, note, provider) {
+      if (!results.length && !note) { close(); return; }
+      var ul = open(input);
+      items = results; active = results.length ? 0 : -1;
+      ul.innerHTML = "";
+      results.forEach(function (r, k) {
+        var li = doc.createElement("li");
+        li.setAttribute("role", "option"); li.id = ul.id + "-" + k;
+        li.innerHTML = '<i class="i i--pin" aria-hidden="true"></i><span><b></b><small></small></span>';
+        li.querySelector("b").textContent = r.name || r.address;
+        li.querySelector("small").textContent = r.name ? r.address : "";
+        li.addEventListener("mousedown", function (e) { e.preventDefault(); pick(input, k); });
+        ul.appendChild(li);
+      });
+      var foot = doc.createElement("li");
+      foot.className = "places-list__foot"; foot.setAttribute("role", "presentation");
+      foot.innerHTML = note ? "<span></span>" : '<span><kbd>Tab</kbd> or <kbd>Enter</kbd> picks the highlighted place</span><span></span>';
+      if (note) foot.firstChild.textContent = note;
+      else foot.lastChild.textContent = provider === "google" ? "Google Maps" : "\u00a9 OpenStreetMap";
+      ul.appendChild(foot);
+      highlight(input);
+      // near the bottom of the screen, scroll just enough to show the whole list (never the box off the top)
+      var lr = ul.getBoundingClientRect(), ir = input.getBoundingClientRect();
+      var delta = Math.min(lr.bottom - (window.innerHeight - 12), ir.top - 84);
+      if (delta > 0) window.scrollBy({ top: delta, behavior: reduce ? "auto" : "smooth" });
+    }
+    function highlight(input) {
+      if (!list) return;
+      list.querySelectorAll("[role=option]").forEach(function (li, k) {
+        li.setAttribute("aria-selected", k === active ? "true" : "false");
+        if (k === active && li.scrollIntoView) li.scrollIntoView({ block: "nearest" });
+      });
+      if (active > -1) input.setAttribute("aria-activedescendant", list.id + "-" + active);
+      else input.removeAttribute("aria-activedescendant");
+    }
+    function search(input) {
+      var q = input.value.trim();
+      if (q.length < 3) { close(); lastQ = ""; return; }
+      if (q === lastQ && list) return;
+      lastQ = q;
+      if (ctrl) ctrl.abort();
+      ctrl = window.AbortController ? new AbortController() : null;
+      fetch("/api/places?q=" + encodeURIComponent(q) + "&s=" + session,
+            { credentials: "same-origin", headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (doc.activeElement === input && input.value.trim() === q) render(input, j.results || [], j.error || "", j.provider); })
+        .catch(function () {});
+    }
+    function pinUrl(r) { return "https://www.google.com/maps/search/?api=1&query=" + (+r.lat).toFixed(6) + "," + (+r.lng).toFixed(6); }
+    function pick(input, k) {
+      var r = items[k]; if (!r) return;
+      var nameEl = partner(input, "name"), addrEl = partner(input, "address");
+      if (nameEl && r.name && (input === nameEl || !nameEl.value.trim())) nameEl.value = r.name;
+      if (addrEl) addrEl.value = r.address || r.label;
+      close();
+      lastQ = input.value.trim();
+      fire(nameEl); fire(addrEl);
+      var sess = session; session = newSession();
+      if (r.lat != null) { setPin(input, r, pinUrl(r)); return; }
+      fetch("/api/places/" + encodeURIComponent(r.id) + "?s=" + sess, { credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (d) { if (d) setPin(input, d, d.map_url); })
+        .catch(function () {});
+    }
+    function setPin(input, r, url) {
+      var mapEl = partner(input, "map");
+      if (mapEl) { mapEl.value = url; fire(mapEl); }
+      showPin(input, r.lat, r.lng, r.label || [r.name, r.address].filter(Boolean).join(", "), url);
+    }
+    function pinBox(input, make) {
+      var addrEl = partner(input, "address") || input, key = addrEl.name;
+      var box = scope(input).querySelector('[data-pin-for="' + key + '"]');
+      if (!box && make) {
+        box = doc.createElement("div");
+        box.className = "places-pin"; box.setAttribute("data-pin-for", key);
+        box.setAttribute("role", "status");
+        var anchor = addrEl.closest(".form-row") || addrEl.closest(".field");
+        anchor.insertAdjacentElement("afterend", box);
+      }
+      return box;
+    }
+    function showPin(input, lat, lng, label, url) {
+      var box = pinBox(input, true);
+      box.classList.remove("is-stale");
+      var hasCoords = lat != null && lng != null && !isNaN(lat) && !isNaN(lng);
+      box.innerHTML = (hasCoords ? '<iframe class="places-pin__map" loading="lazy" tabindex="-1" title="Map of the pinned place"></iframe>' : "")
+        + '<div class="places-pin__text"><b><i class="i i--pin" aria-hidden="true"></i> Pinned on the map</b><span class="places-pin__label"></span>'
+        + '<span class="places-pin__note">Guests\u2019 map and directions open on this exact spot.</span>'
+        + '<span class="places-pin__links"><a class="text-link" target="_blank" rel="noopener">Check it on Google Maps</a>'
+        + '<button class="text-link" type="button" data-places-unpin>Remove pin</button></span></div>';
+      if (hasCoords) {
+        var d = 0.004;
+        box.querySelector("iframe").src = "https://www.openstreetmap.org/export/embed.html?bbox=" + [lng - d, lat - d * 0.6, +lng + d, +lat + d * 0.6].join(",")
+          + "&layer=mapnik&marker=" + lat + "," + lng;
+      }
+      box.querySelector(".places-pin__label").textContent = label;
+      box.querySelector("a").href = url;
+    }
+    doc.addEventListener("input", function (e) {
+      var input = e.target;
+      if (quiet || !input.matches || !input.matches("[data-places]")) return;
+      var box = pinBox(input, false);
+      if (box && !box.classList.contains("is-stale")) {
+        box.classList.add("is-stale");
+        var note = box.querySelector(".places-pin__note");
+        if (note) note.textContent = "You changed the venue or address. Pick a place from the list to move the pin, or keep it where it is.";
+      }
+      clearTimeout(timer);
+      timer = setTimeout(function () { search(input); }, 220);
+    });
+    doc.addEventListener("keydown", function (e) {
+      var input = e.target;
+      if (!input.matches || !input.matches("[data-places]")) return;
+      var n = items.length, isOpen = list && owner === input;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!isOpen) { lastQ = ""; search(input); return; }
+        if (!n) return;
+        e.preventDefault();
+        active = e.key === "ArrowDown" ? (active + 1) % n : (active - 1 + n) % n;
+        highlight(input);
+      } else if ((e.key === "Enter" || (e.key === "Tab" && !e.shiftKey)) && isOpen && active > -1) {
+        e.preventDefault();
+        pick(input, active);
+      } else if (e.key === "Escape" && isOpen) {
+        e.preventDefault();
+        close();
+      }
+    });
+    doc.addEventListener("focusout", function (e) {
+      if (e.target === owner) setTimeout(function () { if (doc.activeElement !== owner) close(); }, 150);
+    });
+    doc.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-places-unpin]");
+      if (!b) return;
+      var box = b.closest(".places-pin"), form = box.closest("form") || doc;
+      var addr = form.querySelector('[name="' + box.getAttribute("data-pin-for") + '"]');
+      var mapEl = addr && partner(addr, "map");
+      if (mapEl) { mapEl.value = ""; fire(mapEl); }
+      box.remove();
+      if (addr) addr.focus();
+    });
+    // a pin saved earlier shows when the page opens
+    doc.querySelectorAll('[data-places="address"]').forEach(function (addr) {
+      var mapEl = partner(addr, "map"), url = mapEl && mapEl.value;
+      if (!url) return;
+      var m = /[?&]query=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/.exec(url) || /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/.exec(url);
+      if (m) showPin(addr, +m[1], +m[2], addr.value, url);
+      else if (/query_place_id=/.test(url)) showPin(addr, null, null, addr.value, url);
+    });
+  })();
+
   // Theme
   doc.addEventListener("click", function (e) {
     var b = e.target.closest("[data-theme-toggle]");

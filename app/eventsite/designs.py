@@ -92,6 +92,12 @@ def s_countdown(ctx) -> str:
             f'<p class="ev-count__done" hidden>The celebration has begun.</p>')
 
 
+def _waze_day(map_url) -> str:
+    from .render import waze_for
+    w = waze_for(map_url or "")
+    return btn(w, "Waze", "ev-btn--ghost ev-btn--sm", True) if w else ""
+
+
 def s_venue(ctx) -> str:
     v = ctx["venue"]
     funcs = ctx["functions"]
@@ -105,6 +111,8 @@ def s_venue(ctx) -> str:
         out += f'<p class="ev-venue__time">{esc(ctx["date_text"])}{(" · " + esc(ctx["time_text"])) if ctx["time_text"] else ""}</p>'
         if ctx["map_url"]:
             out += f'<div class="ev-actions">{btn(ctx["map_url"], "Open in Google Maps", "", True)}'
+            if ctx.get("waze_url"):
+                out += btn(ctx["waze_url"], "Directions in Waze", "ev-btn--ghost", True)
             if ctx["mode"] != "demo" and ctx["ev"].get("slug"):
                 out += f'<a class="ev-btn ev-btn--ghost" href="{esc(ctx["path"])}/calendar.ics">Add to calendar</a>'
             out += "</div>"
@@ -131,7 +139,8 @@ def s_venue(ctx) -> str:
                     f'{("<p class=ev-func__venue>" + esc(f.get("venue_name") or "") + ("<br>" + esc(f["address"]) if f.get("address") else "") + "</p>") if (f.get("venue_name") or f.get("address")) else ""}'
                     f'{p(f.get("description") or "", "ev-small")}'
                     f'{("<p class=ev-small><b>Dress:</b> " + esc(f["dress_code"]) + "</p>") if f.get("dress_code") else ""}'
-                    f'{btn(murl, "Map", "ev-btn--ghost ev-btn--sm", True) if murl else ""}</li>')
+                    f'{btn(murl, "Map", "ev-btn--ghost ev-btn--sm", True) if murl else ""}'
+                    f'{_waze_day(f.get("map_url"))}</li>')
         out += "</ol>"
     return out
 

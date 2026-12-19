@@ -1223,3 +1223,31 @@ main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last 
 .welcome-steps li > div { display: grid; gap: 4px; }
 .welcome-steps span:not(.icon-tile) { color: var(--color-muted); font-size: .9375rem; line-height: 1.5; }
 .welcome-steps .icon-tile { flex: none; width: 40px; height: 40px; }
+
+/* Places: suggestions under a venue or address box, and the pinned-place card */
+.places-anchor { position: relative; }
+.places-list { position: absolute; z-index: 40; left: 0; right: 0; margin: 0; padding: 6px; list-style: none; max-height: 340px; overflow: auto;
+  border-radius: 16px; border: 1px solid var(--color-border); background: var(--color-surface); box-shadow: var(--shadow-lg); animation: menu-in 180ms var(--ease-out); }
+.places-list [role=option] { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+.places-list [role=option] .i { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--color-accent-text); }
+.places-list [role=option] > span { display: grid; gap: 1px; min-width: 0; }
+.places-list b { font-weight: 600; font-size: .9375rem; line-height: 1.35; }
+.places-list small { color: var(--color-muted); font-size: .8125rem; line-height: 1.4; }
+.places-list [aria-selected=true], .places-list [role=option]:hover { background: color-mix(in srgb, var(--color-accent) 15%, transparent); }
+.places-list__foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; padding: 8px 12px 4px;
+  border-top: 1px solid var(--color-border); font-size: .75rem; color: var(--color-muted); }
+.places-list kbd { font: 600 .6875rem var(--font-mono, monospace); padding: 1px 5px; border-radius: 5px; border: 1px solid var(--color-border); background: var(--color-bg); }
+.places-pin { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 14px; align-items: center; padding: 10px; margin-top: 4px; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface)); }
+.places-pin:not(:has(iframe)) { grid-template-columns: 1fr; }
+.places-pin__map { display: block; width: 100%; height: 128px; border: 0; border-radius: 12px; background: var(--color-bg); }
+.places-pin__text { display: grid; gap: 4px; min-width: 0; padding-right: 6px; }
+.places-pin__text b { display: flex; align-items: center; gap: 6px; font-size: .9375rem; }
+.places-pin__text b .i { width: 18px; height: 18px; color: var(--color-accent-text); }
+.places-pin__label { font-size: .875rem; overflow-wrap: anywhere; }
+.places-pin__note { font-size: .8125rem; color: var(--color-muted); }
+.places-pin__links { display: flex; gap: 16px; flex-wrap: wrap; font-size: .8125rem; margin-top: 2px; }
+.places-pin__links button { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.places-pin.is-stale { border-color: color-mix(in srgb, #C77700 55%, var(--color-border)); }
+.places-pin.is-stale .places-pin__note { color: var(--color-text); }
+@media (max-width: 559px) { .places-pin { grid-template-columns: 1fr; } }

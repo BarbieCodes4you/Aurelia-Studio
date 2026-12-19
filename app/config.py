@@ -156,6 +156,14 @@ SMTP_USER = env("SMTP_USER")
 SMTP_PASSWORD = env("SMTP_PASSWORD")
 SMTP_STARTTLS = env_bool("SMTP_STARTTLS", True)
 
+# --- Address suggestions ----------------------------------------------------------------
+# While a customer types their venue's address, the set-up shows matching places so they can pin it.
+# PLACES_PROVIDER: "auto" (Google Places when GOOGLE_PLACES_API_KEY is set, otherwise Photon, a free
+# OpenStreetMap search that needs no key), "google", "photon" or "off".
+PLACES_PROVIDER = env("PLACES_PROVIDER", "auto")
+GOOGLE_PLACES_API_KEY = env("GOOGLE_PLACES_API_KEY")
+PHOTON_URL = env("PHOTON_URL", "https://photon.komoot.io")
+
 # --- Payments ---------------------------------------------------------------------------
 # PAYMENT_GATEWAY: "sandbox" (built-in test checkout, no money moves) or "payfast"
 PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", "sandbox")

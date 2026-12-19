@@ -101,6 +101,42 @@ EMAIL_REPLY_TO=contactaureliastudioza@gmail.com
 
 5. Test: `/admin/emails` → open any template → **Send test to me**.
 
+### Your logo beside your emails in Gmail
+
+Every email already opens with the website's logo (the gold rings and "Aurelia"). The round picture
+Gmail shows **beside the sender's name** in the inbox is separate: Gmail takes it from the Google
+account that owns the sending address, or from BIMI (below). Nothing in the website's code can set it.
+
+**Free route, about 15 minutes (do this first)**
+
+1. Give the sending address a mailbox, so Google can send it a code. In Cloudflare open your domain →
+   **Email → Email Routing**, turn it on, and add a route from `invites@aureliastudios.co.za` to
+   `contactaureliastudioza@gmail.com`. Resend's records live on the `send.` part of your domain, so this
+   doesn't change how the website sends email. If Cloudflare says other email (MX) records are in the
+   way, stop and ask before deleting anything.
+2. In a private browser window open **accounts.google.com/signup**. Use the name *Aurelia Studios*,
+   and when Google offers a Gmail address choose **Use your existing email** and enter
+   `invites@aureliastudios.co.za`. Type in the code that arrives in your Gmail.
+3. In the new account: **Personal info → Profile picture** → upload
+   `brand/social/01-profile-picture-dark.png` (the gold rings on graphite, 1080 x 1080).
+4. Give `contactaureliastudioza@gmail.com` the same picture, so your replies to customers show it too.
+5. Send a test from `/admin/emails` to a Gmail address. The picture can take up to a day to appear.
+
+Google decides when it shows these pictures, so expect it rather than count on it.
+
+**Official route, later: BIMI**
+
+BIMI publishes your logo in your domain's DNS so mail apps show it beside every email. For Gmail it needs:
+
+- a DMARC record at `p=quarantine` or `p=reject`. Start with `p=none` for a few weeks and read the
+  reports first: a strict policy set too early can send your own emails to spam. Cloudflare's free
+  **DMARC Management** (under Email) can add the record and show the reports;
+- the logo as an SVG Tiny PS file: ready at `https://aureliastudios.co.za/static/bimi/aurelia-logo.svg`;
+- a paid mark certificate from an issuer such as DigiCert, GlobalSign or SSL.com:
+  - a **CMC** needs no trademark, but the logo must have been shown on your website for 12 months
+    (so from about December 2027);
+  - a **VMC** needs a registered trademark and also adds Gmail's blue tick.
+
 ## Part 5: PayFast (real payments)
 
 1. Open and verify a PayFast merchant account (see `GO-LIVE-GUIDE.md`, Part 2, for documents).

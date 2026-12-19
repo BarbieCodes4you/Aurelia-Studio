@@ -96,5 +96,132 @@ class ProfileTest(unittest.TestCase):
             self.assertIn('aria-label="Show password"', text, path)
 
 
+class EmailBrandTest(unittest.TestCase):
+    def setUp(self):
+        self.app = fresh_app("emailbrand")
+        self.c = Client(self.app)
+
+    def test_every_email_opens_with_the_website_logo(self):
+        from app import config
+        from app.services import email as mail
+        for key in ("login_link", "welcome", "verify_email", "password_reset"):
+            html = mail.compose(key, {"first_name": "Thandi", "login_url": "x", "verify_url": "x", "reset_url": "x"})["html"]
+            self.assertIn(f'src="{config.BASE_URL}/static/img/email/aurelia-logo-email.png"', html, key)
+            self.assertIn('alt="Aurelia Studios"', html, key)
+            self.assertIn('width="221" height="62"', html, key)
+            self.assertNotIn("&#10022;", html, key)                 # the old star-and-Georgia stand-in is gone
+        r = self.c.get("/static/img/email/aurelia-logo-email.png")
+        self.assertEqual(r.status, 200)
+        self.assertEqual(r.header("Content-Type"), "image/png")
+        self.assertEqual(r.body[16:24], (663).to_bytes(4, "big") + (186).to_bytes(4, "big"))   # drawn at 3x for sharp phones
+
+    def test_bimi_logo_is_svg_tiny_ps(self):
+        r = self.c.get("/static/bimi/aurelia-logo.svg")
+        self.assertEqual(r.status, 200)
+        self.assertIn('baseProfile="tiny-ps"', r.text)
+        self.assertIn("<title>Aurelia Studios</title>", r.text)
+        self.assertNotRegex(r.text, r"<svg[^>]*\s[xy]=")           # BIMI refuses x/y on the root element
+        self.assertNotIn("<script", r.text)
+        self.assertNotIn("<image", r.text)
+
+
+class PlacesTest(unittest.TestCase):
+    """Address suggestions while typing a venue. The map services are never called in tests."""
+
+    def setUp(self):
+        from app.services import places
+        self.places = places
+        self.app = fresh_app("places")
+        self.c = Client(self.app)
+        self.user = make_user()
+        places._cache.clear()
+        self.calls = []
+        self._orig = places._get_json
+        places._get_json = self.fake
+
+    def tearDown(self):
+        self.places._get_json = self._orig
+
+    def fake(self, url, data=None, headers=None):
+        self.calls.append(url)
+        return {"features": [
+            {"geometry": {"coordinates": [18.7836, -33.9727]},
+             "properties": {"name": "Spier Wine Farm", "street": "Baden Powell Drive", "city": "Stellenbosch",
+                            "state": "Western Cape", "postcode": "7600", "countrycode": "ZA", "osm_type": "W", "osm_id": 42}},
+            {"geometry": {"coordinates": [28.2669, -25.7653]},
+             "properties": {"housenumber": "12", "street": "Spier Road", "locality": "Lynnwood", "city": "Pretoria",
+                            "state": "Gauteng", "countrycode": "ZA"}},
+        ]}
+
+    def test_photon_results_become_suggestions_with_a_pin(self):
+        out = self.places.suggest("Spier")
+        self.assertEqual(out[0], {"id": "W42", "name": "Spier Wine Farm", "address": "Baden Powell Drive, Stellenbosch, Western Cape, 7600",
+                                  "label": "Spier Wine Farm, Baden Powell Drive, Stellenbosch, Western Cape, 7600", "lat": -33.9727, "lng": 18.7836})
+        self.assertEqual(out[1]["name"], "")
+        self.assertEqual(out[1]["address"], "12 Spier Road, Lynnwood, Pretoria, Gauteng")
+        self.assertIn("bbox=16.3%2C-35.0%2C33.0%2C-22.0", self.calls[0])           # South Africa only
+        self.places.suggest("spier ")                                                  # cached: no second call
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.places.suggest("Sp"), [])                                # too short to search
+
+    def test_route_needs_an_account_and_answers_json(self):
+        self.assertEqual(self.c.get("/api/places?q=Spier").status, 303)
+        login(self.c)
+        r = self.c.get("/api/places?q=Spier")
+        self.assertEqual(r.status, 200)
+        data = __import__("json").loads(r.text)
+        self.assertEqual(data["provider"], "photon")
+        self.assertEqual(data["results"][0]["name"], "Spier Wine Farm")
+
+    def test_a_service_failure_is_a_polite_message(self):
+        def broken(*a, **k):
+            raise self.places.PlacesError("down")
+        self.places._get_json = broken
+        login(self.c)
+        r = self.c.get("/api/places?q=Somewhere%20new")
+        self.assertEqual(r.status, 503)
+        self.assertIn("Type the address in full", r.text)
+
+    def test_pin_links_and_waze(self):
+        url = self.places.pin_link(-33.9727, 18.7836)
+        self.assertEqual(url, "https://www.google.com/maps/search/?api=1&query=-33.972700,18.783600")
+        self.assertEqual(self.places.coords_from_link(url), (-33.9727, 18.7836))
+        self.assertEqual(self.places.coords_from_link("https://www.google.com/maps/place/X/@-26.1574,28.0863,17z"), (-26.1574, 28.0863))
+        self.assertIsNone(self.places.coords_from_link("https://maps.app.goo.gl/abc"))
+        self.assertEqual(self.places.waze_link(-33.9727, 18.7836), "https://waze.com/ul?ll=-33.972700,18.783600&navigate=yes")
+
+    def test_wizard_boxes_suggest_places_and_the_website_offers_waze(self):
+        from app import events
+        login(self.c)
+        r = self.c.post("/create", {"category": "white-wedding", "template": "ribbon", "hosts": "Emma & Daniel"})
+        uid = r.location.split("/events/")[1].split("/")[0]
+        page1 = self.c.get(f"/dashboard/events/{uid}/setup/1").text
+        self.assertIn('data-places="name"', page1)
+        self.assertIn('data-places="address"', page1)
+        self.assertIn('data-places-map="map_url"', page1)
+        self.assertIn("pick your venue from the list to pin it", page1)
+        ev = events.parse(db.one("SELECT * FROM events WHERE uid = ?", (uid,)))
+        events.save_json(ev["id"], "venue", {"name": "Spier Wine Farm", "address": "Baden Powell Drive, Stellenbosch",
+                                             "map_url": self.places.pin_link(-33.9727, 18.7836)})
+        preview = self.c.get(f"/dashboard/events/{uid}/preview").text
+        self.assertIn("https://waze.com/ul?ll=-33.972700,18.783600&amp;navigate=yes", preview)
+        self.assertIn("Directions in Waze", preview)
+        events.save_json(ev["id"], "venue", {"name": "Spier Wine Farm", "address": "Baden Powell Drive, Stellenbosch", "map_url": ""})
+        self.assertNotIn("Directions in Waze", self.c.get(f"/dashboard/events/{uid}/preview").text)
+
+    def test_suggestions_can_be_switched_off(self):
+        from app import config
+        old = config.PLACES_PROVIDER
+        config.PLACES_PROVIDER = "off"
+        try:
+            self.assertEqual(self.places.suggest("Spier"), [])
+            login(self.c)
+            r = self.c.post("/create", {"category": "white-wedding", "template": "ribbon", "hosts": "Emma & Daniel"})
+            uid = r.location.split("/events/")[1].split("/")[0]
+            self.assertNotIn("data-places", self.c.get(f"/dashboard/events/{uid}/setup/1").text)
+        finally:
+            config.PLACES_PROVIDER = old
+
+
 if __name__ == "__main__":
     unittest.main()
