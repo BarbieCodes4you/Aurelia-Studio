@@ -1,7 +1,7 @@
 """The customer-facing marketing website."""
 from __future__ import annotations
 
-from .. import auth, catalog, config, db, stock
+from .. import auth, catalog, config, db, stock, testimonials
 from ..eventsite import invites
 from ..eventsite.invites import CREST
 from ..icons import i
@@ -224,8 +224,19 @@ FEATURES = [
     ("file", "Reports in one click", "Guest list, RSVPs, seating, dietary and final reports as PDF or Excel-ready CSV."),
 ]
 
-# Real customer reviews only: (quote, "Name · occasion, city"). The section is hidden while this is empty.
-TESTIMONIALS: list = []
+def reviews_section(limit: int = 6) -> str:
+    """Approved reviews from real hosts (app/testimonials.py). Nothing at all until the first one is approved."""
+    rows = testimonials.shown(limit)
+    if not rows:
+        return ""
+    s = testimonials.summary()
+    intro = f"Written by hosts who used {esc(config.BRAND_NAME)} for their events, and shown with their permission."
+    if s["rated"] >= 3:
+        intro += f" Average {s['average']:.1f} out of 5 from {s['rated']} reviews with stars."
+    more = (f'<a class="arrow-link" href="/reviews"><span>All {s["count"]} reviews</span>{i("arrow")}</a>'
+            if s["count"] > len(rows) else "")
+    return (f'<section class="section"><div class="container">{section_head("What hosts say", intro, more, "split" if more else "")}'
+            f'<div class="grid grid--3 quotes" data-stagger>{"".join(testimonials.card(t) for t in rows)}</div></div></section>')
 
 
 def why_digital() -> str:
@@ -263,6 +274,8 @@ def robots(req):
 def sitemap(req):
     from ..web import Response
     paths = SITEMAP_PATHS + [f"/templates/{t['slug']}" for t in db.q("SELECT slug FROM templates WHERE active = 1 ORDER BY sort, id")]
+    if testimonials.summary()["count"]:
+        paths.append("/reviews")
     urls = "".join(f"<url><loc>{esc(config.BASE_URL + p)}</loc></url>" for p in paths)
     return Response(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
                     content_type="application/xml; charset=utf-8")
@@ -285,10 +298,7 @@ def home(req):
     tpl_cards = "".join(template_card(t) for t in templates)
     feats = "".join(f'<div class="feature card" data-reveal><span class="icon-tile">{i(ic)}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
                     for ic, t, d in FEATURES)
-    quotes = "".join(f'<figure class="card quote" data-reveal><blockquote>“{esc(q)}”</blockquote><figcaption>{esc(c)}</figcaption></figure>'
-                     for q, c in TESTIMONIALS)
-    reviews = (f'<section class="section"><div class="container">{section_head("What hosts say", "From hosts who used " + esc(config.BRAND_NAME) + " for their events.")}'
-               f'<div class="grid grid--3" data-stagger>{quotes}</div></div></section>') if TESTIMONIALS else ""
+    reviews = reviews_section(6)
     reviews += f"""<section class="section"><div class="container"><div class="cta-panel"><div><h2 style="font-size:1.6rem">Short on time? We'll set it up for you.</h2>
 <p>Send us your details on WhatsApp or by email and our team builds your website. You check it, we change anything you like, and you pay once you're happy.</p></div>
 <div class="btn-row"><a class="btn btn--primary btn--lg" href="/help-me-set-up">Ask us to set it up</a></div></div></div></section>"""
@@ -504,6 +514,7 @@ def pricing(req):
 <section class="section section--surface"><div class="container">{section_head("Compare every feature")}
 <div class="table-wrap table-wrap--sticky"><table class="compare"><thead><tr><th scope="col">Feature</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></div></section>
 <section class="section"><div class="container">{section_head("Good to know")}<div class="grid grid--4">{note_html}</div></div></section>
+{reviews_section(3)}
 <section class="section section--surface"><div class="container container--narrow">{section_head("Pricing questions")}{faq_list([FAQ[2], FAQ[4], FAQ[8], FAQ[7]])}</div></section>
 {cta_panel()}"""
     return page(req, "Pricing", body, "/pricing", description="Essential, Premium and Signature event packages in South African Rand. Pay once, no per-guest fees.")
@@ -532,6 +543,35 @@ def how_it_works(req):
 <section class="section section--surface"><div class="container">{section_head("What your guests experience")}<div class="grid grid--4" data-stagger>{gcards}</div></div></section>
 {cta_panel()}"""
     return page(req, "How it works", body, "/how-it-works")
+
+
+@router.get("/reviews")
+def reviews_page(req):
+    """Every approved review. Linked from the home page once there are more than it shows."""
+    rows = testimonials.shown()
+    s = testimonials.summary()
+    if rows:
+        n, k, noun = s["count"], s["rated"], f"{s['count']} review{'s' if s['count'] != 1 else ''}"
+        if not k:
+            line = noun + "."
+        elif n == 1:
+            line = f"{noun}, rated {s['average']:g} out of 5."
+        elif k == n:
+            line = f"{noun}, averaging {s['average']:.1f} out of 5."
+        else:
+            line = f"{noun}. The {k} with stars average {s['average']:.1f} out of 5."
+        content = (f'<p class="muted" style="margin-bottom:22px">{esc(line)} Each one was written by a host who used '
+                   f'{esc(config.BRAND_NAME)} for their event, and is shown with their permission.</p>'
+                   f'<div class="grid grid--3 quotes">{"".join(testimonials.card(t, reveal=False) for t in rows)}</div>')
+    else:
+        content = (f'<div class="empty"><span class="icon-tile icon-tile--soft">{i("star")}</span><h2 style="font-size:1.25rem">No reviews yet</h2>'
+                   f'<p>Hosts share theirs from their dashboard after their event, and they appear here with their permission.</p>'
+                   f'<a class="btn btn--primary" href="/templates">See the templates</a></div>')
+    body = page_hero('What hosts <span class="serif grad">say</span>',
+                     f"Reviews from hosts who planned their celebrations with {esc(config.BRAND_NAME)}.", [("Reviews", "")]) + \
+        f'<section class="section"><div class="container">{content}</div></section>{cta_panel()}'
+    return page(req, "Reviews", body, "/reviews",
+                description=f"What hosts say about planning their events with {config.BRAND_NAME}: reviews from real customers, shown with their permission.")
 
 
 @router.get("/faq")

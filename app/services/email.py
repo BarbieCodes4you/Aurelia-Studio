@@ -76,7 +76,7 @@ DEFAULT_TEMPLATES = {
                        "Hi {{first_name}},\n\n{{event_name}} is {{days_text_lower}}. A quick checklist:\n\n- Download the final guest report for your venue and caterer.\n- Print the seating chart.\n- Send guests the final event information.\n\n[button: Open your dashboard | {{dashboard_url}}]"),
     "post_event": ("organiser", "Post-event report",
                    "Thank you for celebrating with {{brand}}",
-                   "Hi {{first_name}},\n\nWe hope {{event_name}} was everything you planned. Your final numbers:\n\n{{{summary_table}}}\n\nYou can send guests a thank-you note from your dashboard. Your website stays online until {{hosting_until}}.\n\n[button: Send a thank-you | {{comms_url}}]"),
+                   "Hi {{first_name}},\n\nWe hope {{event_name}} was everything you planned. Your final numbers:\n\n{{{summary_table}}}\n\nYou can send guests a thank-you note from your dashboard. Your website stays online until {{hosting_until}}.\n\n[button: Send a thank-you | {{comms_url}}]\n\nHow did we do? A few words from you help other hosts choose, and we only show them with your permission.\n\n[button: Share your experience | {{review_url}}]"),
     "co_admin_invite": ("organiser", "Administrator access",
                         "You've been added to {{event_name}}",
                         "Hi,\n\n{{inviter}} added you as an administrator for {{event_name}} on {{brand}}.\n\n[button: Open the event | {{dashboard_url}}]\n\nIf you don't have an account yet, register with this email address first."),

@@ -377,6 +377,8 @@ def account(req):
                                            "topic": "privacy", "message": "Account deletion requested (has paid orders; "
                                            "keep invoices for tax records, delete the rest).", "priority": 1,
                                            "created_at": db.now(), "updated_at": db.now()})
+            # a review signed with their name comes off the website straight away
+            db.run("UPDATE testimonials SET status = 'hidden', featured = 0, updated_at = ? WHERE user_id = ?", (db.now(), user["id"]))
             req.flash("info", "We've logged your deletion request. Because you have paid orders, we keep invoices "
                               "for tax law and delete everything else within 30 days.")
             return redirect("/account")

@@ -630,9 +630,33 @@ a.chip, button.chip { min-height: 44px; }
 .faq details[open] summary::after { rotate: 45deg; }
 .faq details > div { padding: 0 0 22px; color: var(--color-muted); max-width: 70ch; }
 
-.quote { display: flex; flex-direction: column; gap: 16px; }
+.quote { display: flex; flex-direction: column; gap: 16px; margin: 0; }
 .quote blockquote { margin: 0; font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.35; letter-spacing: -.01em; }
 .quote figcaption { font-size: .875rem; color: var(--color-muted); }
+.quote figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: auto; }
+.quote figcaption b { color: var(--color-text); font-weight: 600; }
+.quote--long blockquote { font-size: 1.1rem; line-height: 1.45; }
+.quote__stars { margin: 0; color: var(--color-accent-dark); font-size: 1.05rem; letter-spacing: .14em; line-height: 1; }
+.quote__stars span { color: var(--color-border-strong); }
+.quote__verified { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; font-size: .75rem; font-weight: 600; color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+.quote__verified .i { width: 12px; height: 12px; }
+.quotes { align-items: stretch; }
+
+/* a host's review: the star picker (radios, highest first, shown lowest first), the dashboard prompt */
+.stars-field { margin: 0; padding: 0; border: 0; min-width: 0; }
+.stars-input { display: inline-flex; flex-direction: row-reverse; gap: 4px; margin-top: 6px; }
+.stars-input input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.stars-input label { font-size: 2rem; line-height: 1; cursor: pointer; color: var(--color-border-strong); transition: color var(--t-fast), scale var(--t-fast); }
+.stars-input label:hover, .stars-input label:hover ~ label, .stars-input input:checked ~ label { color: var(--color-accent-dark); }
+.stars-input label:hover { scale: 1.12; }
+.stars-input input:focus-visible + label { outline: 2px solid var(--color-accent-dark); outline-offset: 3px; border-radius: 6px; }
+.review-ask { display: grid; gap: 16px; align-items: center; margin-top: var(--gap); }
+@media (min-width: 720px) { .review-ask { grid-template-columns: auto minmax(0, 1fr) auto; } }
+.review-ask h2 { font-size: 1.25rem; }
+.review-ask p { margin-top: 6px; max-width: 60ch; }
+.review-ask--quiet { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+.review-ask--quiet .i { width: 16px; height: 16px; color: var(--color-accent-text); }
+.review-status { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: var(--gap); }
 
 .cta-panel { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 24px; align-items: center; padding: clamp(28px, 5vw, 56px); border-radius: var(--radius-xl); border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass); color: var(--color-text); background: var(--grain),
   radial-gradient(55% 90% at 100% 0%, rgb(var(--glow-accent) / .38), transparent 65%),

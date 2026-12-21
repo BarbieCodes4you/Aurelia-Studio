@@ -483,3 +483,125 @@ class SignatureFinishTest(unittest.TestCase):
         self.assertNotIn('class="ev-banner', thumb)
         self.assertIn('class="ev-watermark"', thumb)
         self.assertIn('class="ev-banner ev-banner--draft"', self.c.get(f"/dashboard/events/{uid}/preview").text)
+
+
+class TestimonialsTest(unittest.TestCase):
+    """Item 17: reviews come only from hosts with a paid website (or from the team, with the host's permission),
+    show only once approved, and the host can change or take theirs down at any time."""
+    QUOTE = "Our guests kept saying how easy it was to RSVP, and the seating chart saved us hours."
+
+    def setUp(self):
+        from app import events
+        self.app = fresh_app("reviews")
+        self.c = Client(self.app)
+        self.user = make_user()
+        login(self.c)
+        self.ev = events.create(self.user["id"], "white-wedding", "ribbon", "Emma & Daniel's wedding", "Emma & Daniel")
+
+    def pay(self, days=-3):
+        from datetime import date, timedelta
+        from app import events
+        events.touch(self.ev["id"], paid_package="premium", status="published", published_at=db.now(),
+                     event_date=(date.today() + timedelta(days=days)).isoformat())
+
+    def submit(self, **over):
+        data = {"quote": self.QUOTE, "rating": "5", "name": "Thandi M.", "occasion": "Wedding", "city": "Durban", "consent": "1"}
+        data.update(over)
+        return self.c.post("/dashboard/review", data)
+
+    def admin(self):
+        make_user("boss@example.com", role="admin")
+        a = Client(self.app)
+        login(a, "boss@example.com")
+        return a
+
+    def test_only_hosts_with_a_paid_website_can_review(self):
+        text = self.c.get("/dashboard/review").text
+        self.assertIn("Reviews open once your website is paid for", text)
+        self.assertNotIn('name="quote"', text)
+        self.submit()
+        self.assertEqual(db.val("SELECT COUNT(*) FROM testimonials"), 0)
+        self.assertNotIn("Share a few words", self.c.get("/dashboard").text)
+
+    def test_a_review_waits_for_approval_then_shows_on_the_website(self):
+        self.pay()
+        self.assertIn("How did we do?", self.c.get("/dashboard").text)          # their event has happened
+        form = self.c.get("/dashboard/review").text
+        self.assertIn('value="Thandi M."', form)                                  # first name and initial
+        self.assertIn('value="Wedding"', form)
+        self.assertEqual(self.submit().status, 303)
+        t = db.one("SELECT * FROM testimonials")
+        self.assertEqual((t["status"], t["source"], t["rating"], t["event_id"]), ("pending", "customer", 5, self.ev["id"]))
+        self.assertNotIn("How did we do?", self.c.get("/dashboard").text)       # asked once
+        self.assertNotIn("What hosts say", Client(self.app).get("/").text)      # nothing before approval
+        a = self.admin()
+        self.assertIn("1 review to approve", a.get("/admin").text)
+        a.post(f"/admin/testimonials/{t['id']}", {"action": "approve"})
+        home = Client(self.app).get("/").text
+        self.assertIn("What hosts say", home)
+        self.assertIn(self.QUOTE, home)
+        self.assertIn("Verified host", home)
+        self.assertIn('aria-label="5 out of 5 stars"', home)
+        self.assertIn(self.QUOTE, Client(self.app).get("/pricing").text)
+        self.assertIn(self.QUOTE, Client(self.app).get("/reviews").text)
+        self.assertIn("/reviews", Client(self.app).get("/sitemap.xml").text)
+
+    def test_before_the_event_the_ask_is_a_quiet_line(self):
+        self.pay(days=30)
+        dash = self.c.get("/dashboard").text
+        self.assertNotIn("How did we do?", dash)
+        self.assertIn("Share a few words", dash)
+
+    def test_permission_is_required(self):
+        self.pay()
+        self.assertIn("Tick the box to let us show your review", self.submit(consent="").text)
+        self.assertIn("Your review must be at least 20 characters", self.submit(quote="Lovely!").text)
+        self.assertEqual(db.val("SELECT COUNT(*) FROM testimonials"), 0)
+
+    def test_changed_words_are_checked_again_and_the_host_can_take_it_down(self):
+        self.pay()
+        self.submit()
+        t_id = db.val("SELECT id FROM testimonials")
+        db.run("UPDATE testimonials SET status = 'approved', featured = 1 WHERE id = ?", (t_id,))
+        self.submit(quote="Even better than we hoped: the reminders brought in the last twenty replies.")
+        t = db.one("SELECT * FROM testimonials WHERE id = ?", (t_id,))
+        self.assertEqual((t["status"], t["featured"]), ("pending", 0))
+        self.c.post("/dashboard/review", {"action": "remove"})
+        self.assertEqual(db.val("SELECT COUNT(*) FROM testimonials"), 0)
+
+    def test_the_team_adds_words_a_host_sent_only_with_permission(self):
+        a = self.admin()
+        words = {"quote": "The website made our lobola day so much calmer for both families.", "name": "Sipho D.",
+                 "occasion": "Lobola", "city": "Soweto", "source_note": "WhatsApp from Sipho, 3 December 2026"}
+        self.assertIn("Only add words the host agreed", a.post("/admin/testimonials", words).text)
+        a.post("/admin/testimonials", dict(words, consent="1"))
+        t = db.one("SELECT * FROM testimonials")
+        self.assertEqual((t["status"], t["source"]), ("approved", "team"))
+        home = Client(self.app).get("/").text
+        self.assertIn("so much calmer for both families", home)
+        self.assertNotIn("Verified host", home)                                  # not written in a paid host's own account
+        self.assertNotIn("WhatsApp from Sipho", home)                            # where it came from is never shown
+
+    def test_customers_cannot_moderate(self):
+        self.pay()
+        self.submit()
+        t_id = db.val("SELECT id FROM testimonials")
+        self.assertEqual(self.c.post(f"/admin/testimonials/{t_id}", {"action": "approve"}).status, 403)
+        self.assertEqual(db.val("SELECT status FROM testimonials"), "pending")
+
+    def test_the_post_event_email_asks_for_a_review(self):
+        from app import events, notify
+        from app.services import email as mail
+        self.assertIn("[button: Share your experience | {{review_url}}]", mail.template("post_event")["body"])
+        self.assertTrue(notify.event_vars(events.by_id(self.ev["id"]))["review_url"].endswith("/dashboard/review"))
+
+    def test_a_deletion_request_takes_the_review_down_at_once(self):
+        self.pay()
+        self.submit()
+        db.run("UPDATE testimonials SET status = 'approved'")
+        db.insert("orders", {"uid": "ord_review", "user_id": self.user["id"], "event_id": self.ev["id"], "package_code": "premium",
+                             "description": "Premium Experience", "amount_cents": 986_000, "currency": "ZAR", "status": "paid",
+                             "gateway": "sandbox", "mode": "sandbox", "created_at": db.now(), "updated_at": db.now(), "paid_at": db.now()})
+        self.c.post("/account", {"action": "delete", "confirm_email": "organiser@example.com"})
+        self.assertEqual(db.val("SELECT status FROM testimonials"), "hidden")
+        self.assertNotIn(self.QUOTE, Client(self.app).get("/").text)
