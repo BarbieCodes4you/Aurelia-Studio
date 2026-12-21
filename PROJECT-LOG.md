@@ -3,6 +3,51 @@
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
 
+## 2026-12-21: your 18 changes (prices, no refunds, set-up, premium templates, reviews, door check-in)
+
+**Decisions (from you)**
+- Premium R9,860 with 600 guest emails; Signature R12,670 with 1,500. Essential stays R7,780 with 300.
+- No refunds: every payment is final.
+- Reviews on the website; ideas from RSVPify, kept to Aurelia's own look.
+
+**Changes**
+- Prices and email allowances (`migrations/010_prices_and_emails.sql` updates the live catalogue). The no-refund
+  policy is on the terms, refunds page, FAQ, pricing and checkout, where customers tick that payments are final.
+- An eye button on every password box. Signed-in customers see their photo or initials in the header, phone
+  menu and dashboard, with a menu; they can add a profile photo (`migrations/011_profile_photos.sql`). New
+  customers get a welcome with the three steps to a finished website.
+- Every email opens with the website's own logo, sharp on phones and safe in Gmail's dark mode. The Gmail profile
+  picture beside the sender's name is a manual step: see `DEPLOY-RAILWAY.md` (Google account photo now, BIMI later).
+- Venue and address boxes suggest South African places as the customer types; picking one pins the exact spot
+  and the website gets "Directions in Waze". Google Places with `GOOGLE_PLACES_API_KEY`, otherwise Photon (free).
+- Design step: typography cards in the real fonts with the client's names; the palette blocks and "Try another
+  look" are gone (the template sets the colours; Heritage keeps its cultural styles).
+- Photos upload the moment they're chosen, made smaller first, show in the live preview and fit every frame;
+  the client taps the main photo to choose what stays in view.
+- Guests step: "No list yet?" is bold and readable. Sample programme, wording and seating helpers glint in gold.
+  Grey suggestions in boxes: Tab takes them (phones get a "Use suggestion" chip).
+- Templates: a premium finish on every invitation (light sweep, reading progress, numbered sections, tilting
+  cards that catch the light, foil names, a signed footer). The review step shows the client's own website on a
+  laptop and a phone, with what the package includes, built from their real details.
+- Reviews (`migrations/012_testimonials.sql`): only hosts with a paid website can write one, with permission to
+  show it; nothing shows until approved at `/admin/testimonials`; hosts can change or take theirs down. The team
+  can add a review a host sent, with a note of their permission. The thank-you email after the event asks for one.
+  Shown on the home page, pricing and `/reviews`. No review is invented.
+- From RSVPify: door check-in on the day (`/dashboard/events/<uid>/door`): live counts, search by name, family or
+  table, one-tap check-in, walk-ins. A private helper link for people at the door (names, party sizes and tables
+  only; a new link locks out the old). QR entry passes, if the hosts switch them on, on the invitation, a
+  full-screen pass and the confirmation email; scanning one with a phone camera checks the guest in. After a yes,
+  "Add to calendar" and "Google Calendar" buttons.
+
+**Checked**
+- 194 tests pass. Screenshots on desktop and phone of each change, every template at phone size (no sideways
+  scrolling), the review flow, and the door, scan and pass screens.
+
+**Open**
+- RSVPify's own site blocks automated visits, so its features were taken from its public pages, app listing and
+  reviews. Possible next step from it: custom RSVP questions with follow-ups.
+- Merge this branch into the branch Railway deploys for the changes to go live.
+
 ## 2026-11-30 (night): the logo in the dashboard bar on phones
 
 **Changes**

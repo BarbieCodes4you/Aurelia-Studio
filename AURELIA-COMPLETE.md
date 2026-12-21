@@ -1,6 +1,6 @@
 # Aurelia Studios: complete project and hosting guide
 
-Generated 2026-11-30 from the working project. **90 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
+Generated 2026-12-21 from the working project. **100 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
 
 ## Contents
 
@@ -55,7 +55,7 @@ every button and form works and saves data.
 - **Background jobs:** RSVP summaries, deadline reminders, automatic guest reminders, event reminders,
   post-event report, hosting expiry, cleanup.
 
-Packages (editable in the admin): Essential R8,999 · Premium R12,999 · Signature R17,999.
+Packages (editable in the admin): Essential R7,780 · Premium R9,860 · Signature R12,670.
 
 **Technology:** Python 3.9+ standard library only (no `pip install`), SQLite, plain HTML/CSS/JS. It
 runs anywhere Python runs.
@@ -146,7 +146,7 @@ APP_ENV=production
 BASE_URL=https://your-domain.co.za
 SECRET_KEY=<paste the output of: python3 -c "import secrets;print(secrets.token_hex(32))">
 TRUST_PROXY=1
-SUPPORT_EMAIL=invitesaurelia@gmail.com
+SUPPORT_EMAIL=contactaureliastudioza@gmail.com
 ```
 
    Add the email and payment settings from sections 4 and 5.
@@ -232,16 +232,16 @@ PayFast.
 In development, emails are written to `data/outbox/` and can be read at `/admin/outbox`. For real
 delivery, choose one of these:
 
-- **Gmail SMTP (simplest, low volume, sends as invitesaurelia@gmail.com):** turn on 2-step verification
+- **Gmail SMTP (simplest, low volume, sends as contactaureliastudioza@gmail.com):** turn on 2-step verification
   on the Google account, create an **App password**, then set:
 
 ```ini
 EMAIL_PROVIDER=smtp
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=invitesaurelia@gmail.com
+SMTP_USER=contactaureliastudioza@gmail.com
 SMTP_PASSWORD=<the 16-character app password>
-EMAIL_FROM=Aurelia Studios <invitesaurelia@gmail.com>
+EMAIL_FROM=Aurelia Studios <contactaureliastudioza@gmail.com>
 ```
 
   Gmail allows about 500 messages a day, which suits launch volumes.
@@ -253,7 +253,7 @@ EMAIL_FROM=Aurelia Studios <invitesaurelia@gmail.com>
 EMAIL_PROVIDER=resend
 RESEND_API_KEY=re_...
 EMAIL_FROM=Aurelia Studios <invites@your-domain.co.za>
-EMAIL_REPLY_TO=invitesaurelia@gmail.com
+EMAIL_REPLY_TO=contactaureliastudioza@gmail.com
 ```
 
   Resend can't send *from* a Gmail address; replies can still go to Gmail.
@@ -315,7 +315,7 @@ Only a private staging or demo copy should set `ALLOW_SANDBOX_PAYMENTS=1`.
 | `SESSION_DAYS` | 14 | Login lifetime |
 | `MAX_BODY_BYTES`, `MAX_UPLOAD_BYTES` | 25 MB, 6 MB | Request and image size limits |
 | `BRAND_NAME`, `BRAND_TAGLINE` | Aurelia Studios | Name and tagline everywhere |
-| `SUPPORT_EMAIL` | invitesaurelia@gmail.com | Contact address on the site and in emails |
+| `SUPPORT_EMAIL` | contactaureliastudioza@gmail.com | Contact address on the site and in emails |
 | `COMPANY_ADDRESS`, `VAT_NUMBER`, `INFORMATION_OFFICER_EMAIL` | placeholders | Footer, receipts, POPIA |
 | `VAT_RATE` | 0.15 | VAT split on receipts (prices include VAT) |
 | `EMAIL_PROVIDER` | outbox | `outbox`, `smtp` or `resend` |
@@ -405,6 +405,7 @@ is manual today, by design).
 | GET, POST | `/reset-password/<token>` | accounts |
 | GET | `/verify/<token>` | accounts |
 | POST | `/account/verify` | accounts |
+| GET | `/account/photo` | accounts |
 | GET, POST | `/account` | accounts |
 | GET | `/account/export` | accounts |
 | GET | `/admin/backup` | admin |
@@ -442,6 +443,8 @@ is manual today, by design).
 | GET | `/admin/outbox/<int:log_id>/view` | admin |
 | GET | `/admin/support` | admin |
 | GET, POST | `/admin/support/<int:req_id>` | admin |
+| GET, POST | `/admin/testimonials` | admin |
+| POST | `/admin/testimonials/<int:t_id>` | admin |
 | GET | `/admin/audit` | admin |
 | GET | `/dashboard/events/<uid>/guests` | manage |
 | GET, POST | `/dashboard/events/<uid>/guests/new` | manage |
@@ -476,6 +479,7 @@ is manual today, by design).
 | POST | `/dashboard/events/<uid>/communications/send` | manage |
 | POST | `/dashboard/events/<uid>/communications/final-report` | manage |
 | GET | `/dashboard` | dashboard |
+| GET, POST | `/dashboard/review` | dashboard |
 | GET | `/dashboard/events/<uid>` | dashboard |
 | GET, POST | `/dashboard/events/<uid>/share/whatsapp` | dashboard |
 | GET | `/dashboard/events/<uid>/share` | dashboard |
@@ -494,6 +498,18 @@ is manual today, by design).
 | POST | `/dashboard/events/<uid>/settings/admins` | dashboard |
 | POST | `/dashboard/events/<uid>/settings/admins/<int:user_id>/remove` | dashboard |
 | POST | `/dashboard/events/<uid>/settings/delete` | dashboard |
+| GET | `/dashboard/events/<uid>/door` | door |
+| GET | `/dashboard/events/<uid>/door/state` | door |
+| POST | `/dashboard/events/<uid>/door/<int:gid>` | door |
+| POST | `/dashboard/events/<uid>/door/walk-in` | door |
+| POST | `/dashboard/events/<uid>/door/settings` | door |
+| GET | `/events/<slug:slug>/door/<key>` | door |
+| GET | `/events/<slug:slug>/door/<key>/state` | door |
+| POST | `/events/<slug:slug>/door/<key>/<int:gid>` | door |
+| POST | `/events/<slug:slug>/door/<key>/walk-in` | door |
+| GET, POST | `/c/<code>` | door |
+| GET | `/events/<slug:slug>/i/<token>/pass` | door |
+| GET | `/events/<slug:slug>/i/<token>/pass.png` | door |
 | GET, POST | `/products` | products |
 | GET | `/robots.txt` | marketing |
 | GET | `/sitemap.xml` | marketing |
@@ -507,6 +523,7 @@ is manual today, by design).
 | GET | `/templates/<slug:slug>` | marketing |
 | GET | `/pricing` | marketing |
 | GET | `/how-it-works` | marketing |
+| GET | `/reviews` | marketing |
 | GET | `/faq` | marketing |
 | GET, POST | `/help-me-set-up` | marketing |
 | GET, POST | `/contact` | marketing |
@@ -533,6 +550,9 @@ is manual today, by design).
 | GET | `/dashboard/events/<uid>/preview` | public_event |
 | GET, POST | `/create` | wizard |
 | GET, POST | `/dashboard/events/<uid>/setup/<int:n>` | wizard |
+| GET | `/api/places` | wizard |
+| GET | `/api/places/<place_id>` | wizard |
+| POST | `/dashboard/events/<uid>/upload/<kind>` | wizard |
 
 ## 12. Source files
 
@@ -572,22 +592,29 @@ is manual today, by design).
 - `app/migrations/006_traditional_wedding.sql`
 - `app/migrations/007_products.sql`
 - `app/migrations/008_wristbands.sql`
+- `app/migrations/009_prices.sql`
+- `app/migrations/010_prices_and_emails.sql`
+- `app/migrations/011_profile_photos.sql`
+- `app/migrations/012_testimonials.sql`
 - `app/notify.py`
 - `app/seed.py`
 - `app/services/__init__.py`
 - `app/services/email.py`
 - `app/services/payments.py`
 - `app/services/pdf.py`
+- `app/services/places.py`
 - `app/services/qr.py`
 - `app/services/reports.py`
 - `app/services/scheduler.py`
 - `app/services/storage.py`
 - `app/stock.py`
 - `app/suggestions.py`
+- `app/testimonials.py`
 - `app/views/__init__.py`
 - `app/views/accounts.py`
 - `app/views/admin.py`
 - `app/views/dashboard.py`
+- `app/views/door.py`
 - `app/views/forms.py`
 - `app/views/layout.py`
 - `app/views/manage.py`
@@ -599,6 +626,7 @@ is manual today, by design).
 - `app/views/shell.py`
 - `app/views/wizard.py`
 - `app/web.py`
+- `brand/social/README.md`
 - `deploy/Caddyfile`
 - `deploy/aurelia.service`
 - `deploy/backup.sh`
@@ -606,6 +634,7 @@ is manual today, by design).
 - `preview_site/eventrender.js`
 - `preview_site/journey.js`
 - `preview_site/payment_links.json`
+- `static/bimi/aurelia-logo.svg`
 - `static/css/admin.css`
 - `static/css/app.css`
 - `static/css/eventsite.css`
@@ -620,6 +649,7 @@ is manual today, by design).
 - `tests/helpers.py`
 - `tests/test_admin.py`
 - `tests/test_core.py`
+- `tests/test_december.py`
 - `tests/test_ease.py`
 - `tests/test_eventsite.py`
 - `tests/test_manage.py`
@@ -629,7 +659,7 @@ is manual today, by design).
 
 ### `.dockerignore`
 
-<!-- FILE: .dockerignore sha256=2746ff595a1e9c9ddd0b253dd672d5a021210dd76b59c7a0fcf70bd0945723b5 nl=1 -->
+<!-- FILE: .dockerignore sha256=3ea804761cc0f92b21c54890960a9ba49893ada9df64a69b083e336b1564fd27 nl=1 -->
 ```
 data/
 .env
@@ -638,11 +668,12 @@ data/
 __pycache__/
 *.pyc
 .DS_Store
+brand/
 ```
 
 ### `.env.example`
 
-<!-- FILE: .env.example sha256=ddcfa92b32e3f019cfdadf156a8776d22cadcfb6efa755c5147bec294f6d1232 nl=1 -->
+<!-- FILE: .env.example sha256=31459a40c571bd42c848f334311aa9dddbc12d4e147726cb6185efaf6f1b781a nl=1 -->
 ```
 # Settings for running Aurelia Studios on your own computer (copy to .env).
 # Don't paste this file into Railway: its values are for local testing (APP_ENV=development,
@@ -657,7 +688,7 @@ SECRET_KEY=                         # optional: if empty, a random key is create
 # DATABASE_PATH=./data/aurelia.sqlite3
 
 BRAND_NAME=Aurelia Studios
-SUPPORT_EMAIL=invitesaurelia@gmail.com
+SUPPORT_EMAIL=contactaureliastudioza@gmail.com
 COMPANY_ADDRESS=Johannesburg, South Africa
 INFORMATION_OFFICER_EMAIL=          # POPIA information officer
 WHATSAPP_NUMBER=                    # support WhatsApp, e.g. 082 123 4567; shows a chat button on every page
@@ -676,6 +707,11 @@ SMTP_PORT=587
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_STARTTLS=1
+
+# Address suggestions while customers type their venue (auto = Google with a key, otherwise Photon)
+PLACES_PROVIDER=auto
+GOOGLE_PLACES_API_KEY=
+# PHOTON_URL=https://photon.komoot.io
 
 # Payments: sandbox (built-in test checkout, no money moves) or payfast
 PAYMENT_GATEWAY=sandbox
@@ -715,7 +751,7 @@ dist/
 
 ### `DEPLOY-RAILWAY.md`
 
-<!-- FILE: DEPLOY-RAILWAY.md sha256=fb4d2a5b97165a7f2e364939eaa524696351768f4a21f48a3b49a2b2f53fb3d8 nl=1 -->
+<!-- FILE: DEPLOY-RAILWAY.md sha256=a37ba40005c9b375501649312b82fda9a9e1d86acbff6f3099530d1690573d4f nl=1 -->
 ````markdown
 # Aurelia Studios: launch on Railway with your own domain
 
@@ -815,10 +851,46 @@ secure web connection instead.
 EMAIL_PROVIDER=resend
 RESEND_API_KEY=<the key from Resend>
 EMAIL_FROM=Aurelia Studios <invites@aureliastudios.co.za>
-EMAIL_REPLY_TO=invitesaurelia@gmail.com
+EMAIL_REPLY_TO=contactaureliastudioza@gmail.com
 ```
 
 5. Test: `/admin/emails` → open any template → **Send test to me**.
+
+### Your logo beside your emails in Gmail
+
+Every email already opens with the website's logo (the gold rings and "Aurelia"). The round picture
+Gmail shows **beside the sender's name** in the inbox is separate: Gmail takes it from the Google
+account that owns the sending address, or from BIMI (below). Nothing in the website's code can set it.
+
+**Free route, about 15 minutes (do this first)**
+
+1. Give the sending address a mailbox, so Google can send it a code. In Cloudflare open your domain →
+   **Email → Email Routing**, turn it on, and add a route from `invites@aureliastudios.co.za` to
+   `contactaureliastudioza@gmail.com`. Resend's records live on the `send.` part of your domain, so this
+   doesn't change how the website sends email. If Cloudflare says other email (MX) records are in the
+   way, stop and ask before deleting anything.
+2. In a private browser window open **accounts.google.com/signup**. Use the name *Aurelia Studios*,
+   and when Google offers a Gmail address choose **Use your existing email** and enter
+   `invites@aureliastudios.co.za`. Type in the code that arrives in your Gmail.
+3. In the new account: **Personal info → Profile picture** → upload
+   `brand/social/01-profile-picture-dark.png` (the gold rings on graphite, 1080 x 1080).
+4. Give `contactaureliastudioza@gmail.com` the same picture, so your replies to customers show it too.
+5. Send a test from `/admin/emails` to a Gmail address. The picture can take up to a day to appear.
+
+Google decides when it shows these pictures, so expect it rather than count on it.
+
+**Official route, later: BIMI**
+
+BIMI publishes your logo in your domain's DNS so mail apps show it beside every email. For Gmail it needs:
+
+- a DMARC record at `p=quarantine` or `p=reject`. Start with `p=none` for a few weeks and read the
+  reports first: a strict policy set too early can send your own emails to spam. Cloudflare's free
+  **DMARC Management** (under Email) can add the record and show the reports;
+- the logo as an SVG Tiny PS file: ready at `https://aureliastudios.co.za/static/bimi/aurelia-logo.svg`;
+- a paid mark certificate from an issuer such as DigiCert, GlobalSign or SSL.com:
+  - a **CMC** needs no trademark, but the logo must have been shown on your website for 12 months
+    (so from about December 2027);
+  - a **VMC** needs a registered trademark and also adds Gmail's blue tick.
 
 ## Part 5: PayFast (real payments)
 
@@ -888,7 +960,7 @@ CMD ["python3", "deploy/entrypoint.py"]
 
 ### `GO-LIVE-GUIDE.md`
 
-<!-- FILE: GO-LIVE-GUIDE.md sha256=776735b5bdbe1c3e3deebc115fbe4c7f4c293030bbd2efcd8451a380d68717de nl=1 -->
+<!-- FILE: GO-LIVE-GUIDE.md sha256=9c47f1a5895630ca44d4fa80155ed03d44fedef28d71afd2767a519a16dd8372 nl=1 -->
 ```markdown
 # Aurelia Studios: go-live guide (Netlify + PayFast)
 
@@ -922,7 +994,7 @@ Netlify only collects form submissions when form detection is on.
 ### Get an email for every booking (once)
 
 1. **Site configuration → Notifications → Emails and webhooks → Form submission notifications**.
-2. **Add notification → Email notification**, choose "Any form", and enter `invitesaurelia@gmail.com`.
+2. **Add notification → Email notification**, choose "Any form", and enter `contactaureliastudioza@gmail.com`.
 
 Each booking includes: reference (e.g. `AUR-7K2QD`), package and amount, the client's name, email and
 mobile, every detail they entered, their guest list, and their photos as attachments. Gallery photos come
@@ -953,16 +1025,16 @@ receive the notification email. Also send yourself a message from **Contact** an
 
 ### Option A (recommended): a "Pay now" button for each package
 
-The booking page then shows **Pay R12,999 securely**, and clients pay straight away.
+The booking page then shows **Pay R9,860 securely**, and clients pay straight away.
 
 1. In the PayFast dashboard, find **Pay Now buttons** and click **Generate** (or Create).
 2. Make one button per package, with a fixed amount:
 
    | Package | Item name | Amount |
    |---|---|---|
-   | Essential | Aurelia Studios Essential | 8999.00 |
-   | Premium | Aurelia Studios Premium | 12999.00 |
-   | Signature | Aurelia Studios Signature | 17999.00 |
+   | Essential | Aurelia Studios Essential | 7780.00 |
+   | Premium | Aurelia Studios Premium | 9860.00 |
+   | Signature | Aurelia Studios Signature | 12670.00 |
 
 3. If it asks for return or cancel pages, use your site address, e.g. `https://aurelia-invites.netlify.app/`.
 4. Click **Create button** and copy the code it shows. If PayFast also gives you a link for the button,
@@ -1071,12 +1143,57 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=67de056dd5f25a28ad976baf1ea48054975fae8ad7abe2eef2ff44e46d7eadf6 nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=adc76a9753dfaf5eaa37ae024ff24022f2662e858287e626ddcc082e0483bc8e nl=1 -->
 ```markdown
 # Aurelia project log
 
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
+
+## 2026-12-21: your 18 changes (prices, no refunds, set-up, premium templates, reviews, door check-in)
+
+**Decisions (from you)**
+- Premium R9,860 with 600 guest emails; Signature R12,670 with 1,500. Essential stays R7,780 with 300.
+- No refunds: every payment is final.
+- Reviews on the website; ideas from RSVPify, kept to Aurelia's own look.
+
+**Changes**
+- Prices and email allowances (`migrations/010_prices_and_emails.sql` updates the live catalogue). The no-refund
+  policy is on the terms, refunds page, FAQ, pricing and checkout, where customers tick that payments are final.
+- An eye button on every password box. Signed-in customers see their photo or initials in the header, phone
+  menu and dashboard, with a menu; they can add a profile photo (`migrations/011_profile_photos.sql`). New
+  customers get a welcome with the three steps to a finished website.
+- Every email opens with the website's own logo, sharp on phones and safe in Gmail's dark mode. The Gmail profile
+  picture beside the sender's name is a manual step: see `DEPLOY-RAILWAY.md` (Google account photo now, BIMI later).
+- Venue and address boxes suggest South African places as the customer types; picking one pins the exact spot
+  and the website gets "Directions in Waze". Google Places with `GOOGLE_PLACES_API_KEY`, otherwise Photon (free).
+- Design step: typography cards in the real fonts with the client's names; the palette blocks and "Try another
+  look" are gone (the template sets the colours; Heritage keeps its cultural styles).
+- Photos upload the moment they're chosen, made smaller first, show in the live preview and fit every frame;
+  the client taps the main photo to choose what stays in view.
+- Guests step: "No list yet?" is bold and readable. Sample programme, wording and seating helpers glint in gold.
+  Grey suggestions in boxes: Tab takes them (phones get a "Use suggestion" chip).
+- Templates: a premium finish on every invitation (light sweep, reading progress, numbered sections, tilting
+  cards that catch the light, foil names, a signed footer). The review step shows the client's own website on a
+  laptop and a phone, with what the package includes, built from their real details.
+- Reviews (`migrations/012_testimonials.sql`): only hosts with a paid website can write one, with permission to
+  show it; nothing shows until approved at `/admin/testimonials`; hosts can change or take theirs down. The team
+  can add a review a host sent, with a note of their permission. The thank-you email after the event asks for one.
+  Shown on the home page, pricing and `/reviews`. No review is invented.
+- From RSVPify: door check-in on the day (`/dashboard/events/<uid>/door`): live counts, search by name, family or
+  table, one-tap check-in, walk-ins. A private helper link for people at the door (names, party sizes and tables
+  only; a new link locks out the old). QR entry passes, if the hosts switch them on, on the invitation, a
+  full-screen pass and the confirmation email; scanning one with a phone camera checks the guest in. After a yes,
+  "Add to calendar" and "Google Calendar" buttons.
+
+**Checked**
+- 194 tests pass. Screenshots on desktop and phone of each change, every template at phone size (no sideways
+  scrolling), the review flow, and the door, scan and pass screens.
+
+**Open**
+- RSVPify's own site blocks automated visits, so its features were taken from its public pages, app listing and
+  reviews. Possible next step from it: custom RSVP questions with follow-ups.
+- Merge this branch into the branch Railway deploys for the changes to go live.
 
 ## 2026-11-30 (night): the logo in the dashboard bar on phones
 
@@ -1093,6 +1210,32 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
 **Checked**
 - 139 tests pass. The top bar at 320, 360, 390 and 430 px: rings showing, one line, nothing wider than
   the screen. Every outgoing email measured at 390 px: none wider than the screen.
+
+## 2026-12-06: confirmed prices, contact email and final legal pages
+
+**Decisions (from you)**
+- Prices: Essential R7,780, Premium R12,860, Signature R19,820 (once-off).
+- Contact email and POPIA information officer: contactaureliastudioza@gmail.com.
+
+**Changes**
+- `migrations/009_prices.sql` sets the new prices once on the live catalogue; new catalogues get them from
+  `catalog.py`. Orders already placed keep what they were charged.
+- Legal pages (`/privacy`, `/terms`, `/refunds`): the "Draft for legal review" banner is gone, dated
+  6 December 2026, each ends with the company and contact email; the privacy notice names the company's
+  address as the responsible party.
+- The `[TBC]` markers are gone from the settings; README lists the confirmed business details instead.
+- Launch checks no longer ask for a VAT number (only once you're registered); they still ask for the
+  company address and information officer if missing.
+- Launch checks no longer mistake a real `Name <address>` sender for example text.
+- Railway: admin login fixed (it was the placeholder `<your email>`), APP_ENV removed (production),
+  BASE_URL, EMAIL_FROM and EMAIL_REPLY_TO set, ADMIN_PASSWORD removed; the placeholder admin is suspended.
+- Social media kit in `brand/social/`: profile pictures, logos, covers, highlight covers, launch posts, bios.
+
+**Checked**
+- 141 tests pass, including the price migration on an existing catalogue and the final legal pages.
+
+**Open**
+- Resend (email), then a full client run-through on the live site; PayFast.
 
 ## 2026-11-30 (evening): wristbands instead of NFC tags
 
@@ -1641,7 +1784,7 @@ The 21 pain points from the journey review, fixed in both the hosted app and the
 
 ### `README.md`
 
-<!-- FILE: README.md sha256=731c29aed3a1f1411ce20cbf036965b20cd7fa0d76c74efceec96b319b81acd4 nl=1 -->
+<!-- FILE: README.md sha256=5814dec06bc1fadd0c22e99d14424eb6ab8456e5c119c169ec6056d97ddca7a9 nl=1 -->
 ````markdown
 # Aurelia Studios — digital event experience platform
 
@@ -1791,6 +1934,7 @@ Copy `.env.example` to `.env`. Nothing secret is in the code.
 | PayFast sandbox | `PAYMENT_GATEWAY=payfast`, `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`, `PAYFAST_PASSPHRASE`, `PAYFAST_SANDBOX=1`, and a public `BASE_URL` PayFast can reach for `/webhooks/payments/payfast` |
 | PayFast live | the same, with live credentials and `PAYFAST_SANDBOX=0` |
 | Production | `APP_ENV=production`, a long random `SECRET_KEY`, https `BASE_URL`, `ADMIN_EMAIL`/`ADMIN_PASSWORD` for the first admin |
+| Address suggestions from Google | `GOOGLE_PLACES_API_KEY` (Places API). Without it, suggestions come from Photon (OpenStreetMap, free, no key; `PHOTON_URL` to use your own). `PLACES_PROVIDER=off` turns them off |
 
 In development, emails are written to `data/outbox/` (admins can read them at `/admin/outbox`). Payments
 use the built-in sandbox checkout, which is labelled on every screen. Sandbox orders never count as revenue.
@@ -1799,13 +1943,18 @@ The PayFast integration builds the MD5 signature, checks the ITN signature, sour
 confirms each notification with PayFast's validate endpoint. It has been unit-tested for signatures but
 **not yet run against the PayFast sandbox**, because that needs merchant credentials and a public URL.
 
-## Still to confirm before launch
+## Business details (confirmed 6 December 2026)
 
-- Brand name, company address, VAT number, information officer (the domain is aureliastudios.co.za) (support email is invitesaurelia@gmail.com; no phone number is shown)
-  (`.env`; placeholders are marked `[TBC]`).
-- Legal pages (`/privacy`, `/terms`, `/refunds`) are drafts marked for legal review.
-- Customer reviews: the home page section stays hidden until real reviews are added (`TESTIMONIALS`).
-- WhatsApp support number and social links: hidden until set (`WHATSAPP_NUMBER`, `SOCIAL_*` in `.env`).
+- Brand: Aurelia Studios, aureliastudios.co.za. Contact and information officer: contactaureliastudioza@gmail.com.
+  Address shown: Johannesburg, South Africa. No phone number is shown.
+- Packages: Essential R7,780, Premium R9,860, Signature R12,670 (once-off; edit at `/admin/packages`).
+  Guest emails included: 300, 600 and 1,500 (confirmed 19 December 2026).
+- No VAT number set, so prices don't mention VAT. Set `VAT_NUMBER` once registered and receipts and prices show it.
+- Legal pages (`/privacy`, `/terms`, `/refunds`) are published without the draft banner.
+- Customer reviews: only from hosts with a paid website (or sent to you by a host, with their permission),
+  shown once approved at `/admin/testimonials`. The home page section stays hidden until one is approved.
+  No review is ever invented.
+- WhatsApp support number and social links: hidden until set (`WHATSAPP_NUMBER`, `SOCIAL_*`).
 - Package limits (email allowance, hosting months, functions, admins, gallery photos) are proposals.
   Edit them at `/admin/packages`.
 - Custom domain support (Signature) is listed as a feature, but domain mapping needs hosting-level setup
@@ -1864,7 +2013,7 @@ The Claude preview server can't read the Desktop, so it runs a copy in the sessi
 
 ### `START-HERE.md`
 
-<!-- FILE: START-HERE.md sha256=4adc6459e9757672039754d206d4273d12489da8651d9c9420b2124869fbc79e nl=1 -->
+<!-- FILE: START-HERE.md sha256=074118671c64552432c486e7e2103fa828633bf99589040dd595ad1ce242df26 nl=1 -->
 ```markdown
 # Aurelia Studios: start here
 
@@ -1893,7 +2042,7 @@ The two preview links are private until you share them from the page's Share men
 
 - `DEPLOY-RAILWAY.md`: **the launch guide**, covering Railway, domain, email and PayFast, step by step
 - `PROJECT-LOG.md`: decisions, changes and open items, newest first
-- `README.md`: how the code is organised, settings, and what's still to confirm
+- `README.md`: how the code is organised, settings, and business details
 - `GO-LIVE-GUIDE.md`: an older, simpler route (static site on Netlify), kept for reference
 - `AURELIA-COMPLETE.md`: the whole project bundled into one file
 
@@ -2150,7 +2299,7 @@ def application(environ, start_response):
 
 ### `app/app.py`
 
-<!-- FILE: app/app.py sha256=1f297b461052a3f08a604591b46f297c00c3f5b343a53943d86fa0b9cb2885ca nl=1 -->
+<!-- FILE: app/app.py sha256=afa28063c14239ca6a57734dbb94a88a574f6658cd23d60c5605b007426faa7b nl=1 -->
 ```python
 """Request dispatch: sessions, CSRF, flash messages, error pages, security headers."""
 from __future__ import annotations
@@ -2167,7 +2316,7 @@ from .web import (SECURITY_HEADERS, HTTPError, Redirect, Request, Response, json
 
 def _load_views() -> None:
     # Importing a views module registers its routes on the shared router.
-    from .views import (accounts, admin, dashboard, marketing, media, payments_views,  # noqa: F401
+    from .views import (accounts, admin, dashboard, door, marketing, media, payments_views,  # noqa: F401
                         public_event, wizard, manage, products)
 
 
@@ -2233,7 +2382,8 @@ class App:
         if moved:
             raise Redirect(moved, 301)
         if req.path.startswith("/static/"):
-            cache = "no-cache" if config.DEBUG else "public, max-age=86400"
+            cache = ("no-cache" if config.DEBUG else
+                     "public, max-age=31536000, immutable" if req.query.get("v") else "public, max-age=86400")
             return serve_file(config.STATIC_DIR, req.path[len("/static/"):], cache)
         if req.path in ("/favicon.ico", "/favicon.svg"):
             return serve_file(config.STATIC_DIR, "img/favicon.svg")
@@ -2504,7 +2654,7 @@ def audit(actor_id, action: str, target: str = "", **meta) -> None:
 
 ### `app/catalog.py`
 
-<!-- FILE: app/catalog.py sha256=e68f155408854f6847a4fc745e761090fccee0b925e451dc3dd3650a6e5e4c0d nl=1 -->
+<!-- FILE: app/catalog.py sha256=7f4251b4cd321958f04852b9482f29b7c6aa0b1f128c838f80f5a315c06a8945 nl=1 -->
 ```python
 """Event categories, website templates and packages: defaults, seeding and lookups.
 
@@ -2709,16 +2859,16 @@ LIMIT_LABELS = {
 
 PACKAGES = [
     {"code": "essential", "name": "Essential Experience", "tagline": "A beautiful event website with RSVPs.",
-     "price_cents": 899_900, "features": ESSENTIAL, "rank": 1, "highlight": 0,
+     "price_cents": 778_000, "features": ESSENTIAL, "rank": 1, "highlight": 0,
      "limits": {"email_sends": 300, "hosting_months": 6, "functions": 1, "admins": 1, "gallery_photos": 0},
      "bullets": [FEATURES[k] for k in ESSENTIAL]},
     {"code": "premium", "name": "Premium Experience", "tagline": "Guests, seating, menus and reports, all managed.",
-     "price_cents": 1_299_900, "features": PREMIUM, "rank": 2, "highlight": 1,
-     "limits": {"email_sends": 1500, "hosting_months": 9, "functions": 3, "admins": 1, "gallery_photos": 40},
+     "price_cents": 986_000, "features": PREMIUM, "rank": 2, "highlight": 1,
+     "limits": {"email_sends": 600, "hosting_months": 9, "functions": 3, "admins": 1, "gallery_photos": 40},
      "bullets": ["Everything in Essential"] + [FEATURES[k] for k in PREMIUM if k not in ESSENTIAL]},
     {"code": "signature", "name": "Signature Experience", "tagline": "For multi-day, multi-family and formal events.",
-     "price_cents": 1_799_900, "features": SIGNATURE, "rank": 3, "highlight": 0,
-     "limits": {"email_sends": 5000, "hosting_months": 18, "functions": 8, "admins": 4, "gallery_photos": 150},
+     "price_cents": 1_267_000, "features": SIGNATURE, "rank": 3, "highlight": 0,
+     "limits": {"email_sends": 1500, "hosting_months": 18, "functions": 8, "admins": 4, "gallery_photos": 150},
      "bullets": ["Everything in Premium"] + [FEATURES[k] for k in SIGNATURE if k not in PREMIUM]},
 ]
 
@@ -2824,8 +2974,16 @@ def package_limits(code: Optional[str]) -> dict:
     return db.loads(p["limits"], {}) if p else {}
 
 
+def limit_text(value) -> str:
+    """A package limit for display: 1500 → "1,500"; anything that isn't a number is shown as it is."""
+    try:
+        return f"{int(value):,}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
 def money(cents: int, decimals: bool = False) -> str:
-    """R12,999 style; Rand uses a comma as thousands separator here for readability."""
+    """R9,860 style; Rand uses a comma as thousands separator here for readability."""
     rands = cents / 100
     if decimals:
         return "R" + f"{rands:,.2f}"
@@ -2854,7 +3012,7 @@ def limit(event, key: str, default: int = 0) -> int:
 
 ### `app/config.py`
 
-<!-- FILE: app/config.py sha256=ecaa91edb40dce061af96dbde705430fd010a65016333513384474371d818331 nl=1 -->
+<!-- FILE: app/config.py sha256=956432cb1f5d2748d0eab7c35273007498bf9b178b9d71fb51d3fdc5cee0a22b nl=1 -->
 ```python
 """Runtime configuration.
 
@@ -2945,8 +3103,8 @@ def _secret_key() -> str:
 BRAND_NAME = env("BRAND_NAME", "Aurelia Studios")
 BRAND_TAGLINE = env("BRAND_TAGLINE", "Affordable luxury. Everything for your event in one place.")
 BRAND_LINE = "One event. One platform. One link. Everything organised."
-SUPPORT_EMAIL = env("SUPPORT_EMAIL", "invitesaurelia@gmail.com")
-COMPANY_ADDRESS = env("COMPANY_ADDRESS", "Johannesburg, South Africa")  # [TBC]
+SUPPORT_EMAIL = env("SUPPORT_EMAIL", "contactaureliastudioza@gmail.com")
+COMPANY_ADDRESS = env("COMPANY_ADDRESS", "Johannesburg, South Africa")
 INFORMATION_OFFICER = env("INFORMATION_OFFICER_EMAIL", SUPPORT_EMAIL)   # POPIA contact
 # Support on WhatsApp: set a number (e.g. 082 123 4567) to show a chat button on every page. Empty hides it.
 WHATSAPP_NUMBER = env("WHATSAPP_NUMBER", "")
@@ -3014,6 +3172,14 @@ SMTP_USER = env("SMTP_USER")
 SMTP_PASSWORD = env("SMTP_PASSWORD")
 SMTP_STARTTLS = env_bool("SMTP_STARTTLS", True)
 
+# --- Address suggestions ----------------------------------------------------------------
+# While a customer types their venue's address, the set-up shows matching places so they can pin it.
+# PLACES_PROVIDER: "auto" (Google Places when GOOGLE_PLACES_API_KEY is set, otherwise Photon, a free
+# OpenStreetMap search that needs no key), "google", "photon" or "off".
+PLACES_PROVIDER = env("PLACES_PROVIDER", "auto")
+GOOGLE_PLACES_API_KEY = env("GOOGLE_PLACES_API_KEY")
+PHOTON_URL = env("PHOTON_URL", "https://photon.komoot.io")
+
 # --- Payments ---------------------------------------------------------------------------
 # PAYMENT_GATEWAY: "sandbox" (built-in test checkout, no money moves) or "payfast"
 PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", "sandbox")
@@ -3025,7 +3191,7 @@ PAYFAST_SANDBOX = env_bool("PAYFAST_SANDBOX", True)
 # unless this is set (use only on a private staging/demo copy).
 ALLOW_SANDBOX_PAYMENTS = env_bool("ALLOW_SANDBOX_PAYMENTS", DEBUG)
 VAT_RATE = float(env("VAT_RATE", "0.15"))
-VAT_NUMBER = env("VAT_NUMBER", "")                 # [TBC] shown on receipts when set
+VAT_NUMBER = env("VAT_NUMBER", "")                 # set once VAT-registered: shown on receipts, prices then say "VAT incl."
 # Only a VAT-registered business may charge VAT or issue tax invoices (SARS). Until VAT_NUMBER is set,
 # prices and receipts say nothing about VAT and receipts are plain receipts, not tax invoices.
 VAT_REGISTERED = bool(VAT_NUMBER)
@@ -3176,7 +3342,7 @@ def migrate() -> list[str]:
 
 ### `app/events.py`
 
-<!-- FILE: app/events.py sha256=0947a961dc34ec7d8ef94eeb4f31ce39113558054bfab9881e6c7520f7e19ba0 nl=1 -->
+<!-- FILE: app/events.py sha256=1f7dd22e53870a5b573451179ec361ddcbf109b3b5d27b13d1c8cbd09b02cde7 nl=1 -->
 ```python
 """Event model helpers shared by the wizard, dashboard, event websites, admin and emails."""
 from __future__ import annotations
@@ -3481,6 +3647,87 @@ def draft_token_ok(ev, token: str) -> bool:
     return bool(token) and hmac.compare_digest(token, draft_token(ev))
 
 
+# --- calendar ------------------------------------------------------------------------------------
+def calendar_times(ev):
+    """(start, end) of the event in UTC, as naive datetimes, or None without a usable date. Event times are
+    South African (UTC+2, no daylight saving); with no end time the event is taken to last four hours."""
+    from datetime import datetime, timedelta
+    if not ev.get("event_date"):
+        return None
+    try:
+        start = datetime.fromisoformat(f"{ev['event_date']}T{ev.get('start_time') or '12:00'}") - timedelta(hours=2)
+    except ValueError:
+        return None
+    end = None
+    if ev.get("end_time"):
+        try:
+            end = datetime.fromisoformat(f"{ev['event_date']}T{ev['end_time']}") - timedelta(hours=2)
+        except ValueError:
+            end = None
+        if end is not None and end <= start:      # ends after midnight
+            end += timedelta(days=1)
+    return start, end or start + timedelta(hours=4)
+
+
+def venue_line(ev) -> str:
+    v = ev.get("venue") or {}
+    return ", ".join(x for x in (v.get("name"), v.get("address")) if x)
+
+
+def google_calendar_url(ev, link: str = "") -> str:
+    """A link that opens Google Calendar with the event filled in; "" without a date."""
+    from urllib.parse import urlencode
+    t = calendar_times(ev)
+    if t is None:
+        return ""
+    fmt = "%Y%m%dT%H%M%SZ"
+    q = {"action": "TEMPLATE", "text": ev["name"], "dates": f"{t[0].strftime(fmt)}/{t[1].strftime(fmt)}",
+         "details": f"Details and RSVP: {link or public_url(ev)}"}
+    if venue_line(ev):
+        q["location"] = venue_line(ev)
+    return "https://calendar.google.com/calendar/render?" + urlencode(q)
+
+
+# --- door check-in and entry passes ---------------------------------------------------------------
+def door_key(ev) -> str:
+    """The secret in the helpers' door link, or "" while the hosts haven't shared the door."""
+    return str((ev.get("guest_settings") or {}).get("door_key") or "")
+
+
+def door_url(ev) -> str:
+    return f"{config.BASE_URL}/events/{ev['slug']}/door/{door_key(ev)}" if door_key(ev) else ""
+
+
+def entry_passes_on(ev, public: bool = True) -> bool:
+    """Guests who said yes get a QR entry pass. The hosts switch it on; it comes with guest management."""
+    return bool((ev.get("guest_settings") or {}).get("entry_passes")) and \
+        catalog.has_feature(ev, "guest_management", public=public)
+
+
+def pass_code(g) -> str:
+    """What a guest's QR entry pass holds after /c/: their id and a signature that only this server can make,
+    so the code checks a guest in but never opens their personal RSVP link."""
+    from . import auth
+    return f"{g['id']}-" + auth.sign(f"{g['id']}~{g['token']}", "entry-pass").rpartition(".")[2][:16]
+
+
+def guest_by_pass(code: str):
+    import hmac
+    gid, _, mac = (code or "").partition("-")
+    if not gid.isdigit() or len(mac) != 16:
+        return None
+    g = db.one("SELECT * FROM guests WHERE id = ?", (int(gid),))
+    return g if g is not None and hmac.compare_digest(pass_code(g), code) else None
+
+
+def pass_scan_url(g) -> str:
+    return f"{config.BASE_URL}/c/{pass_code(g)}"
+
+
+def pass_page_path(ev, g) -> str:
+    return f"/events/{ev['slug']}/i/{g['token']}/pass"
+
+
 def hosting_end(ev, months: int, start=None) -> str:
     """When the website goes offline: `months` after `start` (default today), but never before one month
     after the event date, so a client who books early never loses the site before the day."""
@@ -3588,7 +3835,7 @@ def suggested_rsvp_deadline(event_date: str) -> str:
 
 ### `app/eventsite/cultures.py`
 
-<!-- FILE: app/eventsite/cultures.py sha256=3246ab5dd3039267eef1f36b563eb2962e639d975d29ed2a09853dd1fb7adc6b nl=1 -->
+<!-- FILE: app/eventsite/cultures.py sha256=32cc5afaad24f84326479bd422c7ca79b905a86641392a9db4674a96e78d5874 nl=1 -->
 ```python
 """Heritage: one traditional wedding invitation, in an edition for each culture.
 
@@ -3870,7 +4117,7 @@ def heritage(ctx) -> str:
     secs = D.collect(ctx)
     fam = I.families(ctx)
     card = (f'<article class="cu-card" aria-labelledby="cu-names">{band("cu-band--top")}<div class="cu-in">'
-            f'{emblem(key)}{D.greeting(ctx)}'
+            f'{emblem(key)}{I.crest(ctx)}{D.greeting(ctx)}'
             f'{f"<p class=cu-word>{esc(word)}</p>" if word else ""}<p class="cu-line">{esc(line)}</p>'
             f'<h1 class="cu-names" id="cu-names">{D.names_html(ctx, "&amp;")}</h1>'
             f'{fam}<p class="cu-welcome">{esc(ctx["wording"]["welcome"])}</p>'
@@ -3880,11 +4127,11 @@ def heritage(ctx) -> str:
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>'
              f'<div class="cu-door cu-door--r" aria-hidden="true"><div class="cu-face cu-face--out">{panel_fill()}</div>'
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>')
-    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate">{doors}{card}{medallion(ctx["monogram"])}</div></header>')
+    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate" data-tilt>{doors}{card}{medallion(ctx["monogram"])}</div></header>')
     sections = []
-    for k, html in secs:
+    for n, (k, html) in enumerate(secs):
         title = "The ceremonies" if (k == "venue" and len(ctx["functions"]) > 1) else ""
-        sections.append(D.section(k, html, title=title, cls="iv-sec cu-sec rv").replace(
+        sections.append(I.numbered(D.section(k, html, title=title, cls="iv-sec cu-sec rv"), n + 1).replace(
             '<div class="ev-sec__in">', f'<div class="ev-sec__in">{band("cu-band--sec", small=True)}', 1))
     return (hero + D.nav(ctx, secs, "ev-nav iv-nav cu-nav") + I.photo(ctx, "cu-photo")
             + f'<div class="cu-body">{"".join(sections)}</div>')
@@ -4191,7 +4438,7 @@ def _stock_gallery(slug: str, group: str) -> list:
 
 ### `app/eventsite/designs.py`
 
-<!-- FILE: app/eventsite/designs.py sha256=b8e26c6d2a7a5db74dff37fb460166d6cef0b1cca30e524668c266b807777319 nl=1 -->
+<!-- FILE: app/eventsite/designs.py sha256=cc37d276ed8d5700e8b7a38f2094a193a056999a1924c504543aa66e596eeee1 nl=1 -->
 ```python
 """The original eleven event-website designs, and the section builders every design uses.
 
@@ -4208,6 +4455,7 @@ from __future__ import annotations
 from ..web import esc
 from ..views.forms import fmt_date, fmt_time
 from .. import events
+from ..services import qr
 
 ORDER = ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp", "seating",
          "accommodation", "registry", "gallery", "contact"]
@@ -4287,6 +4535,12 @@ def s_countdown(ctx) -> str:
             f'<p class="ev-count__done" hidden>The celebration has begun.</p>')
 
 
+def _waze_day(map_url) -> str:
+    from .render import waze_for
+    w = waze_for(map_url or "")
+    return btn(w, "Waze", "ev-btn--ghost ev-btn--sm", True) if w else ""
+
+
 def s_venue(ctx) -> str:
     v = ctx["venue"]
     funcs = ctx["functions"]
@@ -4300,6 +4554,8 @@ def s_venue(ctx) -> str:
         out += f'<p class="ev-venue__time">{esc(ctx["date_text"])}{(" · " + esc(ctx["time_text"])) if ctx["time_text"] else ""}</p>'
         if ctx["map_url"]:
             out += f'<div class="ev-actions">{btn(ctx["map_url"], "Open in Google Maps", "", True)}'
+            if ctx.get("waze_url"):
+                out += btn(ctx["waze_url"], "Directions in Waze", "ev-btn--ghost", True)
             if ctx["mode"] != "demo" and ctx["ev"].get("slug"):
                 out += f'<a class="ev-btn ev-btn--ghost" href="{esc(ctx["path"])}/calendar.ics">Add to calendar</a>'
             out += "</div>"
@@ -4326,7 +4582,8 @@ def s_venue(ctx) -> str:
                     f'{("<p class=ev-func__venue>" + esc(f.get("venue_name") or "") + ("<br>" + esc(f["address"]) if f.get("address") else "") + "</p>") if (f.get("venue_name") or f.get("address")) else ""}'
                     f'{p(f.get("description") or "", "ev-small")}'
                     f'{("<p class=ev-small><b>Dress:</b> " + esc(f["dress_code"]) + "</p>") if f.get("dress_code") else ""}'
-                    f'{btn(murl, "Map", "ev-btn--ghost ev-btn--sm", True) if murl else ""}</li>')
+                    f'{btn(murl, "Map", "ev-btn--ghost ev-btn--sm", True) if murl else ""}'
+                    f'{_waze_day(f.get("map_url"))}</li>')
         out += "</ol>"
     return out
 
@@ -4507,6 +4764,36 @@ def _number_select(ctx, name, label, maximum) -> str:
             f'<select class="ev-input" id="r-{name}" name="{name}">{opts}</select>{_err(ctx, name)}</div>')
 
 
+def calendar_buttons(ctx) -> str:
+    """After a guest says yes: put the day in their calendar (Apple, Outlook and most phones take the .ics file)."""
+    if ctx["mode"] == "demo" or not ctx["date"] or not ctx.get("going"):
+        return ""
+    ev, guest = ctx["ev"], ctx["guest"]
+    google = events.google_calendar_url(ev, events.invite_url(ev, guest) if guest is not None else events.public_url(ev))
+    if not google:
+        return ""
+    return (f'<div class="ev-cal" role="group" aria-label="Add the day to your calendar">'
+            f'<a class="ev-btn" href="{esc(ctx["path"])}/calendar.ics" download>Add to calendar</a>'
+            f'<a class="ev-btn ev-btn--ghost" href="{esc(google)}" target="_blank" rel="noopener">Google Calendar</a></div>')
+
+
+def entry_pass(ctx) -> str:
+    """The QR the hosts' team scans at the door, for a guest who said yes (when the hosts use entry passes)."""
+    guest = ctx["guest"]
+    if not ctx.get("entry_pass") or guest is None:
+        return ""
+    name = events.guest_name(guest)
+    code = qr.svg(events.pass_scan_url(guest), size=124).replace(
+        'aria-label="QR code"', f'aria-label="Entry pass QR code for {esc(name)}"')
+    n = events.party_size(guest)
+    return (f'<div class="ev-pass"><div class="ev-pass__qr">{code}</div><div class="ev-pass__text">'
+            f'<p class="ev-kicker">Your entry pass</p><b class="ev-pass__name">{esc(name)}</b>'
+            f'<span class="ev-pass__admits">Admits {n}</span>'
+            f'<p class="ev-small">Show this at the door and you\'ll be welcomed straight in.</p>'
+            f'<a class="ev-btn ev-btn--ghost" href="{esc(ctx["path"])}/i/{esc(guest["token"])}/pass">Open full screen</a>'
+            f'</div></div>')
+
+
 def rsvp_form(ctx) -> str:
     ev, guest, mode = ctx["ev"], ctx["guest"], ctx["mode"]
     w = ctx["wording"]
@@ -4523,7 +4810,8 @@ def rsvp_form(ctx) -> str:
         else:
             msg, change = "Thank you, your reply has been sent to the hosts.", ""
         conf = " A confirmation is on its way to your inbox." if (guest is not None and guest["email"]) else ""
-        return f'<div class="ev-thanks" role="status" tabindex="-1" data-focus-me><h3>Reply received</h3><p>{esc(msg)}{conf}</p>{change}</div>'
+        return (f'<div class="ev-thanks" role="status" tabindex="-1" data-focus-me><h3>Reply received</h3><p>{esc(msg)}{conf}</p>'
+                f'{entry_pass(ctx)}{calendar_buttons(ctx)}{change}</div>')
     if ctx["closed"]:
         return f'<div class="ev-thanks"><p>{esc(ctx["closed"])}</p><p class="ev-small">Please contact the hosts if your plans have changed.</p></div>'
     demo = mode == "demo"
@@ -4540,7 +4828,7 @@ def rsvp_form(ctx) -> str:
         if guest["status"] in ("attending", "declined") and guest["responded_at"]:
             replied = f' You replied <b>{"attending" if guest["status"] == "attending" else "not attending"}</b>; you can change it below.'
         parts.append(f'<p class="ev-rsvp__as">Replying as <b>{esc(events.guest_name(guest))}</b>.{replied}</p>'
-                     f'<input type="hidden" name="token" value="{esc(guest["token"])}">')
+                     f'{entry_pass(ctx)}<input type="hidden" name="token" value="{esc(guest["token"])}">')
     else:
         parts.append('<div class="ev-grid2">' + _field(ctx, "first_name", "First name", required=True, auto="given-name")
                      + _field(ctx, "last_name", "Surname", required=True, auto="family-name") + "</div>"
@@ -4946,7 +5234,7 @@ LAYOUTS = {
 
 ### `app/eventsite/invites.py`
 
-<!-- FILE: app/eventsite/invites.py sha256=4fd36b368bdb5cf81f4a016d817e5856fa7be7e68f4db0e1f15f2bb7a01069a0 nl=1 -->
+<!-- FILE: app/eventsite/invites.py sha256=1963e929daf0d1ec0f566eb7b4065004ddd4137f454a6063d55475abeda7cca9 nl=1 -->
 ```python
 """The invitation collection: event websites that open like a real invitation.
 
@@ -5566,20 +5854,30 @@ def actions(ctx, label: str = "RSVP") -> str:
     return f'<div class="ev-actions iv-actions">{btns}</div>' if btns else ""
 
 
+def numbered(section_html: str, n: int) -> str:
+    """Give a section its number, drawn large and faint behind its title (invites.css "Signature")."""
+    return section_html.replace('<header class="ev-h">', f'<header class="ev-h" data-n="{n:02d}">', 1)
+
+
 def body(ctx, secs, cls: str, divider: str = "") -> str:
     out = []
     for n, (k, html) in enumerate(secs):
         title = ""
         if k == "venue" and len(ctx["functions"]) > 1:
             title = "The ceremonies" if ctx["group"] in ("weddings", "other") else "Where and when"
-        out.append(D.section(k, html, title=title, cls=f"iv-sec {cls} rv"))
+        out.append(numbered(D.section(k, html, title=title, cls=f"iv-sec {cls} rv"), n + 1))
         if divider and n < len(secs) - 1:
             out.append(divider)
     return "".join(out)
 
 
 def photo(ctx, cls: str) -> str:
-    return f'<div class="iv-photo {cls} rv">{D.hero_image(ctx)}</div>' if ctx["hero"] else ""
+    return f'<div class="iv-photo {cls} rv" id="ev-photo">{D.hero_image(ctx)}</div>' if ctx["hero"] else ""
+
+
+def crest(ctx) -> str:
+    """The client's logo or crest above the welcome: shown whole (contained), never cropped or stretched."""
+    return f'<div class="iv-crest"><img src="{esc(ctx["logo"])}" alt=""></div>' if ctx.get("logo") else ""
 
 
 OCCASION = {
@@ -5606,11 +5904,11 @@ def nguni(ctx) -> str:
     secs = D.collect(ctx)
     fam = families(ctx)
     card = (f'<article class="nv-card env-card" id="welcome" aria-labelledby="nv-names">{seal(ctx["monogram"], "nv-seal-c", "nv-card__seal")}'
-            f'{D.greeting(ctx)}{fam}<p class="nv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'{crest(ctx)}{D.greeting(ctx)}{fam}<p class="nv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="nv-names" id="nv-names">{D.names_html(ctx, "and")}</h1>'
             f'<div class="nv-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "nv-date")}{where(ctx, "nv-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article>')
-    env = (f'<div class="env-scene nv-scene">{pampas("nv-pampas nv-pampas--l", 3)}{pampas("nv-pampas nv-pampas--r", 8)}{BASKETS}'
+    env = (f'<div class="env-scene nv-scene" data-tilt>{pampas("nv-pampas nv-pampas--l", 3)}{pampas("nv-pampas nv-pampas--r", 8)}{BASKETS}'
            f'<div class="env-flapwrap" aria-hidden="true"><div class="env-flap"><div class="env-flap__out">{hide_fill()}</div>'
            f'<div class="env-flap__in"></div>{seal(ctx["monogram"], "nv-seal-f", "env-flap__seal")}</div></div>'
            f'{card}<div class="env-pocket" aria-hidden="true">{hide_fill()}<span class="env-pocket__seams"></span></div></div>')
@@ -5635,7 +5933,7 @@ def terracotta(ctx) -> str:
         facts.append(("venue", "Venue", ctx["venue"]["name"]))
     fact_html = "".join(f'<div>{ICONS[k]}<b>{esc(lab)}</b><span>{esc(val)}</span></div>' for k, lab, val in facts)
     hero = (f'<header class="tc-hero" id="welcome"><span class="tc-beads" aria-hidden="true"></span><div class="tc-card">'
-            f'{CREST}<p class="tc-title">{esc(title)}</p><p class="tc-sub">{esc(sub)}</p>{D.greeting(ctx)}'
+            f'{CREST}<p class="tc-title">{esc(title)}</p><p class="tc-sub">{esc(sub)}</p>{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="tc-intro">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="tc-names">{D.names_html(ctx, "&amp;")}</h1>{ORNAMENT}{families(ctx)}'
             f'<div class="tc-facts">{fact_html}</div>{count}{actions(ctx, "RSVP")}{reply_by(ctx)}</div>'
@@ -5648,9 +5946,9 @@ def terracotta(ctx) -> str:
 def ribbon(ctx) -> str:
     """Ribbon: a card framed by a hand-drawn ribbon that draws itself, then ties into a bow."""
     secs = D.collect(ctx)
-    hero = (f'<header class="rb-hero" id="welcome">{scatter("rb-bows", 9, 5, MINI_BOW)}<article class="rb-card" aria-labelledby="rb-names">'
+    hero = (f'<header class="rb-hero" id="welcome">{scatter("rb-bows", 9, 5, MINI_BOW)}<article class="rb-card" aria-labelledby="rb-names" data-tilt>'
             f'{ribbon_frame("rb-frame")}{BOW_RB}<div class="rb-in">'
-            f'{D.greeting(ctx)}<p class="rb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'{crest(ctx)}{D.greeting(ctx)}<p class="rb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="rb-names" id="rb-names">{D.names_html(ctx, "&amp;")}</h1>{families(ctx)}'
             f'{date_row(ctx, "rb-date")}{where(ctx, "rb-where")}{actions(ctx, "Kindly reply")}{reply_by(ctx)}</div></article></header>')
     divider = f'<div class="rb-div" aria-hidden="true">{BOW_DIV}</div>'
@@ -5661,10 +5959,10 @@ def weave(ctx) -> str:
     """Weave: a woven chevron envelope opens and a soft pink card rises out."""
     secs = D.collect(ctx)
     card = (f'<article class="wv-card env-card" id="welcome" aria-labelledby="wv-names"><p class="wv-mono" aria-hidden="true">{esc(ctx["monogram"])}</p>'
-            f'{D.greeting(ctx)}<p class="wv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'{crest(ctx)}{D.greeting(ctx)}<p class="wv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="wv-names" id="wv-names">{D.names_html(ctx, "&amp;")}</h1>{families(ctx)}'
             f'{date_row(ctx, "wv-date")}{where(ctx, "wv-where")}{actions(ctx, "RSVP")}{reply_by(ctx)}</article>')
-    env = (f'<div class="env-scene wv-scene">'
+    env = (f'<div class="env-scene wv-scene" data-tilt>'
            f'<div class="env-flapwrap" aria-hidden="true"><div class="env-flap"><div class="env-flap__out">{cloth_fill()}</div>'
            f'<div class="env-flap__in"></div>{seal(ctx["monogram"], "wv-seal-f", "env-flap__seal")}</div></div>'
            f'{card}<div class="env-pocket" aria-hidden="true">{cloth_fill()}<span class="env-pocket__seams"></span></div></div>')
@@ -5678,7 +5976,7 @@ def glitter(ctx) -> str:
     secs = D.collect(ctx)
     hero = (f'<header class="gl-hero" id="welcome"><div class="gl-sequins" aria-hidden="true"></div>{scatter("gl-sparks", 16, 7, SPARK)}'
             f'<div class="gl-disco" aria-hidden="true">{DISCO}</div>{balloons(balloon_text(ctx))}<div class="gl-in">'
-            f'{D.greeting(ctx)}<p class="gl-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'{crest(ctx)}{D.greeting(ctx)}<p class="gl-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="gl-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "gl-date")}{where(ctx, "gl-where")}'
             f'{actions(ctx, "Count me in")}{reply_by(ctx)}</div></header>')
     return hero + D.nav(ctx, secs, "ev-nav iv-nav gl-nav") + photo(ctx, "gl-photo") + f'<div class="gl-body">{body(ctx, secs, "gl-sec")}</div>'
@@ -5688,8 +5986,8 @@ def matcha(ctx) -> str:
     """Matcha: pink cabana stripes, an olive bow, a matcha latte and a pilates ball."""
     secs = D.collect(ctx)
     hero = (f'<header class="mt-hero" id="welcome"><div class="mt-awning" aria-hidden="true"></div>'
-            f'<div class="mt-card">{BOW_MT}'
-            f'{D.greeting(ctx)}<p class="mt-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'<div class="mt-card" data-tilt>{BOW_MT}'
+            f'{crest(ctx)}{D.greeting(ctx)}<p class="mt-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="mt-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "mt-date")}{where(ctx, "mt-where")}'
             f'{actions(ctx, "Save my spot")}{reply_by(ctx)}</div>'
             f'<div class="mt-still" aria-hidden="true">{MATCHA}{BALL}</div></header>')
@@ -5700,9 +5998,9 @@ def matcha(ctx) -> str:
 def festive(ctx) -> str:
     """Festive: candy stripes, an arched card tied with red ribbon, a tree with bows and falling snow."""
     secs = D.collect(ctx)
-    hero = (f'<header class="fs-hero" id="welcome">{snow()}<div class="fs-arch">'
+    hero = (f'<header class="fs-hero" id="welcome">{snow()}<div class="fs-arch" data-tilt>'
             f'{BOW_FS}<div class="fs-in">'
-            f'{D.greeting(ctx)}<p class="fs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'{crest(ctx)}{D.greeting(ctx)}<p class="fs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="fs-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "fs-date")}{where(ctx, "fs-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</div></div><div class="fs-tree" aria-hidden="true">{TREE}</div></header>')
     divider = '<div class="fs-div" aria-hidden="true"></div>'
@@ -5717,7 +6015,7 @@ def cheers(ctx) -> str:
             f'<b>{esc(dp["day"] or "")}</b><span>{esc(dp["mon"])}</span><span>{esc(dp["year"])}</span></div>') if dp["day"] else ""
     hero = (f'<header class="cs-hero" id="welcome">{confetti()}<div class="cs-stage">'
             f'<div class="cs-bottlewrap" aria-hidden="true">{BOTTLE}{fizz()}</div>'
-            f'<article class="cs-ticket" aria-labelledby="cs-names"><div class="cs-main">{D.greeting(ctx)}'
+            f'<article class="cs-ticket" aria-labelledby="cs-names" data-tilt><div class="cs-main">{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="cs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="cs-names" id="cs-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "cs-date")}{where(ctx, "cs-where")}'
             f'{actions(ctx, "Count me in")}{reply_by(ctx)}</div>{stub}</article></div></header>')
@@ -5732,7 +6030,7 @@ def teddy(ctx) -> str:
     secs = D.collect(ctx)
     tag = '<p class="tb-tag">We can bearly wait!</p>' if ctx["group"] == "baby" else ""
     hero = (f'<header class="tb-hero" id="welcome">{clouds()}<div class="tb-stage">'
-            f'<article class="tb-card" aria-labelledby="tb-names">{TEDDY}{tag}{D.greeting(ctx)}'
+            f'<article class="tb-card" aria-labelledby="tb-names" data-tilt>{TEDDY}{tag}{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="tb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="tb-names" id="tb-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "tb-date")}{where(ctx, "tb-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article></div></header>')
@@ -5745,7 +6043,7 @@ def reveal(ctx) -> str:
     secs = D.collect(ctx)
     hero = (f'<header class="rv-hero" id="welcome"><div class="rv-pop" aria-hidden="true">{QBALLOON}{burst()}</div>'
             f'<div class="rv-stage">{pastel_balloon("pb--pink")}'
-            f'<article class="rv-card" aria-labelledby="rv-names">{D.greeting(ctx)}<p class="rv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'<article class="rv-card" aria-labelledby="rv-names" data-tilt>{crest(ctx)}{D.greeting(ctx)}<p class="rv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="rv-names" id="rv-names">{D.names_html(ctx, "&amp;")}</h1>'
             f'<p class="rv-teams" aria-hidden="true"><span class="rv-team rv-team--pink">Team pink</span><span class="rv-or">or</span>'
             f'<span class="rv-team rv-team--blue">Team blue</span></p>'
@@ -5772,13 +6070,13 @@ def memorial(ctx) -> str:
     name = ctx["hosts"]
     hero = (f'<header class="mm-hero" id="welcome"><div class="mm-stage">'
             f'<div class="mm-frame">{LILIES_L}{portrait}{LILIES_R}</div>'
-            f'{D.greeting(ctx)}<p class="mm-kicker">{esc(ctx["wording"]["welcome"])}</p>'
+            f'{crest(ctx)}{D.greeting(ctx)}<p class="mm-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="mm-name">{esc(name)}</h1>{f"<p class=mm-years>{esc(years)}</p>" if years else ""}'
             f'<div class="mm-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "mm-date")}{where(ctx, "mm-where")}'
             f'{actions(ctx, "Let the family know")}{reply_by(ctx)}</div></header>')
     out = []
-    for k, html in secs:
-        out.append(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"))
+    for n, (k, html) in enumerate(secs):
+        out.append(numbered(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"), n + 1))
     nav = D.nav(ctx, secs, "ev-nav iv-nav mm-nav")
     for k, label in MEMORIAL_NAV.items():
         nav = nav.replace(f'href="#{k}">{esc(D.NAV_LABELS[k])}<', f'href="#{k}">{esc(label)}<')
@@ -5796,7 +6094,7 @@ LAYOUTS["heritage"] = _heritage
 
 ### `app/eventsite/render.py`
 
-<!-- FILE: app/eventsite/render.py sha256=bef6ec91fd2626402439c2006bfcba8d85aafc273680664c96b885c24340e12a nl=1 -->
+<!-- FILE: app/eventsite/render.py sha256=034582eb6ac54bc036a21301087d76e370d95c035a714e9907c9c84257bcb8f1 nl=1 -->
 ```python
 """Turn an event (from the database or a demo dict) into a complete event website.
 
@@ -5807,13 +6105,14 @@ in designs.py.
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Optional
 from urllib.parse import quote_plus
 
 from .. import catalog, config, db, events
 from ..views.forms import fmt_date, fmt_time
-from ..web import esc
+from ..web import asset, esc
 from . import themes
 
 GROUP_WORDING = {
@@ -5873,6 +6172,25 @@ def split_names(text: str) -> list[str]:
             a, b = text.split(sep, 1)
             return [a.strip(), b.strip()]
     return [text.strip()]
+
+
+_FOCUS = __import__("re").compile(r"^(\d{1,3})% (\d{1,3})%$")
+
+
+def photo_focus(ev) -> str:
+    """Where the main photo stays in view when it is cropped to fit ("50% 30%"), as the client chose it."""
+    d = ev.get("design") if isinstance(ev, dict) else None
+    m = _FOCUS.match(str((d or {}).get("photo_focus") or "")) if isinstance(d, dict) else None
+    if not m or int(m.group(1)) > 100 or int(m.group(2)) > 100:
+        return ""
+    return f"{int(m.group(1))}% {int(m.group(2))}%"
+
+
+def waze_for(map_url: str) -> str:
+    """Waze directions to a pinned venue (the set-up pins one when the host picks a suggested place)."""
+    from ..services.places import coords_from_link, waze_link
+    c = coords_from_link(map_url)
+    return waze_link(*c) if c else ""
 
 
 def maps_link(name: str, address: str, url: str = "") -> str:
@@ -5947,6 +6265,26 @@ def allowances(ev, guest=None) -> dict:
     return {"plus_ones": max(0, min(plus, 10)), "children": max(0, min(kids, 10))}
 
 
+def _deadline_text(gs: dict) -> str:
+    return fmt_date(gs.get("rsvp_deadline")) if gs.get("rsvp_deadline") else "the date on your invitation"
+
+
+def _default_wording_raw(ev) -> dict:
+    return dict(GROUP_WORDING.get(_group(ev), GROUP_WORDING["other"]), **CATEGORY_WORDING.get(ev.get("category") or "", {}))
+
+
+def default_wording(ev) -> dict:
+    """The words a template shows when a wording box is left empty, with the names and RSVP date filled in.
+    The design step shows them as each box's grey suggestion (Tab copies one in)."""
+    hosts, deadline = events.title(ev), _deadline_text(ev.get("guest_settings") or {})
+    return {k: v.replace("{hosts}", hosts).replace("{deadline}", deadline) for k, v in _default_wording_raw(ev).items()}
+
+
+def default_monogram(ev) -> str:
+    """The initials a template shows when no monogram is typed, e.g. "LS" for Lerato & Sipho."""
+    return "".join(n[:1] for n in split_names(events.title(ev)) if n)[:3].upper()
+
+
 def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = "", form: Optional[dict] = None) -> dict:
     public = mode != "preview"
     group = _group(ev)
@@ -5962,11 +6300,10 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
     venue = ev.get("venue") or {}
     info = ev.get("info") or {}
     hosts = events.title(ev)
-    deadline = fmt_date(gs.get("rsvp_deadline")) if gs.get("rsvp_deadline") else "the date on your invitation"
-    defaults = dict(GROUP_WORDING.get(group, GROUP_WORDING["other"]), **CATEGORY_WORDING.get(ev.get("category") or "", {}))
+    deadline = _deadline_text(gs)
     raw_w = design.get("wording") or {}
     wording = {}
-    for k, v in defaults.items():
+    for k, v in _default_wording_raw(ev).items():
         text = (raw_w.get(k) or "").strip() or v
         wording[k] = text.replace("{hosts}", hosts).replace("{deadline}", deadline)
     d = None
@@ -5988,9 +6325,10 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
         "time_text": " – ".join(x for x in (fmt_time(ev.get("start_time")), fmt_time(ev.get("end_time"))) if x),
         "countdown_iso": countdown_iso, "venue": venue, "info": info, "gs": gs,
         "map_url": maps_link(venue.get("name", ""), venue.get("address", ""), venue.get("map_url", "")),
+        "waze_url": waze_for(venue.get("map_url", "")),
         "functions": functions, "schedule": rel["schedule"], "menus": rel["menus"], "meals": meals,
         "hero": rel["hero"], "logo": rel["logo"], "background": rel["background"], "gallery": rel["gallery"],
-        "monogram": (design.get("monogram") or "").strip() or "".join(n[:1] for n in split_names(hosts) if n)[:3].upper(),
+        "monogram": (design.get("monogram") or "").strip() or default_monogram(ev),
         "wording": wording, "deadline_text": deadline,
         "table": guest_table(ev, guest) if guest else ("Table 4 · Jacaranda" if mode == "demo" else ""),
         "closed": "" if mode == "demo" else rsvp_closed(ev),
@@ -5999,6 +6337,11 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
         "thanks": bool(req is not None and req.arg("rsvp") == "thanks"),
         "path": f"/events/{ev.get('slug', '')}",
         "solemn": (ev.get("category") or "") in SOLEMN,
+        # said yes: the personal guest's answer, or the general link's thank-you redirect
+        "going": (guest["status"] == "attending") if guest is not None
+                 else bool(req is not None and req.arg("going") == "1"),
+        "entry_pass": (mode != "demo" and guest is not None and not ev.get("_demo")
+                       and guest["status"] == "attending" and events.entry_passes_on(ev, public=public)),
     }
     ctx["guest_functions"] = {}
     if guest is not None and not ev.get("_demo"):
@@ -6081,6 +6424,10 @@ WATERMARK = ("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' wi
 def banner(ctx) -> str:
     if ctx["mode"] == "preview":
         ev = ctx["ev"]
+        req = ctx.get("req")
+        if req is not None and req.arg("thumb") == "1":
+            # The review step's laptop and phone: no strip across the top, but an unpaid draft keeps its watermark.
+            return "" if ev.get("paid_package") else f'<div class="ev-watermark" aria-hidden="true" style="background-image:url(&quot;{WATERMARK}&quot;)"></div>'
         if not ev.get("paid_package"):
             # Unpaid: an unmissable strip and a watermark over the whole page (on screen and in print),
             # so a draft can't stand in for the real invitation.
@@ -6110,6 +6457,21 @@ def banner(ctx) -> str:
     return ""
 
 
+# A glow and two orbit rings behind the invitation, and gold dust rising, for the designs whose own art
+# leaves room for it (the festive, glitter, cheers and reveal designs bring their own snow, sparks and confetti).
+SIG_HERO = re.compile(r'<header class="[a-z]{2}-hero"[^>]*>')
+NO_DUST = {"festive", "glitter", "cheers", "reveal"}
+
+
+def sig_halo(design: str) -> str:
+    halo = '<div class="sig-halo" aria-hidden="true"><i></i></div>'
+    if design in NO_DUST:
+        return halo
+    dots = "".join(f'<i style="--x:{(k * 37 + 11) % 97}%;--d:{9 + (k * 7) % 8}s;--w:{-((k * 13) % 17)}s;--s:{2 + (k * 5) % 4}px"></i>'
+                   for k in range(18))
+    return halo + f'<div class="sig-dust" aria-hidden="true">{dots}</div>'
+
+
 def document(ctx, body: str) -> str:
     t = ctx["theme"]
     ev = ctx["ev"]
@@ -6118,7 +6480,11 @@ def document(ctx, body: str) -> str:
     robots = '<meta name="robots" content="noindex">'  # event pages are private by default
     bg_img = ctx["background"] or (ctx["hero"] if t["background"] == "image" else "")
     style = themes.css_vars(t) + contrast_vars(t["colors"]) + (f"--ev-bg-image:url('{esc(bg_img)}');" if bg_img else "")
-    classes = f"ev d-{ctx['design']} bg-{t['background']} grp-{ctx['group']}" + (" has-hero" if ctx["hero"] else "")
+    focus = photo_focus(ctx["ev"])
+    if focus:
+        style += f"--ev-photo-pos:{focus};"
+    classes = (f"ev d-{ctx['design']} bg-{t['background']} grp-{ctx['group']}" + (" has-hero" if ctx["hero"] else "")
+               + (" has-bg-photo" if t["background"] == "image" and bg_img else ""))
     cult = themes.culture(ctx["design"], t.get("palette", ""))
     if cult:
         classes += f" cult-{cult}"
@@ -6127,7 +6493,27 @@ def document(ctx, body: str) -> str:
     if extra:
         style += f"--ev-extra:'{extra}',var(--ev-display);"
     from .invites import LAYOUTS as INVITES
-    invite_css = '<link rel="stylesheet" href="/static/css/invites.css">' if ctx["design"] in INVITES else ""
+    invite = ctx["design"] in INVITES
+    invite_css = f'<link rel="stylesheet" href="{asset("css/invites.css")}">' if invite else ""
+    # The invitation collection shares a finish on top of each design (invites.css "Signature"): a soft light
+    # that drifts behind the page, a reading-progress line, a closing signature and an RSVP shortcut.
+    sig_top = sig_foot = ""
+    if invite:
+        classes += " ev-sig"
+        sig_top = ('<div class="sig-light" aria-hidden="true"><i></i><i></i><i></i></div>'
+                   '<div class="sig-progress" aria-hidden="true"><i></i></div>')
+        names = esc(" & ".join(ctx["names"])) if ctx["names"] else esc(ctx["hosts"])
+        # wide screens: the names and date run up the left edge (the section dots on the right come from eventsite.js)
+        sig_top += (f'<div class="sig-rail" aria-hidden="true"><span>{names}</span>'
+                    + (f'<span>{esc(ctx["date"].strftime("%d.%m.%Y"))}</span>' if ctx["date"] else "") + '</div>')
+        body = SIG_HERO.sub(lambda m: m.group(0) + sig_halo(ctx["design"]), body, count=1)
+        sig_foot = (f'<p class="ev-foot__sign">{names}</p>'
+                    + (f'<p class="ev-foot__date">{esc(ctx["date_text"])}</p>' if ctx["date"] else ""))
+        if ctx.get("entry_pass"):          # said yes: the floating pill opens their entry pass instead
+            sig_foot += (f'<a class="sig-rsvp" href="{esc(ctx["path"])}/i/{esc(ctx["guest"]["token"])}/pass" '
+                         f'data-sig-rsvp hidden>Entry pass</a>')
+        elif ctx["show"].get("rsvp") and ctx["design"] != "memorial":
+            sig_foot += '<a class="sig-rsvp" href="#rsvp" data-sig-rsvp hidden>RSVP</a>'
     return f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">{robots}
@@ -6136,13 +6522,13 @@ def document(ctx, body: str) -> str:
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{esc(themes.fonts_url(t['display'], t['body'], *([extra] if extra else [])))}">
-<link rel="stylesheet" href="/static/css/eventsite.css">{invite_css}
+<link rel="stylesheet" href="{asset("css/eventsite.css")}">{invite_css}
 </head><body class="{classes}" style="{style}">
-<a class="ev-skip" href="#ev-main">Skip to content</a>{banner(ctx)}
+<a class="ev-skip" href="#ev-main">Skip to content</a>{banner(ctx)}{sig_top}
 <main id="ev-main">{body}</main>
-<footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>
+<footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>{sig_foot}
 <p class="ev-made"><a href="/" target="_blank" rel="noopener">Made with {esc(config.BRAND_NAME)}</a></p></footer>
-<script src="/static/js/eventsite.js" defer></script></body></html>"""
+<script src="{asset("js/eventsite.js")}" defer></script></body></html>"""
 ```
 
 ### `app/eventsite/themes.py`
@@ -6492,7 +6878,7 @@ def css_vars(resolved: dict) -> str:
 
 ### `app/icons.py`
 
-<!-- FILE: app/icons.py sha256=3affb2a430f482956c37271e25b74f73e9a59e8ffe530fa9beb7bce8b9ed4fe8 nl=1 -->
+<!-- FILE: app/icons.py sha256=60760b424693e3a44c836c53f03e53a2625923cbb9fae3c0a34ecb71098c772f nl=1 -->
 ```python
 """One line-icon family (24px grid, 1.6 stroke, round ends, no fills).
 
@@ -6508,6 +6894,7 @@ from . import config
 ICONS = {
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "arrow-left": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    "chevron": '<path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>',
     "external": '<path d="M7 17 17 7M9 7h8v8"/>',
     "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     "close": '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -6532,6 +6919,7 @@ ICONS = {
     "upload": '<path d="M12 15.5v-11M7 9l5-5 5 5M4.5 19.5h15"/>',
     "copy": '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     "eye": '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+    "eye-off": '<path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17.6 17.6 0 0 1-2.6 3.4M6.6 7.1C3.9 8.9 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.3-.6 4.6-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17"/>',
     "edit": '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
     "trash": '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
     "settings": '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2"/><circle cx="12" cy="12" r="7"/>',
@@ -7083,9 +7471,82 @@ CREATE TABLE IF NOT EXISTS products (
 DELETE FROM products WHERE slug = 'nfc-tags';
 ```
 
+### `app/migrations/009_prices.sql`
+
+<!-- FILE: app/migrations/009_prices.sql sha256=dd93b38a5141fe2b21fd3be727252c0087dc248fe61ce35a6eb392d9dfc439a5 nl=1 -->
+```sql
+-- Package prices confirmed by the owner on 6 December 2026: Essential R7,780, Premium R12,860, Signature R19,820.
+-- New catalogues get these from catalog.py; this sets them once on the live catalogue. Orders already placed keep
+-- the amount they were charged. Later changes are made in Admin -> Packages.
+UPDATE packages SET price_cents = 778000 WHERE code = 'essential';
+UPDATE packages SET price_cents = 1286000 WHERE code = 'premium';
+UPDATE packages SET price_cents = 1982000 WHERE code = 'signature';
+```
+
+### `app/migrations/010_prices_and_emails.sql`
+
+<!-- FILE: app/migrations/010_prices_and_emails.sql sha256=a0877918933935c3d6f9c9477fa2810730107267116a3335b8df784cbf72e508 nl=1 -->
+```sql
+-- Prices and guest-email allowances confirmed by the owner on 19 December 2026:
+-- Essential R7,780 (unchanged), Premium R9,860 with 600 guest emails, Signature R12,670 with 1,500 guest emails.
+-- New catalogues get these from catalog.py; this sets them once on the live catalogue. Orders already placed keep
+-- the amount they were charged. Later changes are made in Admin -> Packages.
+UPDATE packages SET price_cents = 986000 WHERE code = 'premium';
+UPDATE packages SET price_cents = 1267000 WHERE code = 'signature';
+UPDATE packages SET limits = json_set(COALESCE(NULLIF(limits, ''), '{}'), '$.email_sends', 600) WHERE code = 'premium';
+UPDATE packages SET limits = json_set(COALESCE(NULLIF(limits, ''), '{}'), '$.email_sends', 1500) WHERE code = 'signature';
+```
+
+### `app/migrations/011_profile_photos.sql`
+
+<!-- FILE: app/migrations/011_profile_photos.sql sha256=547e549343f6b5aec063f659c390fd2d1a95ab6cf9ebd5d3111d09df9102df5e nl=1 -->
+```sql
+-- Customers can add a profile photo on /account; it shows in the header menu and the dashboard.
+-- The file lives in storage under avatars/; this holds its key (NULL = initials are shown instead).
+ALTER TABLE users ADD COLUMN avatar_key TEXT;
+```
+
+### `app/migrations/012_testimonials.sql`
+
+<!-- FILE: app/migrations/012_testimonials.sql sha256=a16acc45e2b6687e548da10c59808a5b555a0b919b14377b1239a5908e21d89b nl=1 -->
+```sql
+-- Testimonials: real words from hosts. A host who paid for a website writes one on /dashboard/review, or the team
+-- types in one a host sent by email or WhatsApp after the host agreed to publication. Nothing shows on the website
+-- until the team approves it, and a host can change or take down their own at any time.
+CREATE TABLE testimonials (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,   -- NULL when the team added it
+  event_id INTEGER REFERENCES events(id) ON DELETE SET NULL, -- the paid event it is about, if known
+  quote TEXT NOT NULL,
+  name TEXT NOT NULL,                       -- as the host chose to sign it, e.g. "Thandi M."
+  occasion TEXT NOT NULL DEFAULT '',        -- e.g. "Wedding"
+  city TEXT NOT NULL DEFAULT '',
+  rating INTEGER CHECK (rating IS NULL OR rating BETWEEN 1 AND 5),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','hidden')),
+  source TEXT NOT NULL DEFAULT 'customer' CHECK (source IN ('customer','team')),
+  source_note TEXT NOT NULL DEFAULT '',     -- team-added: where the words came from (never shown)
+  featured INTEGER NOT NULL DEFAULT 0,
+  consent_at TEXT NOT NULL,                 -- when the host agreed to the words being shown with their name
+  approved_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX idx_testimonials_status ON testimonials(status, featured);
+CREATE INDEX idx_testimonials_user ON testimonials(user_id);
+
+-- The post-event email asks how it went: the request goes under its thank-you button, if an edit hasn't removed it.
+UPDATE email_templates
+SET body = replace(body, '[button: Send a thank-you | {{comms_url}}]',
+  '[button: Send a thank-you | {{comms_url}}]' || char(10) || char(10)
+  || 'How did we do? A few words from you help other hosts choose, and we only show them with your permission.'
+  || char(10) || char(10) || '[button: Share your experience | {{review_url}}]'),
+  updated_at = strftime('%Y-%m-%dT%H:%M:%S+00:00', 'now')
+WHERE key = 'post_event' AND body LIKE '%[button: Send a thank-you | {{comms_url}}]%' AND body NOT LIKE '%review_url%';
+```
+
 ### `app/notify.py`
 
-<!-- FILE: app/notify.py sha256=c33c8f74469890286cbdfe8a4136383661d455b5d1964b6793277a0e917c606a nl=1 -->
+<!-- FILE: app/notify.py sha256=49fd215897fca44cc6829d6689b49df230f0b502595a2802d8db5a1f9f7169f8 nl=1 -->
 ```python
 """Common email variables and organiser/guest notification helpers."""
 from __future__ import annotations
@@ -7128,7 +7589,7 @@ def event_vars(ev) -> dict:
         "comms_url": base + "/communications", "remind_url": base + "/communications?template=guest_reminder",
         "deadline": fmt_date(gs.get("rsvp_deadline")) or "the date on the invitation",
         "hosting_until": fmt_date(ev.get("hosting_until")) or "the end of your hosting period",
-        "days_to_go": days_text,
+        "days_to_go": days_text, "review_url": f"{config.BASE_URL}/dashboard/review",
     }
 
 
@@ -7471,7 +7932,7 @@ def run() -> None:
 
 ### `app/services/email.py`
 
-<!-- FILE: app/services/email.py sha256=40e88c2df14ea07fb25173dc98c190d51df94bd4108cba7268a0bacf887e4681 nl=1 -->
+<!-- FILE: app/services/email.py sha256=7deb33533d6f8580f57401600482b8231d2a84cad9af6c1f3ff3c8a40161f4ba nl=1 -->
 ```python
 """Email delivery behind a provider interface, with editable templates and a delivery log.
 
@@ -7551,7 +8012,7 @@ DEFAULT_TEMPLATES = {
                        "Hi {{first_name}},\n\n{{event_name}} is {{days_text_lower}}. A quick checklist:\n\n- Download the final guest report for your venue and caterer.\n- Print the seating chart.\n- Send guests the final event information.\n\n[button: Open your dashboard | {{dashboard_url}}]"),
     "post_event": ("organiser", "Post-event report",
                    "Thank you for celebrating with {{brand}}",
-                   "Hi {{first_name}},\n\nWe hope {{event_name}} was everything you planned. Your final numbers:\n\n{{{summary_table}}}\n\nYou can send guests a thank-you note from your dashboard. Your website stays online until {{hosting_until}}.\n\n[button: Send a thank-you | {{comms_url}}]"),
+                   "Hi {{first_name}},\n\nWe hope {{event_name}} was everything you planned. Your final numbers:\n\n{{{summary_table}}}\n\nYou can send guests a thank-you note from your dashboard. Your website stays online until {{hosting_until}}.\n\n[button: Send a thank-you | {{comms_url}}]\n\nHow did we do? A few words from you help other hosts choose, and we only show them with your permission.\n\n[button: Share your experience | {{review_url}}]"),
     "co_admin_invite": ("organiser", "Administrator access",
                         "You've been added to {{event_name}}",
                         "Hi,\n\n{{inviter}} added you as an administrator for {{event_name}} on {{brand}}.\n\n[button: Open the event | {{dashboard_url}}]\n\nIf you don't have an account yet, register with this email address first."),
@@ -7645,6 +8106,17 @@ def render_body(body: str, vars: dict) -> tuple[str, str]:
     return "".join(html_parts), "\n\n".join(text_parts)
 
 
+# The website's own logo (gold rings and "Aurelia" in Instrument Serif), drawn at three times its size so
+# it is sharp on phones. It has its own pearl background, so it stays readable when a mail app switches
+# to dark mode (Gmail's apps recolour the email but never the pictures).
+LOGO_PATH = "/static/img/email/aurelia-logo-email.png"
+LOGO_SIZE = (221, 62)
+
+
+def logo_url() -> str:
+    return config.BASE_URL + LOGO_PATH
+
+
 def wrap(inner: str, preheader: str = "", footer_note: str = "") -> str:
     brand = esc(config.BRAND_NAME)
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -7653,8 +8125,8 @@ def wrap(inner: str, preheader: str = "", footer_note: str = "") -> str:
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">{esc(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF8F2"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td style="padding:0 8px 18px;font:italic 400 26px/1 Georgia,'Times New Roman',serif;color:#1F1A12">
-<span style="color:#C99A3C">&#10022;</span>&nbsp;{brand}</td></tr>
+<tr><td align="center" style="padding:0 8px 18px"><a href="{esc(config.BASE_URL)}" style="text-decoration:none">
+<img src="{esc(logo_url())}" width="{LOGO_SIZE[0]}" height="{LOGO_SIZE[1]}" alt="{brand}" style="display:block;margin:0 auto;border:0;outline:none;width:{LOGO_SIZE[0]}px;height:{LOGO_SIZE[1]}px;font:italic 400 26px/{LOGO_SIZE[1]}px Georgia,'Times New Roman',serif;color:#87651C;text-align:center"></a></td></tr>
 <tr><td style="background:#ffffff;border:1px solid #EDE4D2;border-radius:20px;padding:32px 30px;font:400 16px/1.6 Helvetica,Arial,sans-serif;color:#1F1A12;overflow-wrap:anywhere;word-break:break-word">
 <div style="height:2px;width:48px;margin:0 0 24px;background:linear-gradient(96deg,#C99A3C,#EBCB7E,#C99A3C);border-radius:2px"></div>
 {inner}</td></tr>
@@ -8339,6 +8811,195 @@ class PDF:
             out += f"{off:010d} 00000 n \n".encode()
         out += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
         return bytes(out)
+```
+
+### `app/services/places.py`
+
+<!-- FILE: app/services/places.py sha256=07a90661641659a7a589b78c91b6e5e2e2e29f303a6546e6922178005ed412ae nl=1 -->
+```python
+"""Address suggestions for the venue fields: as a customer types, matching places in South Africa are
+offered so they can pick one and pin the exact spot for their guests' maps.
+
+Two providers sit behind one small interface:
+  google - Google Places (New) Autocomplete, then Place Details for the pin (GOOGLE_PLACES_API_KEY).
+  photon - Photon, a free search over OpenStreetMap data by Komoot. No key; fair use only, so results
+           are cached and each customer is rate limited by the route.
+Each suggestion is {"id", "name", "address", "label", "lat", "lng"}; with Google the coordinates come
+from details(id) once the customer picks one.
+"""
+from __future__ import annotations
+
+import json
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Optional
+
+from .. import config
+
+# South Africa, Lesotho and Eswatini, with a little room at the edges (west, south, east, north).
+SA_BBOX = (16.3, -35.0, 33.0, -22.0)
+TIMEOUT = 6
+_cache: dict[str, tuple[float, object]] = {}
+_cache_lock = threading.Lock()
+CACHE_SECONDS = 3600
+
+
+class PlacesError(Exception):
+    pass
+
+
+def provider() -> str:
+    p = (config.PLACES_PROVIDER or "auto").lower()
+    if p == "auto":
+        return "google" if config.GOOGLE_PLACES_API_KEY else "photon"
+    return p if p in ("google", "photon", "off") else "off"
+
+
+def _cached(key: str, fn):
+    now = time.time()
+    with _cache_lock:
+        hit = _cache.get(key)
+        if hit and now - hit[0] < CACHE_SECONDS:
+            return hit[1]
+    value = fn()
+    with _cache_lock:
+        if len(_cache) > 2000:
+            _cache.clear()
+        _cache[key] = (now, value)
+    return value
+
+
+def _get_json(url: str, *, data: Optional[bytes] = None, headers: Optional[dict] = None):
+    h = {"Accept": "application/json", "User-Agent": f"{config.BRAND_NAME} venue search ({config.BASE_URL})"}
+    h.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=h, method="POST" if data is not None else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
+        raise PlacesError(str(e)) from e
+
+
+def clean_query(q: str) -> str:
+    return " ".join((q or "").split())[:120]
+
+
+def suggest(q: str, session: str = "") -> list[dict]:
+    """Places matching what the customer has typed so far (empty for fewer than 3 letters)."""
+    q = clean_query(q)
+    which = provider()
+    if len(q) < 3 or which == "off":
+        return []
+    if which == "google":
+        return _cached("g:" + q.lower(), lambda: _google_suggest(q, session))
+    return _cached("p:" + q.lower(), lambda: _photon_suggest(q))
+
+
+def details(place_id: str, session: str = "") -> Optional[dict]:
+    """The pin for a Google suggestion (Photon suggestions already carry theirs)."""
+    if provider() != "google" or not place_id or len(place_id) > 300 or not all(c.isalnum() or c in "-_" for c in place_id):
+        return None
+    return _cached("gd:" + place_id, lambda: _google_details(place_id, session))
+
+
+# --- Photon (OpenStreetMap) -------------------------------------------------------------------
+def _photon_suggest(q: str) -> list[dict]:
+    params = {"q": q, "limit": "7", "lang": "en", "bbox": ",".join(str(x) for x in SA_BBOX)}
+    data = _get_json(config.PHOTON_URL.rstrip("/") + "/api/?" + urllib.parse.urlencode(params))
+    out, seen = [], set()
+    for f in (data or {}).get("features", [])[:7]:
+        item = photon_item(f)
+        if item and item["label"].lower() not in seen:
+            seen.add(item["label"].lower())
+            out.append(item)
+    return out[:6]
+
+
+def photon_item(feature: dict) -> Optional[dict]:
+    """One Photon (GeoJSON) result as a suggestion: "Oakhaven Wine Estate" / "R44, Stellenbosch, Western Cape"."""
+    p = feature.get("properties") or {}
+    coords = (feature.get("geometry") or {}).get("coordinates") or []
+    if len(coords) != 2:
+        return None
+    lng, lat = coords
+    street = " ".join(x for x in (p.get("housenumber"), p.get("street")) if x)
+    town = p.get("city") or p.get("town") or p.get("village") or p.get("district") or p.get("county")
+    suburb = p.get("locality") or p.get("district") or ""
+    if suburb == town:
+        suburb = ""
+    name = p.get("name") or ""
+    parts = [street, suburb, town, p.get("state"), p.get("postcode")]
+    if name and name == street:
+        name = ""
+    address = ", ".join(dict.fromkeys(x for x in parts if x and x != name))
+    if not (name or address):
+        return None
+    if p.get("countrycode") and p["countrycode"].upper() not in ("ZA", "LS", "SZ"):
+        address = ", ".join(x for x in (address, p.get("country")) if x)
+    label = ", ".join(x for x in (name, address) if x)
+    return {"id": f'{p.get("osm_type", "")}{p.get("osm_id", "")}', "name": name, "address": address or name,
+            "label": label, "lat": round(float(lat), 6), "lng": round(float(lng), 6)}
+
+
+# --- Google Places (New) -------------------------------------------------------------------------
+def _google_suggest(q: str, session: str) -> list[dict]:
+    body = {"input": q, "includedRegionCodes": ["za"], "languageCode": "en"}
+    if session:
+        body["sessionToken"] = session[:64]
+    data = _get_json("https://places.googleapis.com/v1/places:autocomplete", data=json.dumps(body).encode(),
+                     headers={"Content-Type": "application/json", "X-Goog-Api-Key": config.GOOGLE_PLACES_API_KEY})
+    out = []
+    for s in (data or {}).get("suggestions", [])[:6]:
+        pp = s.get("placePrediction")
+        if not pp:
+            continue
+        fmt = pp.get("structuredFormat") or {}
+        main = (fmt.get("mainText") or {}).get("text") or ""
+        rest = (fmt.get("secondaryText") or {}).get("text") or ""
+        label = (pp.get("text") or {}).get("text") or ", ".join(x for x in (main, rest) if x)
+        out.append({"id": pp.get("placeId", ""), "name": main, "address": rest or label, "label": label, "lat": None, "lng": None})
+    return out
+
+
+def _google_details(place_id: str, session: str) -> Optional[dict]:
+    url = f"https://places.googleapis.com/v1/places/{urllib.parse.quote(place_id)}?languageCode=en"
+    if session:
+        url += "&sessionToken=" + urllib.parse.quote(session[:64])
+    d = _get_json(url, headers={"X-Goog-Api-Key": config.GOOGLE_PLACES_API_KEY,
+                                "X-Goog-FieldMask": "id,displayName,formattedAddress,location"})
+    loc = (d or {}).get("location") or {}
+    if "latitude" not in loc:
+        return None
+    return {"id": place_id, "name": ((d.get("displayName") or {}).get("text") or ""), "address": d.get("formattedAddress") or "",
+            "label": d.get("formattedAddress") or "", "lat": round(float(loc["latitude"]), 6), "lng": round(float(loc["longitude"]), 6)}
+
+
+# --- links built from a pin --------------------------------------------------------------------------
+def pin_link(lat, lng, place_id: str = "", query: str = "") -> str:
+    """A Google Maps link that opens on the exact pin."""
+    base = "https://www.google.com/maps/search/?api=1&query="
+    if place_id and query:
+        return base + urllib.parse.quote_plus(query) + "&query_place_id=" + urllib.parse.quote(place_id)
+    return f"{base}{float(lat):.6f},{float(lng):.6f}"
+
+
+def coords_from_link(url: str) -> Optional[tuple[float, float]]:
+    """The pin's coordinates when a Google Maps link is a pin link (ours, or one with @lat,lng)."""
+    import re
+    if not url:
+        return None
+    m = re.search(r"[?&]query=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)", url) or re.search(r"@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)", url)
+    if not m:
+        return None
+    lat, lng = float(m.group(1)), float(m.group(2))
+    return (lat, lng) if -90 <= lat <= 90 and -180 <= lng <= 180 else None
+
+
+def waze_link(lat: float, lng: float) -> str:
+    return f"https://waze.com/ul?ll={lat:.6f},{lng:.6f}&navigate=yes"
 ```
 
 ### `app/services/qr.py`
@@ -9358,7 +10019,7 @@ def gallery(slot: str) -> list[str]:
 
 ### `app/suggestions.py`
 
-<!-- FILE: app/suggestions.py sha256=9f96e6930a61885c1b275771d3c11b4a6afb22552da785d0ea5d418461912f91 nl=1 -->
+<!-- FILE: app/suggestions.py sha256=2395ca5b4c9e18dc41bd41ded5f9c5c7941f5ac12f0ab18fd5efa03a4f044287 nl=1 -->
 ```python
 """Ready-made content that saves the client typing: invitation wording and sample programmes per
 occasion, plus parsers for a pasted guest list and a pasted caterer's menu.
@@ -9560,6 +10221,33 @@ def auto_event_name(category: str, hosts: str) -> str:
     if not hosts or not noun:
         return hosts
     return f"{hosts}' {noun}" if hosts.endswith("s") and not hosts.endswith("'s") else f"{hosts}'s {noun}"
+
+
+# Suggestions for the Extras step, shown as each box's grey text (Tab copies one in). Only where the
+# words suit every event of that kind: nothing for funerals, corporate events or a themed dress code.
+DRESS_NOTES = {
+    "Black tie": "Floor-length gowns; tuxedos or dark suits with a bow tie.",
+    "Formal": "Evening or cocktail dresses; suits and ties.",
+    "Cocktail": "Knee-length or midi dresses; a suit or blazer, tie optional.",
+    "Smart casual": "Smart dresses or tailored trousers; collared shirts, no tie needed.",
+    "Traditional attire": "Wear your traditional attire with pride.",
+    "Cultural attire": "Wear your cultural attire with pride.",
+    "All white": "White from head to toe; accessories in any colour.",
+    "Garden party": "Light dresses and linen; flat or block heels for the lawn.",
+    "Casual": "Come as you are: comfortable and relaxed.",
+}
+_WEDDING_GIFT = "Your presence is our present. If you'd like to give, a contribution to our honeymoon fund is welcome."
+_BABY_GIFT = "Your love is the best gift. If you'd like to bring something, nappies in any size are always welcome."
+_PARTY_GIFT = "Your company is the best gift. No presents needed."
+GIFT_NOTES = {
+    "white-wedding": _WEDDING_GIFT, "traditional-wedding": _WEDDING_GIFT, "multi-day-wedding": _WEDDING_GIFT,
+    "engagement": "Your presence is the only gift we need.",
+    "baby-shower": _BABY_GIFT, "welcome-baby": _BABY_GIFT, "gender-reveal": "No gifts needed: just bring your best guess.",
+    "birthday": _PARTY_GIFT, "anniversary": _PARTY_GIFT, "private-celebration": _PARTY_GIFT,
+    "graduation": "Your support means the world. If you'd like to give, a contribution towards the next chapter is welcome.",
+}
+_UNPLUGGED = "Unplugged ceremony: please keep phones away until the reception."
+INSTRUCTION_NOTES = {"white-wedding": _UNPLUGGED, "traditional-wedding": _UNPLUGGED, "multi-day-wedding": _UNPLUGGED}
 
 
 def wording_options(category: str) -> list[dict]:
@@ -9794,6 +10482,101 @@ def guess_kind(title: str) -> str:
     return "other"
 ```
 
+### `app/testimonials.py`
+
+<!-- FILE: app/testimonials.py sha256=99af35aa66d7c1b38eea220c9ea6aa0fe483c343b402a1565c887de95807e228 nl=1 -->
+```python
+"""Testimonials: real words from hosts, shown on the website only with their permission and once the team approves.
+
+Where they come from:
+  * a host with a paid website writes one on /dashboard/review (and can change or take it down there);
+  * the team types in words a host sent by email or WhatsApp, after the host agreed to publication, and notes
+    where they came from (never shown).
+Nothing is invented and nothing shows before an admin approves it. Approve every genuine review, glowing or not:
+showing only the best ones would make the rest misleading.
+"""
+from __future__ import annotations
+
+from typing import Optional
+
+from . import catalog, db
+from .web import esc
+
+STATUSES = [("pending", "Waiting for approval"), ("approved", "Shown on the website"), ("hidden", "Not shown")]
+QUOTE_MIN, QUOTE_MAX = 20, 600
+
+
+def short_name(full: str) -> str:
+    """'Thandi Mokoena' -> 'Thandi M.': how a review is signed unless the host chooses otherwise."""
+    parts = (full or "").split()
+    if not parts:
+        return ""
+    return parts[0] if len(parts) == 1 else f"{parts[0]} {parts[-1][0].upper()}."
+
+
+def paid_events(user_id: int) -> list:
+    """The host's own events with a verified payment, newest event first."""
+    return db.q("""SELECT * FROM events WHERE owner_id = ? AND paid_package IS NOT NULL AND is_demo = 0
+                   ORDER BY COALESCE(event_date, '') DESC, id DESC""", (user_id,))
+
+
+def can_review(user) -> bool:
+    """Only hosts who paid for a website can write a review, so every one comes from a real customer."""
+    return user is not None and bool(paid_events(user["id"]))
+
+
+def for_user(user_id: int):
+    return db.one("SELECT * FROM testimonials WHERE user_id = ? ORDER BY id DESC LIMIT 1", (user_id,))
+
+
+def shown(limit: Optional[int] = None) -> list:
+    """Approved reviews: the ones the team featured first, then the newest."""
+    sql = "SELECT * FROM testimonials WHERE status = 'approved' ORDER BY featured DESC, COALESCE(approved_at, created_at) DESC, id DESC"
+    return db.q(sql + (" LIMIT ?" if limit else ""), (limit,) if limit else ())
+
+
+def summary() -> dict:
+    """How many reviews show, and the average of those with stars (every approved one counts)."""
+    row = db.one("SELECT COUNT(*) AS n, COUNT(rating) AS rated, AVG(rating) AS avg FROM testimonials WHERE status = 'approved'")
+    return {"count": row["n"] or 0, "rated": row["rated"] or 0, "average": round(row["avg"], 1) if row["avg"] else None}
+
+
+def waiting() -> int:
+    return db.val("SELECT COUNT(*) FROM testimonials WHERE status = 'pending'", (), 0)
+
+
+def verified(t) -> bool:
+    """Written by the host, in their own account, about a website they paid for."""
+    if t["source"] != "customer" or not t["event_id"]:
+        return False
+    return bool(db.val("SELECT paid_package IS NOT NULL FROM events WHERE id = ?", (t["event_id"],), False))
+
+
+def occasion_for(ev) -> str:
+    """'White wedding' reads better as 'Wedding' under a review; other occasions keep their name."""
+    name = catalog.category_name(ev["category"]) if ev else ""
+    return "Wedding" if name.lower().endswith("wedding") and name.lower() != "traditional wedding" else name
+
+
+def stars(rating) -> str:
+    if not rating:
+        return ""
+    r = max(1, min(5, int(rating)))
+    return (f'<p class="quote__stars" role="img" aria-label="{r} out of 5 stars">'
+            f'{"★" * r}<span aria-hidden="true">{"★" * (5 - r)}</span></p>')
+
+
+def card(t, reveal: bool = True) -> str:
+    """One review, as the website shows it."""
+    where = ", ".join(x for x in (t["occasion"], t["city"]) if x)
+    tick = ('<span class="quote__verified" title="Written by the host, about a website they paid for">'
+            '<i class="i i--check" aria-hidden="true"></i>Verified host</span>') if verified(t) else ""
+    long = " quote--long" if len(t["quote"]) > 220 else ""
+    return (f'<figure class="card quote{long}"{" data-reveal" if reveal else ""}>{stars(t["rating"])}'
+            f'<blockquote>“{esc(t["quote"])}”</blockquote>'
+            f'<figcaption><b>{esc(t["name"])}</b>{f"<span>{esc(where)}</span>" if where else ""}{tick}</figcaption></figure>')
+```
+
 ### `app/views/__init__.py`
 
 <!-- FILE: app/views/__init__.py sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 nl=0 -->
@@ -9802,7 +10585,7 @@ def guess_kind(title: str) -> str:
 
 ### `app/views/accounts.py`
 
-<!-- FILE: app/views/accounts.py sha256=5fd22598e679b2d166faef0312526b64e5374d64e376e5489bf999b0bf8367cb nl=1 -->
+<!-- FILE: app/views/accounts.py sha256=75e087a564e6c67d71383d9e6e85ebc775eb726218457a43afbdddcff4064fcb nl=1 -->
 ```python
 """Registration, login, logout, password reset, email verification and the account page."""
 from __future__ import annotations
@@ -9815,7 +10598,7 @@ from ..services import email as mail
 from ..web import Response, download, esc, redirect, router, safe_next, url
 from . import forms
 from .forms import Form, csrf, errors_summary, field, honeypot
-from .layout import bare
+from .layout import avatar, bare
 from .shell import account_page, page_head
 
 AUTH_QUOTES = [
@@ -10091,6 +10874,51 @@ def resend_verification(req):
     return redirect("/account")
 
 
+# --- profile photo -----------------------------------------------------------------------------
+PHOTO_TYPES = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
+
+
+def _remove_photo(user) -> None:
+    from ..services.storage import storage
+    if user["avatar_key"]:
+        storage.delete(user["avatar_key"])
+    db.run("UPDATE users SET avatar_key = NULL WHERE id = ?", (user["id"],))
+
+
+def save_photo(user, upload) -> str:
+    """Store a new profile photo for `user` and return "" or a message saying what's wrong with it."""
+    import secrets
+    from ..services.storage import sniff, storage
+    if upload is None or not upload.data:
+        return "Choose a photo to upload."
+    if upload.size > config.MAX_UPLOAD_BYTES:
+        return f"Photos must be {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB or smaller."
+    kind = sniff(upload.data)
+    if not kind:
+        return "Upload a JPG, PNG or WebP photo."
+    key = f"avatars/{user['id']}-{secrets.token_hex(8)}.{kind[1]}"
+    storage.put(key, upload.data)
+    if user["avatar_key"]:
+        storage.delete(user["avatar_key"])
+    db.run("UPDATE users SET avatar_key = ? WHERE id = ?", (key, user["id"]))
+    return ""
+
+
+@router.get("/account/photo")
+def account_photo(req):
+    """The signed-in customer's own profile photo (it is never shown to anyone else)."""
+    from ..services.storage import storage
+    from ..web import HTTPError
+    user = auth.require_user(req)
+    data = storage.get(user["avatar_key"]) if user["avatar_key"] else None
+    if not data:
+        raise HTTPError(404)
+    r = Response(data, content_type=PHOTO_TYPES.get(user["avatar_key"].rsplit(".", 1)[-1], "application/octet-stream"))
+    r.header("Cache-Control", "private, max-age=86400")
+    r.header("Content-Security-Policy", "default-src 'none'; sandbox")
+    return r
+
+
 # --- account page -----------------------------------------------------------------------------
 @router.route("/account", methods=("GET", "POST"))
 def account(req):
@@ -10098,6 +10926,14 @@ def account(req):
     f = Form(req)
     pw = Form(req)
     action = req.get("action")
+    if req.method == "POST" and action == "photo":
+        if req.get("remove"):
+            _remove_photo(user)
+            req.flash("success", "Your photo is removed. Your initials show instead.")
+        else:
+            problem = save_photo(user, req.file("photo"))
+            req.flash("error" if problem else "success", problem or "Your new profile photo is saved.")
+        return redirect("/account")
     if req.method == "POST" and action == "profile":
         name = f.text("name", "Your name", required=True, max=120, min=2)
         phone = f.phone("phone")
@@ -10130,10 +10966,13 @@ def account(req):
                                            "topic": "privacy", "message": "Account deletion requested (has paid orders; "
                                            "keep invoices for tax records, delete the rest).", "priority": 1,
                                            "created_at": db.now(), "updated_at": db.now()})
+            # a review signed with their name comes off the website straight away
+            db.run("UPDATE testimonials SET status = 'hidden', featured = 0, updated_at = ? WHERE user_id = ?", (db.now(), user["id"]))
             req.flash("info", "We've logged your deletion request. Because you have paid orders, we keep invoices "
                               "for tax law and delete everything else within 30 days.")
             return redirect("/account")
         auth.audit(user["id"], "user.delete", user["email"])
+        _remove_photo(user)
         db.run("DELETE FROM users WHERE id = ?", (user["id"],))
         resp = redirect("/")
         resp.set_cookie(auth.SESSION_COOKIE, "", max_age=0)
@@ -10141,9 +10980,17 @@ def account(req):
     verified = (f'<span class="pill pill--ok">Confirmed</span>' if user["email_verified_at"] else
                 f'<form method="post" action="/account/verify" class="row">{csrf(req)}<span class="pill pill--pending">Not confirmed</span>'
                 f'<button class="btn btn--sm btn--secondary" type="submit">Resend link</button></form>')
-    body = page_head("Account", "Your details, password and privacy choices.") + f"""
+    has_photo = bool(user["avatar_key"])
+    photo_form = (f'<form class="profile-photo" method="post" enctype="multipart/form-data" data-photo-form>{csrf(req)}<input type="hidden" name="action" value="photo">'
+                  f'{avatar(user, "xl")}<div class="profile-photo__text"><b>{esc(user["name"])}</b><span class="muted small">{esc(user["email"])}</span>'
+                  f'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn btn--secondary btn--sm file-btn">{i("upload")} {"Change photo" if has_photo else "Add a photo"}'
+                  f'<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-photo-input data-max-side="640"></label>'
+                  + (f'<button class="btn btn--ghost btn--sm" type="submit" name="remove" value="1">{i("trash")} Remove</button>' if has_photo else "")
+                  + '</div><span class="hint">Optional. It shows in the menu at the top of the site and in your dashboard.</span></div>'
+                  '<noscript><button class="btn btn--sm btn--secondary" type="submit">Upload</button></noscript></form>')
+    body = page_head("Your profile", "Your photo, details, password and privacy choices.") + f"""
 <div class="cols cols--even">
-<section class="box"><div class="box__head"><h2>Your details</h2></div>
+<section class="box"><div class="box__head"><h2>Your details</h2></div>{photo_form}
 <form class="form" method="post" novalidate>{csrf(req)}<input type="hidden" name="action" value="profile">{errors_summary(f.errors)}
 {field("name", "Name", f.data.get("name", user["name"]), required=True, errors=f.errors)}
 <div class="field"><span class="label">Email</span><div class="row"><span>{esc(user["email"])}</span>{verified}</div></div>
@@ -10185,7 +11032,7 @@ def export_data(req):
 
 ### `app/views/admin.py`
 
-<!-- FILE: app/views/admin.py sha256=f3f99b1eadd26d454eda559056c5a49f5b283ef01b6025338d99508bab2d6588 nl=1 -->
+<!-- FILE: app/views/admin.py sha256=5c5bdf729c0b3e5530baa6ac8b16bfe83f5c72f1d318dafb7a994352051abeac nl=1 -->
 ```python
 """Platform administrator dashboard.
 
@@ -10204,11 +11051,11 @@ from typing import Optional
 from .. import auth, catalog, config, db, events, notify
 from ..icons import i
 from ..services import email as mail
-from ..web import HTTPError, Response, download, esc, redirect, router, url
+from ..web import HTTPError, Response, asset, download, esc, redirect, router, url
 from .forms import SLUG_RE, Form, check, csrf, errors_summary, field, fmt_date, fmt_dt, select, switch
 from .shell import admin_page, page_head
 
-EXTRA_HEAD = '<link rel="stylesheet" href="/static/css/admin.css">'
+EXTRA_HEAD = f'<link rel="stylesheet" href="{asset("css/admin.css")}">'
 PER_PAGE = 50
 
 
@@ -10389,7 +11236,8 @@ _CHECKED_SETTINGS = ("BASE_URL", "ADMIN_EMAIL", "ADMIN_PASSWORD", "SUPPORT_EMAIL
                      "RESEND_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "PAYFAST_MERCHANT_ID",
                      "PAYFAST_MERCHANT_KEY", "PAYFAST_PASSPHRASE", "COMPANY_ADDRESS", "VAT_NUMBER",
                      "INFORMATION_OFFICER_EMAIL", "WHATSAPP_NUMBER", "SECRET_KEY")
-_PLACEHOLDER = re.compile(r"<[^>]*>|\.\.\.|your-domain|you@example\.com")
+# <...> with no @ inside: "<your email>", "<id>". A real "Name <you@domain>" sender is not example text.
+_PLACEHOLDER = re.compile(r"<[^>@]*>|\.\.\.|your-domain|you@example\.com")
 
 
 def _is_placeholder(value: str) -> bool:
@@ -10452,8 +11300,10 @@ def launch_checks() -> list:
         out.append(("info", "PayFast is in sandbox mode: no real money moves. Set PAYFAST_SANDBOX=0 with your live merchant details to go live."))
     elif config.ALLOW_SANDBOX_PAYMENTS and not config.DEBUG:
         out.append(("warn", "Delete ALLOW_SANDBOX_PAYMENTS: PayFast is live, and the test checkout shouldn't be available."))
-    if not config.VAT_NUMBER or "INFORMATION_OFFICER_EMAIL" not in os.environ:
-        out.append(("info", "Before you announce it: add COMPANY_ADDRESS, VAT_NUMBER (if registered) and INFORMATION_OFFICER_EMAIL."))
+    missing = [k for k in ("COMPANY_ADDRESS", "INFORMATION_OFFICER_EMAIL") if not os.environ.get(k, "").strip()]
+    if missing:
+        out.append(("info", f"Before you announce it: add {' and '.join(missing)} in Railway → Variables. "
+                            "Add VAT_NUMBER too once you're VAT-registered."))
     return out
 
 
@@ -10479,6 +11329,10 @@ def overview(req):
     conversion = round(100 * paid_events / total_events) if total_events else 0
     rsvps = db.val("""SELECT COUNT(*) FROM rsvp_responses r JOIN events e ON e.id = r.event_id WHERE e.is_demo = 0""", (), 0)
     open_support = db.val("SELECT COUNT(*) FROM support_requests WHERE status != 'resolved'", (), 0)
+    from .. import testimonials as T
+    waiting = T.waiting()
+    reviews_waiting = (f' · <a class="text-link" href="/admin/testimonials?status=pending">{waiting} review{"s" if waiting != 1 else ""} to approve</a>'
+                       if waiting else "")
     rev = revenue_stats()
     demo_events = db.val("SELECT COUNT(*) FROM events WHERE is_demo = 1", (), 0)
 
@@ -10530,7 +11384,7 @@ def overview(req):
 <div class="kpi"><span>RSVPs received</span><b>{rsvps}</b><small>All guest submissions</small></div>
 <div class="kpi"><span>Refunded (live)</span><b>{catalog.money(rev['refunded']['cents'])}</b><small>{rev['refunded']['count']} orders</small></div>
 <div class="kpi admin-sandbox"><span>Sandbox test payments</span><b>{catalog.money(rev['sandbox']['cents'])}</b><small>{rev['sandbox']['count']} orders · not revenue, no money moved</small></div>
-<div class="kpi"><span>Open support requests</span><b>{open_support}</b><small><a class="text-link" href="/admin/support">View queue</a></small></div>
+<div class="kpi"><span>Open support requests</span><b>{open_support}</b><small><a class="text-link" href="/admin/support">View queue</a>{reviews_waiting}</small></div>
 </div>
 <div class="cols cols--even" style="margin-top:var(--gap)">
 <section class="box"><div class="box__head"><h2>New customers per week</h2><span class="tiny muted">Last 8 weeks</span></div>{_bars(signups)}</section>
@@ -11274,9 +12128,10 @@ def sample_vars() -> dict:
         "dashboard_url": dash, "rsvp_url": dash + "/rsvps", "share_url": dash + "/share", "reports_url": dash + "/reports",
         "seating_url": dash + "/seating", "comms_url": dash + "/communications", "remind_url": dash + "/communications",
         "verify_url": f"{base}/verify/sample", "reset_url": f"{base}/reset-password/sample", "receipt_url": f"{base}/dashboard/billing",
+        "review_url": f"{base}/dashboard/review",
         "guest_first": "Lerato", "guest_name": "Lerato Dlamini", "invite_url": f"{base}/events/sarah-and-john/i/sample",
         "unsubscribe_url": f"{base}/events/sarah-and-john/u/sample", "deadline": "Friday, 20 November 2026",
-        "package": "Premium Experience", "amount": "R12,999.00", "invoice_no": "AUR-2026-0001", "order_ref": "ord_sample",
+        "package": "Premium Experience", "amount": "R9,860.00", "invoice_no": "AUR-2026-0001", "order_ref": "ord_sample",
         "status_text": "is attending", "attending": 86, "declined": 9, "pending": 55, "completion": 63, "new_count": 12,
         "days_to_go": "26 days to go", "tables": 15, "seated": 142, "days_text": "7 days to go", "days_text_lower": "in 7 days",
         "hosting_until": "Saturday, 11 September 2027", "inviter": "Thandi Mokoena", "ref": "SR-1042", "priority_note": "",
@@ -11574,6 +12429,113 @@ def support_detail(req, req_id):
     return _page(req, f"SR-{req_id}", body, "/admin/support")
 
 
+# --- reviews (testimonials) ----------------------------------------------------------------------------
+@router.route("/admin/testimonials", methods=("GET", "POST"))
+def testimonials_list(req):
+    """Every review, waiting ones first, and a form for words a host sent by email or WhatsApp."""
+    admin = auth.require_admin(req)
+    from .. import testimonials as T
+    errors, vals = {}, {}
+    if req.method == "POST":
+        f = Form(req)
+        quote = f.text("quote", "Their words", required=True, max=T.QUOTE_MAX, min=T.QUOTE_MIN)
+        name = f.text("name", "Name to show", required=True, max=60)
+        occasion = f.text("occasion", "Occasion", max=60)
+        city = f.text("city", "Town or city", max=60)
+        rating = f.choice("rating", ["1", "2", "3", "4", "5"], "Stars")
+        note = f.text("source_note", "Where the words came from", required=True, max=300)
+        if not f.flag("consent"):
+            f.error("consent", "Only add words the host agreed we may show with their name.")
+        if f.ok:
+            now = db.now()
+            t_id = db.insert("testimonials", {"quote": quote, "name": name, "occasion": occasion, "city": city,
+                                              "rating": int(rating) if rating else None, "status": "approved", "source": "team",
+                                              "source_note": note, "consent_at": now, "approved_at": now, "created_at": now, "updated_at": now})
+            auth.audit(admin["id"], "testimonial.add", f"T-{t_id}")
+            req.flash("success", "Review added and shown on the website.")
+            return redirect("/admin/testimonials")
+        errors, vals = f.errors, f.data
+    status = req.arg("status")
+    where, params = ("WHERE t.status = ?", [status]) if status in dict(T.STATUSES) else ("", [])
+    rows = db.q(f"""SELECT t.*, u.email FROM testimonials t LEFT JOIN users u ON u.id = t.user_id {where}
+                    ORDER BY CASE t.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, t.featured DESC, t.created_at DESC""", params)
+
+    def actions(t):
+        out = []
+        if t["status"] != "approved":
+            out.append(_post_button(f"/admin/testimonials/{t['id']}", "Approve", req, "btn btn--primary btn--sm", hidden={"action": "approve"}))
+        if t["status"] != "hidden":
+            out.append(_post_button(f"/admin/testimonials/{t['id']}", "Hide", req, hidden={"action": "hide"}))
+        if t["status"] == "approved":
+            out.append(_post_button(f"/admin/testimonials/{t['id']}", "Unfeature" if t["featured"] else "Feature", req,
+                                    "btn btn--ghost btn--sm", hidden={"action": "unfeature" if t["featured"] else "feature"}))
+        out.append(_post_button(f"/admin/testimonials/{t['id']}", "Delete", req, "btn btn--ghost btn--sm",
+                                "Delete this review for good?", hidden={"action": "delete"}))
+        return f'<div class="cluster">{"".join(out)}</div>'
+
+    def source(t):
+        if t["source"] == "team":
+            return f'Added by the team<span class="table__sub">{esc(t["source_note"])}</span>'
+        who = _user_link(t["user_id"], t["email"]) if t["user_id"] else "Account deleted"
+        return f'{who}<span class="table__sub">{"Verified host" if T.verified(t) else "Host"}</span>'
+
+    labels = dict(T.STATUSES)
+    table = _table(["Review", "From", "Stars", "Status", "Actions"], [[
+        f'“{esc(t["quote"])}”<span class="table__sub">{esc(t["name"])}{(" · " + esc(", ".join(x for x in (t["occasion"], t["city"]) if x))) if (t["occasion"] or t["city"]) else ""}'
+        f' · {esc(fmt_dt(t["created_at"]))}</span>',
+        source(t), "★" * (t["rating"] or 0) or "—",
+        _pill({"pending": "pending", "approved": "ok", "hidden": "info"}[t["status"]], labels[t["status"]])
+        + (" " + _pill("gold", "Featured") if t["featured"] and t["status"] == "approved" else ""),
+        actions(t)] for t in rows], "No reviews yet. They arrive here when hosts share them from their dashboard.")
+    s = T.summary()
+    rule = (f'<div class="notice">{i("info")}<span><b>Approve every genuine review, glowing or not.</b> Hide only reviews that are abusive, '
+            f'share someone\'s private details or aren\'t about {esc(config.BRAND_NAME)}. Showing only the best ones would mislead '
+            f'visitors (and the Consumer Protection Act forbids misleading claims). Customer reviews can\'t be edited here: '
+            f'they are the host\'s own words.</span></div>')
+    controls = _sel("status", "Status", [("", "Any status")] + T.STATUSES, status)
+    add = f"""<section class="box" id="add"><div class="box__head"><h2>Add a review a host sent you</h2></div>
+<p class="small muted">For kind words that arrived by email or WhatsApp. Ask the host first, and copy their words exactly.</p>
+<form method="post" class="form" style="margin-top:14px">{csrf(req)}{errors_summary(errors)}
+{field("quote", "Their words", vals.get("quote", ""), type="textarea", required=True, errors=errors, attrs={"rows": 4, "maxlength": T.QUOTE_MAX})}
+<div class="form-row form-row--3">{field("name", "Name to show", vals.get("name", ""), required=True, errors=errors, hint="e.g. Thandi M.")}
+{field("occasion", "Occasion", vals.get("occasion", ""), errors=errors, hint="e.g. Wedding")}{field("city", "Town or city", vals.get("city", ""), errors=errors)}</div>
+<div class="form-row form-row--2">{select("rating", "Stars (only if they gave them)", [("", "No stars")] + [(str(n), "★" * n) for n in range(5, 0, -1)], vals.get("rating", ""))}
+{field("source_note", "Where the words came from (never shown)", vals.get("source_note", ""), required=True, errors=errors, hint="e.g. WhatsApp from the bride, 12 December 2026")}</div>
+{check("consent", "The host agreed that we may show these words with this name.", bool(vals.get("consent")))}
+<div class="btn-row"><button class="btn btn--primary" type="submit">Add and show it</button></div></form></section>"""
+    body = (page_head("Reviews", f'{s["count"]} shown on the website'
+                      + (f' · average {s["average"]} from {s["rated"]} with stars' if s["rated"] else "")
+                      + f' · {T.waiting()} waiting', '<a class="btn btn--secondary btn--sm" href="#add">Add a review</a>')
+            + rule + _filters(req, controls) + table + add)
+    return _page(req, "Reviews", body, "/admin/testimonials")
+
+
+@router.post("/admin/testimonials/<int:t_id>")
+def testimonial_action(req, t_id):
+    admin = auth.require_admin(req)
+    t = db.one("SELECT * FROM testimonials WHERE id = ?", (t_id,))
+    if not t:
+        raise HTTPError(404)
+    action = req.get("action")
+    now = db.now()
+    if action == "approve":
+        db.run("UPDATE testimonials SET status = 'approved', approved_at = ?, updated_at = ? WHERE id = ?", (now, now, t_id))
+        req.flash("success", "Approved: it now shows on the website.")
+    elif action == "hide":
+        db.run("UPDATE testimonials SET status = 'hidden', featured = 0, updated_at = ? WHERE id = ?", (now, t_id))
+        req.flash("success", "Hidden from the website.")
+    elif action in ("feature", "unfeature") and t["status"] == "approved":
+        db.run("UPDATE testimonials SET featured = ?, updated_at = ? WHERE id = ?", (int(action == "feature"), now, t_id))
+        req.flash("success", "Featured: it shows first." if action == "feature" else "No longer featured.")
+    elif action == "delete":
+        db.run("DELETE FROM testimonials WHERE id = ?", (t_id,))
+        req.flash("success", "Review deleted.")
+    else:
+        raise HTTPError(400)
+    auth.audit(admin["id"], f"testimonial.{action}", f"T-{t_id}")
+    return redirect("/admin/testimonials")
+
+
 # --- audit -----------------------------------------------------------------------------------------
 @router.get("/admin/audit")
 def audit_log(req):
@@ -11603,7 +12565,7 @@ def audit_log(req):
 
 ### `app/views/dashboard.py`
 
-<!-- FILE: app/views/dashboard.py sha256=b20942f57bd08dbfbd6377d596fc41ca58ac129926e565c9f26a2f2dd6ac003e nl=1 -->
+<!-- FILE: app/views/dashboard.py sha256=265424c490ebb6cc5dfa96b42e56dc0abe66592c5600346b421d1c84f92efa51 nl=1 -->
 ```python
 """Organiser dashboard: event list, event overview, sharing (WhatsApp, QR), reports and settings."""
 from __future__ import annotations
@@ -11611,7 +12573,7 @@ from __future__ import annotations
 import json
 from urllib.parse import quote
 
-from .. import auth, catalog, config, db, events, notify
+from .. import auth, catalog, config, db, events, notify, testimonials
 from ..icons import i
 from ..services import email as mail, qr, reports
 from ..services.storage import storage
@@ -11639,11 +12601,7 @@ def dashboard_home(req):
         head += (f'<div class="notice notice--warn" style="margin-bottom:18px">{i("mail")}<div>Please confirm your email address '
                  f'so RSVP updates and reports reach you. <a class="text-link" href="/account">Resend the email</a></div></div>')
     if not rows:
-        body = head + (f'<div class="empty"><span class="icon-tile icon-tile--soft">{i("sparkle")}</span>'
-                       f'<h2 style="font-size:1.375rem">Create your first event</h2>'
-                       f'<p>Choose a category and template, add your details, and get one link for invitations, RSVPs, '
-                       f'menus, seating and more. Your progress saves as you go.</p>'
-                       f'<a class="btn btn--primary btn--lg" href="/create">Create your event</a></div>')
+        body = head + new_customer_welcome(user)
         return account_page(req, "My events", body, "/dashboard")
     cards = []
     for e in rows:
@@ -11655,10 +12613,12 @@ def dashboard_home(req):
         if days is not None and days >= 0:
             when += f" · {days} day{'s' if days != 1 else ''} to go" if days else " · today"
         if ev["status"] == "draft":
-            done = len(ev.get("wizard_done") or [])
-            action = (f'<a class="btn btn--primary btn--sm" href="{base(ev)}/setup/{ev["wizard_step"] or 1}">Continue setup</a>'
-                      f'<span class="small muted">{done} of 10 steps done</span>')
-            progress = f'<div class="progress"><span style="width:{done * 10}%"></span></div>'
+            from .wizard import LAST_STEP
+            done = len({n for n in (ev.get("wizard_done") or []) if isinstance(n, int) and 1 <= n <= LAST_STEP})
+            step = min(int(ev["wizard_step"] or 1), LAST_STEP)
+            action = (f'<a class="btn btn--primary btn--sm" href="{base(ev)}/setup/{step}">Continue setup</a>'
+                      f'<span class="small muted">{done} of {LAST_STEP} steps done</span>')
+            progress = f'<div class="progress"><span style="width:{round(done * 100 / LAST_STEP)}%"></span></div>'
         else:
             action = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}">Open dashboard</a>'
                       f'<a class="arrow-link" href="{events.public_path(ev)}" target="_blank" rel="noopener"><span>View website</span>{i("external")}</a>')
@@ -11668,8 +12628,134 @@ def dashboard_home(req):
 <h2 style="font-size:1.25rem"><a href="{base(ev)}" style="text-decoration:none">{esc(ev["name"])}</a></h2>
 <div class="event-card__meta"><span>{esc(catalog.category_name(ev["category"]))}</span><span>{esc(when)}</span></div></div>
 <div class="cluster">{role}{status_pill_event(ev)}</div></div>{progress}<div class="row">{action}</div></article>""")
-    body = head + f'<div class="grid grid--2">{"".join(cards)}</div>'
+    body = head + f'<div class="grid grid--2">{"".join(cards)}</div>' + review_ask(user)
     return account_page(req, "My events", body, "/dashboard")
+
+
+def review_ask(user) -> str:
+    """Hosts who paid for a website are asked how it went: a card once one of their events has happened,
+    a quiet line before that. Nothing once they've written a review."""
+    if testimonials.for_user(user["id"]):
+        return ""
+    paid = testimonials.paid_events(user["id"])
+    if not paid:
+        return ""
+    past = [e for e in paid if e["event_date"] and (forms.days_until(e["event_date"]) or 0) < 0]
+    if past:
+        return (f'<section class="box review-ask"><span class="icon-tile">{i("star")}</span><div><h2>How did we do?</h2>'
+                f'<p class="muted">Tell other hosts what it was like to plan {esc(past[0]["name"])} with {esc(config.BRAND_NAME)}. '
+                f'We only show your words with your permission, and you can change them any time.</p></div>'
+                f'<a class="btn btn--primary" href="/dashboard/review">Share your experience</a></section>')
+    return (f'<p class="small muted review-ask--quiet">{i("star")}<span>Enjoying {esc(config.BRAND_NAME)}? '
+            f'<a class="text-link" href="/dashboard/review">Share a few words</a> for other hosts.</span></p>')
+
+
+# =============================================================================================
+# A review (testimonial) from the host
+# =============================================================================================
+@router.route("/dashboard/review", methods=("GET", "POST"))
+def review(req):
+    user = auth.require_user(req)
+    T = testimonials
+    mine = T.for_user(user["id"])
+    paid = T.paid_events(user["id"])
+    if req.method == "POST" and req.get("action") == "remove":
+        if mine:
+            db.run("DELETE FROM testimonials WHERE id = ? AND user_id = ?", (mine["id"], user["id"]))
+            auth.audit(user["id"], "testimonial.remove", f"T-{mine['id']}")
+            req.flash("success", "Your review has been taken down.")
+        return redirect("/dashboard/review")
+    if not paid:
+        body = page_head("Share your experience") + (
+            f'<section class="box empty"><span class="icon-tile icon-tile--soft">{i("star")}</span>'
+            f'<h2 style="font-size:1.25rem">Reviews open once your website is paid for</h2>'
+            f'<p>Reviews on our website come only from hosts who used {esc(config.BRAND_NAME)} for a real event, so you can '
+            f'share yours once your website is paid for and live.</p>'
+            f'<a class="btn btn--primary" href="/dashboard">Back to my events</a></section>')
+        return account_page(req, "Share your experience", body, "/dashboard")
+    errors = {}
+    vals = {"quote": mine["quote"], "rating": str(mine["rating"] or ""), "name": mine["name"], "occasion": mine["occasion"],
+            "city": mine["city"], "event_id": str(mine["event_id"] or "")} if mine else {
+            "name": T.short_name(user["name"]), "occasion": T.occasion_for(paid[0]), "event_id": str(paid[0]["id"])}
+    if req.method == "POST":
+        f = Form(req)
+        quote = f.text("quote", "Your review", required=True, max=T.QUOTE_MAX, min=T.QUOTE_MIN)
+        rating = f.choice("rating", ["1", "2", "3", "4", "5"], "Stars")
+        name = f.text("name", "Name to show", required=True, max=60)
+        occasion = f.text("occasion", "Occasion", max=60)
+        city = f.text("city", "Town or city", max=60)
+        event_id = f.choice("event_id", [str(e["id"]) for e in paid], "Event", default=str(paid[0]["id"]))
+        if not f.flag("consent"):
+            f.error("consent", "Tick the box to let us show your review, or leave this page without sending it.")
+        if f.ok:
+            now = db.now()
+            data = {"quote": quote, "name": name, "occasion": occasion, "city": city, "rating": int(rating) if rating else None,
+                    "event_id": int(event_id), "consent_at": now, "updated_at": now}
+            if mine:
+                changed = any(str(mine[k] or "") != str(data[k] or "") for k in ("quote", "name", "occasion", "city", "rating"))
+                if changed:                                    # new words are checked again before they show
+                    data.update(status="pending", approved_at=None, featured=0)
+                db.update("testimonials", mine["id"], data)
+                t_id = mine["id"]
+            else:
+                changed = True
+                t_id = db.insert("testimonials", {**data, "user_id": user["id"], "status": "pending", "source": "customer",
+                                                  "created_at": now})
+            auth.audit(user["id"], "testimonial.submit", f"T-{t_id}")
+            req.flash("success", "Thank you! We'll show your review once we've had a quick look." if changed else "Saved.")
+            return redirect("/dashboard/review")
+        errors, vals = f.errors, f.data
+    status = ""
+    if mine:
+        text = {"pending": "Thank you! It shows on our website once we've had a quick look.",
+                "approved": "It's on our website now. Thank you for helping other hosts.",
+                "hidden": "It isn't shown on our website at the moment. Ask us if you'd like to know why."}[mine["status"]]
+        status = (f'<section class="box review-status"><div><span class="pill pill--{"ok" if mine["status"] == "approved" else "pending" if mine["status"] == "pending" else "info"}">'
+                  f'{esc(dict(T.STATUSES)[mine["status"]])}</span><p style="margin-top:10px">{esc(text)}</p></div>'
+                  f'<form method="post" data-confirm="Take your review down? It disappears from our website straight away.">{csrf(req)}'
+                  f'<input type="hidden" name="action" value="remove"><button class="btn btn--secondary btn--sm" type="submit">{i("trash")} Take it down</button></form></section>')
+    current = vals.get("rating", "")
+    star_inputs = "".join(
+        f'<input type="radio" id="f-rating-{n}" name="rating" value="{n}"{" checked" if current == str(n) else ""}>'
+        f'<label for="f-rating-{n}" title="{n} star{"s" if n != 1 else ""}"><span class="sr-only">{n} star{"s" if n != 1 else ""}</span>★</label>'
+        for n in range(5, 0, -1))
+    events_field = (forms.select("event_id", "Which event is it about?", [(str(e["id"]), e["name"]) for e in paid], vals.get("event_id", ""))
+                    if len(paid) > 1 else f'<input type="hidden" name="event_id" value="{paid[0]["id"]}">')
+    form = f"""<form method="post" class="form box" novalidate>{csrf(req)}{forms.errors_summary(errors)}
+{forms.field("quote", "Your review", vals.get("quote", ""), type="textarea", required=True, errors=errors,
+             hint=f"What would you tell a friend who's planning an event? {T.QUOTE_MIN} to {T.QUOTE_MAX} characters.",
+             attrs={"rows": 5, "maxlength": T.QUOTE_MAX})}
+<fieldset class="stars-field"><legend class="label">Stars <span class="muted small">(optional)</span></legend>
+<div class="stars-input">{star_inputs}</div>{'<label class="check small" style="margin-top:6px"><input type="radio" name="rating" value="">' + '<span>No stars</span></label>' if current else ''}</fieldset>
+<div class="form-row form-row--3">{forms.field("name", "Name to show", vals.get("name", ""), required=True, errors=errors, hint="Your first name and initial is plenty.")}
+{forms.field("occasion", "Occasion", vals.get("occasion", ""), errors=errors)}
+{forms.field("city", "Town or city", vals.get("city", ""), errors=errors, attrs={"placeholder": "e.g. Durban"})}</div>
+{events_field}
+{forms.check("consent", f"{esc(config.BRAND_NAME)} may show my review with the name, occasion and town above on its website. "
+             "I can change it or take it down here at any time.", bool(vals.get("consent")))}
+<div class="btn-row"><button class="btn btn--primary" type="submit">{"Update my review" if mine else "Send my review"}</button>
+<a class="btn btn--ghost" href="/dashboard">Not now</a></div>
+{'<p class="tiny muted">Changed words go back for a quick look before they show again.</p>' if mine and mine["status"] == "approved" else ""}</form>"""
+    body = page_head("Share your experience", f"Your words help other hosts decide. Reviews on {esc(config.BRAND_NAME)} come only from hosts with a paid website.") + status + form
+    return account_page(req, "Share your experience", body, "/dashboard")
+
+
+def new_customer_welcome(user) -> str:
+    """What a customer sees on their first visit, before they have an event: who they're signed in
+    as, the three steps to a finished website, and the reassurance that previewing is free."""
+    from .layout import avatar, first_name
+    steps = (("layout", "Choose a template", "Pick your celebration and a design you love. You can change it later."),
+             ("edit", "Add your details", "Names, date, venue, programme, photos and RSVP questions. Everything saves as you go."),
+             ("eye", "Preview it free", "See your whole website before you pay, then publish it and share one link."))
+    items = "".join(f'<li><span class="icon-tile icon-tile--soft">{i(ic)}</span><div><b>{n}. {esc(t)}</b><span>{esc(d)}</span></div></li>'
+                    for n, (ic, t, d) in enumerate(steps, 1))
+    photo = ("" if user["avatar_key"] else
+             f'<a class="btn btn--ghost" href="/account">{i("user")}Add a profile photo</a>')
+    return (f'<section class="box welcome-card"><div class="welcome-card__who">{avatar(user, "lg")}<div>'
+            f'<h2>Hi {esc(first_name(user))}, your account is ready</h2>'
+            f'<p class="muted">You\'re signed in as {esc(user["email"])}. Here\'s how your event website comes together.</p></div></div>'
+            f'<ol class="welcome-steps">{items}</ol>'
+            f'<div class="btn-row"><a class="btn btn--primary btn--lg" href="/create">{i("sparkle")}Create your event</a>{photo}</div></section>')
 
 
 def status_pill_event(ev) -> str:
@@ -12234,9 +13320,514 @@ def settings_delete(req, uid):
     return redirect("/dashboard")
 ```
 
+### `app/views/door.py`
+
+<!-- FILE: app/views/door.py sha256=fa43bc08253cfed0707c374f69012cea2f33e55439e13c41b8f143feccc8d016 nl=1 -->
+```python
+"""Door check-in on the day: a phone-sized guest list the hosts, or helpers they trust with a private link,
+use to tick guests off as they arrive (walk-ins included), and QR entry passes that open a guest's
+check-in card when a phone camera scans them.
+
+Who may check guests in: someone signed in who manages the event, or anyone who opened the hosts'
+current door link on that phone (it leaves a cookie, so a scanned pass knows them). Helpers see names,
+party sizes and tables only: never emails, phone numbers or answers. A new link, or turning it off,
+locks out every phone that had the old one."""
+from __future__ import annotations
+
+import hmac
+import secrets
+from datetime import datetime, timedelta
+
+from .. import auth, catalog, config, db, events
+from ..icons import i
+from ..services import qr
+from ..web import HTTPError, Response, asset, esc, json_response, redirect, router
+from .forms import Form, csrf, fmt_date, fmt_time
+from .layout import brand, head, toasts
+from .shell import locked_panel, organiser_page, page_head
+
+DOOR_COOKIE = "aurelia_door_"          # + event id; holds the door key the helper opened
+DOOR_COOKIE_AGE = 3 * 24 * 3600
+STATUS_NOTE = {"pending": "No reply yet", "declined": "Declined"}
+
+
+# --- who may use the door ---------------------------------------------------------------------
+def door_open(ev) -> bool:
+    return ev["status"] not in ("suspended", "archived") and catalog.has_feature(ev, "guest_management")
+
+
+def key_ok(ev, key: str) -> bool:
+    real = events.door_key(ev)
+    return bool(real) and bool(key) and hmac.compare_digest(str(key), real)
+
+
+def access(req, ev) -> str:
+    """'organiser', 'helper' (opened the current door link on this device) or '' for anyone else."""
+    if ev is None or not door_open(ev):
+        return ""
+    if auth.can_manage_event(req.user, ev):
+        return "organiser"
+    if key_ok(ev, req.cookies.get(DOOR_COOKIE + str(ev["id"]), "")):
+        return "helper"
+    return ""
+
+
+def organiser_root(ev) -> str:
+    return f"/dashboard/events/{ev['uid']}/door"
+
+
+def helper_root(ev) -> str:
+    return f"/events/{ev['slug']}/door/{events.door_key(ev)}"
+
+
+def _helper_event(slug: str, key: str):
+    ev = events.by_slug(slug)
+    if ev is None or not door_open(ev) or not key_ok(ev, key):
+        raise HTTPError(404, "This door link isn't active. Ask the hosts for the current link.")
+    return ev
+
+
+# --- data ---------------------------------------------------------------------------------------
+def counts(event_id: int) -> dict:
+    r = db.one("""SELECT SUM(status = 'attending' OR checked_in_at IS NOT NULL) AS parties,
+                         SUM(checked_in_at IS NOT NULL) AS parties_here,
+                         SUM(status = 'attending' AND checked_in_at IS NULL) AS to_arrive,
+                         SUM(CASE WHEN status = 'attending' OR checked_in_at IS NOT NULL
+                                  THEN 1 + plus_ones + children ELSE 0 END) AS people,
+                         SUM(CASE WHEN checked_in_at IS NOT NULL THEN 1 + plus_ones + children ELSE 0 END) AS here
+                  FROM guests WHERE event_id = ?""", (event_id,))
+    return {k: int(r[k] or 0) for k in ("parties", "parties_here", "to_arrive", "people", "here")}
+
+
+def _rows(event_id: int):
+    return db.q("""SELECT g.*, t.name AS table_name FROM guests g
+                   LEFT JOIN seat_assignments a ON a.guest_id = g.id LEFT JOIN seating_tables t ON t.id = a.table_id
+                   WHERE g.event_id = ? ORDER BY g.first_name COLLATE NOCASE, g.last_name COLLATE NOCASE""", (event_id,))
+
+
+def _one(event_id: int, gid: int):
+    g = db.one("""SELECT g.*, t.name AS table_name FROM guests g
+                  LEFT JOIN seat_assignments a ON a.guest_id = g.id LEFT JOIN seating_tables t ON t.id = a.table_id
+                  WHERE g.event_id = ? AND g.id = ?""", (event_id, gid))
+    if g is None:
+        raise HTTPError(404)
+    return g
+
+
+def hhmm(iso: str) -> str:
+    """UTC timestamp → '18:42' in South African time."""
+    try:
+        return (datetime.fromisoformat(iso) + timedelta(hours=2)).strftime("%H:%M")
+    except (TypeError, ValueError):
+        return ""
+
+
+def table_text(name: str) -> str:
+    if not name:
+        return ""
+    return name if "table" in name.lower() else f"Table: {name}"
+
+
+def set_here(g, here: bool) -> str:
+    """Check a guest in (keeping the first arrival time) or out. Returns the stored time or ""."""
+    if here:
+        when = g["checked_in_at"] or db.now()
+        db.run("UPDATE guests SET checked_in_at = COALESCE(checked_in_at, ?), updated_at = ? WHERE id = ?",
+               (when, db.now(), g["id"]))
+        return when
+    db.run("UPDATE guests SET checked_in_at = NULL, updated_at = ? WHERE id = ?", (db.now(), g["id"]))
+    return ""
+
+
+# --- the page -----------------------------------------------------------------------------------
+def tool_page(req, title: str, body: str, ev, back: str = "", status: int = 200) -> Response:
+    """A full-screen tool for a phone at the door: no dashboard menu, nothing to wander off to."""
+    sub = " · ".join(x for x in (fmt_date(ev.get("event_date"), False), fmt_time(ev.get("start_time"))) if x)
+    back_link = (f'<a class="btn btn--ghost btn--sm" href="{esc(back)}">{i("arrow-left")}Dashboard</a>' if back else "")
+    html = (head(title, "", '<meta name="referrer" content="no-referrer">', True)
+            + f'<body class="tool-body"><meta name="csrf" content="{esc(req.csrf)}">'
+            f'<header class="tool-bar">{brand("/", "t")}<div class="tool-bar__title"><b>{esc(ev["name"])}</b>'
+            f'<span>{esc(sub)}</span></div>{back_link}</header>'
+            f'<main id="main" class="tool">{body}</main>{toasts(req)}'
+            f'<script src="{asset("js/app.js")}" defer></script></body></html>')
+    r = Response(html, status=status)
+    r.header("Cache-Control", "no-store")
+    r.header("X-Robots-Tag", "noindex, nofollow")
+    return r
+
+
+def row_html(req, root: str, g) -> str:
+    here = bool(g["checked_in_at"])
+    name = events.guest_name(g)
+    n = events.party_size(g)
+    meta = [f"Party of {n}" if n > 1 else "1 person"]
+    if table_text(g["table_name"] or ""):
+        meta.append(table_text(g["table_name"]))
+    meta_html = " · ".join(f'<span class="nowrap">{esc(m)}</span>' for m in meta)   # a table name never splits
+    note = STATUS_NOTE.get(g["status"], "")
+    if g["source"] == "door":
+        note = "Walk-in"
+    tags = '<span class="pill pill--gold pill--plain">VIP</span>' if g["is_vip"] else ""
+    if note:
+        tags += f'<span class="door-row__note">{esc(note)}</span>'
+    search = " ".join(x for x in (name, g["family_group"], g["category"], g["table_name"] or "") if x).lower()
+    action = f"{root}/{g['id']}"
+    return (f'<li class="door-row" data-id="{g["id"]}" data-here="{1 if here else 0}" '
+            f'data-going="{1 if g["status"] == "attending" else 0}" data-search="{esc(search)}">'
+            f'<div class="door-row__who"><b>{esc(name)}</b>{tags}'
+            f'<span class="door-row__meta">{meta_html}</span></div>'
+            f'<form class="door-row__out" method="post" action="{esc(action)}">{csrf(req)}'
+            f'<input type="hidden" name="action" value="in">'
+            f'<button class="btn btn--primary" type="submit" aria-label="Check in {esc(name)}">{i("check")}Check in</button></form>'
+            f'<form class="door-row__in" method="post" action="{esc(action)}">{csrf(req)}'
+            f'<input type="hidden" name="action" value="out">'
+            f'<span class="door-row__time">{i("check")}Here <time data-door-time>{esc(hhmm(g["checked_in_at"]) if here else "")}</time></span>'
+            f'<button class="btn btn--ghost btn--sm" type="submit" aria-label="Undo check-in for {esc(name)}">Undo</button></form></li>')
+
+
+def door_body(req, ev, root: str, who: str) -> str:
+    c = counts(ev["id"])
+    rows = _rows(ev["id"])
+    share = (c["here"] / c["people"]) if c["people"] else 0
+    tally = (f'<section class="door-tally" aria-live="polite"><p class="door-tally__big"><b data-door-here>{c["here"]}</b>'
+             f'<span>of <b data-door-people>{c["people"]}</b> guests here</span></p>'
+             f'<div class="door-tally__bar" aria-hidden="true"><i data-door-bar style="--p:{share:.4f}"></i></div>'
+             f'<p class="small muted"><span data-door-parties-here>{c["parties_here"]}</span> of '
+             f'<span data-door-parties>{c["parties"]}</span> invitations checked in</p></section>')
+    search = ('<div class="door-find"><label class="sr-only" for="door-q">Find a guest</label>'
+              f'{i("search")}<input class="input" id="door-q" type="search" placeholder="Find a guest: name, family or table" '
+              'autocomplete="off" autocapitalize="words" spellcheck="false" data-door-search></div>'
+              '<div class="door-filters" role="group" aria-label="Show">'
+              '<button class="chip" type="button" data-door-filter="all" aria-pressed="true">Everyone</button>'
+              f'<button class="chip" type="button" data-door-filter="out" aria-pressed="false">To arrive <b data-door-to-arrive>{c["to_arrive"]}</b></button>'
+              f'<button class="chip" type="button" data-door-filter="in" aria-pressed="false">Here <b data-door-parties-here>{c["parties_here"]}</b></button></div>')
+    if rows:
+        listing = (f'<ul class="door-list" data-door-list>{"".join(row_html(req, root, g) for g in rows)}</ul>'
+                   '<p class="door-none" data-door-none hidden>No guest matches that name. If they should be here, '
+                   'add them below.</p>')
+    else:
+        listing = ('<div class="empty"><p>No guests on the list yet. Guests who RSVP, and anyone you add below, '
+                   'appear here.</p></div>')
+    walk_in = (f'<details class="door-walkin box"><summary>{i("plus")}Someone who isn\'t on the list</summary>'
+               f'<form class="form" method="post" action="{esc(root)}/walk-in">{csrf(req)}'
+               '<div class="form-row form-row--2">'
+               '<div class="field"><label for="w-first">First name</label><input class="input" id="w-first" name="first_name" maxlength="80" required autocomplete="off"></div>'
+               '<div class="field"><label for="w-last">Surname</label><input class="input" id="w-last" name="last_name" maxlength="80" autocomplete="off"></div></div>'
+               '<div class="field"><label for="w-n">People with them, counting themselves</label>'
+               '<select class="select" id="w-n" name="people">'
+               + "".join(f'<option value="{n}">{n}</option>' for n in range(1, 11)) +
+               '</select></div><button class="btn btn--primary" type="submit">Add and check in</button>'
+               '<p class="small muted">They\'re added to the guest list as a walk-in.</p></form></details>')
+    data = (f'<div class="door" data-door data-door-root="{esc(root)}" data-door-total="{len(rows)}">'
+            f'<p class="door-stale" data-door-stale hidden>New guests were added at the door. '
+            f'<a href="{esc(root)}">Refresh the list</a></p>')
+    setup = setup_panel(req, ev, req.arg("setup") == "1") if who == "organiser" else ""
+    return setup + data + tally + search + listing + walk_in + "</div>"
+
+
+def setup_panel(req, ev, opened: bool = False) -> str:
+    """Helpers' link and entry passes, folded away above the list once they're set up."""
+    base = organiser_root(ev)
+    url = events.door_url(ev)
+    gs = ev.get("guest_settings") or {}
+    if url:
+        wa = "https://wa.me/?text=" + _q(f"Door list for {ev['name']}: {url}")
+        code = qr.svg(url, size=148).replace('aria-label="QR code"', 'aria-label="QR code for the helpers\' door link"')
+        helpers = (f'<p>Anyone with this link can open the list on their phone and tick guests off. They see names, '
+                   f'party sizes and tables only: no emails, phone numbers or answers.</p>'
+                   f'<div class="door-link"><input class="input mono" readonly value="{esc(url)}" aria-label="Door link" id="door-link">'
+                   f'<button class="btn btn--secondary btn--sm" type="button" data-copy-target="#door-link" data-copied="Door link copied">{i("copy")}Copy</button>'
+                   f'<a class="btn btn--secondary btn--sm" href="{esc(wa)}" target="_blank" rel="noopener">{i("chat")}WhatsApp</a></div>'
+                   f'<div class="door-link__qr">{code}<p class="small muted">Or let a helper scan this with their phone\'s camera.</p></div>'
+                   f'<div class="btn-row"><form method="post" action="{base}/settings" data-confirm="Make a new link? Phones with the old link stop working.">{csrf(req)}'
+                   f'<input type="hidden" name="action" value="link_new"><button class="btn btn--ghost btn--sm" type="submit">Make a new link</button></form>'
+                   f'<form method="post" action="{base}/settings">{csrf(req)}<input type="hidden" name="action" value="link_off">'
+                   f'<button class="btn btn--ghost btn--sm" type="submit">Turn the link off</button></form></div>')
+    else:
+        helpers = (f'<p>Someone else welcoming guests? Give them a private link to this list. It works on any phone, '
+                   f'with no account, until you turn it off.</p>'
+                   f'<form method="post" action="{base}/settings">{csrf(req)}<input type="hidden" name="action" value="link_on">'
+                   f'<button class="btn btn--secondary" type="submit">{i("link")}Create a helper link</button></form>')
+    on = bool(gs.get("entry_passes"))
+    passes = (f'<p>{"On: guests" if on else "Guests"} who say yes {"get" if on else "can get"} a QR entry pass on their invitation '
+              f'and in their confirmation email. Scan a pass with your phone\'s camera to check the guest in with one tap. '
+              f'Helpers can too, once they\'ve opened the door link on their phone.</p>'
+              f'<form method="post" action="{base}/settings">{csrf(req)}'
+              f'<input type="hidden" name="action" value="{"passes_off" if on else "passes_on"}">'
+              f'<button class="btn {"btn--ghost" if on else "btn--secondary"}" type="submit">'
+              f'{"Turn entry passes off" if on else "Turn on entry passes"}</button></form>')
+    status = " · ".join(("Helper link on" if url else "No helper link", "Entry passes on" if on else "Entry passes off"))
+    is_open = " open" if (opened or not (url or on)) else ""
+    return (f'<details class="door-setup box"{is_open}><summary><span>{i("settings")}Helpers and entry passes</span>'
+            f'<span class="small muted">{status}</span></summary>'
+            f'<h2>{i("users")}Helpers at the door</h2>{helpers}'
+            f'<h2>{i("check")}Entry passes</h2>{passes}</details>')
+
+
+def _q(s: str) -> str:
+    from urllib.parse import quote
+    return quote(s)
+
+
+def door_page(req, ev, root: str, who: str, back: str = "") -> Response:
+    return tool_page(req, f"Door check-in · {ev['name']}", door_body(req, ev, root, who), ev, back)
+
+
+def toggle(req, ev, root: str, gid: int):
+    g = _one(ev["id"], gid)
+    want = req.get("action")
+    if want not in ("in", "out"):
+        want = "out" if g["checked_in_at"] else "in"
+    when = set_here(g, want == "in")
+    name = events.guest_name(g)
+    if req.wants_json:
+        return json_response({"ok": True, "id": g["id"], "here": bool(when), "time": hhmm(when) if when else "",
+                              "counts": counts(ev["id"]),
+                              "message": f"{name} checked in." if when else f"{name} is no longer checked in."})
+    req.flash("success", f"{name} checked in." if when else f"{name} is no longer checked in.")
+    return redirect(root)
+
+
+def state(ev):
+    here = {str(r["id"]): hhmm(r["checked_in_at"]) for r in
+            db.q("SELECT id, checked_in_at FROM guests WHERE event_id = ? AND checked_in_at IS NOT NULL", (ev["id"],))}
+    total = db.val("SELECT COUNT(*) FROM guests WHERE event_id = ?", (ev["id"],), 0)
+    r = json_response({"counts": counts(ev["id"]), "here": here, "total": total})
+    r.header("Cache-Control", "no-store")
+    return r
+
+
+def walk_in(req, ev, root: str, who: str):
+    if auth.rate_limited(f"walkin:{ev['id']}", 60, 600):
+        raise HTTPError(429, "That's a lot of walk-ins at once. Please wait a few minutes.")
+    f = Form(req)
+    first = f.text("first_name", "First name", required=True, max=80)
+    last = f.text("last_name", "Surname", max=80)
+    try:
+        people = max(1, min(10, int(req.get("people") or 1)))
+    except ValueError:
+        people = 1
+    if not f.ok:
+        req.flash("error", next(iter(f.errors.values())))
+        return redirect(root)
+    now = db.now()
+    gid = db.insert("guests", {
+        "event_id": ev["id"], "token": events.new_guest_token(), "first_name": first, "last_name": last,
+        "status": "attending", "plus_ones_allowed": people - 1, "plus_ones": people - 1, "source": "door",
+        "notes": "Added at the door", "checked_in_at": now, "created_at": now, "updated_at": now})
+    auth.audit(req.user["id"] if req.user else None, "door.walk_in", f"event:{ev['id']}",
+               guest_id=gid, via=who)
+    name = f"{first} {last}".strip()
+    req.flash("success", f"{name} added and checked in." if people == 1 else f"{name} and {people - 1} more added and checked in.")
+    return redirect(root)
+
+
+# --- organiser routes -----------------------------------------------------------------------------
+def _organiser_event(req, uid: str):
+    return events.parse(auth.event_for(req, uid))
+
+
+@router.get("/dashboard/events/<uid>/door")
+def organiser_door(req, uid):
+    ev = _organiser_event(req, uid)
+    if not door_open(ev):
+        body = page_head("Door check-in") + locked_panel(ev, "guest_management", "Door check-in")
+        return organiser_page(req, ev, "Door check-in", body, "/guests")
+    return door_page(req, ev, organiser_root(ev), "organiser", back=f"/dashboard/events/{ev['uid']}/guests")
+
+
+@router.get("/dashboard/events/<uid>/door/state")
+def organiser_state(req, uid):
+    ev = _organiser_event(req, uid)
+    if not door_open(ev):
+        raise HTTPError(403)
+    return state(ev)
+
+
+@router.post("/dashboard/events/<uid>/door/<int:gid>")
+def organiser_toggle(req, uid, gid):
+    ev = _organiser_event(req, uid)
+    if not door_open(ev):
+        raise HTTPError(403, "Door check-in isn't included in this event's package.")
+    return toggle(req, ev, organiser_root(ev), gid)
+
+
+@router.post("/dashboard/events/<uid>/door/walk-in")
+def organiser_walk_in(req, uid):
+    ev = _organiser_event(req, uid)
+    if not door_open(ev):
+        raise HTTPError(403, "Door check-in isn't included in this event's package.")
+    return walk_in(req, ev, organiser_root(ev), "organiser")
+
+
+@router.post("/dashboard/events/<uid>/door/settings")
+def organiser_settings(req, uid):
+    ev = _organiser_event(req, uid)
+    if not door_open(ev):
+        raise HTTPError(403, "Door check-in isn't included in this event's package.")
+    gs = dict(ev.get("guest_settings") or {})
+    action = req.get("action")
+    msg = {
+        "link_on": "Helper link ready. Share it with the people at the door.",
+        "link_new": "New helper link made. The old one no longer works.",
+        "link_off": "Helper link turned off. Phones that had it can no longer open the list.",
+        "passes_on": "Entry passes are on. Guests who say yes will see theirs on their invitation.",
+        "passes_off": "Entry passes are off.",
+    }.get(action)
+    if msg is None:
+        raise HTTPError(400)
+    if action in ("link_on", "link_new"):
+        gs["door_key"] = secrets.token_urlsafe(16)
+    elif action == "link_off":
+        gs.pop("door_key", None)
+    else:
+        gs["entry_passes"] = action == "passes_on"
+    events.save_json(ev["id"], "guest_settings", gs)
+    auth.audit(req.user["id"], f"door.{action}", f"event:{ev['id']}")
+    req.flash("success", msg)
+    return redirect(organiser_root(ev) + "?setup=1")
+
+
+# --- helper routes (the hosts' private door link) ---------------------------------------------------
+@router.get("/events/<slug:slug>/door/<key>")
+def helper_door(req, slug, key):
+    ev = _helper_event(slug, key)
+    r = door_page(req, ev, helper_root(ev), "helper")
+    r.set_cookie(DOOR_COOKIE + str(ev["id"]), key, max_age=DOOR_COOKIE_AGE)
+    return r
+
+
+@router.get("/events/<slug:slug>/door/<key>/state")
+def helper_state(req, slug, key):
+    return state(_helper_event(slug, key))
+
+
+@router.post("/events/<slug:slug>/door/<key>/<int:gid>")
+def helper_toggle(req, slug, key, gid):
+    ev = _helper_event(slug, key)
+    return toggle(req, ev, helper_root(ev), gid)
+
+
+@router.post("/events/<slug:slug>/door/<key>/walk-in")
+def helper_walk_in(req, slug, key):
+    ev = _helper_event(slug, key)
+    return walk_in(req, ev, helper_root(ev), "helper")
+
+
+# --- a scanned entry pass ---------------------------------------------------------------------------
+@router.route("/c/<code>", methods=("GET", "POST"))
+def scan(req, code):
+    g = events.guest_by_pass(code)
+    ev = events.by_id(g["event_id"]) if g is not None else None
+    if ev is None:
+        raise HTTPError(404, "This entry pass isn't valid.")
+    who = access(req, ev)
+    if not who:
+        # a guest, or anyone else, who scanned a pass: say what it is and show nothing personal
+        from .public_event import simple_page
+        return simple_page(ev, "Entry pass", f'<h1>Entry pass</h1><p>This is an entry pass for <b>{esc(ev["name"])}</b>. '
+                                             f'Show it at the door and the hosts\' team will welcome you in.</p>')
+    if req.method == "POST":
+        here = req.get("action") != "out"
+        set_here(g, here)
+        return redirect(f"/c/{code}" + ("?ok=1" if here else ""))
+    g = _one(ev["id"], g["id"])
+    name = events.guest_name(g)
+    n = events.party_size(g)
+    facts = [f"Party of {n}" if n > 1 else "1 person"]
+    if table_text(g["table_name"] or ""):
+        facts.append(table_text(g["table_name"]))
+    note = STATUS_NOTE.get(g["status"], "")
+    note_html = f'<p class="scan__note">{i("info")}{esc(note)}: they\'re not on the yes list. Check with the hosts if unsure.</p>' if note else ""
+    if g["checked_in_at"] and req.arg("ok") == "1":
+        state_html = (f'<p class="scan__state scan__state--ok">{i("check")}Welcome in! Checked in at {esc(hhmm(g["checked_in_at"]))}.</p>'
+                      f'<form method="post">{csrf(req)}<input type="hidden" name="action" value="out">'
+                      f'<button class="btn btn--ghost btn--sm" type="submit">Undo</button></form>')
+    elif g["checked_in_at"]:
+        state_html = (f'<p class="scan__state scan__state--warn">{i("alert")}Already checked in at {esc(hhmm(g["checked_in_at"]))}. '
+                      f'If that wasn\'t this guest, the pass may have been shared.</p>'
+                      f'<form method="post">{csrf(req)}<input type="hidden" name="action" value="out">'
+                      f'<button class="btn btn--ghost btn--sm" type="submit">Undo the check-in</button></form>')
+    else:
+        state_html = (f'<form method="post">{csrf(req)}<input type="hidden" name="action" value="in">'
+                      f'<button class="btn btn--primary btn--lg btn--block" type="submit">{i("check")}Check in {esc(g["first_name"])}</button></form>')
+    door = organiser_root(ev) if who == "organiser" else helper_root(ev)
+    body = (f'<section class="scan box"><p class="mono small muted">Entry pass</p><h1 class="scan__name">{esc(name)}</h1>'
+            f'<p class="scan__facts">{esc(" · ".join(facts))}</p>{note_html}{state_html}</section>'
+            f'<p class="scan__next small muted">Point your camera at the next pass, or '
+            f'<a class="text-link" href="{esc(door)}">open the door list</a>.</p>')
+    return tool_page(req, f"{name} · Entry pass", body, ev, back=f"/dashboard/events/{ev['uid']}/guests" if who == "organiser" else "")
+
+
+# --- the guest's own pass -------------------------------------------------------------------------
+def pass_guest(req, slug: str, token: str):
+    """(event, guest) when this guest has an entry pass to show; None when they don't (yet)."""
+    from .public_event import is_available
+    ev = events.by_slug(slug)
+    if ev is None:
+        raise HTTPError(404)
+    g = db.one("SELECT * FROM guests WHERE token = ? AND event_id = ?", (token, ev["id"]))
+    if g is None:
+        raise HTTPError(404)
+    live = is_available(ev)
+    if not live and not auth.can_manage_event(req.user, ev):
+        raise HTTPError(404)
+    if g["status"] != "attending" or not events.entry_passes_on(ev, public=live):
+        return ev, g, False
+    return ev, g, True
+
+
+@router.get("/events/<slug:slug>/i/<token>/pass")
+def guest_pass(req, slug, token):
+    from .public_event import simple_page
+    ev, g, ok = pass_guest(req, slug, token)
+    invite = f"/events/{ev['slug']}/i/{g['token']}"
+    if not ok:
+        return redirect(invite + "#rsvp")
+    name = events.guest_name(g)
+    code = qr.svg(events.pass_scan_url(g), size=260).replace(
+        'aria-label="QR code"', f'aria-label="Entry pass QR code for {esc(name)}"')
+    when = " · ".join(x for x in (fmt_date(ev.get("event_date")), " – ".join(
+        x for x in (fmt_time(ev.get("start_time")), fmt_time(ev.get("end_time"))) if x)) if x)
+    venue = (ev.get("venue") or {}).get("name") or ""
+    body = (f'<div class="ev-ticket"><p class="ev-kicker">Entry pass</p><h1>{esc(ev["name"])}</h1>'
+            + (f'<p class="ev-ticket__when">{esc(when)}</p>' if when else "")
+            + (f'<p class="ev-ticket__where">{esc(venue)}</p>' if venue else "")
+            + f'<div class="ev-ticket__qr">{code}</div>'
+            f'<p class="ev-ticket__name"><b>{esc(name)}</b><span>Admits {events.party_size(g)}</span></p>'
+            f'<p class="ev-small">Show this at the door. A screenshot works too if the signal is weak. '
+            f'Please keep it to yourself: it\'s your personal pass.</p>'
+            f'<p><a class="ev-btn ev-btn--ghost" href="{esc(invite)}">Back to the invitation</a></p></div>')
+    r = simple_page(ev, f"Entry pass · {ev['name']}", body)
+    r.header("Cache-Control", "no-store")
+    return r
+
+
+@router.get("/events/<slug:slug>/i/<token>/pass.png")
+def guest_pass_png(req, slug, token):
+    ev, g, ok = pass_guest(req, slug, token)
+    if not ok:
+        raise HTTPError(404)
+    r = Response(qr.png(events.pass_scan_url(g), scale=8), content_type="image/png")
+    r.header("Cache-Control", "private, max-age=3600")
+    return r
+
+
+def email_block(ev, g) -> str:
+    """The entry pass in a guest's RSVP confirmation (HTML; the plain-text copy keeps the words)."""
+    if g["status"] != "attending" or not events.entry_passes_on(ev):
+        return ""
+    src = f"{config.BASE_URL}/events/{ev['slug']}/i/{g['token']}/pass.png"
+    return ("<table role='presentation' cellpadding='0' cellspacing='0' style='margin:0 0 18px'><tr>"
+            f"<td style='padding:0 16px 0 0;vertical-align:top'><img src='{esc(src)}' width='132' height='132' "
+            "alt='Your entry pass QR code' style='display:block;border:0;border-radius:8px'></td>"
+            "<td style='vertical-align:middle'><b>Your entry pass</b><br>Show this QR code at the door and you'll be "
+            "welcomed straight in. It's also on your invitation page.</td></tr></table>")
+```
+
 ### `app/views/forms.py`
 
-<!-- FILE: app/views/forms.py sha256=cd76634c90cfd1880e1ee281e1b97513368a63444255b8d6363f8ae819427558 nl=1 -->
+<!-- FILE: app/views/forms.py sha256=64146275266f24b27ddebecdbde0ede15053cb0aea2eb54ab6d318acd6621838 nl=1 -->
 ```python
 """Form rendering helpers and server-side validation."""
 from __future__ import annotations
@@ -12427,6 +14018,10 @@ def field(name: str, label: str, value: Any = "", type: str = "text", required: 
     else:
         control = (f'<input class="input" id="{fid}" name="{esc(name)}" type="{type}" value="{esc(value)}"'
                    f'{req_attr}{inv}{described}{a}>')
+        if type == "password":           # an eye button shows what was typed (app.js swaps the type)
+            control = (f'<div class="pw-wrap">{control}<button class="pw-toggle" type="button" data-pw-toggle '
+                       f'aria-controls="{fid}" aria-label="Show password" aria-pressed="false">'
+                       f'<i class="i i--eye" aria-hidden="true"></i></button></div>')
     req_mark = ' <span class="req" aria-hidden="true">*</span>' if required else ""
     hint_html = f'<span class="hint" id="{fid}-hint">{hint}</span>' if hint else ""
     err_html = f'<span class="field-error" id="{fid}-err">{esc(err)}</span>' if err else ""
@@ -12522,7 +14117,7 @@ def slugify(text: str, max_len: int = 60) -> str:
 
 ### `app/views/layout.py`
 
-<!-- FILE: app/views/layout.py sha256=3aa9b194391146a30ec4082869f10b62223b3cafaa585f8e83e6b8994f530fa6 nl=1 -->
+<!-- FILE: app/views/layout.py sha256=bafaaf171a6a621cb46698e9c64513e11bb57c4662e2a1ffb10773fa08952bdc nl=1 -->
 ```python
 """Page shells: the marketing site (header, drawer, footer), the app shell (dashboard and admin),
 toasts, and the error page."""
@@ -12532,7 +14127,7 @@ from typing import Optional
 
 from .. import config
 from ..icons import i
-from ..web import esc
+from ..web import asset, esc
 
 FONTS = ("https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600"
          "&family=Instrument+Serif:ital@0;1&family=Great+Vibes&display=swap")
@@ -12571,6 +14166,44 @@ def brand(href: str = "/", key: str = "") -> str:
     return f'<a class="brand" href="{href}" aria-label="{esc(config.BRAND_NAME)} home">{mark}<span class="brand__name">{name}</span></a>'
 
 
+def initials(name: str) -> str:
+    """"Thandi Mokoena" → "TM"; a single name gives one letter."""
+    parts = [p for p in (name or "").replace("&", " ").split() if p[:1].isalpha()]
+    return ("".join(p[0] for p in parts[:2]) or "?").upper()
+
+
+def first_name(user) -> str:
+    return ((user["name"] or "").split() or [""])[0] if user else ""
+
+
+def avatar(user, size: str = "") -> str:
+    """The customer's profile photo, or their initials on a gold ring."""
+    cls = "avatar" + (f" avatar--{size}" if size else "")
+    key = user["avatar_key"] if user is not None and "avatar_key" in user.keys() else None
+    if key:
+        return f'<span class="{cls}"><img src="/account/photo?v={esc(key.rsplit("-", 1)[-1][:8])}" alt=""></span>'
+    return f'<span class="{cls}" aria-hidden="true">{esc(initials(user["name"] if user else ""))}</span>'
+
+
+def profile_links(user) -> list:
+    links = [("/dashboard", "My events", "home"), ("/account", "Profile and account", "user"),
+             ("/dashboard/billing", "Orders and receipts", "card")]
+    if user["role"] == "admin":
+        links.append(("/admin", "Admin dashboard", "shield"))
+    return links
+
+
+def profile_menu(req) -> str:
+    """The signed-in customer's button in the site header: photo or initials and first name, opening a menu."""
+    user = req.user
+    links = "".join(f'<a href="{h}">{i(ic)}<span>{esc(t)}</span></a>' for h, t, ic in profile_links(user))
+    return (f'<details class="profile-menu" data-profile-menu><summary class="profile-chip" aria-label="Your account: {esc(user["name"])}">'
+            f'{avatar(user)}<span class="profile-chip__name">{esc(first_name(user))}</span>{i("chevron", "profile-chip__chev")}</summary>'
+            f'<div class="profile-menu__panel"><div class="profile-menu__who">{avatar(user, "lg")}<div><b>{esc(user["name"])}</b>'
+            f'<span>{esc(user["email"])}</span></div></div><nav aria-label="Your account">{links}</nav>'
+            f'<form method="post" action="/logout">{_csrf(req)}<button type="submit">{i("logout")}<span>Log out</span></button></form></div></details>')
+
+
 def head(title: str, description: str = "", extra: str = "", noindex: bool = False) -> str:
     full = title if config.BRAND_NAME in title else f"{title} · {config.BRAND_NAME}"
     desc = description or config.BRAND_TAGLINE
@@ -12583,7 +14216,7 @@ def head(title: str, description: str = "", extra: str = "", noindex: bool = Fal
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/icons.css">
+<link rel="stylesheet" href="{asset("css/app.css")}"><link rel="stylesheet" href="{asset("css/icons.css")}">
 {THEME_SCRIPT}{extra}</head>"""
 
 
@@ -12610,18 +14243,21 @@ def header(req, current: str = "") -> str:
         for label, href in NAV)
     drawer_links = "".join(
         f'<a href="{href}"{" aria-current=page" if current == href else ""}>{esc(label)}</a>' for label, href in NAV)
-    if req.user:
-        account = (f'<a class="btn btn--ghost btn--sm" href="/dashboard">My events</a>')
+    user = getattr(req, "user", None)
+    if user:
+        account = profile_menu(req)
         cta = '<a class="btn btn--primary btn--sm" href="/create">Create your event</a>'
-        drawer_acc = '<a class="btn btn--secondary" href="/dashboard">My events</a>'
+        drawer_acc = (f'<div class="drawer-profile">{avatar(user, "lg")}<div><b>{esc(user["name"])}</b><span>{esc(user["email"])}</span></div></div>'
+                      f'<a class="btn btn--secondary" href="/dashboard">My events</a><a class="btn btn--ghost on-dark" href="/account">Profile and account</a>'
+                      f'<form method="post" action="/logout">{_csrf(req)}<button class="btn btn--ghost btn--block on-dark" type="submit">{i("logout")} Log out</button></form>')
     else:
-        account = '<a class="btn btn--ghost btn--sm" href="/login">Log in</a>'
+        account = '<span class="hide-sm"><a class="btn btn--ghost btn--sm" href="/login">Log in</a></span>'
         cta = '<a class="btn btn--primary btn--sm" href="/create">Create your event</a>'
         drawer_acc = '<a class="btn btn--secondary" href="/login">Log in</a>'
     return f"""<a class="btn btn--primary skip-link" href="#main">Skip to content</a>
 <header class="site-header" data-header><div class="site-header__bar">{brand(key="h")}
 <nav class="nav" aria-label="Main"><ul>{links}</ul></nav>
-<div class="header-actions">{theme_toggle()}<span class="hide-sm">{account}</span>{cta}
+<div class="header-actions">{theme_toggle()}{account}{cta}
 <button class="btn btn--ghost btn--icon menu-btn" type="button" data-drawer-open aria-label="Open menu" aria-controls="drawer">{i("menu")}</button></div></div></header>
 <dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand(key="d")}<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>
 <nav aria-label="Mobile">{drawer_links}</nav><div class="drawer__foot on-dark"><a class="btn btn--primary" href="/create">Create your event</a>{drawer_acc}</div></dialog>"""
@@ -12651,31 +14287,30 @@ def page(req, title: str, body: str, current: str = "", description: str = "", b
     return (head(title, description, extra_head, noindex) +
             f'<body class="{body_class}"><meta name="csrf" content="{esc(req.csrf)}">' + header(req, current) +
             f'<main id="main">{body}</main>' + footer() + toasts(req) +
-            '<script src="/static/js/app.js" defer></script></body></html>')
+            f'<script src="{asset("js/app.js")}" defer></script></body></html>')
 
 
 def bare(req, title: str, body: str, noindex: bool = True, body_class: str = "site", extra_head: str = "") -> str:
     """Header without footer (auth pages)."""
     return (head(title, "", extra_head, noindex) + f'<body class="{body_class}"><meta name="csrf" content="{esc(req.csrf)}">'
             + header(req) + f'<main id="main">{body}</main>' + toasts(req)
-            + '<script src="/static/js/app.js" defer></script></body></html>')
+            + f'<script src="{asset("js/app.js")}" defer></script></body></html>')
 
 
 # --- app shell ---------------------------------------------------------------------------------
 def app_shell(req, title: str, body: str, nav_html: str, current_event=None, extra_head: str = "",
               extra_scripts: str = "") -> str:
     user = req.user
-    initials = "".join(p[0] for p in (user["name"] or "?").split()[:2]).upper() if user else ""
     return (head(title, "", extra_head, True) +
             f'<body class="app-body"><meta name="csrf" content="{esc(req.csrf)}">'
             f'<a class="btn btn--primary skip-link" href="#main">Skip to content</a><div class="app">'
             f'<aside class="sidebar" aria-label="App">{brand("/dashboard", "s")}{nav_html}'
-            f'<div class="sidebar__foot"><div class="row" style="gap:10px;padding:6px 8px">'
-            f'<span class="icon-tile" style="width:36px;height:36px;border-radius:50%;font-size:.8rem;font-weight:600">{esc(initials)}</span>'
-            f'<span class="small" style="line-height:1.3"><b>{esc(user["name"] if user else "")}</b><br><span class="muted tiny">{esc(user["email"] if user else "")}</span></span></div>'
+            f'<div class="sidebar__foot"><a class="side-profile" href="/account" title="Profile and account">{avatar(user)}'
+            f'<span class="small" style="line-height:1.3;min-width:0"><b>{esc(user["name"] if user else "")}</b><br><span class="muted tiny side-profile__mail">{esc(user["email"] if user else "")}</span></span></a>'
             f'<form method="post" action="/logout">{_csrf(req)}<button class="side-link" style="width:100%;border:0;background:none;cursor:pointer" type="submit">{i("logout")}Log out</button></form></div></aside>'
             f'<div class="app-main"><header class="topbar">{brand("/dashboard", "t")}<div class="topbar__actions">'
             f'{theme_toggle()}<a class="btn btn--ghost btn--sm" href="/" >View site</a>'
+            f'<a class="topbar__me" href="/account" aria-label="Profile and account: {esc(user["name"] if user else "")}">{avatar(user)}</a>'
             f'<button class="btn btn--ghost btn--icon menu-btn-app" type="button" data-drawer-open aria-controls="drawer" aria-label="Open menu" style="display:var(--show-menu,inline-flex)">{i("menu")}</button></div></header>'
             f'<dialog class="drawer" id="drawer" aria-label="Menu"><div class="drawer__head">{brand("/dashboard", "d")}'
             f'<button class="btn btn--ghost btn--icon" type="button" data-drawer-close aria-label="Close menu" style="color:inherit">{i("close")}</button></div>'
@@ -12683,7 +14318,7 @@ def app_shell(req, title: str, body: str, nav_html: str, current_event=None, ext
             f'<form method="post" action="/logout" style="margin-top:12px">{_csrf(req)}<button class="btn btn--secondary btn--block" type="submit">Log out</button></form></div></dialog>'
             f'<main id="main" class="app-content">{body}</main></div></div>{toasts(req)}'
             f'<style>@media (min-width:1024px){{.menu-btn-app{{display:none!important}}}}</style>'
-            f'<script src="/static/js/app.js" defer></script>{extra_scripts}</body></html>')
+            f'<script src="{asset("js/app.js")}" defer></script>{extra_scripts}</body></html>')
 
 
 def _csrf(req) -> str:
@@ -12708,7 +14343,7 @@ def error_page(req, status: int, message: str) -> str:
 
 ### `app/views/manage.py`
 
-<!-- FILE: app/views/manage.py sha256=363444d09df163823efce7db5b23fd3615196e92cda02e003398d77b6b627bbc nl=1 -->
+<!-- FILE: app/views/manage.py sha256=aa627274098ae1097f530ec94a81b8d106594ce4990c45fcfc4a5bb35b03c0d9 nl=1 -->
 ```python
 """Organiser tools: guests (with CSV import), RSVPs, seating editor, menu, programme, communications."""
 from __future__ import annotations
@@ -12723,7 +14358,7 @@ from urllib.parse import quote
 from .. import auth, catalog, db, events, notify
 from ..icons import i
 from ..services import email as mail
-from ..web import HTTPError, Response, download, esc, json_response, redirect, router, url
+from ..web import HTTPError, Response, asset, download, esc, json_response, redirect, router, url
 from . import forms
 from .forms import Form, csrf
 from .shell import locked_panel, organiser_page, page_head
@@ -12831,9 +14466,12 @@ def guests_list(req, uid):
 
     actions = ""
     if can_edit:
-        actions = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/guests/import">{i("upload")}Import CSV</a>'
+        actions = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/door">{i("check")}Door check-in</a>'
+                   f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/guests/import">{i("upload")}Import CSV</a>'
                    f'<a class="btn btn--primary btn--sm" href="{base(ev)}/guests/new">{i("plus")}Add guest</a>')
-    head = page_head("Guests", f"{s['invited']} on the list · {s['headcount']} people attending including plus-ones and children.", actions)
+    here = db.val("SELECT COUNT(*) FROM guests WHERE event_id = ? AND checked_in_at IS NOT NULL", (ev["id"],), 0)
+    head = page_head("Guests", f"{s['invited']} on the list · {s['headcount']} people attending including plus-ones and children"
+                     + (f" · {here} checked in at the door." if here else "."), actions)
     notice = ""
     if not can_edit:
         notice = ('<div class="notice" style="margin-bottom:16px">' + i("info") + '<div>Guests who RSVP through your '
@@ -13332,7 +14970,8 @@ def rsvps(req, uid):
                 + "".join(f'<option value="{k}"{" selected" if g["status"] == k else ""}>{l}</option>' for k, l in STATUS_LABEL.items())
                 + '</select><noscript><button class="btn btn--ghost btn--sm">Save</button></noscript></form>')
         party = f'{1 + g["plus_ones"]}{(" + " + str(g["children"]) + " kids") if g["children"] else ""}' if g["status"] == "attending" else "—"
-        trs.append(f'<tr><td><b>{esc(events.guest_name(g))}</b><span class="table__sub">{esc(forms.fmt_dt(g["responded_at"]) or "No reply yet")}'
+        replied = forms.fmt_dt(g["responded_at"]) or ("Walk-in at the door" if g["source"] == "door" else "No reply yet")
+        trs.append(f'<tr><td><b>{esc(events.guest_name(g))}</b><span class="table__sub">{esc(replied)}'
                    f'{" · via general link" if g["source"] == "general_link" else ""}</span></td><td>{form}</td>'
                    f'<td class="mono">{party}</td><td class="small">{esc(details) or "<span class=muted>—</span>"}'
                    f'{("<br><span class=muted>“" + esc(g["special_requests"]) + "”</span>") if g["special_requests"] else ""}</td></tr>')
@@ -13427,7 +15066,7 @@ def seating(req, uid):
 <span class="small">tables of</span><input class="input input--sm" name="capacity" type="number" min="1" max="40" value="10" style="width:80px" aria-label="Seats per table">
 <button class="btn btn--secondary btn--sm" type="submit">Create</button></form></details>
 <div data-table-editor hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--color-line)"></div>
-<hr><button class="btn btn--primary btn--sm btn--block" type="button" data-autoseat>{i("wand")}Seat everyone automatically</button>
+<hr><button class="btn btn--magic btn--sm btn--block" type="button" data-autoseat>{i("wand")}Seat everyone automatically</button>
 <p class="tiny muted" style="margin:6px 0 0">Keeps families and groups together. Guests you've already placed stay where they are.</p>
 <hr><div class="row row--between"><h2 style="font-size:1rem">Not seated</h2><label class="switch small"><input type="checkbox" data-include-pending><span>Include pending</span></label></div>
 <p class="small muted" style="margin:4px 0 10px">Drag a guest onto a table, or tap a guest then tap a table.</p>
@@ -13435,7 +15074,7 @@ def seating(req, uid):
 <div><div class="floor" data-floor><span class="floor__label">Floor plan</span></div>
 <p class="small muted" style="margin-top:10px">Party sizes include plus-ones and children. Tables turn amber when full and red when over capacity.</p></div>
 </div><script type="application/json" id="seating-data">{data}</script>"""
-    return organiser_page(req, ev, "Seating", body, "/seating", extra_scripts='<script src="/static/js/seating.js" defer></script>')
+    return organiser_page(req, ev, "Seating", body, "/seating", extra_scripts=f'<script src="{asset("js/seating.js")}" defer></script>')
 
 
 @router.get("/dashboard/events/<uid>/seating/api/state")
@@ -14165,12 +15804,12 @@ def comms_final_report(req, uid):
 
 ### `app/views/marketing.py`
 
-<!-- FILE: app/views/marketing.py sha256=5866cc886b511d301c3ece05b69a841a8546075291b679537796acf5a83d5b28 nl=1 -->
+<!-- FILE: app/views/marketing.py sha256=aded587c2e4606e445faeb1c93ab5e6cfb3038ca0cdeb89c726dfbb98f6497ee nl=1 -->
 ```python
 """The customer-facing marketing website."""
 from __future__ import annotations
 
-from .. import auth, catalog, config, db, stock
+from .. import auth, catalog, config, db, stock, testimonials
 from ..eventsite import invites
 from ..eventsite.invites import CREST
 from ..icons import i
@@ -14267,7 +15906,7 @@ def price_cards(highlight_cta: bool = True) -> str:
             f'<li class="{"is-first" if n == 0 and b.startswith("Everything") else ""}">{i("check")}<span>{esc(b)}</span></li>'
             for n, b in enumerate(bullets))
         lim = "".join(
-            f'<div><span>{esc(label)}</span><b>{esc(limits.get(k, "-")) if limits.get(k, 0) else "Not included"}</b></div>'
+            f'<div><span>{esc(label)}</span><b>{esc(catalog.limit_text(limits.get(k))) if limits.get(k, 0) else "Not included"}</b></div>'
             for k, label in catalog.LIMIT_LABELS.items())
         badge = '<span class="price__badge">Recommended</span>' if p["highlight"] else ""
         btn = "btn--primary" if p["highlight"] else "btn--secondary"
@@ -14298,6 +15937,10 @@ FAQ = [
      "Your website stays online for your hosting period (6 to 18 months depending on package, counted from publishing), and never goes offline before a month after your event, so guests can revisit the gallery. You can download every report before it closes."),
     ("Can I upgrade later?",
      "Yes. Upgrade from your dashboard and pay only the difference between packages. Your content carries over."),
+    ("Can I get a refund?",
+     "No. All payments are final, so we make sure you know exactly what you're buying first: build your whole website "
+     "for free, see the full preview on a phone and a computer, and send a draft link to family before you pay. Your "
+     "website goes live the moment your payment is confirmed. If something on our side doesn't work, we fix it."),
     ("What if I need help?",
      "Write to us from the contact page or your dashboard. Signature Experience customers get priority replies."),
 ]
@@ -14389,8 +16032,19 @@ FEATURES = [
     ("file", "Reports in one click", "Guest list, RSVPs, seating, dietary and final reports as PDF or Excel-ready CSV."),
 ]
 
-# Real customer reviews only: (quote, "Name · occasion, city"). The section is hidden while this is empty.
-TESTIMONIALS: list = []
+def reviews_section(limit: int = 6) -> str:
+    """Approved reviews from real hosts (app/testimonials.py). Nothing at all until the first one is approved."""
+    rows = testimonials.shown(limit)
+    if not rows:
+        return ""
+    s = testimonials.summary()
+    intro = f"Written by hosts who used {esc(config.BRAND_NAME)} for their events, and shown with their permission."
+    if s["rated"] >= 3:
+        intro += f" Average {s['average']:.1f} out of 5 from {s['rated']} reviews with stars."
+    more = (f'<a class="arrow-link" href="/reviews"><span>All {s["count"]} reviews</span>{i("arrow")}</a>'
+            if s["count"] > len(rows) else "")
+    return (f'<section class="section"><div class="container">{section_head("What hosts say", intro, more, "split" if more else "")}'
+            f'<div class="grid grid--3 quotes" data-stagger>{"".join(testimonials.card(t) for t in rows)}</div></div></section>')
 
 
 def why_digital() -> str:
@@ -14428,6 +16082,8 @@ def robots(req):
 def sitemap(req):
     from ..web import Response
     paths = SITEMAP_PATHS + [f"/templates/{t['slug']}" for t in db.q("SELECT slug FROM templates WHERE active = 1 ORDER BY sort, id")]
+    if testimonials.summary()["count"]:
+        paths.append("/reviews")
     urls = "".join(f"<url><loc>{esc(config.BASE_URL + p)}</loc></url>" for p in paths)
     return Response(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
                     content_type="application/xml; charset=utf-8")
@@ -14450,10 +16106,7 @@ def home(req):
     tpl_cards = "".join(template_card(t) for t in templates)
     feats = "".join(f'<div class="feature card" data-reveal><span class="icon-tile">{i(ic)}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
                     for ic, t, d in FEATURES)
-    quotes = "".join(f'<figure class="card quote" data-reveal><blockquote>“{esc(q)}”</blockquote><figcaption>{esc(c)}</figcaption></figure>'
-                     for q, c in TESTIMONIALS)
-    reviews = (f'<section class="section"><div class="container">{section_head("What hosts say", "From hosts who used " + esc(config.BRAND_NAME) + " for their events.")}'
-               f'<div class="grid grid--3" data-stagger>{quotes}</div></div></section>') if TESTIMONIALS else ""
+    reviews = reviews_section(6)
     reviews += f"""<section class="section"><div class="container"><div class="cta-panel"><div><h2 style="font-size:1.6rem">Short on time? We'll set it up for you.</h2>
 <p>Send us your details on WhatsApp or by email and our team builds your website. You check it, we change anything you like, and you pay once you're happy.</p></div>
 <div class="btn-row"><a class="btn btn--primary btn--lg" href="/help-me-set-up">Ask us to set it up</a></div></div></div></section>"""
@@ -14651,13 +16304,14 @@ def pricing(req):
             for p in pkgs)
         rows.append(f"<tr><th scope='row' style='font-weight:400'>{esc(label)}</th>{cells}</tr>")
     for key, label in catalog.LIMIT_LABELS.items():
-        cells = "".join(f'<td class="mono">{esc(db.loads(p["limits"], {}).get(key, 0)) or "—"}</td>' for p in pkgs)
+        cells = "".join(f'<td class="mono">{esc(catalog.limit_text(db.loads(p["limits"], {}).get(key))) if db.loads(p["limits"], {}).get(key) else "—"}</td>' for p in pkgs)
         rows.append(f"<tr><th scope='row' style='font-weight:400'>{esc(label)}</th>{cells}</tr>")
     notes = [
         ("Unlimited link sharing", "Share your event link with as many people as you like, on any channel. It is not unlimited email: each package includes the guest email allowance shown above."),
         ("Pay once", "One payment per event. No subscriptions, no per-guest or per-invitation charges."),
         ("Upgrade any time", "Move to a bigger package from your dashboard and pay only the difference."),
         ("Hosting period", "Your website stays online for the months shown, counted from when it is published, and never goes offline before a month after your event. Extensions are available."),
+        ("Preview first, no refunds", "Build and preview your whole website for free, and pay only when you're happy with it. All payments are final: we don't offer refunds."),
     ]
     note_html = "".join(f'<div class="box"><h3 style="font-size:1rem">{esc(t)}</h3><p class="muted small" style="margin-top:8px">{esc(d)}</p></div>' for t, d in notes)
     body = page_hero('Simple pricing, <span class="serif grad">paid once</span>',
@@ -14668,6 +16322,7 @@ def pricing(req):
 <section class="section section--surface"><div class="container">{section_head("Compare every feature")}
 <div class="table-wrap table-wrap--sticky"><table class="compare"><thead><tr><th scope="col">Feature</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></div></section>
 <section class="section"><div class="container">{section_head("Good to know")}<div class="grid grid--4">{note_html}</div></div></section>
+{reviews_section(3)}
 <section class="section section--surface"><div class="container container--narrow">{section_head("Pricing questions")}{faq_list([FAQ[2], FAQ[4], FAQ[8], FAQ[7]])}</div></section>
 {cta_panel()}"""
     return page(req, "Pricing", body, "/pricing", description="Essential, Premium and Signature event packages in South African Rand. Pay once, no per-guest fees.")
@@ -14696,6 +16351,35 @@ def how_it_works(req):
 <section class="section section--surface"><div class="container">{section_head("What your guests experience")}<div class="grid grid--4" data-stagger>{gcards}</div></div></section>
 {cta_panel()}"""
     return page(req, "How it works", body, "/how-it-works")
+
+
+@router.get("/reviews")
+def reviews_page(req):
+    """Every approved review. Linked from the home page once there are more than it shows."""
+    rows = testimonials.shown()
+    s = testimonials.summary()
+    if rows:
+        n, k, noun = s["count"], s["rated"], f"{s['count']} review{'s' if s['count'] != 1 else ''}"
+        if not k:
+            line = noun + "."
+        elif n == 1:
+            line = f"{noun}, rated {s['average']:g} out of 5."
+        elif k == n:
+            line = f"{noun}, averaging {s['average']:.1f} out of 5."
+        else:
+            line = f"{noun}. The {k} with stars average {s['average']:.1f} out of 5."
+        content = (f'<p class="muted" style="margin-bottom:22px">{esc(line)} Each one was written by a host who used '
+                   f'{esc(config.BRAND_NAME)} for their event, and is shown with their permission.</p>'
+                   f'<div class="grid grid--3 quotes">{"".join(testimonials.card(t, reveal=False) for t in rows)}</div>')
+    else:
+        content = (f'<div class="empty"><span class="icon-tile icon-tile--soft">{i("star")}</span><h2 style="font-size:1.25rem">No reviews yet</h2>'
+                   f'<p>Hosts share theirs from their dashboard after their event, and they appear here with their permission.</p>'
+                   f'<a class="btn btn--primary" href="/templates">See the templates</a></div>')
+    body = page_hero('What hosts <span class="serif grad">say</span>',
+                     f"Reviews from hosts who planned their celebrations with {esc(config.BRAND_NAME)}.", [("Reviews", "")]) + \
+        f'<section class="section"><div class="container">{content}</div></section>{cta_panel()}'
+    return page(req, "Reviews", body, "/reviews",
+                description=f"What hosts say about planning their events with {config.BRAND_NAME}: reviews from real customers, shown with their permission.")
 
 
 @router.get("/faq")
@@ -14841,12 +16525,20 @@ def contact(req):
 
 
 # --- legal ---------------------------------------------------------------------------------------
-LEGAL_NOTE = '<p class="demo-flag" style="margin-bottom:24px">Draft for legal review before launch</p>'
+LEGAL_UPDATED = "6 December 2026"          # the privacy notice
+TERMS_UPDATED = "19 December 2026"         # terms and refund policy: all payments final, no refunds
 
 
-def legal(req, title, path, html):
-    body = page_hero(esc(title), "Last updated 16 November 2026.", [(title, "")]) + \
-        f'<section class="section"><div class="container"><article class="prose">{LEGAL_NOTE}{html}</article></div></section>'
+def legal_contact() -> str:
+    """Who we are and how to reach us, at the end of each legal page."""
+    return (f'<h2>Contact us</h2><p>{esc(config.BRAND_NAME)}, {esc(config.COMPANY_ADDRESS)}. Email '
+            f'<a href="mailto:{esc(config.SUPPORT_EMAIL)}">{esc(config.SUPPORT_EMAIL)}</a> or use our '
+            f'<a href="/contact">contact page</a>.</p>')
+
+
+def legal(req, title, path, html, updated: str = LEGAL_UPDATED):
+    body = page_hero(esc(title), f"Last updated {updated}.", [(title, "")]) + \
+        f'<section class="section"><div class="container"><article class="prose">{html}{legal_contact()}</article></div></section>'
     return page(req, title, body, path)
 
 
@@ -14854,7 +16546,7 @@ def legal(req, title, path, html):
 def privacy(req):
     b = esc(config.BRAND_NAME)
     return legal(req, "Privacy notice", "/privacy", f"""
-<p>{b} ("we") is the responsible party for the personal information of our customers, and an operator for the guest information our customers add to their events. We process personal information in line with the Protection of Personal Information Act, 2013 (POPIA).</p>
+<p>{b} ("we"), {esc(config.COMPANY_ADDRESS)}, is the responsible party for the personal information of our customers, and an operator for the guest information our customers add to their events. We process personal information in line with the Protection of Personal Information Act, 2013 (POPIA).</p>
 <h2>What we collect</h2><ul><li><b>Customers:</b> name, email, phone (optional), password (stored only as a salted hash), event details and payment records. Card details are handled by our payment gateway; we never see or store them.</li>
 <li><b>Guests:</b> the details an organiser adds or a guest submits when replying: name, email or phone, attendance, plus-ones, children, meal choice, dietary needs and special requests.</li>
 <li><b>Technical:</b> a session cookie to keep you signed in, a security cookie that protects forms, and basic server logs. We use no advertising or tracking cookies.</li></ul>
@@ -14875,20 +16567,32 @@ def terms(req):
 <h2>Your account</h2><p>Keep your password safe. You are responsible for activity on your account and for the content you publish, including photos you upload, which must be yours to use.</p>
 <h2>Guests and communication</h2><p>You confirm you have a lawful basis to add each guest's details and to email them about your event. Don't use the platform for marketing, spam or anything unlawful. We may suspend events that break these terms.</p>
 <h2>Payments</h2><p>Prices are in South African Rand{' and include VAT' if config.VAT_REGISTERED else ''}. Your website is published only once our payment gateway confirms payment. Upgrades are charged as the difference between packages.</p>
+<h2>No refunds</h2><p>All payments are final and we don't give refunds, including for a change of mind, a cancelled or postponed event, or features and email allowance you didn't use. You can build and preview your whole website for free before you pay, and paying starts the service straight away. See our <a href="/refunds">refund policy</a>.</p>
 <h2>Hosting period</h2><p>Your event website stays online for the hosting period of your package from the date it is first published. Whenever you book, it never goes offline before one month after your event date, including if you move the date. We'll remind you before it ends.</p>
 <h2>Email allowance</h2><p>Unlimited link sharing means you can share your link as often as you like. Emails sent through the platform are limited to your package's allowance.</p>
 <h2>Liability</h2><p>We work hard to keep the service available, but we can't guarantee it will be uninterrupted. To the extent the law allows, our liability is limited to the amount you paid for the event concerned. Nothing in these terms limits your rights under the Consumer Protection Act.</p>
-<h2>Changes</h2><p>We'll tell you about material changes to these terms by email before they take effect.</p>""")
+<h2>Changes</h2><p>We'll tell you about material changes to these terms by email before they take effect.</p>""", TERMS_UPDATED)
 
 
 @router.get("/refunds")
 def refunds(req):
     return legal(req, "Refund policy", "/refunds", """
-<p>We want you to be happy with your event website.</p>
-<h2>Before you publish</h2><p>If you've paid but haven't published your website or emailed any guests, you can ask for a full refund within 14 days of payment.</p>
-<h2>After you publish</h2><p>Once your website is live or guest emails have been sent, the service has been delivered and payments aren't refundable, except where the law requires it or the service failed because of a fault on our side.</p>
-<h2>Cancelled or postponed events</h2><p>Change your date and details at any time at no cost. If your event is postponed beyond your hosting period, ask us about a free extension.</p>
-<h2>How to ask</h2><p>Use the contact page and choose "Payments and receipts". Approved refunds go back to the original payment method within 10 working days.</p>""")
+<p><b>All payments are final. We don't offer refunds</b>, including for a change of mind, a cancelled or postponed event,
+guests who don't use the website, or features and email allowance you didn't use.</p>
+<h2>See everything before you pay</h2><p>You can build your whole website first, for free: choose your template, add your
+details, photos, guest list, programme and menu, and check the full preview on a phone and a computer. You can also send a
+draft link to family for their opinion. You pay only when you're happy with it.</p>
+<h2>Why payments are final</h2><p>Your website is made for your event and goes live as soon as your payment is confirmed, so
+the service starts the moment you pay. When you pay, you ask us to start it straight away, which means the seven-day
+cooling-off period for online purchases doesn't apply (Electronic Communications and Transactions Act, section 42).</p>
+<h2>Upgrades</h2><p>Moving to a bigger package is charged as the difference between the two, and is final too.</p>
+<h2>Postponed events</h2><p>Change your date, venue and details at any time at no cost. If your event moves beyond your
+hosting period, ask us about an extension.</p>
+<h2>Printed extras</h2><p>Sleeves, wristbands, tags and signs are printed to order with your names and details, so they
+can't be returned or refunded. If one arrives damaged or with a printing mistake on our side, we reprint it at no cost.</p>
+<h2>If something doesn't work</h2><p>If a feature you paid for doesn't work because of a fault on our side, tell us through the
+contact page (choose "Payments and receipts") and we'll fix it promptly. This policy doesn't affect any rights you have
+under the Consumer Protection Act that can't be excluded.</p>""", TERMS_UPDATED)
 ```
 
 ### `app/views/media.py`
@@ -14925,7 +16629,7 @@ def media(req, key):
 
 ### `app/views/payments_views.py`
 
-<!-- FILE: app/views/payments_views.py sha256=136642aedbd91ea9ccfc2a4fc356643b0ba54f671d78ab19cb06add14b15cd45 nl=1 -->
+<!-- FILE: app/views/payments_views.py sha256=dfd980be5799ecd50cedf7bf35936c3f18f3b389260a5459bfb900f942184b5a nl=1 -->
 ```python
 """Checkout, the sandbox test checkout, gateway webhooks, payment status, billing and receipts."""
 from __future__ import annotations
@@ -14953,7 +16657,7 @@ def checkout(req, uid):
     if ev["owner_id"] != req.user["id"]:
         raise HTTPError(403, "Only the event owner can make payments.")
     if not req.get("accept"):
-        req.flash("error", "Please accept the terms and refund policy to continue.")
+        req.flash("error", "Tick the box to accept the terms and the no-refund policy, then choose your package again.")
         return redirect(f"/dashboard/events/{uid}/setup/8")
     if ev["status"] == "suspended":
         req.flash("error", "This event is suspended. Contact support.")
@@ -15355,20 +17059,20 @@ def products_page(req):
 
 ### `app/views/public_event.py`
 
-<!-- FILE: app/views/public_event.py sha256=de210be9c2f3acbd21fd9cfd3dc2642e9241e763a69802891881b8f2e6f5967c nl=1 -->
+<!-- FILE: app/views/public_event.py sha256=aa94520d63df397b681d57dfcd9144d15ac5a4e0b4cfc344c80248c3bead9757 nl=1 -->
 ```python
 """Guest-facing event websites: public page, personal invitations, RSVP, unsubscribe, calendar,
 plus the organiser preview and the template-gallery sample render."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timezone
 
 from .. import auth, catalog, config, db, events, notify
 from ..eventsite import render as R
 from ..eventsite import themes
 from ..eventsite.demo import demo_event
 from ..services import email as mail
-from ..web import HTTPError, Response, esc, redirect, router
+from ..web import HTTPError, Response, asset, esc, redirect, router
 from .forms import EMAIL_RE, Form
 
 
@@ -15395,7 +17099,7 @@ def simple_page(ev, title: str, body: str, status: int = 200) -> Response:
         fonts = f'<link rel="stylesheet" href="{esc(themes.fonts_url(t["display"], t["body"]))}">'
     html = f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml">{fonts}
-<link rel="stylesheet" href="/static/css/eventsite.css"></head>
+<link rel="stylesheet" href="{asset("css/eventsite.css")}"></head>
 <body class="ev ev-simple" style="{style}"><main class="ev-simple__card">{body}
 <p class="ev-made"><a href="/">Made with {esc(config.BRAND_NAME)}</a></p></main></body></html>"""
     return Response(html, status=status)
@@ -15555,15 +17259,20 @@ def rsvp(req, slug):
                                                           "functions": sorted(chosen_funcs)})})
     g = db.one("SELECT * FROM guests WHERE id = ?", (guest_id,))
     _notify(ev, g)
-    return redirect(f"/events/{ev['slug']}/i/{g['token']}?rsvp=thanks#rsvp" if guest else back + "?rsvp=thanks#rsvp")
+    if guest:
+        return redirect(f"/events/{ev['slug']}/i/{g['token']}?rsvp=thanks#rsvp")
+    # a guest who replied through the general link has no personal page; `going` only decides
+    # whether the thank-you note offers the calendar buttons
+    return redirect(back + "?rsvp=thanks" + ("&going=1" if status == "attending" else "") + "#rsvp")
 
 
 def _notify(ev, g) -> None:
     details = notify.rsvp_details_html(ev, g)
     try:
         if notify.can_email_guest(g):
+            from .door import email_block
             v = {**notify.event_vars(ev), **notify.guest_vars(ev, g),
-                 "status_text": STATUS_TEXT_GUEST.get(g["status"], g["status"]), "details": details}
+                 "status_text": STATUS_TEXT_GUEST.get(g["status"], g["status"]), "details": details + email_block(ev, g)}
             mail.send(g["email"], "rsvp_confirmation", v, event_id=ev["id"], guest_id=g["id"])
         if (ev.get("report_prefs") or {}).get("new_rsvp", True):
             st = events.stats(ev["id"])
@@ -15611,21 +17320,15 @@ def _ics_text(s: str) -> str:
 @router.get("/events/<slug:slug>/calendar.ics")
 def calendar(req, slug):
     ev = events.by_slug(slug)
-    if ev is None or not (is_available(ev) or auth.can_manage_event(req.user, ev)) or not ev.get("event_date"):
+    times = events.calendar_times(ev) if ev is not None else None
+    if ev is None or not (is_available(ev) or auth.can_manage_event(req.user, ev)) or times is None:
         return unavailable(ev)
-    start = datetime.fromisoformat(f"{ev['event_date']}T{ev.get('start_time') or '12:00'}") - timedelta(hours=2)
-    if ev.get("end_time"):
-        end = datetime.fromisoformat(f"{ev['event_date']}T{ev['end_time']}") - timedelta(hours=2)
-        if end <= start:
-            end += timedelta(days=1)
-    else:
-        end = start + timedelta(hours=4)
+    start, end = times
     fmt = "%Y%m%dT%H%M%SZ"
-    v = ev.get("venue") or {}
-    loc = ", ".join(x for x in (v.get("name"), v.get("address")) if x)
+    loc = events.venue_line(ev)
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//{config.BRAND_NAME}//Events//EN", "CALSCALE:GREGORIAN",
              "BEGIN:VEVENT", f"UID:{ev['uid']}@{config.BRAND_NAME.lower()}",
-             f"DTSTAMP:{datetime.utcnow().strftime(fmt)}", f"DTSTART:{start.strftime(fmt)}", f"DTEND:{end.strftime(fmt)}",
+             f"DTSTAMP:{datetime.now(timezone.utc).strftime(fmt)}", f"DTSTART:{start.strftime(fmt)}", f"DTEND:{end.strftime(fmt)}",
              f"SUMMARY:{_ics_text(ev['name'])}", f"LOCATION:{_ics_text(loc)}", f"URL:{events.public_url(ev)}",
              f"DESCRIPTION:{_ics_text('Details and RSVP: ' + events.public_url(ev))}", "END:VEVENT", "END:VCALENDAR"]
     r = Response("\r\n".join(lines) + "\r\n", content_type="text/calendar; charset=utf-8")
@@ -15680,7 +17383,7 @@ def organiser_preview(req, uid):
 
 ### `app/views/shell.py`
 
-<!-- FILE: app/views/shell.py sha256=1dee59f56b2be58ec3ae45a22716688f42b49691e469bfc9ae59e21b0609405c nl=1 -->
+<!-- FILE: app/views/shell.py sha256=eb3a3c9a7b5347af9f5b3de58e1279feb3ad02b3028406d991abf2e4e7e4b5dd nl=1 -->
 ```python
 """Navigation for the organiser dashboard and the admin dashboard.
 
@@ -15757,6 +17460,7 @@ ADMIN_NAV = [
     ("/admin/emails", "Email templates", "mail"),
     ("/admin/outbox", "Email log", "send"),
     ("/admin/support", "Support", "support"),
+    ("/admin/testimonials", "Reviews", "star"),
     ("/admin/audit", "Audit log", "shield"),
 ]
 
@@ -15799,7 +17503,7 @@ def page_head(title: str, intro: str = "", actions: str = "") -> str:
 
 ### `app/views/wizard.py`
 
-<!-- FILE: app/views/wizard.py sha256=5856905d67eba4e151ca9009f01678e326bbf564dbb9bf078b77d9fbef691e22 nl=1 -->
+<!-- FILE: app/views/wizard.py sha256=0070af5ae4eede8dac643ed8c85c391b843f06ddb84e946be3cc0411d1f49fa9 nl=1 -->
 ```python
 """Event creation: /create (choose occasion and template) and the 10-step set-up wizard.
 
@@ -15812,10 +17516,10 @@ import json
 import re
 
 from .. import auth, catalog, config, db, events, suggestions
-from ..eventsite import themes
+from ..eventsite import render as site_render, themes
 from ..icons import i
-from ..services import storage
-from ..web import HTTPError, esc, json_response, redirect, router, url
+from ..services import places, storage
+from ..web import HTTPError, asset, esc, json_response, redirect, router, url
 from . import forms
 from .forms import Form, check, csrf, errors_summary, field, select
 from .layout import page
@@ -15832,6 +17536,14 @@ KINDS = [("ceremony", "Ceremony"), ("reception", "Reception"), ("speech", "Speec
          ("meal", "Meal"), ("activity", "Activity"), ("other", "Other")]
 DRESS_CODES = ["", "Black tie", "Formal", "Cocktail", "Smart casual", "Traditional attire", "Cultural attire", "All white",
                "Garden party", "Casual", "Themed"]
+
+
+def suggest(text: str, example: str = "") -> dict:
+    """Attributes for a box with a suggestion: its grey text is the suggestion itself, and Tab (or "Use
+    suggestion" on a phone) copies it in, see app.js. Without one, the box keeps an ordinary example."""
+    if text:
+        return {"placeholder": text, "data-suggest": text}
+    return {"placeholder": example} if example else {}
 
 
 def step_url(ev, n: int) -> str:
@@ -15973,6 +17685,11 @@ def create(req):
 <div class="form-row form-row--2">{new_password_fields(f)}</div>
 <div class="field{' has-error' if 'terms' in f.errors else ''}" data-field="terms">{check("terms", 'I accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and the <a class="text-link" href="/privacy" target="_blank">privacy notice</a>.', bool(req.get("terms")))}</div>
 {forms.honeypot()}</div>"""
+    else:
+        from .layout import avatar
+        about = (f'<div class="box signed-as">{avatar(req.user, "lg")}<div><b>Saving to your account</b>'
+                 f'<span class="muted small">Signed in as {esc(req.user["name"])} ({esc(req.user["email"])}). Not you? '
+                 f'<button class="text-link" type="submit" formaction="/logout" formnovalidate style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Log out</button></span></div></div>')
     body = f"""<section class="page-hero"><div class="grid-texture"></div><div class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Create your event</span></nav>
 <h1>Let's create your <span class="serif grad">event</span></h1><p class="lead">Three quick questions, then we build your website as you go. Nothing is published or charged until you're ready.</p>
@@ -16052,18 +17769,18 @@ WIZARD_JS = """<script>(function(){
 var plan=document.querySelector('[data-plan-package]');if(plan){var b=plan.querySelector('[data-plan-submit]');if(b)b.hidden=true;plan.querySelector('select').addEventListener('change',function(){plan.submit();});}
 var f=document.querySelector('[data-wizard-form]');if(!f)return;var dirty=false;
 function fire(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
-f.addEventListener('input',function(e){dirty=true;if(e.target.name==='name')e.target.setAttribute('data-autoname','0');
-if(e.target.name==='hosts'||e.target.name==='category'){var n=f.querySelector('[data-autoname="1"]');if(n){var h=f.querySelector('[name=hosts]').value.trim(),c=f.querySelector('[name=category]');
-var nn=JSON.parse(n.getAttribute('data-nouns')||'{}')[c?c.value:''];n.value=!h||!nn?h:h+(/s$/.test(h)&&!/'s$/.test(h)?"' ":"'s ")+nn;}}});
-f.addEventListener('change',function(e){if(e.target.name==='category')f.dispatchEvent(new Event('input'));});
+function autoName(){var n=f.querySelector('[data-suggest-name]'),hb=f.querySelector('[name=hosts]');if(!n||!hb)return;var h=hb.value.trim(),c=f.querySelector('[name=category]');c=c?c.value:'';
+var nn=JSON.parse(n.getAttribute('data-suggest-name')||'{}')[c],s=!h?'':c==='funeral'?'Funeral service for '+h:!nn?h:h+(/s$/.test(h)&&!/'s$/.test(h)?"' ":"'s ")+nn;
+n.setAttribute('data-suggest',s);n.placeholder=s;}
+f.addEventListener('input',function(e){dirty=true;if(e.target.name==='hosts'||e.target.name==='category')autoName();});
+f.addEventListener('change',function(e){if(e.target.name==='category')autoName();});
 f.addEventListener('submit',function(){dirty=false;});
 document.querySelectorAll('[data-step-link]').forEach(function(a){a.addEventListener('click',function(e){if(dirty&&!confirm('You have unsaved changes on this step. Leave without saving?'))e.preventDefault();});});
-f.addEventListener('click',function(e){var t=e.target.closest('[data-fill],[data-surprise],[data-confirm]');if(!t)return;
+f.addEventListener('click',function(e){var t=e.target.closest('[data-fill],[data-confirm]');if(!t)return;
 if(t.hasAttribute('data-confirm')&&!confirm(t.getAttribute('data-confirm'))){e.preventDefault();return;}
 if(t.hasAttribute('data-fill')){var v=JSON.parse(t.getAttribute('data-fill'));Object.keys(v).forEach(function(k){var el=f.querySelector('[name="'+k+'"]');if(el){el.value=v[k];fire(el);}});
 if(window.Aurelia&&Aurelia.toast)Aurelia.toast(t.getAttribute('data-done')||'Added. Edit it as you like.');}
-if(t.hasAttribute('data-surprise')){var pals=f.querySelectorAll('input[name=palette]');if(pals.length){var p=pals[Math.floor(Math.random()*pals.length)];p.checked=true;fire(p);}
-['font_pair','background'].forEach(function(k){var s=f.querySelector('select[name='+k+']');if(s&&s.options.length){s.selectedIndex=Math.floor(Math.random()*Math.min(s.options.length,k==='font_pair'?4:s.options.length));fire(s);}});}});
+});
 var live=document.querySelector('[data-live-preview]');if(!live||!f.hasAttribute('data-autosave'))return;var t=0;
 f.addEventListener('change',function(e){if(e.target.type==='file')return;clearTimeout(t);t=setTimeout(function(){var fd=new FormData(f);fd.set('nav','autosave');
 ['hero','logo','background'].forEach(function(k){fd.delete(k);});
@@ -16147,20 +17864,22 @@ def step_details(req, ev):
     label, ph = HOST_LABEL.get(g, ("Hosts", ""))
     cats = [(c["slug"], f'{catalog.GROUPS[c["group_slug"]]["name"]}: {c["name"]}') for c in catalog.categories()]
     more_open = " open" if any(v.get(k) for k in ("parking", "directions", "accommodation")) or d.get("description") or (f.errors.keys() & {"map_url"}) else ""
+    auto = suggestions.auto_event_name(d.get("category") or "", d.get("hosts") or "")
+    name_attrs = {"placeholder": auto, "data-suggest": auto, "data-suggest-name": json.dumps(suggestions.NAME_NOUN)}
     inner = f"""{errors_summary(f.errors)}
 {field("hosts", label, d.get("hosts"), required=True, errors=f.errors, attrs={"placeholder": ph, "autofocus": not d.get("hosts")}, hint="Shown large on your website and used for your link, e.g. /events/lerato-and-sipho.")}
 <div class="form-row form-row--3">{field("event_date", "Date", d.get("event_date"), type="date", required=True, errors=f.errors)}
 {field("start_time", "Starts", d.get("start_time"), type="time", errors=f.errors)}{field("end_time", "Ends", d.get("end_time"), type="time", errors=f.errors)}</div>
 {check("ends_next_day", "Ends after midnight", bool(req.get("ends_next_day")))}
-<div class="form-row form-row--2">{field("venue_name", "Venue", v.get("name"), required=True, errors=f.errors, attrs={"placeholder": "Oakhaven Wine Estate"})}
-{field("address", "Address", v.get("address"), required=True, errors=f.errors, hint="Guests get directions and a map from this.")}</div>
+<div class="form-row form-row--2">{field("venue_name", "Venue", v.get("name"), required=True, errors=f.errors, attrs={"placeholder": "Oakhaven Wine Estate", **places_attrs("name", "venue_name", "address", "map_url")})}
+{field("address", "Address", v.get("address"), required=True, errors=f.errors, hint=places_hint(), attrs={"placeholder": "Start typing, then pick it from the list", **places_attrs("address", "venue_name", "address", "map_url")})}</div>
 <p class="tiny muted">More than one day, or a second venue? Add each day in the Programme step.</p>
 <details class="box" style="padding:14px 16px"{more_open}><summary style="cursor:pointer;font-weight:500">More details (optional): map pin, parking, directions, a short welcome</summary><div style="display:grid;gap:16px;margin-top:16px">
 {field("map_url", "Google Maps link", v.get("map_url"), type="url", errors=f.errors, hint="For an exact pin, e.g. a farm gate. Paste the share link from Google Maps.")}
 {field("parking", "Parking", v.get("parking"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="Where to park, security, drop-off.")}
 {field("directions", "Directions", v.get("directions"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="Landmarks, gate codes, the last turn that GPS gets wrong.")}
 {field("description", "A short welcome", d.get("description"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="One or two sentences guests read first.")}
-<div class="form-row form-row--2">{field("name", "Event name", d.get("name"), errors=f.errors, hint="Used in invitation messages. Filled in from your names.")}
+<div class="form-row form-row--2">{field("name", "Event name", d.get("name"), errors=f.errors, hint="Used in invitation messages. Filled in from your names.", attrs=name_attrs)}
 {select("category", "Occasion", cats, d.get("category"), errors=f.errors)}</div></div></details>"""
     return wizard_frame(req, ev, 1, inner)
 
@@ -16185,7 +17904,11 @@ def step_design(req, ev):
             design.pop("background", None)
             design.pop("colors", None)
         else:
-            design["palette"] = f.choice("palette", [p[0] for p in dsg["palettes"]], "palettes", default=dsg["palettes"][0][0])
+            # Colours come with the template (and its cultural edition); the step no longer asks for a palette,
+            # so a palette chosen earlier is kept rather than reset.
+            pal_keys = [p[0] for p in dsg["palettes"]]
+            keep = design.get("palette") if design.get("palette") in pal_keys else pal_keys[0]
+            design["palette"] = f.choice("palette", pal_keys, "palettes", default=keep)
             design["font_pair"] = f.choice("font_pair", list(themes.FONT_PAIRS), "fonts", default=dsg["font_pair"])
             design["background"] = f.choice("background", list(themes.BACKGROUND_LABELS), "backgrounds", default=dsg["background"])
             if req.get("custom_colors") and catalog.has_feature(ev, "advanced_design"):
@@ -16193,6 +17916,11 @@ def step_design(req, ev):
                 design["colors"] = {k: f.color(f"color_{k}", base[k]) for k in ("bg", "text", "accent", "accent2")}
             else:
                 design.pop("colors", None)
+        focus = (req.get("photo_focus") or "").strip()
+        if re.fullmatch(r"(100|\d{1,2})% (100|\d{1,2})%", focus):
+            design["photo_focus"] = focus
+        elif "photo_focus" in req.form:
+            design.pop("photo_focus", None)
         design["monogram"] = f.text("monogram", "Monogram", max=12)
         design["wording"] = {
             "welcome": f.text("w_welcome", "Welcome line", max=160),
@@ -16241,34 +17969,37 @@ def step_design(req, ev):
         return (f'<label class="choice"><input type="radio" name="palette" value="{esc(k)}"{" checked" if k == res["palette"] else ""}>'
                 f'<span><span class="palette-swatches">{"".join(f"<i style=background:{c}></i>" for c in colours)}</span>{esc(label)}'
                 f'{f"<small>{esc(sub)}</small>" if sub else ""}</span></label>')
+    # The template sets the colours (the client chose it for its look), so there is no palette to pick here.
+    # Heritage keeps its cultural editions: those are patterns as much as colours.
     cults = dsg.get("cultures") or []
-    pal_opts = "".join(pal_choice(k, label, [c[x] for x in ("bg", "text", "accent", "accent2")])
-                       for k, label, c in dsg["palettes"] if k not in cults)
-    surprise = f'<button class="btn btn--ghost btn--sm" type="button" data-surprise style="margin-top:10px">{i("sparkle")} Try another look</button>'
-    pal_block = f'<fieldset><legend>Colour palette</legend><div class="choice-grid">{pal_opts}</div>{surprise}</fieldset>'
+    pal_block = ""
     if cults:
-        cult_opts = "".join(pal_choice(k, themes.CULTURES[k][0], themes.CULTURES[k][3][:4], themes.CULTURES[k][1]) for k in cults)
+        classic = next((k for k, _, _ in dsg["palettes"] if k not in cults), dsg["palettes"][0][0])
+        cult_opts = (pal_choice(classic, "Classic", [c[x] for k, _, c in dsg["palettes"] if k == classic for x in ("bg", "text", "accent", "accent2")],
+                                "The template's own colours")
+                     + "".join(pal_choice(k, themes.CULTURES[k][0], themes.CULTURES[k][3][:4], themes.CULTURES[k][1]) for k in cults))
         pal_block = (f'<fieldset><legend>Cultural style</legend><p class="hint" style="margin-bottom:10px">Patterns and colours from '
-                     f'Ndebele, Zulu, Xhosa, Pedi, Venda, Tsonga and Swati design. Choose yours, or a classic palette below.</p>'
-                     f'<div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">{cult_opts}</div></fieldset>'
-                     f'<fieldset><legend>Classic colours</legend><div class="choice-grid">{pal_opts}</div>{surprise}</fieldset>')
-    fonts = [(k, themes.FONT_PAIRS[k][0] + f" ({themes.FONT_PAIRS[k][1]} + {themes.FONT_PAIRS[k][2]})") for k in dsg["fonts"]]
-    fonts += [(k, v[0] + f" ({v[1]} + {v[2]})") for k, v in themes.FONT_PAIRS.items() if k not in dsg["fonts"]]
+                     f'Ndebele, Zulu, Xhosa, Pedi, Venda, Tsonga and Swati design.</p>'
+                     f'<div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">{cult_opts}</div></fieldset>')
+    font_block = font_cards(ev, dsg, res["font_pair"])
     bgs = [(k, themes.BACKGROUND_LABELS[k]) for k in dsg["backgrounds"]]
     custom = bool((ev["design"] or {}).get("colors"))
     adv = catalog.has_feature(ev, "advanced_design")
     color_fields = "".join(forms.color(f"color_{k}", label, res["colors"][k]) for k, label in
                            (("bg", "Background"), ("text", "Text"), ("accent", "Accent"), ("accent2", "Second accent")))
 
+    focus = (ev["design"] or {}).get("photo_focus") or "50% 35%"
+
     def thumb(kind, label, hint):
         ups = events.uploads(ev["id"], kind)
-        cur = ""
-        if ups:
-            cur = (f'<div class="row" style="gap:10px"><img src="{events.upload_url(ups[0])}" alt="" style="width:72px;height:54px;object-fit:cover;border-radius:8px">'
-                   f'<button class="btn btn--sm btn--ghost" type="submit" name="remove_upload" value="{ups[0]["id"]}" formnovalidate>{i("trash")} Remove</button></div>')
-        return (f'<div class="field"><span class="label">{esc(label)}</span>{cur}<label class="file-drop" style="position:relative">{i("upload")}'
-                f'<span>{"Replace" if ups else "Upload"} {esc(label.lower())}</span><span class="hint">{esc(hint)}</span><span class="tiny" data-files></span>'
-                f'<input type="file" name="{kind}" accept="image/jpeg,image/png,image/webp,image/gif"></label></div>')
+        cur = current_image(kind, ups[0] if ups else None, focus)
+        max_side = "1000" if kind == "logo" else "2400"
+        return (f'<div class="field upload-field" data-upload-field="{kind}"><span class="label">{esc(label)}</span><div data-thumb>{cur}</div>'
+                f'<label class="file-drop" style="position:relative">{i("upload")}'
+                f'<span data-drop-label>{"Replace" if ups else "Upload"} {esc(label.lower())}</span><span class="hint">{esc(hint)}</span><span class="tiny" data-files></span>'
+                f'<input type="file" name="{kind}" accept="image/jpeg,image/png,image/webp,image/gif" data-instant-upload="{kind}" data-max-side="{max_side}"'
+                f' data-upload-url="/dashboard/events/{esc(ev["uid"])}/upload/{kind}"'
+                f'{" data-keep-png" if kind == "logo" else ""}></label></div>')
 
     deadline = forms.fmt_date((ev["guest_settings"] or {}).get("rsvp_deadline")) if (ev["guest_settings"] or {}).get("rsvp_deadline") else ""
     cards = []
@@ -16276,24 +18007,78 @@ def step_design(req, ev):
         filled = {k: suggestions.fill_wording(opt[k], ev["hosts"] or "", deadline) for k in ("welcome", "invitation", "rsvp_note", "closing")}
         payload = esc(json.dumps({"w_" + k: v for k, v in filled.items()}))
         cards.append(f'<div class="suggest-card"><b>{esc(opt["label"])}</b><p>{esc(filled["welcome"])}</p><p>{esc(filled["invitation"])}</p>'
-                     f'<button class="btn btn--secondary btn--sm" type="button" data-fill="{payload}" data-done="Wording added. Edit it as you like.">Use this wording</button></div>')
+                     f'<button class="btn btn--magic btn--sm" type="button" data-fill="{payload}" data-done="Wording added. Edit it as you like.">{i("sparkle")}Use this wording</button></div>')
+    dw = site_render.default_wording(ev)
     inner = f"""{errors_summary(f.errors)}
 <fieldset><legend>Template</legend><div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">{"".join(tpl_opts)}</div>
 <p class="hint" style="margin-top:8px">Switching template resets colours and fonts to that template's defaults. Your content stays.</p></fieldset>
 {pal_block}
 <div class="box" style="padding:16px">{check("custom_colors", "Use my own colours" + ("" if adv else " <span class='pill pill--gold pill--plain'>Premium</span>"), custom, attrs={"data-reveals": "#custom-colors", "disabled": not adv})}
 <div id="custom-colors" class="form-row form-row--4" style="margin-top:12px"{"" if custom else " hidden"}>{color_fields}</div></div>
-<div class="form-row form-row--2">{select("font_pair", "Typography", fonts, res["font_pair"])}{select("background", "Background", bgs, res["background"])}</div>
-<div class="form-row form-row--3">{thumb("hero", "Main photo", "Landscape, at least 1600px wide.")}{thumb("background", "Background image", "Used when Background is set to your photo.")}{thumb("logo", "Logo or crest", "PNG with transparency works best.")}</div>
-{field("monogram", "Monogram or initials", (ev["design"] or {}).get("monogram", ""), errors=f.errors, attrs={"maxlength": 12, "placeholder": "L & S"}, hint="Shown where the template uses a monogram, if you don't upload a logo.")}
-<fieldset><legend>Your wording</legend><p class="hint" style="margin-bottom:12px">Pick ready-made wording for your occasion, then change anything you like. Leave a box empty to use the template's own wording.</p>
+{font_block}
+<div class="form-row form-row--2">{select("background", "Background", bgs, res["background"])}</div>
+<input type="hidden" name="photo_focus" value="{esc(focus)}" data-photo-focus>
+<div class="form-row form-row--3">{thumb("hero", "Main photo", "Any photo: it is resized and cropped to fit.")}{thumb("background", "Background image", "Shown behind your welcome, under a soft veil.")}{thumb("logo", "Logo or crest", "Shown whole above your names. PNG with transparency works best.")}</div>
+{field("monogram", "Monogram or initials", (ev["design"] or {}).get("monogram", ""), errors=f.errors, attrs={"maxlength": 12, **suggest(site_render.default_monogram(ev), "L & S")}, hint="Shown where the template uses a monogram, if you don't upload a logo.")}
+<fieldset><legend>Your wording</legend><p class="hint" style="margin-bottom:12px">Pick ready-made wording for your occasion, or start from the grey words in each box: they're what your website shows if you leave the box empty. Press <kbd>Tab</kbd> in a box to copy them in, then make them yours.</p>
 <div class="suggest-grid">{"".join(cards)}</div><div class="form-row">
-{field("w_welcome", "Welcome line", w.get("welcome", ""), attrs={"placeholder": "Together with their families"})}
-{field("w_invitation", "Invitation wording", w.get("invitation", ""), type="textarea", attrs={"rows": 4, "placeholder": "Request the pleasure of your company as they celebrate their marriage."})}
-<div class="form-row form-row--2">{field("w_rsvp_note", "RSVP note", w.get("rsvp_note", ""), attrs={"placeholder": "Kindly reply by 1 February."})}
-{field("w_closing", "Closing line", w.get("closing", ""), attrs={"placeholder": "We can't wait to celebrate with you."})}</div></div></fieldset>"""
+{field("w_welcome", "Welcome line", w.get("welcome", ""), attrs=suggest(dw["welcome"]))}
+{field("w_invitation", "Invitation wording", w.get("invitation", ""), type="textarea", attrs={"rows": 4, **suggest(dw["invitation"])})}
+{field("w_rsvp_note", "RSVP note", w.get("rsvp_note", ""), attrs=suggest(dw["rsvp_note"]))}
+{field("w_closing", "Closing line", w.get("closing", ""), attrs=suggest(dw["closing"]))}</div></fieldset>"""
     html = wizard_frame(req, ev, 2, inner, wide_preview=True, enctype="multipart/form-data")
     return html.replace("data-wizard-form", "data-wizard-form data-autosave", 1)
+
+
+def current_image(kind: str, up, focus: str = "50% 35%") -> str:
+    """What the design step shows for an uploaded image: the main photo large enough to choose what stays in
+    view when it's cropped (tap a spot), the background and logo as small previews; each with Remove."""
+    if not up:
+        return ""
+    url = esc(events.upload_url(up))
+    remove = (f'<button class="btn btn--sm btn--ghost" type="submit" name="remove_upload" value="{up["id"]}" formnovalidate>'
+              f'{i("trash")} Remove</button>')
+    if kind == "hero":
+        x, _, y = focus.partition(" ")
+        return (f'<div class="focus-wrap"><div class="focus-pick" data-focus-pick tabindex="0" role="slider" aria-label="What stays in view when your photo is cropped"'
+                f' aria-valuetext="{esc(focus)}" title="Tap the part of the photo that must always show">'
+                f'<img src="{url}" alt="Your main photo"><span class="focus-pick__dot" style="left:{esc(x)};top:{esc(y)}"></span></div></div>'
+                f'<div class="row" style="gap:10px;justify-content:space-between"><span class="tiny muted">Tap the photo to choose what always stays in view.</span>{remove}</div>')
+    fit = "contain" if kind == "logo" else "cover"
+    return (f'<div class="row" style="gap:10px"><img class="thumb-img thumb-img--{kind}" src="{url}" alt="" style="object-fit:{fit}">{remove}</div>')
+
+
+def font_cards(ev, dsg, current: str) -> str:
+    """Typography as cards drawn in the real fonts: the client's own names in the display font and a line
+    of their details in the body font, so they see what they pick. The template's suggested pairs come
+    first; the rest open under "More typography". Fonts load as a small subset (only these letters)."""
+    from urllib.parse import quote
+    names = (ev["hosts"] or "").strip() or "Lerato & Sipho"
+    when = forms.fmt_date(ev["event_date"]) if ev["event_date"] else "Saturday, 14 February 2027"
+    venue = ((ev["venue"] or {}).get("name") or "").strip()
+    sample = when + (f" · {venue}" if venue else "")
+    suggested = [k for k in dsg["fonts"] if k in themes.FONT_PAIRS]
+    others = [k for k in themes.FONT_PAIRS if k not in suggested]
+    if current in others:                     # the client's own choice is always in view
+        others.remove(current)
+        suggested.append(current)
+    families = sorted({f for k in themes.FONT_PAIRS for f in themes.FONT_PAIRS[k][1:]})
+    letters = "".join(sorted(set(names + sample + "0123456789 &,·")))
+    href = ("https://fonts.googleapis.com/css2?" + "&".join("family=" + quote(fam).replace("%20", "+") for fam in families)
+            + "&text=" + quote(letters) + "&display=swap")
+
+    def card(k):
+        label, display, body = themes.FONT_PAIRS[k]
+        return (f'<label class="choice font-choice"><input type="radio" name="font_pair" value="{esc(k)}"{" checked" if k == current else ""}>'
+                f'<span><span class="font-choice__names" style="font-family:\'{esc(display)}\',Georgia,serif">{esc(names)}</span>'
+                f'<span class="font-choice__line" style="font-family:\'{esc(body)}\',system-ui,sans-serif">{esc(sample)}</span>'
+                f'<small><b>{esc(label)}</b> · {esc(display)}{"" if display == body else " + " + esc(body)}</small></span></label>')
+    more = "".join(card(k) for k in others)
+    return (f'<link rel="stylesheet" href="{esc(href)}">'
+            f'<fieldset class="font-pick"><legend>Typography</legend><p class="hint" style="margin-bottom:10px">Your names and date in each style. '
+            f'The preview shows the whole website.</p><div class="choice-grid font-grid">{"".join(card(k) for k in suggested)}</div>'
+            + (f'<details class="font-more"><summary>More typography ({len(others)})</summary><div class="choice-grid font-grid">{more}</div></details>' if more else "")
+            + '</fieldset>')
 
 
 # --- step 3: guests --------------------------------------------------------------------------------
@@ -16394,7 +18179,7 @@ def step_guests(req, ev):
 <p class="small" data-guest-file-name hidden></p>
 <details data-paste-box{" open" if req.get("guest_paste") or f.errors.get("guest_paste") else ""}><summary class="small" style="cursor:pointer;font-weight:500">Paste a list <span class="muted" data-pending-count></span></summary>
 {field("guest_paste", "Names to add", req.get("guest_paste") if f.errors else "", type="textarea", errors=f.errors, attrs={"rows": 7, "placeholder": "Mokoena family:" + chr(10) + "Thandi Mokoena, 082 123 4567" + chr(10) + "Gogo Nomsa" + chr(10) + "Friends:" + chr(10) + "Sipho Dlamini, sipho@example.com"}, hint="One guest per line, with a mobile or email if you have it. A line ending in a colon, like “Mokoena family:”, groups the names below it. Copying a column from Excel, Google Sheets or your phone's notes works too.")}</details>
-<p class="small muted">No list yet? That's fine. Skip this step: when guests reply through your link, they're added to your list for you.</p></fieldset>"""
+<div class="notice notice--tip">{i("users")}<p><b>No list yet? That's fine.</b> Skip this step: when guests reply through your link, they're added to your list for you.</p></div></fieldset>"""
     else:
         paste = (f'<div class="notice">{i("users")}<span>With Essential, guests reply through your one link and appear in your dashboard as they do. '
                  f'Keeping your own guest list, with a personal link for each guest, is part of Premium.</span></div>')
@@ -16430,9 +18215,24 @@ def _rm():
     return f'<button class="btn btn--ghost btn--icon" type="button" data-remove-row aria-label="Remove row">{i("trash")}</button>'
 
 
-def _in(name, value="", type="text", ph="", label=""):
+def _in(name, value="", type="text", ph="", label="", attrs=None):
+    extra = "".join(f' {k}="{esc(v)}"' for k, v in (attrs or {}).items())
     return (f'<div class="field"><label class="tiny muted" for="{name}">{esc(label)}</label><input class="input input--sm" id="{name}" name="{name}" type="{type}" '
-            f'value="{esc(value)}" placeholder="{esc(ph)}"></div>')
+            f'value="{esc(value)}" placeholder="{esc(ph)}"{extra}></div>')
+
+
+def places_attrs(role: str, name_field: str, address_field: str, map_field: str) -> dict:
+    """Turns a venue or address box into one that suggests places as you type (see app.js, "Places")."""
+    if places.provider() == "off":
+        return {}
+    return {"data-places": role, "data-places-name": name_field, "data-places-address": address_field,
+            "data-places-map": map_field, "autocomplete": "off"}
+
+
+def places_hint() -> str:
+    if places.provider() == "off":
+        return "Guests get directions and a map from this."
+    return "Start typing and pick your venue from the list to pin it on the map. Guests get directions from the pin."
 
 
 def _sel(name, options, value, label):
@@ -16466,8 +18266,8 @@ def _day_block(d, fn, rows: list, single_hint: bool) -> str:
 <div class="form-row form-row--4">{_in(f"fn-{d}-name", g("name"), ph="e.g. Negotiations, or Ceremony", label="What's on this day")}{_in(f"fn-{d}-date", g("func_date"), "date", label="Date")}
 {_in(f"fn-{d}-start", g("start_time"), "time", label="Starts")}{_in(f"fn-{d}-end", g("end_time"), "time", label="Ends")}</div>
 <details{" open" if has_place else ""}><summary class="small" style="cursor:pointer">Different venue for this day?</summary>
-<div class="form-row form-row--3" style="margin-top:10px">{_in(f"fn-{d}-venue", g("venue_name"), ph="Leave empty for the main venue", label="Venue")}
-{_in(f"fn-{d}-address", g("address"), ph="Address", label="Address")}{_in(f"fn-{d}-map", g("map_url"), "url", ph="Google Maps link", label="Map link")}</div></details></div>
+<div class="form-row form-row--3" style="margin-top:10px">{_in(f"fn-{d}-venue", g("venue_name"), ph="Leave empty for the main venue", label="Venue", attrs=places_attrs("name", f"fn-{d}-venue", f"fn-{d}-address", f"fn-{d}-map"))}
+{_in(f"fn-{d}-address", g("address"), ph="Start typing the address", label="Address", attrs=places_attrs("address", f"fn-{d}-venue", f"fn-{d}-address", f"fn-{d}-map"))}{_in(f"fn-{d}-map", g("map_url"), "url", ph="Filled in when you pick a place", label="Map link")}</div></details></div>
 <div data-items>{"".join(rows)}</div>
 <div><button class="btn btn--sm btn--secondary" type="button" data-add-item>{i("plus")} Add to this day</button></div></section>"""
 
@@ -16574,8 +18374,8 @@ def step_programme(req, ev):
            if multi else "")
     occasion = esc(catalog.category_name(ev["category"]).lower())
     inner = f"""{errors_summary(f.errors)}{feature_note(ev, "programme", "The programme")}
-<div class="notice" style="margin-bottom:6px">{i("wand")}<div><span>Start from a typical {occasion} programme{" timed from " + esc(ev["start_time"]) if ev["start_time"] else ""}, then change the times and titles.</span>
-<div style="margin-top:10px"><button class="btn btn--secondary btn--sm" type="submit" name="nav" value="sample" formnovalidate{' data-confirm="This replaces the items for the first day with a sample. Continue?"' if sched else ""}>Use a sample programme</button></div></div></div>
+<div class="notice notice--magic" style="margin-bottom:6px">{i("wand")}<div><span>Start from a typical {occasion} programme{" timed from " + esc(ev["start_time"]) if ev["start_time"] else ""}, then change the times and titles.</span>
+<div style="margin-top:10px"><button class="btn btn--magic btn--sm" type="submit" name="nav" value="sample" formnovalidate{' data-confirm="This replaces the items for the first day with a sample. Continue?"' if sched else ""}>{i("sparkle")}Use a sample programme</button></div></div></div>
 <div class="days" data-days data-next-day="{nd}" data-next-item="{k}" data-max-days="{max_days}">{"".join(blocks)}</div>
 <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn btn--secondary btn--sm" type="button" data-add-day>{i("calendar")} Add another day</button>
 <p class="small muted" style="margin:0">{tip}{f"Your package includes up to {max_days} days." if max_days > 1 else ""}</p>
@@ -16682,7 +18482,7 @@ GUEST_CHOICES = [("round", "Round tables", "Easy conversation. 8 to 10 per table
                  ("long", "Long tables", "Family style, in rows. Seats more in the same space."),
                  ("mixed", "A mix", "Round tables with a few long ones for big families.")]
 
-SEATING_STEP_JS = """<script src="/static/js/floorplan.js"></script><script>(function(){var f=document.querySelector('[data-wizard-form]');if(!f||!window.AureliaFloor)return;
+SEATING_STEP_JS = '<script src="' + asset("js/floorplan.js") + '"></script>' + """<script>(function(){var f=document.querySelector('[data-wizard-form]');if(!f||!window.AureliaFloor)return;
 f.querySelectorAll('[data-fp-icon]').forEach(function(el){el.innerHTML=AureliaFloor.icon(el.getAttribute('data-fp-icon'));});
 var box=f.querySelector('[data-plan-preview]');function v(n){var el=f.querySelector('[name='+n+']:checked')||f.querySelector('[name='+n+']');return el?el.value:'';}
 function draw(){box.innerHTML=AureliaFloor.plan({top:v('top_table'),guest:v('guest_tables'),count:v('table_count'),cap:v('capacity'),dance:box.getAttribute('data-dance')==='1'});}
@@ -16802,20 +18602,23 @@ def step_extras(req, ev):
                      f'<button class="btn btn--sm btn--glass" style="position:absolute;right:6px;bottom:6px" type="submit" name="remove_upload" value="{g["id"]}" formnovalidate aria-label="Remove photo">{i("trash")}</button></div>'
                      for g in gallery)
     dc_opts = [(d, d or "No dress code") for d in DRESS_CODES]
+    dress_example = "Shades of emerald and gold; comfortable shoes for the lawn"
+    dress_attrs = {"placeholder": suggestions.DRESS_NOTES.get(info.get("dress_code", "")) or dress_example, "data-suggest": "",
+                   "data-suggest-key": "dress_code", "data-suggest-map": json.dumps(suggestions.DRESS_NOTES), "data-suggest-example": dress_example}
     inner = f"""{errors_summary(f.errors)}
 <div class="form-row form-row--2">{select("dress_code", "Dress code", dc_opts, info.get("dress_code", ""))}
-{field("dress_code_notes", "Dress code notes", info.get("dress_code_notes", ""), attrs={"placeholder": "Shades of emerald and gold; comfortable shoes for the lawn"})}</div>
+{field("dress_code_notes", "Dress code notes", info.get("dress_code_notes", ""), attrs=dress_attrs)}</div>
 <fieldset><legend>Gift registry</legend>{_repeat("rg", "", rg_rows, rg_t, "Add a registry", 10)}
-{field("gift_note", "Gift preferences", info.get("gift_note", ""), type="textarea", attrs={"rows": 2, "placeholder": "Your presence is our present. If you'd like to give, a contribution to our honeymoon fund is welcome."})}</fieldset>
+{field("gift_note", "Gift preferences", info.get("gift_note", ""), type="textarea", attrs={"rows": 2, **suggest(suggestions.GIFT_NOTES.get(ev["category"], ""), "How guests can give, if they'd like to")})}</fieldset>
 <details class="box" style="padding:14px 16px"{" open" if info.get("contacts") else ""}><summary style="cursor:pointer;font-weight:500">Someone guests can call on the day (optional)</summary>
 <p class="hint" style="margin:10px 0 12px">For guests who are lost, running late or need help on the day, e.g. your planner, MC or a cousin. It shows on your website, so you're not the one answering calls. Leave it empty if you don't need it.</p>
 {_repeat("ct", "", ct_rows, crow("__i__"), "Add a person", 8)}</details>
 <fieldset><legend>Accommodation</legend>{_repeat("ac", "", ac_rows, ac_t, "Add a place to stay", 10)}</fieldset>
-{field("instructions", "Special instructions", info.get("instructions", ""), type="textarea", attrs={"rows": 3, "placeholder": "Unplugged ceremony: please keep phones away until the reception."})}
+{field("instructions", "Special instructions", info.get("instructions", ""), type="textarea", attrs={"rows": 3, **suggest(suggestions.INSTRUCTION_NOTES.get(ev["category"], ""), "Anything guests should know, e.g. parking is limited, so please share lifts")})}
 <fieldset><legend>Photo gallery</legend>{feature_note(ev, "gallery", "The photo gallery")}
 <p class="hint" style="margin-bottom:12px">Add a few photos now, like your engagement shoot, or come back after the event and add photos from the day. Guests see them on the same link they already have.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:12px">{thumbs}</div>
-{('<label class="file-drop" style="position:relative">' + i("image") + f'<span>Add photos ({len(gallery)} of {glimit})</span><span class="hint">JPG, PNG or WebP up to {config.MAX_UPLOAD_BYTES // 1048576} MB each.</span><span class="tiny" data-files></span><input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/gif"></label>') if glimit else '<p class="hint">Your current package has no gallery. Premium includes 40 photos.</p>'}</fieldset>"""
+{('<label class="file-drop" style="position:relative">' + i("image") + f'<span>Add photos ({len(gallery)} of {glimit})</span><span class="hint">JPG, PNG or WebP. Big phone photos are made smaller for you before they upload.</span><span class="tiny" data-files></span><input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/gif" data-shrink data-max-side="2000"></label>') if glimit else '<p class="hint">Your current package has no gallery. Premium includes 40 photos.</p>'}</fieldset>"""
     return wizard_frame(req, ev, 7, inner, enctype="multipart/form-data")
 
 
@@ -16829,6 +18632,43 @@ def _q(text: str) -> str:
 
 
 # --- step 8: review and pay ------------------------------------------------------------------------------
+def showroom(ev, t_row, n_guests: int) -> str:
+    """The top of the review step: their own website on a laptop and a phone (the phone scrolls through it),
+    and what it does for their guests, in their own details. Every line is something the website really does."""
+    from ..eventsite import designs as D
+    show = events.visible_sections(ev, public=False)
+    secs = [label for k, label in D.NAV_LABELS.items() if show.get(k)]
+    venue = ev["venue"] or {}
+    tpl = t_row["name"] if t_row else "Your"
+    items = [("sparkle", f"<b>The {esc(tpl)} design</b>, finished with soft moving light, foil lettering "
+                         "and an invitation that catches the light")]
+    if len(secs) >= 3:
+        listed = ", ".join(secs[:5]) + (" and more" if len(secs) > 5 else "")
+        items.append(("list", f"<b>{len(secs)} sections</b> guests can tap through: {esc(listed)}"))
+    if show.get("rsvp"):
+        so_far = f" ({n_guests} guest{'s' if n_guests != 1 else ''} so far)" if n_guests else ""
+        items.append(("send", f"<b>A personal RSVP link</b> for every guest{so_far}, with replies straight to your dashboard"))
+    if show.get("countdown") and ev["event_date"]:
+        items.append(("clock", f"<b>A live countdown</b> to {esc(forms.fmt_date(ev['event_date']))}"))
+    if show.get("venue") and (venue.get("address") or venue.get("map_url")):
+        items.append(("pin", "<b>Directions</b> with your map pin, and Google Maps and Waze in one tap"
+                      if site_render.waze_for(venue.get("map_url", "")) else "<b>Directions</b>: Google Maps opens at your venue in one tap"))
+    items.append(("phone", "<b>Made for phones</b>: it opens straight from WhatsApp, with no app to install"))
+    items.append(("shield", "<b>Private</b>: kept out of search engines, so only people with your link find it"))
+    lis = "".join(f'<li><span class="showroom__ic">{i(ic)}</span><span>{text}</span></li>' for ic, text in items)
+    src = f"/dashboard/events/{ev['uid']}/preview?thumb=1"
+    return f"""<section class="showroom" aria-labelledby="showroom-h">
+<figure class="showroom__devices">
+<div class="device device--browser showroom__laptop"><div class="device__screen" data-fit><iframe src="{src}" width="1440" title="Your website on a computer" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div>
+<div class="device device--phone showroom__phone"><div class="device__screen" data-fit><iframe src="{src}" width="390" title="Your website on a phone" loading="lazy" tabindex="-1" aria-hidden="true" data-autoscroll></iframe></div></div>
+<figcaption class="sr-only">Your website as guests will see it, on a computer and on a phone.</figcaption></figure>
+<div class="showroom__copy"><p class="showroom__live"><span aria-hidden="true"></span>Your website, as it is now</p>
+<h3 id="showroom-h">This is what your guests will open</h3>
+<ul class="showroom__list">{lis}</ul>
+<div class="btn-row showroom__actions"><a class="btn btn--primary btn--sm" href="/dashboard/events/{ev['uid']}/preview" target="_blank" rel="noopener">{i("eye")} Open the full preview</a>
+<a class="btn btn--ghost btn--sm" href="{step_url(ev, 2)}">{i("palette")} Change the design</a></div></div></section>"""
+
+
 def step_review_pay(req, ev):
     """One page to check and pay: what's still needed, the packages with a Pay button each, a draft link to
     show family, and everything entered so far (folded away)."""
@@ -16874,7 +18714,7 @@ def step_review_pay(req, ev):
         bullets = db.loads(p["bullets"], [])
         limits = db.loads(p["limits"], {})
         bl = "".join(f'<li>{i("check")}<span>{esc(b)}</span></li>' for b in bullets)
-        lim = "".join(f'<div><span>{esc(label)}</span><b>{esc(limits.get(k, 0)) or "—"}</b></div>' for k, label in catalog.LIMIT_LABELS.items())
+        lim = "".join(f'<div><span>{esc(label)}</span><b>{esc(catalog.limit_text(limits.get(k))) if limits.get(k) else "—"}</b></div>' for k, label in catalog.LIMIT_LABELS.items())
         p_gaps = [] if is_paid else events.package_gaps(ev, p["code"])
         gap_html = (f'<p class="small price__gap">{i("lock")} Won\'t show {esc(_join(p_gaps))}.</p>' if p_gaps else "")
         if is_paid:
@@ -16923,10 +18763,11 @@ def step_review_pay(req, ev):
     ])
     pay_note = ("Finish the details marked “needed” above, then pay." if missing_needed else
                 "Secure payment by card or instant EFT. Your website goes live as soon as the payment is confirmed, and you get a receipt by email.")
-    inner = f"""{status}{sandbox}{checklist}
-<form method="post" action="/dashboard/events/{ev['uid']}/checkout" class="form" novalidate>{csrf(req)}<input type="hidden" name="accept" value="1">
+    inner = f"""{status}{showroom(ev, t_row, n_guests)}{sandbox}{checklist}
+<form method="post" action="/dashboard/events/{ev['uid']}/checkout" class="form" data-checkout>{csrf(req)}
+<label class="check final-sale"><input type="checkbox" name="accept" value="1" required><span>I accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and understand that <b>all payments are final: there are no refunds</b>. <a class="text-link" href="/refunds" target="_blank">Refund policy</a></span></label>
 <div class="price-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">{"".join(cards)}</div>
-<p class="small muted">{pay_note} By paying, you accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and <a class="text-link" href="/refunds" target="_blank">refund policy</a>.</p></form>
+<p class="small muted">{pay_note}</p></form>
 {share}
 <details class="box" style="padding:14px 16px"><summary style="cursor:pointer;font-weight:500">See everything you've entered</summary><div style="display:grid;gap:16px;margin-top:16px">
 <div class="notice">{i("link")}<span>Your website address will be <b class="mono">{esc(events.public_url(ev))}</b>. Change it in Settings.</span></div>
@@ -16940,11 +18781,72 @@ def step_review_pay(req, ev):
 
 STEP_HANDLERS = {1: step_details, 2: step_design, 3: step_guests, 4: step_programme, 5: step_food, 6: step_seating, 7: step_extras,
                  8: step_review_pay}
+
+
+# --- address suggestions ------------------------------------------------------------------------------
+@router.get("/api/places")
+def places_suggest(req):
+    """Places matching what a signed-in customer has typed into a venue or address box."""
+    user = auth.require_user(req)
+    if auth.rate_limited(f"places:{user['id']}", 400, 3600):
+        return json_response({"results": [], "error": "That's a lot of searching. Type the rest of the address in full."}, 429)
+    try:
+        return {"results": places.suggest(req.arg("q"), req.arg("s")), "provider": places.provider()}
+    except places.PlacesError:
+        return json_response({"results": [], "error": "Suggestions aren't available right now. Type the address in full."}, 503)
+
+
+@router.get("/api/places/<place_id>")
+def places_pin(req, place_id):
+    """The exact pin for a suggestion that came without one (Google suggestions)."""
+    user = auth.require_user(req)
+    if auth.rate_limited(f"places:{user['id']}", 400, 3600):
+        raise HTTPError(429)
+    try:
+        d = places.details(place_id, req.arg("s"))
+    except places.PlacesError:
+        d = None
+    if not d:
+        raise HTTPError(404)
+    return {**d, "map_url": places.pin_link(d["lat"], d["lng"], d["id"], ", ".join(x for x in (d["name"], d["address"]) if x))}
+
+
+# --- photos upload the moment they're chosen --------------------------------------------------------------
+@router.post("/dashboard/events/<uid>/upload/<kind>")
+def instant_upload(req, uid, kind):
+    """The design step's main photo, background and logo: stored at once (already shrunk by the browser) so
+    the client sees them in the live preview straight away. Answers JSON."""
+    if kind not in ("hero", "background", "logo"):
+        raise HTTPError(404)
+    ev = events.parse(auth.event_for(req, uid))
+    up = req.file("file") or req.file(kind)
+    try:
+        for old in events.uploads(ev["id"], kind):
+            storage.delete_upload(old["id"], ev["id"])
+        row = storage.save_image(up, ev, req.user["id"], kind)
+    except storage.UploadError as e:
+        return json_response({"ok": False, "error": str(e)}, 400)
+    design = dict(ev["design"] or {})
+    t_row = catalog.template(ev["template"])
+    dsg = themes.design(t_row["design"] if t_row else "atelier")
+    if kind == "background" and "image" in dsg["backgrounds"] and design.get("background") != "image":
+        design["background"] = "image"               # a background photo is meant to be seen
+        events.touch(ev["id"], design=db.dumps(design))
+    focus = design.get("photo_focus") or "50% 35%"
+    auth.audit(req.user["id"], "event.upload", ev["uid"], kind=kind)
+    return {"ok": True, "kind": kind, "id": row["id"], "url": events.upload_url(row),
+            "background": themes.resolve(dsg_key(ev), design)["background"], "html": current_image(kind, row, focus)}
+
+
+def dsg_key(ev) -> str:
+    t_row = catalog.template(ev["template"])
+    return t_row["design"] if t_row else "atelier"
+
 ```
 
 ### `app/web.py`
 
-<!-- FILE: app/web.py sha256=6376a75818c02b177956b2414b71bccb282438b275f432bcde903772242a55e8 nl=1 -->
+<!-- FILE: app/web.py sha256=121bb977a732f1c17fbf170e394661d4248d13b62b92f6ffeb370e5eb1c198d5 nl=1 -->
 ```python
 """A small WSGI-free web layer on the standard library.
 
@@ -17230,6 +19132,25 @@ def serve_file(root: Path, rel: str, cache: str = "public, max-age=3600") -> Res
     return r
 
 
+_ASSET_VERSIONS: dict = {}
+
+
+def asset(path: str) -> str:
+    """The address of a file under /static/ with a short fingerprint of its contents (?v=...), so browsers
+    fetch it again as soon as it changes and can keep it for a year until then."""
+    target = config.STATIC_DIR / path
+    try:
+        mtime = target.stat().st_mtime
+    except OSError:
+        return f"/static/{path}"
+    known = _ASSET_VERSIONS.get(path)
+    if not known or known[0] != mtime:
+        import hashlib
+        known = (mtime, hashlib.sha1(target.read_bytes()).hexdigest()[:10])
+        _ASSET_VERSIONS[path] = known
+    return f"/static/{path}?v={known[1]}"
+
+
 # --- helpers ------------------------------------------------------------------------------
 def esc(value: Any) -> str:
     if value is None:
@@ -17259,6 +19180,188 @@ SECURITY_HEADERS = [
     ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"),
 ]
 ```
+
+### `brand/social/README.md`
+
+<!-- FILE: brand/social/README.md sha256=eb3d81cc0a4793dc0a98288c9be71bf2de6ec24b86929c9bef46268609a1ebdf nl=1 -->
+````markdown
+# Aurelia Studios: social media kit
+
+Everything here matches the website: graphite and pearl, gold as a thread, the gold rings with a sparkle,
+Instrument Serif for "Aurelia" and Geist for everything else.
+
+## Which image goes where
+
+| File | Size | Use it for |
+|---|---|---|
+| `01-profile-picture-dark.png` | 1080 x 1080 | Profile photo on Instagram, Facebook, TikTok, WhatsApp Business, LinkedIn, X, Pinterest. Use the same one everywhere so people recognise you. |
+| `02-profile-picture-light.png` | 1080 x 1080 | The same in pearl, if you prefer a light look. Pick one and stick with it. |
+| `03-logo-for-light-backgrounds.png` | 2200 x 600, transparent | Logo on white or light backgrounds: flyers, Canva designs, email signatures. |
+| `04-logo-for-dark-backgrounds.png` | 2200 x 600, transparent | Logo on dark photos or dark backgrounds. |
+| `05-logo-mark-only.png` | 1024 x 1024, transparent | The rings alone: watermarks, stickers, small spaces. |
+| `06-facebook-cover.png` | 1640 x 624 | Facebook Page cover photo. On phones Facebook trims the sides; the words stay in the middle. |
+| `07-linkedin-banner.png` | 1584 x 396 | LinkedIn company page or personal banner (your photo sits over the empty left side). |
+| `08-x-twitter-header.png` | 1500 x 500 | X (Twitter) header. |
+| `09-highlight-01..09-*.png` | 1080 x 1920 | Instagram Story Highlight covers: Weddings, Traditional, Baby, Parties, Templates, How it works, Pricing, FAQ, Reviews. |
+| `10-post-1-we-are-live.png` | 1080 x 1350 | First Instagram/Facebook post. |
+| `11-post-2-how-it-works.png` | 1080 x 1350 | Second post. |
+| `12-post-3-every-celebration.png` | 1080 x 1350 | Third post. |
+| `13-story-now-live.png` | 1080 x 1920 | Instagram/Facebook/WhatsApp Status story. |
+
+TikTok has no banner: it uses only the profile photo. Post the three launch posts in order 3, 2, 1, so
+"Your event, one link." ends up first in the grid, then pin it.
+
+The photos are from Pexels (free for commercial use, sources in `app/stock.py`). Replace them with photos
+from your own events as soon as you have some.
+
+## Name and username
+
+- **Name:** Aurelia Studios
+- **Username:** `@aureliastudios.za` on Instagram and TikTok; `@aureliastudiosza` where dots aren't allowed
+  (X, Facebook page address). Use the same one everywhere if you can.
+- **Category:** Facebook: *Event Planner* (add *Website* and *Wedding Planning Service* as extra
+  categories). Instagram business account: *Event Planner*.
+- **Location:** Johannesburg, South Africa (or leave out the city if you serve the whole country).
+- **Website link:** https://aureliastudios.co.za
+- **Email:** contactaureliastudioza@gmail.com (the address the website shows).
+
+## Bios
+
+**Instagram** (150 characters max)
+
+```
+Event websites for SA celebrations 🤍
+RSVPs, guest list, seating & menus in one link
+Weddings · Lobola · Baby showers · 21sts
+👇 Create yours
+```
+
+**TikTok** (80 characters max)
+
+```
+Your event, one link ✨ RSVPs, seating & menus for SA celebrations
+```
+
+**Facebook intro** (101 characters max)
+
+```
+Event websites for South African celebrations. RSVPs, guest list, seating and menus in one link.
+```
+
+**X (Twitter)** (160 characters max)
+
+```
+Event websites for South African celebrations: RSVPs, guest lists, seating and menus in one link. Weddings, lobola, baby showers, 21sts and more. 🤍
+```
+
+**WhatsApp Business: About** (139 characters max)
+
+```
+Your event, one link ✨ Event websites with RSVPs, seating and menus. aureliastudios.co.za
+```
+
+**LinkedIn tagline** (220 characters max)
+
+```
+Digital event websites for South African celebrations: RSVPs, guest lists, seating and menus in one link.
+```
+
+## About (longer description)
+
+Use this for the Facebook Page "About" / description, WhatsApp Business description, LinkedIn "About",
+Pinterest and Google Business Profile.
+
+**Short version** (fits WhatsApp Business, 512 characters max)
+
+```
+Aurelia Studios makes beautiful event websites for South African celebrations. Choose a template, add your details and share one link. Guests RSVP on their phones, with no app, and your guest list, meal choices and seating come together on your dashboard. For weddings, traditional weddings and lobola, baby showers, gender reveals, 21sts, year-end functions and memorial services. Pay once, from R7,780. aureliastudios.co.za
+```
+
+**Full version** (Facebook, LinkedIn, Google Business Profile)
+
+```
+One event. One platform. One link. Everything organised.
+
+Aurelia Studios creates elegant event websites for South African celebrations. Instead of chasing replies on WhatsApp and juggling spreadsheets, you share one link, and everything comes together in one place.
+
+What you get
+• A beautiful, animated invitation website in a design made for your occasion
+• RSVPs from guests' phones: no app, no account
+• Guest list, meal choices and dietary needs
+• Drag-and-drop seating chart
+• Programme, menu, dress code, directions and gift registry
+• Sharing on WhatsApp, a QR code for printed cards, and a personal link for each guest
+• Reports for your venue and caterer (PDF or Excel)
+
+Made for weddings, traditional weddings, lobola and umembeso, baby showers, gender reveals, 21sts and birthdays, year-end functions, and memorial services, with Heritage designs inspired by Zulu, Xhosa, Ndebele, Pedi, Venda, Tsonga and Swati wedding traditions.
+
+How it works
+1. Choose a template
+2. Add your details: it saves as you go
+3. Pay once and share your link
+
+Packages start at R7,780, paid once. Your website stays online until at least a month after your event.
+
+Prefer not to do it yourself? Ask us to set it up for you.
+
+🌐 aureliastudios.co.za
+✉️ contactaureliastudioza@gmail.com
+```
+
+## Captions for the first posts
+
+**Post 1: `10-post-1-we-are-live.png`**
+
+```
+Your event, one link. 🤍
+
+Aurelia Studios is open. Create a beautiful event website for your wedding, lobola, baby shower or 21st, and share one link with every guest.
+
+✨ RSVPs straight from their phones, no app needed
+✨ Guest list, meal choices and seating in one place
+✨ Share on WhatsApp or print the QR code
+
+Start yours at aureliastudios.co.za (link in bio)
+
+#AureliaStudios #SouthAfricanWeddings #WeddingWebsite #DigitalInvitation #Lobola #Umembeso #BabyShowerSA #21stBirthday #JoburgWeddings #CapeTownWeddings #DurbanWeddings #WeddingPlanningSA
+```
+
+**Post 2: `11-post-2-how-it-works.png`**
+
+```
+Three steps, and your guests have everything they need. 📲
+
+1️⃣ Choose a template made for your occasion
+2️⃣ Add your date, venue, programme, menu and guest list
+3️⃣ Pay once and share your link on WhatsApp
+
+Replies, meal choices and seating come together on your dashboard, so you're not chasing anyone.
+
+Link in bio 🤍
+
+#AureliaStudios #EventPlanningSA #WeddingPlanning #RSVP #DigitalInvitation #SouthAfricanEvents
+```
+
+**Post 3: `12-post-3-every-celebration.png`**
+
+```
+For every celebration. 🥂
+
+Weddings · Traditional weddings, lobola and umembeso · Baby showers and gender reveals · 21sts and birthdays · Year-end functions · Memorial services
+
+Each design opens like a real invitation, then becomes your full event website.
+
+Browse the templates: aureliastudios.co.za
+
+#AureliaStudios #Lobola #TraditionalWedding #BabyShower #GenderReveal #21stBirthday #YearEndFunction #SouthAfrica
+```
+
+## Highlight names
+
+Weddings · Traditional · Baby · Parties · Templates · How it works · Pricing · FAQ · Reviews
+
+Leave **Reviews** empty until real clients have shared theirs; then add a story for each review.
+````
 
 ### `deploy/Caddyfile`
 
@@ -19446,6 +21549,26 @@ os.execv(sys.executable, [sys.executable, "run.py", *sys.argv[1:]])
 }
 ```
 
+### `static/bimi/aurelia-logo.svg`
+
+<!-- FILE: static/bimi/aurelia-logo.svg sha256=873712e07067cce5ce99ab89ffa3787b7c15a12f81f8ce5844822cdbb88b9f7a nl=1 -->
+```xml
+<svg version="1.2" baseProfile="tiny-ps" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Aurelia Studios</title>
+<defs>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C977"/><stop offset=".5" stop-color="#C29433"/><stop offset="1" stop-color="#E2BC66"/></linearGradient>
+<linearGradient id="spark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D98F"/><stop offset="1" stop-color="#C08F2E"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="#17130D"/>
+<g transform="translate(64 70) scale(12)">
+<circle cx="12" cy="16" r="8.2" fill="none" stroke="url(#ring)" stroke-width="2"/>
+<circle cx="20" cy="16" r="8.2" fill="none" stroke="url(#ring)" stroke-width="2"/>
+<path d="M16 12.8c.32 1.92 1.28 2.88 3.2 3.2-1.92.32-2.88 1.28-3.2 3.2-.32-1.92-1.28-2.88-3.2-3.2 1.92-.32 2.88-1.28 3.2-3.2z" fill="url(#spark)"/>
+<path d="M27 4.4c.16.96.64 1.44 1.6 1.6-.96.16-1.44.64-1.6 1.6-.16-.96-.64-1.44-1.6-1.6.96-.16 1.44-.64 1.6-1.6z" fill="url(#spark)"/>
+</g>
+</svg>
+```
+
 ### `static/css/admin.css`
 
 <!-- FILE: static/css/admin.css sha256=9d57d4ded27cd69bc72c59e46e4984810efa0fd15aa4309d813ab7cf3896891d nl=1 -->
@@ -19478,7 +21601,7 @@ os.execv(sys.executable, [sys.executable, "run.py", *sys.argv[1:]])
 
 ### `static/css/app.css`
 
-<!-- FILE: static/css/app.css sha256=ceb600743c0c85045c31288c2fa2fe0ff5e1110440a1dca338d3f405bf16e699 nl=1 -->
+<!-- FILE: static/css/app.css sha256=2d12d4e91cdeb3717f48c8ea3ee8d411aa79336ba63d185dabe998e848ef0b28 nl=1 -->
 ```css
 /* Aurelia design system
    Built from docs/website-style-playbook.md (STS Holdings, Oct 2026). Colours since 25 Nov 2026:
@@ -20112,9 +22235,33 @@ a.chip, button.chip { min-height: 44px; }
 .faq details[open] summary::after { rotate: 45deg; }
 .faq details > div { padding: 0 0 22px; color: var(--color-muted); max-width: 70ch; }
 
-.quote { display: flex; flex-direction: column; gap: 16px; }
+.quote { display: flex; flex-direction: column; gap: 16px; margin: 0; }
 .quote blockquote { margin: 0; font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.35; letter-spacing: -.01em; }
 .quote figcaption { font-size: .875rem; color: var(--color-muted); }
+.quote figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: auto; }
+.quote figcaption b { color: var(--color-text); font-weight: 600; }
+.quote--long blockquote { font-size: 1.1rem; line-height: 1.45; }
+.quote__stars { margin: 0; color: var(--color-accent-dark); font-size: 1.05rem; letter-spacing: .14em; line-height: 1; }
+.quote__stars span { color: var(--color-border-strong); }
+.quote__verified { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; font-size: .75rem; font-weight: 600; color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+.quote__verified .i { width: 12px; height: 12px; }
+.quotes { align-items: stretch; }
+
+/* a host's review: the star picker (radios, highest first, shown lowest first), the dashboard prompt */
+.stars-field { margin: 0; padding: 0; border: 0; min-width: 0; }
+.stars-input { display: inline-flex; flex-direction: row-reverse; gap: 4px; margin-top: 6px; }
+.stars-input input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.stars-input label { font-size: 2rem; line-height: 1; cursor: pointer; color: var(--color-border-strong); transition: color var(--t-fast), scale var(--t-fast); }
+.stars-input label:hover, .stars-input label:hover ~ label, .stars-input input:checked ~ label { color: var(--color-accent-dark); }
+.stars-input label:hover { scale: 1.12; }
+.stars-input input:focus-visible + label { outline: 2px solid var(--color-accent-dark); outline-offset: 3px; border-radius: 6px; }
+.review-ask { display: grid; gap: 16px; align-items: center; margin-top: var(--gap); }
+@media (min-width: 720px) { .review-ask { grid-template-columns: auto minmax(0, 1fr) auto; } }
+.review-ask h2 { font-size: 1.25rem; }
+.review-ask p { margin-top: 6px; max-width: 60ch; }
+.review-ask--quiet { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+.review-ask--quiet .i { width: 16px; height: 16px; color: var(--color-accent-text); }
+.review-status { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: var(--gap); }
 
 .cta-panel { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 24px; align-items: center; padding: clamp(28px, 5vw, 56px); border-radius: var(--radius-xl); border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass); color: var(--color-text); background: var(--grain),
   radial-gradient(55% 90% at 100% 0%, rgb(var(--glow-accent) / .38), transparent 65%),
@@ -20154,6 +22301,40 @@ a.chip, button.chip { min-height: 44px; }
 .device--phone .device__screen { aspect-ratio: 9 / 18.5; border-radius: 16px; }
 .device__screen iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
 .device figcaption, .showcase figcaption { margin-top: 12px; font-size: .875rem; color: var(--color-muted); }
+
+/* Review step: their own website on a laptop and a phone, on a dark stage, with what it does for guests */
+.showroom { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: clamp(20px, 3vw, 30px); padding: clamp(18px, 3vw, 30px); border-radius: var(--radius-xl); color: rgb(246 239 226 / .8);
+  background: radial-gradient(55% 70% at 18% 0%, rgb(217 180 95 / .3), transparent 70%), radial-gradient(45% 60% at 100% 100%, rgb(201 120 98 / .22), transparent 70%), linear-gradient(160deg, #221C14, #0D0B08 72%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px rgb(217 180 95 / .18), 0 34px 70px -34px rgb(40 28 8 / .65); }
+.showroom::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgb(255 255 255 / .045) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .045) 1px, transparent 1px); background-size: 34px 34px; -webkit-mask-image: radial-gradient(ellipse 75% 70% at 55% 30%, #000, transparent 75%); mask-image: radial-gradient(ellipse 75% 70% at 55% 30%, #000, transparent 75%); }
+.showroom::after { content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 1px; z-index: -1; background: linear-gradient(90deg, transparent, rgb(235 203 126 / .9), transparent); }
+.showroom__devices { position: relative; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(104px, 26%, 210px); }
+.showroom__devices::after { content: ""; position: absolute; left: 6%; right: 14%; bottom: 2%; height: 18%; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, rgb(217 180 95 / .35), transparent 70%); filter: blur(18px); }
+.showroom .device { background: linear-gradient(160deg, #4A4336, #12100C 55%, #2A251C); }
+.showroom__laptop { grid-area: 1 / 1 / 2 / 3; align-self: start; margin: 0 clamp(36px, 11%, 120px) clamp(18px, 6%, 48px) 0; }   /* the phone stands over its corner */
+.showroom__laptop .device__screen { aspect-ratio: 16 / 9.6; }
+.showroom__laptop .device__screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / 0) 34%); }
+.showroom__phone { grid-area: 1 / 2 / 2 / 3; align-self: end; z-index: 1; padding: 6px; border-radius: 24px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 30px 50px -18px rgb(0 0 0 / .85), 0 0 0 1px rgb(217 180 95 / .25); }
+.showroom__phone .device__screen { border-radius: 18px; }
+.showroom__live { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #EBCB7E; }
+.showroom__live span { width: 8px; height: 8px; border-radius: 50%; background: #5FD49A; box-shadow: 0 0 0 3px rgb(95 212 154 / .22), 0 0 12px rgb(95 212 154 / .7); }
+.showroom h3 { margin-top: 8px; color: #FFF8EA; font-size: clamp(1.3rem, 1.05rem + 1vw, 1.7rem); letter-spacing: -.01em; }
+.showroom__list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.showroom__copy { container-type: inline-size; }
+@container (min-width: 540px) { .showroom__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; } }
+.showroom__list li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; font-size: .9063rem; line-height: 1.5; }
+.showroom__list b { color: #FFF8EA; font-weight: 600; }
+.showroom__ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: #2A1F0A; background: var(--gold-sheen); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 6px 14px -6px rgb(217 180 95 / .8); }
+.showroom__ic .i { width: 16px; height: 16px; }
+.showroom__actions { margin-top: 20px; }
+.showroom .btn--ghost { color: #F6EFE2; border-color: rgb(246 239 226 / .22); }
+.showroom .btn--ghost:hover { background: rgb(246 239 226 / .08); }
+@media (prefers-reduced-motion: no-preference) {
+  .showroom__phone { animation: showroom-float 7s ease-in-out infinite; }
+  .showroom__live span { animation: showroom-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes showroom-float { 50% { translate: 0 -8px; } }
+@keyframes showroom-pulse { 50% { box-shadow: 0 0 0 6px rgb(95 212 154 / 0), 0 0 16px rgb(95 212 154 / .9); } }
 
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
 @media (min-width: 768px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -20623,11 +22804,281 @@ main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last 
 .steps--3 { margin-bottom: 24px; }
 @media (min-width: 760px) { .steps--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .qty-row { grid-template-columns: minmax(0, 1fr) 84px; } .qty-row > span { display: none; } }
+
+/* ---------- 21. December 2026 additions ---------- */
+/* Password boxes: an eye button shows or hides what was typed */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap .input { padding-right: 54px; }
+.pw-toggle { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 42px; height: 42px; display: grid; place-items: center;
+  border: 0; border-radius: 12px; background: transparent; color: var(--color-muted); cursor: pointer; transition: color var(--t-fast), background-color var(--t-fast); }
+.pw-toggle:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+.pw-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.pw-toggle[aria-pressed="true"] { color: var(--color-accent-text); }
+.pw-toggle .i { width: 20px; height: 20px; }
+.pw-wrap .input::-ms-reveal { display: none; }   /* Edge's own eye would sit on top of ours */
+
+/* Checkout: the no-refund agreement is an explicit tick */
+.check.final-sale { align-items: flex-start; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+  border-radius: var(--radius); background: color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface)); }
+.check.final-sale input { margin-top: 1px; }
+.check.final-sale b { color: var(--color-text); }
+
+/* Signed-in customers: their photo or initials, in the header, the menu, the dashboard and the account page */
+.avatar { position: relative; flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+  font: 600 .8125rem/1 var(--font-sans); letter-spacing: .02em; color: #3A2A08;
+  background: radial-gradient(120% 120% at 30% 20%, #FFF6DC 0%, #F3DC9F 45%, #DDB563 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), 0 0 0 2px var(--color-surface), 0 0 0 3.5px color-mix(in srgb, var(--color-accent) 75%, transparent), 0 6px 14px -6px rgb(150 110 30 / .55); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.avatar--lg { width: 48px; height: 48px; font-size: 1rem; }
+.avatar--xl { width: 88px; height: 88px; font-size: 1.6rem; box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), 0 0 0 3px var(--color-surface), 0 0 0 5px color-mix(in srgb, var(--color-accent) 80%, transparent), 0 14px 30px -14px rgb(150 110 30 / .6); }
+.nav a { white-space: nowrap; }
+@media (min-width: 1100px) and (max-width: 1279px) { .nav a { padding: 0 9px; font-size: .8125rem; } .site-header__bar { gap: 12px; } }
+
+.profile-menu { position: relative; }
+.profile-chip { list-style: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px 0 4px; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border)); background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--shadow-cell); transition: border-color var(--t-fast), box-shadow var(--t-fast); }
+.profile-chip::-webkit-details-marker { display: none; }
+.profile-chip:hover, .profile-menu[open] .profile-chip { border-color: color-mix(in srgb, var(--color-accent) 70%, var(--color-border)); box-shadow: var(--shadow); }
+.profile-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.profile-chip .avatar { width: 34px; height: 34px; font-size: .75rem; }
+.profile-chip__name { font-size: .875rem; font-weight: 600; max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-chip__chev { width: 16px; height: 16px; opacity: .7; transition: rotate var(--t-fast); }
+.profile-menu[open] .profile-chip__chev { rotate: 180deg; }
+@media (max-width: 1279px) { .profile-chip__name, .profile-chip__chev { display: none; } .profile-chip { padding: 0 4px; } }
+.profile-menu__panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: min(300px, calc(100vw - 24px)); padding: 8px;
+  border-radius: 20px; border: 1px solid var(--glass-border); background: var(--color-surface); box-shadow: var(--shadow-lg); animation: menu-in 220ms var(--ease-out); }
+@keyframes menu-in { from { opacity: 0; translate: 0 -6px; } }
+.profile-menu__who { display: flex; align-items: center; gap: 12px; padding: 12px 12px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--color-border); }
+.profile-menu__who > div { display: grid; min-width: 0; }
+.profile-menu__who b { font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu__who span:not(.avatar) { font-size: .8125rem; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu__panel a, .profile-menu__panel button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: none; color: var(--color-text); font: 500 .9375rem var(--font-sans); text-decoration: none; text-align: left; cursor: pointer; }
+.profile-menu__panel a:hover, .profile-menu__panel button:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+.profile-menu__panel .i { width: 18px; height: 18px; opacity: .75; }
+.profile-menu__panel form { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--color-border); }
+.drawer-profile { display: flex; align-items: center; gap: 14px; padding: 4px 2px 10px; }
+.drawer-profile > div { display: grid; min-width: 0; }
+.drawer-profile b { font-size: 1.0625rem; }
+.drawer-profile span:not(.avatar) { font-size: .875rem; color: var(--band-muted); overflow: hidden; text-overflow: ellipsis; }
+.drawer-profile .avatar { box-shadow: 0 0 0 2px var(--band-bg), 0 0 0 3.5px var(--color-accent); }
+.side-profile { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; color: inherit; text-decoration: none; transition: background-color var(--t-fast); }
+.side-profile:hover { background: color-mix(in srgb, var(--color-text) 6%, transparent); }
+.side-profile__mail { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.topbar__me { display: inline-flex; margin-left: 4px; border-radius: 50%; text-decoration: none; }
+.topbar__me:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.topbar__me .avatar { width: 34px; height: 34px; font-size: .75rem; }
+.profile-photo { display: flex; align-items: center; gap: 18px; padding: 4px 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--color-border); }
+.profile-photo__text { display: grid; gap: 2px; min-width: 0; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.signed-as { display: flex; align-items: center; gap: 14px; }
+.signed-as > div { display: grid; gap: 2px; }
+.file-btn.is-busy { opacity: .6; pointer-events: none; cursor: progress; }
+.welcome-card { display: grid; gap: 22px; padding: clamp(22px, 4vw, 36px); background:
+  radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 60%), var(--color-surface); }
+.welcome-card__who { display: flex; align-items: center; gap: 16px; }
+.welcome-card__who h2 { font-size: clamp(1.375rem, 2.6vw, 1.75rem); margin: 0 0 2px; }
+.welcome-card__who p { margin: 0; }
+.welcome-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.welcome-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 16px; border: 1px solid var(--color-border); background: var(--color-bg); }
+.welcome-steps li > div { display: grid; gap: 4px; }
+.welcome-steps span:not(.icon-tile) { color: var(--color-muted); font-size: .9375rem; line-height: 1.5; }
+.welcome-steps .icon-tile { flex: none; width: 40px; height: 40px; }
+
+/* Places: suggestions under a venue or address box, and the pinned-place card */
+.places-anchor { position: relative; }
+.places-list { position: absolute; z-index: 40; left: 0; right: 0; margin: 0; padding: 6px; list-style: none; max-height: 340px; overflow: auto;
+  border-radius: 16px; border: 1px solid var(--color-border); background: var(--color-surface); box-shadow: var(--shadow-lg); animation: menu-in 180ms var(--ease-out); }
+.places-list [role=option] { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+.places-list [role=option] .i { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--color-accent-text); }
+.places-list [role=option] > span { display: grid; gap: 1px; min-width: 0; }
+.places-list b { font-weight: 600; font-size: .9375rem; line-height: 1.35; }
+.places-list small { color: var(--color-muted); font-size: .8125rem; line-height: 1.4; }
+.places-list [aria-selected=true], .places-list [role=option]:hover { background: color-mix(in srgb, var(--color-accent) 15%, transparent); }
+.places-list__foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; padding: 8px 12px 4px;
+  border-top: 1px solid var(--color-border); font-size: .75rem; color: var(--color-muted); }
+.places-list kbd { font: 600 .6875rem var(--font-mono, monospace); padding: 1px 5px; border-radius: 5px; border: 1px solid var(--color-border); background: var(--color-bg); }
+.places-pin { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 14px; align-items: center; padding: 10px; margin-top: 4px; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface)); }
+.places-pin:not(:has(iframe)) { grid-template-columns: 1fr; }
+.places-pin__map { display: block; width: 100%; height: 128px; border: 0; border-radius: 12px; background: var(--color-bg); }
+.places-pin__text { display: grid; gap: 4px; min-width: 0; padding-right: 6px; }
+.places-pin__text b { display: flex; align-items: center; gap: 6px; font-size: .9375rem; }
+.places-pin__text b .i { width: 18px; height: 18px; color: var(--color-accent-text); }
+.places-pin__label { font-size: .875rem; overflow-wrap: anywhere; }
+.places-pin__note { font-size: .8125rem; color: var(--color-muted); }
+.places-pin__links { display: flex; gap: 16px; flex-wrap: wrap; font-size: .8125rem; margin-top: 2px; }
+.places-pin__links button { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.places-pin.is-stale { border-color: color-mix(in srgb, #C77700 55%, var(--color-border)); }
+.places-pin.is-stale .places-pin__note { color: var(--color-text); }
+@media (max-width: 559px) { .places-pin { grid-template-columns: 1fr; } }
+
+/* Design step: typography cards drawn in the real fonts */
+.font-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.font-choice > span { display: grid; gap: 6px; }
+.font-choice__names { font-size: 1.75rem; line-height: 1.15; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 0; }
+.font-choice__line { font-size: .9375rem; line-height: 1.4; color: var(--color-text); opacity: .85; }
+.font-choice small { color: var(--color-muted); font-size: .75rem; }
+.font-choice small b { color: var(--color-text); font-weight: 600; }
+.font-more { margin-top: 12px; }
+.font-more > summary { cursor: pointer; font-weight: 500; font-size: .9375rem; padding: 6px 0; }
+.font-more > .choice-grid { margin-top: 10px; }
+
+/* Design step: photos upload as soon as they're chosen; the main photo has a focal-point picker */
+.file-drop.is-busy { opacity: .65; pointer-events: none; cursor: progress; }
+.file-drop.is-busy [data-drop-label]::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -1px;
+  border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+.upload-field [data-thumb]:not(:empty) { display: grid; gap: 8px; margin-bottom: 8px; }
+.thumb-img { width: 88px; height: 64px; border-radius: 10px; background: var(--color-bg); border: 1px solid var(--color-border); }
+.thumb-img--logo { padding: 6px; }
+.focus-wrap { text-align: center; background: var(--color-bg); border-radius: 14px; padding: 8px; }
+.focus-pick { position: relative; display: inline-block; line-height: 0; border-radius: 10px; overflow: hidden; cursor: crosshair; vertical-align: top; }
+.focus-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.focus-pick img { display: block; max-width: 100%; max-height: 220px; width: auto; height: auto; }
+.focus-pick__dot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; pointer-events: none;
+  border: 2px solid #fff; background: rgb(255 255 255 / .25); box-shadow: 0 0 0 2px rgb(0 0 0 / .35), 0 2px 10px rgb(0 0 0 / .4); transition: left .2s var(--ease-out), top .2s var(--ease-out); }
+
+/* Helpers that write or plan for you (sample programme, ready-made wording, automatic seating): gold that
+   glints, with a few twinkling sparkles, so they're noticed. Still when the visitor asks for less motion. */
+.btn--magic {
+  color: #2B2008; font-weight: 600; border-color: #C9A04A;
+  background-image: linear-gradient(115deg, #F3DE9F 0%, #E9C772 22%, #FFF4CF 40%, #E2B95C 58%, #F6E2A8 78%, #DDB25A 100%);
+  background-size: 220% 100%;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 0 0 0 rgb(226 185 92 / 0), 0 8px 22px -10px rgb(176 128 24 / .75);
+  animation: magic-pan 5s ease-in-out infinite, magic-halo 2.8s ease-in-out infinite;
+}
+.btn--magic::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 32%, rgb(255 255 255 / .9) 48%, transparent 64%); translate: -130% 0; animation: magic-sheen 3.6s ease-in-out infinite; }
+.btn--magic::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(circle at 12% 30%, #fff 0 1.1px, transparent 2px), radial-gradient(circle at 27% 76%, #fff 0 .9px, transparent 1.7px),
+    radial-gradient(circle at 58% 18%, #fff 0 1px, transparent 1.8px), radial-gradient(circle at 80% 72%, #fff 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 93% 28%, #fff 0 .8px, transparent 1.6px);
+  animation: magic-twinkle 1.6s ease-in-out infinite alternate; }
+.btn--magic:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 0 0 6px rgb(226 185 92 / .22), 0 14px 28px -12px rgb(176 128 24 / .8); }
+.btn--magic .i--sparkle, .btn--magic .i--wand { animation: magic-glint 3.6s ease-in-out infinite; }
+.suggest-card:nth-child(2) .btn--magic::before { animation-delay: 1.2s; }
+.suggest-card:nth-child(3) .btn--magic::before { animation-delay: 2.4s; }
+@keyframes magic-pan { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes magic-sheen { 0%, 50% { translate: -130% 0; } 80%, 100% { translate: 130% 0; } }
+@keyframes magic-twinkle { from { opacity: .2; } to { opacity: 1; } }
+@keyframes magic-halo { 0%, 100% { box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 0 0 0 rgb(226 185 92 / 0), 0 8px 22px -10px rgb(176 128 24 / .75); }
+  50% { box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 0 0 5px rgb(226 185 92 / .2), 0 8px 22px -10px rgb(176 128 24 / .75); } }
+@keyframes magic-glint { 0%, 70%, 100% { transform: rotate(0) scale(1); } 80% { transform: rotate(-14deg) scale(1.18); } 90% { transform: rotate(8deg) scale(1.05); } }
+.notice--magic { border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--color-accent-soft) 90%, transparent), transparent 60%), var(--color-surface); }
+.notice--magic > .i { color: var(--color-accent-dark); }
+@media (prefers-reduced-motion: reduce) {
+  .btn--magic, .btn--magic::before, .btn--magic::after, .btn--magic .i { animation: none; }
+  .btn--magic::before { display: none; }
+}
+
+/* Guests step: the "No list yet?" note, easy to read */
+.notice--tip { margin-top: 14px; border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); background: color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface)); color: var(--color-text); font-size: 1rem; line-height: 1.5; }
+.notice--tip p { margin: 0; }
+.notice--tip b { font-weight: 700; }
+.notice--tip > .i { color: var(--color-accent-dark); }
+
+/* Suggestions you can take with Tab (app.js): the rest of a suggestion shows in grey after what's typed,
+   and a chip on the label row says how to take it */
+.field.has-suggest { position: relative; }
+.suggest-wrap { position: relative; display: block; }
+.suggest-ghost { position: absolute; left: 0; top: 0; z-index: 1; display: flex; align-items: center; box-sizing: border-box; overflow: hidden;
+  white-space: pre; border-style: solid; border-color: transparent; pointer-events: none; }
+.suggest-ghost--area { display: block; white-space: pre-wrap; overflow-wrap: break-word; }
+.suggest-ghost[hidden] { display: none; }
+.suggest-ghost__typed { color: transparent; }
+.suggest-ghost__rest { color: var(--color-muted); opacity: .8; }
+.suggest-chip { position: absolute; top: -4px; right: 0; display: none; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent); background: var(--color-accent-soft); color: var(--color-text);
+  font: 500 .75rem/1 var(--font-sans); white-space: nowrap; cursor: pointer; }
+.suggest-chip.is-on { display: inline-flex; animation: chip-in .18s var(--ease-out); }
+.suggest-chip .i { width: 14px; height: 14px; color: var(--color-accent-dark); }
+.suggest-chip kbd, .hint kbd { font: 600 .6875rem/1 var(--font-mono, monospace); padding: 2px 5px; border-radius: 5px; border: 1px solid var(--color-border-strong); border-bottom-width: 2px; background: var(--color-surface); color: var(--color-text); }
+@keyframes chip-in { from { opacity: 0; translate: 0 3px; } }
+@media (prefers-reduced-motion: reduce) { .suggest-chip.is-on { animation: none; } }
+/* the set-up steps' sticky Save bar never covers the box you're typing in */
+@media (min-width: 768px) { html:has(.wizard-actions) { scroll-padding-bottom: 104px; } }
+.suggest-card { display: flex; flex-direction: column; }
+.suggest-card .btn { margin-top: auto; }
+
+/* ---- Door check-in (a full-screen tool for a phone at the door) and scanned entry passes ---- */
+.tool-body { min-height: 100dvh; background: var(--color-bg); }
+.tool-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-line); }
+.tool-bar .brand__name { display: none; }
+.tool-bar__title { display: grid; min-width: 0; flex: 1; line-height: 1.25; }
+.tool-bar__title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-bar__title span { font-size: .8125rem; color: var(--color-muted); }
+.tool { width: min(720px, 100%); margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+.door { display: grid; gap: 14px; }
+.door-tally { padding: 18px 20px; border-radius: var(--radius-lg); background: var(--band-bg); color: var(--band-text); box-shadow: var(--shadow); }
+.door-tally__big { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.door-tally__big > b { font: 400 clamp(2.6rem, 9vw, 3.4rem)/1 var(--font-serif); color: #EDCF86; font-variant-numeric: tabular-nums; }
+.door-tally__big span { color: var(--band-muted); }
+.door-tally__big span b { color: var(--band-text); font-variant-numeric: tabular-nums; }
+.door-tally__bar { height: 6px; margin: 12px 0 8px; border-radius: 99px; background: rgb(255 255 255 / .12); overflow: hidden; }
+.door-tally__bar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: var(--gold-sheen);
+  transition: width .5s var(--ease-out, ease); }
+.door-tally .muted { color: var(--band-muted); margin: 0; }
+.door-find { position: sticky; top: 62px; z-index: 10; display: flex; align-items: center; }
+.door-find .i { position: absolute; left: 16px; color: var(--color-muted); pointer-events: none; }
+.door-find .input { width: 100%; min-height: 54px; padding-left: 46px; font-size: 1.0625rem; border-radius: 999px; box-shadow: var(--shadow); }
+.door-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.door-filters .chip b { font-family: var(--font-mono); font-weight: 500; }
+.door-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.door-row { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: var(--radius); background: var(--color-surface);
+  border: 1px solid var(--color-line); box-shadow: var(--shadow-cell); }
+.door-row[hidden] { display: none; }
+.door-row__who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; flex: 1; }
+.door-row__who b { font-size: 1.0625rem; overflow-wrap: anywhere; }
+.door-row__meta { flex-basis: 100%; font-size: .875rem; color: var(--color-muted); }
+.door-row__meta .nowrap { white-space: nowrap; }
+.door-row__note { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--color-surface-2); color: var(--color-muted); }
+.door-row form { display: flex; align-items: center; gap: 8px; margin: 0; flex: none; }
+.door-row__out .btn { min-height: 48px; padding-inline: 18px; }
+.door-row__in { flex-direction: column; align-items: flex-end !important; gap: 2px !important; }
+.door-row__in .btn { min-height: 36px; padding-inline: 12px; }
+.door-row__time { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--success); white-space: nowrap; }
+.door-row__time .i { width: 18px; height: 18px; }
+.door-row[data-here="1"] { background: color-mix(in srgb, var(--success) 7%, var(--color-surface)); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+.door-row[data-here="1"] .door-row__out, .door-row[data-here="0"] .door-row__in { display: none; }
+.door-row.is-busy { opacity: .6; pointer-events: none; }
+.door-row.is-new { animation: door-flash 1.2s var(--ease-out, ease); }
+@keyframes door-flash { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 45%, transparent); } }
+.door-none, .door-stale { margin: 0; padding: 14px 16px; border-radius: var(--radius); background: var(--color-accent-soft); }
+.door-walkin summary { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; min-height: 32px; }
+.door-walkin[open] summary { margin-bottom: 14px; }
+.door-walkin .form { display: grid; gap: 12px; }
+.door-setup { margin-bottom: 14px; display: grid; gap: 10px; }
+.door-setup:not([open]) { gap: 0; }
+.door-setup summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; cursor: pointer; min-height: 32px; }
+.door-setup summary > span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.door-setup h2 { display: flex; align-items: center; gap: 8px; font-size: 1.125rem; margin: 10px 0 0; }
+.door-setup p { margin: 0; color: var(--color-muted); }
+.door-link { display: flex; flex-wrap: wrap; gap: 8px; }
+.door-link .input { flex: 1 1 260px; font-size: .8125rem; }
+.door-link__qr { display: flex; align-items: center; gap: 14px; }
+.door-link__qr svg { flex: none; border-radius: 10px; border: 1px solid var(--color-line); }
+.scan { display: grid; gap: 12px; text-align: center; padding: 28px 22px; }
+.scan__name { font: 400 clamp(2rem, 8vw, 2.6rem)/1.1 var(--font-serif); margin: 0; overflow-wrap: anywhere; }
+.scan__facts { margin: 0; color: var(--color-muted); }
+.scan__note { display: flex; gap: 8px; align-items: flex-start; text-align: left; margin: 0; padding: 12px 14px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn) 9%, var(--color-surface)); color: var(--warn); }
+.scan__state { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0; padding: 14px; border-radius: var(--radius); font-weight: 600; }
+.scan__state--ok { background: color-mix(in srgb, var(--success) 10%, var(--color-surface)); color: var(--success); }
+.scan__state--warn { background: color-mix(in srgb, var(--warn) 10%, var(--color-surface)); color: var(--warn); text-align: left; }
+.scan form { display: flex; justify-content: center; }
+.scan .btn--lg { min-height: 60px; font-size: 1.0625rem; }
+.scan__next { text-align: center; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .door-row.is-new { animation: none; } .door-tally__bar i { transition: none; } }
 ```
 
 ### `static/css/eventsite.css`
 
-<!-- FILE: static/css/eventsite.css sha256=b906c56c5d2cdca093b08aecc569c51dd515f0ed5e38ff98a03449b8cb39795d nl=1 -->
+<!-- FILE: static/css/eventsite.css sha256=fbfdc12617a7c619153dbb061193828cf7c6a2a45d50a77aec9359ce4c363f0e nl=1 -->
 ```css
 /* Aurelia event websites: shared base + eleven designs (scoped by .d-<design>).
    Theme variables come from the event: --ev-bg --ev-surface --ev-text --ev-muted --ev-accent
@@ -20725,16 +23176,16 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
 .ev-func__venue { color: var(--ev-muted); font-size: .9375rem; }
 .ev-func .ev-btn { justify-self: start; margin-top: 6px; }
 
-.ev-prog__group { margin: 28px 0 12px; font-size: 1.125rem; }
-.ev-prog__group:first-child { margin-top: 0; }
+.ev .ev-prog__group { margin: 28px 0 12px; font-size: 1.125rem; }
+.ev .ev-prog__group:first-child { margin-top: 0; }
 .ev-prog { list-style: none; margin: 0; padding: 0; display: grid; }
 .ev-prog__item { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--ev-line); }
 .ev-prog__item time { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ev-ink); letter-spacing: .04em; }
 .ev-prog__item h4 { font-family: var(--ev-display); font-weight: 500; font-size: 1.15rem; }
 
 .ev-menu + .ev-menu { margin-top: 32px; }
-.ev-menu__name { margin-bottom: 6px; }
-.ev-menu__course { margin: 22px 0 8px; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-ink); }
+.ev .ev-menu__name { margin-bottom: 6px; }
+.ev .ev-menu__course { margin: 22px 0 8px; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-ink); }
 .ev-menu__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .ev-menu__dish { font-family: var(--ev-display); font-size: 1.2rem; }
 .ev-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -20759,7 +23210,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
 @media (min-width: 720px) { .ev-gal { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ev-gal__item { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--ev-radius); background: color-mix(in srgb, var(--ev-accent) 18%, var(--ev-surface)); }
 .ev-gal__item:nth-child(5n+1) { grid-row: span 2; aspect-ratio: auto; }
-.ev-gal__item img { width: 100%; height: 100%; object-fit: cover; transition: scale .7s cubic-bezier(.16,1,.3,1); }
+.ev-gal__item img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; transition: scale .7s cubic-bezier(.16,1,.3,1); }
 .ev-gal__item:hover img { scale: 1.03; }
 .ev-gal__item figcaption { position: absolute; inset: auto 0 0; padding: 10px 12px; font-size: .8125rem; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / .55)); }
 .ev-gal__art { min-height: 140px; }
@@ -21245,15 +23696,40 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   .ev-watermark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ev { background: #fff; }
 }
+
+/* After a yes: calendar buttons, and the QR entry pass when the hosts use door check-in */
+.ev-cal { display: flex; flex-wrap: wrap; gap: 10px; }
+.ev-cal .ev-btn { text-align: center; }
+.ev-pass { display: flex; align-items: center; gap: 18px; width: 100%; margin: 6px 0; padding: 16px; border-radius: var(--ev-radius);
+  background: var(--ev-surface); border: 1px dashed color-mix(in srgb, var(--ev-accent) 60%, transparent); text-align: left; }
+.ev-pass__qr { flex: none; padding: 6px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 10px 26px -14px rgb(0 0 0 / .3); }
+.ev-pass__qr svg { display: block; width: 124px; height: 124px; }
+.ev-pass__text { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.ev-pass__text .ev-kicker { margin: 0 !important; }
+.ev-pass__name { font-family: var(--ev-display); font-size: 1.25rem; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.ev-pass__admits { font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ev-muted); }
+.ev-pass .ev-small { margin: 4px 0 6px; }
+.ev-pass .ev-btn { min-height: 40px; padding: 0 16px; font-size: .875rem; }
+@media (max-width: 420px) { .ev-pass { flex-direction: column; text-align: center; } .ev-pass__text { justify-items: center; } }
+.ev-ticket { display: grid; gap: 10px; justify-items: center; }
+.ev-ticket h1 { margin: 0; }
+.ev-ticket__when, .ev-ticket__where { margin: 0; color: var(--ev-muted); }
+.ev-ticket__qr { margin: 10px 0 4px; padding: 12px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 22px 48px -24px rgb(0 0 0 / .35); }
+.ev-ticket__qr svg { display: block; width: min(260px, 66vw); height: auto; aspect-ratio: 1; }
+.ev-ticket__name { display: grid; gap: 2px; margin: 0; }
+.ev-ticket__name b { font-family: var(--ev-display); font-size: 1.5rem; font-weight: 400; }
+.ev-ticket__name span { font-size: .8125rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ev-muted); }
+@media print { .ev-ticket .ev-btn { display: none; } }
 ```
 
 ### `static/css/icons.css`
 
-<!-- FILE: static/css/icons.css sha256=da664a80a8b64495246d55c71516674d468b8d53608738e7250765584e7c4ee6 nl=1 -->
+<!-- FILE: static/css/icons.css sha256=0553e8d2eeead65c691bcce4350b7ed25dab19d46b3d3f131f64f0375efecc01 nl=1 -->
 ```css
 /* Generated by app/icons.py. Do not edit by hand. */
 .i--arrow { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
 .i--arrow-left { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E"); }
+.i--chevron { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='m6.5 9.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E"); }
 .i--external { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E"); }
 .i--check { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 .i--close { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E"); }
@@ -21278,6 +23754,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 .i--upload { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M12 15.5v-11M7 9l5-5 5 5M4.5 19.5h15'/%3E%3C/svg%3E"); }
 .i--copy { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Crect x='8' y='8' width='12' height='12' rx='2.5'/%3E%3Cpath d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E"); }
 .i--eye { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+.i--eye-off { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17.6 17.6 0 0 1-2.6 3.4M6.6 7.1C3.9 8.9 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.3-.6 4.6-1.4'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17'/%3E%3C/svg%3E"); }
 .i--edit { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z'/%3E%3Cpath d='m13.5 6.5 4 4'/%3E%3C/svg%3E"); }
 .i--trash { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Cpath d='M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5'/%3E%3C/svg%3E"); }
 .i--settings { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2 1.2M17.8 15.3l2 1.2M4.2 16.5l2-1.2M17.8 8.7l2-1.2'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3C/svg%3E"); }
@@ -21325,7 +23802,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `static/css/invites.css`
 
-<!-- FILE: static/css/invites.css sha256=6f0e5f77c2c1aefbf78fcba5533a82f8efbfe788f0464525d25ed2de13685e82 nl=1 -->
+<!-- FILE: static/css/invites.css sha256=5f7d1a6b666af74eb56984b6c25de560fbe3b17a3315812d91512738d238bc0f nl=1 -->
 ```css
 /* Aurelia invitation collection (app/eventsite/invites.py), loaded after eventsite.css.
    Each design opens like a real invitation. The finished invitation is the base style: every
@@ -22208,6 +24685,178 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   .ev-motion .rv { opacity: 1 !important; translate: none !important; }
   .snow, .iv-scatter, .gl-sequins, .gl-hero::before { display: none !important; }
 }
+
+/* --- Client photos, December 2026 -------------------------------------------------------------------
+   Every photo fits its frame: cropped to fill (keeping the spot the client chose in view, faces by
+   default), while a logo is shown whole. "Your photo behind the welcome" puts the photo behind the
+   welcome card under a soft veil in the template's own colours, so the words stay readable. */
+.ev-photo img { object-position: var(--ev-photo-pos, 50% 35%); }
+.iv-crest { display: flex; justify-content: center; margin: 0 auto clamp(10px, 2vw, 16px); }
+.iv-crest img { display: block; width: auto; height: auto; max-width: min(180px, 55%); max-height: 88px; object-fit: contain; }
+.ev.bg-image.has-bg-photo #ev-main > header:first-child {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ev-bg) 38%, transparent) 0%, color-mix(in srgb, var(--ev-bg) 62%, transparent) 60%, var(--ev-bg) 100%), var(--ev-bg-image);
+  background-size: cover; background-position: var(--ev-photo-pos, 50% 35%); background-repeat: no-repeat; }
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .ev.bg-image.has-bg-photo #ev-main > header:first-child { background-image: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / .8)), var(--ev-bg-image); }
+}
+
+/* ---------- Signature: the shared finish of the whole collection (render.document adds .ev-sig) ----------
+   Each design keeps its own artwork; this layer adds what makes the page feel made rather than printed:
+   a soft light drifting behind the page, glass cards with a foil edge, the invitation tilting towards the
+   pointer and catching the light, names with a foil glint, numbered sections, a programme timeline, a
+   reading-progress line, a closing signature and an RSVP shortcut. Motion only for visitors happy to see
+   it; without JavaScript every part is still there, just still. */
+.ev-sig { --sig-a: var(--ev-accent); --sig-b: var(--ev-accent2, var(--ev-accent)); }
+
+/* a light that drifts behind everything (under the content, over the page colour) */
+.sig-light { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sig-light i { position: absolute; width: 72vmax; height: 72vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sig-a) 40%, transparent), color-mix(in srgb, var(--sig-a) 11%, transparent) 55%, transparent); }
+.sig-light i:nth-child(1) { left: -30vmax; top: -26vmax; }
+.sig-light i:nth-child(2) { right: -34vmax; top: 18vh; width: 64vmax; height: 64vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sig-b) 34%, transparent), color-mix(in srgb, var(--sig-b) 9%, transparent) 55%, transparent); }
+.sig-light i:nth-child(3) { left: 18vw; bottom: -46vmax; width: 60vmax; height: 60vmax; opacity: .8; }
+.sig-light::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: no-preference) {
+  .sig-light i:nth-child(1) { animation: sig-drift-a 34s ease-in-out infinite alternate; }
+  .sig-light i:nth-child(2) { animation: sig-drift-b 40s ease-in-out infinite alternate; }
+  .sig-light i:nth-child(3) { animation: sig-drift-a 46s ease-in-out -12s infinite alternate-reverse; }
+}
+@keyframes sig-drift-a { to { transform: translate3d(9vw, 7vh, 0) scale(1.14); } }
+@keyframes sig-drift-b { to { transform: translate3d(-10vw, 12vh, 0) scale(.9); } }
+
+/* behind the invitation: a glow, two orbit rings with a travelling light, and gold dust rising */
+.ev-sig #ev-main > header { isolation: isolate; }
+.sig-halo { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1180px, 160vw); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.sig-halo::before { content: ""; position: absolute; inset: 22%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sig-a) 42%, transparent), color-mix(in srgb, var(--sig-a) 12%, transparent) 60%, transparent); }
+.sig-halo i, .sig-halo::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--sig-a) 32%, transparent); }
+.sig-halo i::before { content: ""; position: absolute; inset: -9%; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--sig-a) 22%, transparent); }
+.sig-halo::after { border: 0; padding: 1.5px;
+  background: conic-gradient(from 0deg, transparent 0 62%, color-mix(in srgb, var(--sig-a) 90%, #fff) 80%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.d-festive .sig-halo, .d-glitter .sig-halo, .d-cheers .sig-halo { display: none; }
+.d-memorial .sig-halo i, .d-memorial .sig-halo::after { display: none; }        /* candlelight only */
+.sig-dust { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sig-dust i { position: absolute; left: var(--x); bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff, color-mix(in srgb, var(--sig-a) 80%, #fff) 45%, transparent 70%); box-shadow: 0 0 6px color-mix(in srgb, var(--sig-a) 80%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .sig-halo::after { animation: sig-orbit 16s linear infinite; }
+  .sig-halo i::before { animation: sig-orbit 90s linear infinite reverse; }
+  .sig-dust i { animation: sig-rise var(--d) linear var(--w) infinite; }
+}
+@keyframes sig-orbit { to { rotate: 360deg; } }
+@keyframes sig-rise { 0% { opacity: 0; translate: 0 0; } 12% { opacity: .9; } 70% { opacity: .55; } 100% { opacity: 0; translate: 18px -78vh; } }
+@media (prefers-reduced-motion: reduce) { .sig-dust { display: none; } }
+
+/* wide screens: the names and date up the left edge, a dot for each section down the right */
+.sig-rail, .sig-dots { display: none; }
+@media (min-width: 1360px) {
+  .sig-rail { position: fixed; z-index: 20; left: 22px; top: 50%; display: flex; gap: 22px; align-items: center; translate: 0 -50%; writing-mode: vertical-rl; rotate: 180deg;
+    font-size: .6875rem; font-weight: 600; letter-spacing: .34em; text-transform: uppercase; color: var(--ev-muted); pointer-events: none; }
+  .sig-rail span + span::before { content: ""; display: inline-block; width: 1px; height: 36px; margin-bottom: 22px; vertical-align: middle; background: color-mix(in srgb, var(--sig-a) 70%, transparent); }
+  .sig-dots { position: fixed; z-index: 20; right: 22px; top: 50%; translate: 0 -50%; display: grid; gap: 4px; }
+  .sig-dots a { position: relative; display: grid; place-items: center; width: 28px; height: 24px; text-decoration: none; }
+  .sig-dots a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ev-text) 28%, transparent); transition: background-color .3s, scale .3s, box-shadow .3s; }
+  .sig-dots a[aria-current="true"]::before { background: var(--sig-a); scale: 1.5; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sig-a) 22%, transparent), 0 0 12px var(--sig-a); }
+  .sig-dots span { position: absolute; right: 30px; top: 50%; translate: 6px -50%; padding: 4px 10px; border-radius: 999px; white-space: nowrap; font-size: .75rem; font-weight: 500;
+    background: var(--ev-surface); color: var(--ev-text); box-shadow: 0 6px 18px -8px rgb(0 0 0 / .35); opacity: 0; pointer-events: none; transition: opacity .25s, translate .25s; }
+  .sig-dots a:hover span, .sig-dots a:focus-visible span { opacity: 1; translate: 0 -50%; }
+}
+
+/* reading progress */
+.sig-progress { position: fixed; z-index: 45; inset: 0 0 auto; height: 2px; pointer-events: none; }
+.sig-progress i { display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(var(--sig-p, 0));
+  background: linear-gradient(90deg, var(--sig-a), var(--sig-b), var(--sig-a)); box-shadow: 0 0 10px color-mix(in srgb, var(--sig-a) 70%, transparent); }
+
+/* the invitation tilts towards the pointer and a light glides over it (eventsite.js) */
+.ev-sig [data-tilt] { transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.ev-sig [data-tilt].is-tilting { transition: transform .15s linear; }
+.sig-glare { position: absolute; inset: 0; z-index: 30; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / .6), rgb(255 255 255 / .14) 28%, transparent 58%); mix-blend-mode: soft-light; }
+.is-tilting .sig-glare { opacity: 1; }
+
+/* names with a foil glint (eventsite.js sets the ink and the glint colour from the design) */
+.ev-sig .sig-foil { color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(105deg, var(--sig-ink) 0 40%, var(--sig-hi) 50%, var(--sig-ink) 60% 100%); background-size: 280% 100%; background-position: 100% 0; }
+.ev-sig .sig-foil .ev-name { color: transparent; }
+@media (prefers-reduced-motion: no-preference) { .ev-sig .sig-foil { animation: sig-foil 8s ease-in-out 3s infinite; } }
+@keyframes sig-foil { 0% { background-position: 100% 0; } 30%, 100% { background-position: 0 0; } }
+
+/* the photo eases into frame */
+.ev-sig .iv-photo .ev-photo { box-shadow: 0 0 0 1px color-mix(in srgb, var(--sig-a) 35%, transparent), 0 40px 80px -50px rgb(0 0 0 / .55); }
+@media (prefers-reduced-motion: no-preference) {
+  .ev-motion .ev-sig .iv-photo .ev-photo img { scale: 1.08; transition: scale 2.6s cubic-bezier(.16, 1, .3, 1); }
+  .ev-motion .ev-sig .iv-photo.is-in .ev-photo img { scale: 1; }
+}
+
+/* glass cards with a foil edge and a light that follows the pointer */
+.ev-sig .iv-sec .ev-sec__in { position: relative; isolation: isolate;
+  background-image: radial-gradient(560px circle at var(--mx, 50%) var(--my, -30%), color-mix(in srgb, var(--sig-a) 11%, transparent), transparent 62%); }
+.ev-sig .iv-sec .ev-sec__in::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--sig-a) 75%, transparent), transparent 30%, transparent 70%, color-mix(in srgb, var(--sig-b) 65%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.ev-sig .iv-sec .ev-sec__in { background-color: color-mix(in srgb, var(--ev-surface) 86%, transparent); }   /* the light shows faintly through */
+
+/* numbered sections: the number drawn large and faint behind the title, a foil hairline under it */
+.ev-sig .iv-sec .ev-h[data-n] { position: relative; }
+.ev-sig .iv-sec .ev-h[data-n]::after { content: attr(data-n) / ""; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -52%;
+  font: 400 clamp(5.5rem, 3.6rem + 7vw, 9.5rem)/1 var(--ev-display); letter-spacing: -.02em; color: transparent; pointer-events: none;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--sig-a) 45%, transparent); opacity: .55; }
+.ev-sig .iv-sec .ev-h h2::after { content: ""; display: block; width: 72px; height: 1px; margin: 16px auto 0;
+  background: linear-gradient(90deg, transparent, var(--sig-a), transparent); }
+
+/* countdown: glass tiles; each number drops in as it changes */
+.ev-sig .ev-count__cell { position: relative; overflow: hidden; background: color-mix(in srgb, var(--ev-surface) 72%, transparent);
+  border-color: color-mix(in srgb, var(--sig-a) 32%, var(--ev-line)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 16px 34px -24px rgb(0 0 0 / .5); }
+.ev-sig .ev-count__cell::before { content: ""; position: absolute; inset: 0 0 52%; background: linear-gradient(rgb(255 255 255 / .16), transparent); pointer-events: none; }
+.ev-sig .ev-count__cell b { display: block; }
+@media (prefers-reduced-motion: no-preference) { .ev-sig .ev-count__cell b.is-tick { animation: sig-tick .5s cubic-bezier(.2, .8, .2, 1); } }
+@keyframes sig-tick { from { opacity: .15; translate: 0 -35%; filter: blur(2px); } }
+
+/* programme: a timeline with a glowing thread */
+.ev-sig .iv-sec .ev-prog__item { grid-template-columns: 70px 20px minmax(0, 1fr); gap: 0 14px; padding: 12px 0; border-bottom: 0;
+  background: linear-gradient(color-mix(in srgb, var(--sig-a) 50%, transparent), color-mix(in srgb, var(--sig-a) 50%, transparent)) calc(70px + 14px + 10px - .5px) 0 / 1px 100% no-repeat; }
+.ev-sig .iv-sec .ev-prog__item:first-child { background-position-y: 22px; }
+.ev-sig .iv-sec .ev-prog__item:last-child { background-size: 1px 22px; }
+.ev-sig .iv-sec .ev-prog__item > time { grid-column: 1; grid-row: 1; text-align: right; }
+.ev-sig .iv-sec .ev-prog__item > :not(time) { grid-column: 3; grid-row: 1; }
+.ev-sig .iv-sec .ev-prog__item::before { content: ""; grid-column: 2; grid-row: 1; justify-self: center; width: 11px; height: 11px; margin-top: .5em; border-radius: 50%;
+  background: var(--ev-surface); border: 2px solid var(--sig-a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sig-a) 16%, transparent), 0 0 14px color-mix(in srgb, var(--sig-a) 55%, transparent); }
+
+/* the section menu shows where you are */
+.ev-sig .ev-nav a[aria-current="true"] { opacity: 1; background: color-mix(in srgb, var(--sig-a) 18%, transparent); box-shadow: inset 0 -2px 0 var(--sig-a); }
+
+/* closing signature */
+.ev-sig .ev-foot { position: relative; padding: clamp(64px, 10vw, 120px) var(--ev-pad) 48px; border-top: 0; }
+.ev-sig .ev-foot::before { content: ""; display: block; width: min(260px, 50%); height: 1px; margin: 0 auto clamp(40px, 6vw, 64px);
+  background: linear-gradient(90deg, transparent, var(--sig-a), transparent); }
+.ev-sig .ev-foot > p:first-child { font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem); }
+.ev-foot__sign { margin-top: 14px !important; font: 400 clamp(2.4rem, 1.6rem + 4vw, 4.4rem)/1.05 var(--ev-extra, var(--ev-display)); color: var(--ev-ink); overflow-wrap: anywhere; }
+.ev-foot__date { margin-top: 12px !important; font-size: .75rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--ev-muted); }
+.ev-sig .ev-made { margin-top: 36px !important; }
+
+/* RSVP shortcut, once the invitation has scrolled away (eventsite.js) */
+.sig-rsvp { position: fixed; z-index: 35; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px;
+  background: var(--ev-btn); color: var(--ev-btn-text) !important; font-weight: 600; font-size: .9375rem; letter-spacing: .02em; text-decoration: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 18px 36px -14px rgb(0 0 0 / .55); visibility: visible;
+  transition: opacity .35s ease, translate .35s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.sig-rsvp[hidden] { display: inline-flex; opacity: 0; translate: 0 18px; visibility: hidden; pointer-events: none;
+  transition: opacity .3s ease, translate .3s ease, visibility 0s linear .3s; }
+.sig-rsvp:hover { translate: 0 -2px; }
+@media print { .sig-light, .sig-progress, .sig-rsvp { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ev-sig [data-tilt] { transform: none; } .sig-rsvp, .sig-rsvp[hidden] { transition: none; } }
+
+@property --sig-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ev-sig .iv-sec .ev-sec__in::after { background: conic-gradient(from var(--sig-ang), color-mix(in srgb, var(--sig-a) 85%, transparent), transparent 16%, transparent 46%,
+      color-mix(in srgb, var(--sig-b) 75%, transparent) 58%, transparent 74%, color-mix(in srgb, var(--sig-a) 85%, transparent)); animation: sig-ang 12s linear infinite; }
+  .ev-motion .ev-sig .rv { filter: blur(8px); scale: .985; transition: opacity .9s cubic-bezier(.16, 1, .3, 1), translate .9s cubic-bezier(.16, 1, .3, 1), filter .9s ease, scale .9s cubic-bezier(.16, 1, .3, 1); }
+  .ev-motion .ev-sig .rv.is-in { filter: none; scale: 1; }
+}
+@keyframes sig-ang { to { --sig-ang: 360deg; } }
 ```
 
 ### `static/img/favicon.svg`
@@ -22219,7 +24868,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `static/js/app.js`
 
-<!-- FILE: static/js/app.js sha256=27b3b2f434a752f83ec226db27a83b5c239c8df22140619149b7b18f57e1cdfc nl=1 -->
+<!-- FILE: static/js/app.js sha256=10032da480958b04b51812727f1940fbe9e3e31eb7b6526e44b9ecbb45626cb9 nl=1 -->
 ```javascript
 /* Aurelia site + app script: theme, header, drawer, reveal, toasts, copy, repeatable rows,
    colour sync, preview frames, tilt, confirm, autosave. No dependencies. */
@@ -22251,6 +24900,456 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
       setTimeout(function () { t.remove(); }, 5200);
     }
   };
+
+  // Show or hide a password (the eye beside every password box)
+  doc.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pw-toggle]");
+    if (!b) return;
+    var input = doc.getElementById(b.getAttribute("aria-controls"));
+    if (!input) return;
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    b.setAttribute("aria-pressed", show ? "true" : "false");
+    b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    var ic = b.querySelector(".i");
+    if (ic) ic.className = "i " + (show ? "i--eye-off" : "i--eye");
+    input.focus();
+    try { var n = input.value.length; input.setSelectionRange(n, n); } catch (err) {}
+  });
+  // a typed password is never left showing when the form is sent
+  doc.addEventListener("submit", function (e) {
+    e.target.querySelectorAll && e.target.querySelectorAll("[data-pw-toggle][aria-pressed=true]").forEach(function (b) {
+      var input = doc.getElementById(b.getAttribute("aria-controls"));
+      if (input) input.type = "password";
+    });
+  }, true);
+
+  // Shrink a photo in the browser before it is sent, so big phone photos upload quickly and never
+  // hit the size limit. Resolves with the original file when it is already small, isn't a photo the
+  // browser can draw (GIF animations are kept), or the browser can't do it.
+  Aurelia.shrinkImage = function (file, maxSide, keepPng) {
+    return new Promise(function (resolve) {
+      if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || !window.createImageBitmap || !window.HTMLCanvasElement) { resolve(file); return; }
+      createImageBitmap(file).then(function (bmp) {
+        var scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+        if (scale === 1 && file.size < 1.5 * 1024 * 1024) { resolve(file); return; }
+        var c = doc.createElement("canvas");
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        var png = keepPng && file.type === "image/png";
+        c.toBlob(function (blob) {
+          if (!blob || blob.size >= file.size) { resolve(file); return; }
+          var name = file.name.replace(/\.[a-z0-9]+$/i, "") + (png ? ".png" : ".jpg");
+          try { resolve(new File([blob], name, { type: blob.type })); } catch (err) { blob.name = name; resolve(blob); }
+        }, png ? "image/png" : "image/jpeg", 0.86);
+      }).catch(function () { resolve(file); });
+    });
+  };
+
+  // Profile menu in the header: closes on a click elsewhere, on Escape, or after choosing a link
+  doc.addEventListener("click", function (e) {
+    doc.querySelectorAll("[data-profile-menu][open]").forEach(function (m) {
+      if (!m.contains(e.target) || e.target.closest(".profile-menu__panel a")) m.removeAttribute("open");
+    });
+  });
+  doc.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    doc.querySelectorAll("[data-profile-menu][open]").forEach(function (m) {
+      m.removeAttribute("open");
+      var s = m.querySelector("summary"); if (s) s.focus();
+    });
+  });
+
+  // Profile photo: choosing a file shrinks it and saves it straight away
+  doc.querySelectorAll("[data-photo-input]").forEach(function (input) {
+    input.addEventListener("change", function () {
+      var form = input.closest("[data-photo-form]"), file = input.files && input.files[0];
+      if (!form || !file) return;
+      var label = input.closest("label");
+      if (label) label.classList.add("is-busy");
+      Aurelia.shrinkImage(file, parseInt(input.getAttribute("data-max-side") || "640", 10)).then(function (small) {
+        var fd = new FormData(form);
+        fd.delete("remove");
+        fd.set("photo", small, small.name || file.name);
+        // getAttribute: the form's hidden field named "action" hides the form.action property
+        return fetch(form.getAttribute("action") || location.pathname, { method: "POST", body: fd, credentials: "same-origin" });
+      }).then(function (r) { location.href = r.url || location.href; })
+        .catch(function () { if (label) label.classList.remove("is-busy"); Aurelia.toast("That photo didn't upload. Please try again.", "error"); });
+    });
+  });
+
+  // Places: venue and address boxes ([data-places]) suggest matching places as you type. Picking one
+  // (click, or Enter / Tab on the highlighted one) fills the venue and address and pins the map link.
+  // Delegated, so it also works in programme days added on the page.
+  (function () {
+    var timer = 0, ctrl = null, list = null, owner = null, items = [], active = -1, lastQ = "", quiet = false;
+    var session = newSession();
+    function newSession() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    function scope(el) { return el.form || el.closest("form") || doc; }
+    function partner(el, key) {
+      var n = el.getAttribute("data-places-" + key);
+      return n ? scope(el).querySelector('[name="' + n + '"]') : null;
+    }
+    function fire(el) { if (el) { quiet = true; el.dispatchEvent(new Event("input", { bubbles: true })); quiet = false; } }
+    function close() {
+      if (list) { list.remove(); list = null; }
+      if (owner) { owner.setAttribute("aria-expanded", "false"); owner.removeAttribute("aria-activedescendant"); }
+      items = []; active = -1;
+    }
+    function open(input) {
+      if (list && owner === input) return list;
+      close();
+      owner = input;
+      list = doc.createElement("ul");
+      list.className = "places-list";
+      list.id = "places-" + (input.id || input.name).replace(/[^\w-]/g, "");
+      list.setAttribute("role", "listbox");
+      list.setAttribute("aria-label", "Matching places");
+      input.parentElement.classList.add("places-anchor");
+      list.style.top = (input.offsetTop + input.offsetHeight + 6) + "px";
+      input.insertAdjacentElement("afterend", list);
+      input.setAttribute("role", "combobox");
+      input.setAttribute("aria-autocomplete", "list");
+      input.setAttribute("aria-controls", list.id);
+      input.setAttribute("aria-expanded", "true");
+      return list;
+    }
+    function render(input, results, note, provider) {
+      if (!results.length && !note) { close(); return; }
+      var ul = open(input);
+      items = results; active = results.length ? 0 : -1;
+      ul.innerHTML = "";
+      results.forEach(function (r, k) {
+        var li = doc.createElement("li");
+        li.setAttribute("role", "option"); li.id = ul.id + "-" + k;
+        li.innerHTML = '<i class="i i--pin" aria-hidden="true"></i><span><b></b><small></small></span>';
+        li.querySelector("b").textContent = r.name || r.address;
+        li.querySelector("small").textContent = r.name ? r.address : "";
+        li.addEventListener("mousedown", function (e) { e.preventDefault(); pick(input, k); });
+        ul.appendChild(li);
+      });
+      var foot = doc.createElement("li");
+      foot.className = "places-list__foot"; foot.setAttribute("role", "presentation");
+      foot.innerHTML = note ? "<span></span>" : '<span><kbd>Tab</kbd> or <kbd>Enter</kbd> picks the highlighted place</span><span></span>';
+      if (note) foot.firstChild.textContent = note;
+      else foot.lastChild.textContent = provider === "google" ? "Google Maps" : "\u00a9 OpenStreetMap";
+      ul.appendChild(foot);
+      highlight(input);
+      // near the bottom of the screen, scroll just enough to show the whole list (never the box off the top)
+      var lr = ul.getBoundingClientRect(), ir = input.getBoundingClientRect();
+      var delta = Math.min(lr.bottom - (window.innerHeight - 12), ir.top - 84);
+      if (delta > 0) window.scrollBy({ top: delta, behavior: reduce ? "auto" : "smooth" });
+    }
+    function highlight(input) {
+      if (!list) return;
+      list.querySelectorAll("[role=option]").forEach(function (li, k) {
+        li.setAttribute("aria-selected", k === active ? "true" : "false");
+        if (k === active && li.scrollIntoView) li.scrollIntoView({ block: "nearest" });
+      });
+      if (active > -1) input.setAttribute("aria-activedescendant", list.id + "-" + active);
+      else input.removeAttribute("aria-activedescendant");
+    }
+    function search(input) {
+      var q = input.value.trim();
+      if (q.length < 3) { close(); lastQ = ""; return; }
+      if (q === lastQ && list) return;
+      lastQ = q;
+      if (ctrl) ctrl.abort();
+      ctrl = window.AbortController ? new AbortController() : null;
+      fetch("/api/places?q=" + encodeURIComponent(q) + "&s=" + session,
+            { credentials: "same-origin", headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (doc.activeElement === input && input.value.trim() === q) render(input, j.results || [], j.error || "", j.provider); })
+        .catch(function () {});
+    }
+    function pinUrl(r) { return "https://www.google.com/maps/search/?api=1&query=" + (+r.lat).toFixed(6) + "," + (+r.lng).toFixed(6); }
+    function pick(input, k) {
+      var r = items[k]; if (!r) return;
+      var nameEl = partner(input, "name"), addrEl = partner(input, "address");
+      if (nameEl && r.name && (input === nameEl || !nameEl.value.trim())) nameEl.value = r.name;
+      if (addrEl) addrEl.value = r.address || r.label;
+      close();
+      lastQ = input.value.trim();
+      fire(nameEl); fire(addrEl);
+      var sess = session; session = newSession();
+      if (r.lat != null) { setPin(input, r, pinUrl(r)); return; }
+      fetch("/api/places/" + encodeURIComponent(r.id) + "?s=" + sess, { credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (d) { if (d) setPin(input, d, d.map_url); })
+        .catch(function () {});
+    }
+    function setPin(input, r, url) {
+      var mapEl = partner(input, "map");
+      if (mapEl) { mapEl.value = url; fire(mapEl); }
+      showPin(input, r.lat, r.lng, r.label || [r.name, r.address].filter(Boolean).join(", "), url);
+    }
+    function pinBox(input, make) {
+      var addrEl = partner(input, "address") || input, key = addrEl.name;
+      var box = scope(input).querySelector('[data-pin-for="' + key + '"]');
+      if (!box && make) {
+        box = doc.createElement("div");
+        box.className = "places-pin"; box.setAttribute("data-pin-for", key);
+        box.setAttribute("role", "status");
+        var anchor = addrEl.closest(".form-row") || addrEl.closest(".field");
+        anchor.insertAdjacentElement("afterend", box);
+      }
+      return box;
+    }
+    function showPin(input, lat, lng, label, url) {
+      var box = pinBox(input, true);
+      box.classList.remove("is-stale");
+      var hasCoords = lat != null && lng != null && !isNaN(lat) && !isNaN(lng);
+      box.innerHTML = (hasCoords ? '<iframe class="places-pin__map" loading="lazy" tabindex="-1" title="Map of the pinned place"></iframe>' : "")
+        + '<div class="places-pin__text"><b><i class="i i--pin" aria-hidden="true"></i> Pinned on the map</b><span class="places-pin__label"></span>'
+        + '<span class="places-pin__note">Guests\u2019 map and directions open on this exact spot.</span>'
+        + '<span class="places-pin__links"><a class="text-link" target="_blank" rel="noopener">Check it on Google Maps</a>'
+        + '<button class="text-link" type="button" data-places-unpin>Remove pin</button></span></div>';
+      if (hasCoords) {
+        var d = 0.004;
+        box.querySelector("iframe").src = "https://www.openstreetmap.org/export/embed.html?bbox=" + [lng - d, lat - d * 0.6, +lng + d, +lat + d * 0.6].join(",")
+          + "&layer=mapnik&marker=" + lat + "," + lng;
+      }
+      box.querySelector(".places-pin__label").textContent = label;
+      box.querySelector("a").href = url;
+    }
+    doc.addEventListener("input", function (e) {
+      var input = e.target;
+      if (quiet || !input.matches || !input.matches("[data-places]")) return;
+      var box = pinBox(input, false);
+      if (box && !box.classList.contains("is-stale")) {
+        box.classList.add("is-stale");
+        var note = box.querySelector(".places-pin__note");
+        if (note) note.textContent = "You changed the venue or address. Pick a place from the list to move the pin, or keep it where it is.";
+      }
+      clearTimeout(timer);
+      timer = setTimeout(function () { search(input); }, 220);
+    });
+    doc.addEventListener("keydown", function (e) {
+      var input = e.target;
+      if (!input.matches || !input.matches("[data-places]")) return;
+      var n = items.length, isOpen = list && owner === input;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!isOpen) { lastQ = ""; search(input); return; }
+        if (!n) return;
+        e.preventDefault();
+        active = e.key === "ArrowDown" ? (active + 1) % n : (active - 1 + n) % n;
+        highlight(input);
+      } else if ((e.key === "Enter" || (e.key === "Tab" && !e.shiftKey)) && isOpen && active > -1) {
+        e.preventDefault();
+        pick(input, active);
+      } else if (e.key === "Escape" && isOpen) {
+        e.preventDefault();
+        close();
+      }
+    });
+    doc.addEventListener("focusout", function (e) {
+      if (e.target === owner) setTimeout(function () { if (doc.activeElement !== owner) close(); }, 150);
+    });
+    doc.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-places-unpin]");
+      if (!b) return;
+      var box = b.closest(".places-pin"), form = box.closest("form") || doc;
+      var addr = form.querySelector('[name="' + box.getAttribute("data-pin-for") + '"]');
+      var mapEl = addr && partner(addr, "map");
+      if (mapEl) { mapEl.value = ""; fire(mapEl); }
+      box.remove();
+      if (addr) addr.focus();
+    });
+    // a pin saved earlier shows when the page opens
+    doc.querySelectorAll('[data-places="address"]').forEach(function (addr) {
+      var mapEl = partner(addr, "map"), url = mapEl && mapEl.value;
+      if (!url) return;
+      var m = /[?&]query=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/.exec(url) || /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/.exec(url);
+      if (m) showPin(addr, +m[1], +m[2], addr.value, url);
+      else if (/query_place_id=/.test(url)) showPin(addr, null, null, addr.value, url);
+    });
+  })();
+
+  // Photos that upload the moment they're chosen ([data-instant-upload]): shrunk in the browser, stored,
+  // shown in place, and the live preview reloads and scrolls to them
+  doc.addEventListener("change", function (e) {
+    var input = e.target;
+    if (!input.matches || !input.matches("[data-instant-upload]") || !input.files || !input.files[0]) return;
+    var kind = input.getAttribute("data-instant-upload"), field = input.closest("[data-upload-field]");
+    var drop = input.closest(".file-drop"), label = drop && drop.querySelector("[data-drop-label]");
+    var form = input.form, file = input.files[0];
+    if (drop) drop.classList.add("is-busy");
+    if (label) { label.setAttribute("data-was", label.textContent); label.textContent = "Uploading\u2026"; }
+    var failed = "That photo didn't upload. Please try again.";
+    Aurelia.shrinkImage(file, parseInt(input.getAttribute("data-max-side") || "2400", 10), input.hasAttribute("data-keep-png")).then(function (small) {
+      var fd = new FormData();
+      fd.append("file", small, small.name || file.name);
+      return fetch(input.getAttribute("data-upload-url"), { method: "POST", body: fd, credentials: "same-origin",
+        headers: { "X-CSRF-Token": csrf, "Accept": "application/json", "X-Requested-With": "fetch" } });
+    }).then(function (r) {
+      return r.json().catch(function () { throw new Error(r.status === 413 ? "That photo is too big. Try a smaller one." : failed); });
+    }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || failed);
+      input.value = "";
+      var thumb = field && field.querySelector("[data-thumb]");
+      if (thumb) thumb.innerHTML = j.html;
+      if (label) label.setAttribute("data-was", label.getAttribute("data-was").replace(/^Upload/, "Replace"));
+      var sel = form && form.querySelector("select[name=background]");
+      if (sel && j.background) sel.value = j.background;
+      Aurelia.toast({ hero: "Photo added. Here it is in your preview.", background: "Background photo added behind your welcome.",
+                      logo: "Logo added above your names." }[kind] || "Uploaded.");
+      Aurelia.refreshPreview(kind === "hero" ? "ev-photo" : "welcome");
+    }).catch(function (err) {
+      Aurelia.toast(err && err.message && err.message.length < 140 ? err.message : failed, "error");
+    }).then(function () {
+      if (drop) drop.classList.remove("is-busy");
+      if (label && label.getAttribute("data-was")) label.textContent = label.getAttribute("data-was");
+      var names = drop && drop.querySelector("[data-files]"); if (names) names.textContent = "";
+    });
+  });
+  // Photo pickers marked [data-shrink]: big phone photos are made smaller in the browser as soon as they're
+  // chosen, so they upload quickly and never hit the size limit (the form then sends the small copies)
+  doc.addEventListener("change", function (e) {
+    var input = e.target;
+    if (!input.matches || !input.matches("input[type=file][data-shrink]") || input._shrunk || !window.DataTransfer) return;
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) return;
+    var form = input.form, btns = form ? form.querySelectorAll("button[type=submit]") : [];
+    btns.forEach(function (b) { b.disabled = true; });
+    Promise.all(files.map(function (f) { return Aurelia.shrinkImage(f, parseInt(input.getAttribute("data-max-side") || "2000", 10)); }))
+      .then(function (small) {
+        var dt = new DataTransfer();
+        small.forEach(function (f, k) { dt.items.add(f instanceof File ? f : new File([f], files[k].name, { type: f.type })); });
+        input._shrunk = true; input.files = dt.files; input._shrunk = false;
+      }).catch(function () {}).then(function () { btns.forEach(function (b) { b.disabled = false; }); });
+  });
+
+  // Reload the live preview and, once it has loaded, bring a part of the page into view
+  Aurelia.refreshPreview = function (targetId) {
+    var live = doc.querySelector("[data-live-preview]"); if (!live) return;
+    if (targetId) live.addEventListener("load", function once() {
+      live.removeEventListener("load", once);
+      try { var el = live.contentDocument.getElementById(targetId); if (el) el.scrollIntoView({ block: "center" }); } catch (err) {}
+    });
+    live.src = live.src;
+  };
+
+  // Main photo: tap (or use the arrow keys on) the spot that must always stay in view when it's cropped to fit
+  function setFocus(box, x, y) {
+    x = Math.round(Math.min(100, Math.max(0, x))); y = Math.round(Math.min(100, Math.max(0, y)));
+    var dot = box.querySelector(".focus-pick__dot"), val = x + "% " + y + "%";
+    if (dot) { dot.style.left = x + "%"; dot.style.top = y + "%"; }
+    box.setAttribute("aria-valuetext", val);
+    var form = box.closest("form"), input = form && form.querySelector("[data-photo-focus]");
+    if (input) { input.value = val; input.dispatchEvent(new Event("change", { bubbles: true })); }
+  }
+  doc.addEventListener("click", function (e) {
+    var box = e.target.closest("[data-focus-pick]"); if (!box) return;
+    var r = box.getBoundingClientRect();
+    setFocus(box, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+  });
+  doc.addEventListener("keydown", function (e) {
+    var box = e.target.closest && e.target.closest("[data-focus-pick]"); if (!box) return;
+    var step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (!step) return;
+    e.preventDefault();
+    var dot = box.querySelector(".focus-pick__dot");
+    setFocus(box, parseFloat(dot.style.left) + step[0], parseFloat(dot.style.top) + step[1]);
+  });
+
+  // Suggestions you can take with Tab. A box marked [data-suggest] shows its suggestion as grey text; Tab in
+  // the empty box copies it in, and typing the start of it shows the rest in grey for Tab to finish. Shift+Tab
+  // never fills, Escape hides the suggestion until you leave the box, and once it's taken Tab moves on as usual.
+  // Phones have no Tab key: the "Use suggestion" chip does the same. A box can follow another field:
+  // [data-suggest-key="dress_code"] with [data-suggest-map] suggests the words for that field's value.
+  var touchOnly = window.matchMedia("(pointer: coarse)").matches && !finePointer, sgLive;
+  var GHOST = ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing", "wordSpacing", "lineHeight", "textTransform", "textIndent",
+    "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"];
+  function sgSay(t) {
+    if (!sgLive) { sgLive = doc.createElement("div"); sgLive.className = "sr-only"; sgLive.setAttribute("aria-live", "polite"); doc.body.appendChild(sgLive); }
+    sgLive.textContent = ""; setTimeout(function () { sgLive.textContent = t; }, 40);
+  }
+  function sgText(el) {
+    var key = el.getAttribute("data-suggest-key");
+    if (key) {
+      var src = el.form && el.form.elements[key], map = {};
+      try { map = JSON.parse(el.getAttribute("data-suggest-map") || "{}"); } catch (x) { /* no suggestion */ }
+      return (src && map[src.value]) || "";
+    }
+    return el.getAttribute("data-suggest") || "";
+  }
+  function sgRest(el) {               // what Tab would add, or null when there's nothing to take
+    if (el._sgOff || el.readOnly || el.disabled) return null;
+    var s = sgText(el), v = el.value;
+    if (!s) return null;
+    if (!v.trim()) return s;
+    return v.length < s.length && s.slice(0, v.length).toLowerCase() === v.toLowerCase() ? s.slice(v.length) : null;
+  }
+  function sgPaint(el) {
+    var sg = el._sg; if (!sg) return;
+    var r = doc.activeElement === el ? sgRest(el) : null, v = el.value, area = el.tagName === "TEXTAREA";
+    sg.chip.classList.toggle("is-on", r !== null);
+    var ghostOn = r !== null && v.trim() !== "" && (area || el.scrollWidth <= el.clientWidth + 1);   // an empty box shows it as its placeholder
+    sg.ghost.hidden = !ghostOn;
+    if (!ghostOn) return;
+    var cs = getComputedStyle(el), gs = sg.ghost.style;
+    GHOST.forEach(function (k) { gs[k] = cs[k]; });
+    gs.width = el.offsetWidth + "px"; gs.height = el.offsetHeight + "px";
+    if (area) {                       // a scroll bar narrows the text: leave the same room
+      var bar = el.offsetWidth - el.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+      gs.paddingRight = (parseFloat(cs.paddingRight) + Math.max(0, bar)) + "px";
+    }
+    sg.ghost.firstChild.textContent = v; sg.ghost.lastChild.textContent = r;
+    sg.ghost.scrollTop = el.scrollTop;
+  }
+  function sgTake(el) {
+    var r = sgRest(el); if (r === null) return;
+    el.value = el.value.trim() ? el.value + r : sgText(el);
+    var end = el.value.length;
+    try { el.setSelectionRange(end, end); } catch (x) { /* not a text box */ }
+    if (el.tagName === "TEXTAREA") el.scrollTop = el.scrollHeight;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    sgPaint(el);
+    sgSay("Suggestion added. Edit it as you like.");
+  }
+  function sgSetup(el) {
+    if (el._sg) return;
+    var field = el.closest(".field") || el.parentNode, wrap = doc.createElement("span");
+    wrap.className = "suggest-wrap";
+    el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+    var ghost = doc.createElement("span");
+    ghost.className = "suggest-ghost" + (el.tagName === "TEXTAREA" ? " suggest-ghost--area" : "");
+    ghost.setAttribute("aria-hidden", "true"); ghost.hidden = true;
+    ghost.innerHTML = '<span class="suggest-ghost__typed"></span><span class="suggest-ghost__rest"></span>';
+    wrap.appendChild(ghost);
+    var chip = doc.createElement("button");
+    chip.type = "button"; chip.className = "suggest-chip"; chip.tabIndex = -1;
+    chip.id = (el.id || "sg-" + Math.random().toString(36).slice(2, 8)) + "-suggest";
+    chip.innerHTML = '<i class="i i--sparkle" aria-hidden="true"></i>' + (touchOnly ? "Use suggestion" : "<kbd>Tab</kbd> to use suggestion");
+    field.classList.add("has-suggest");
+    field.appendChild(chip);
+    el.setAttribute("aria-describedby", ((el.getAttribute("aria-describedby") || "") + " " + chip.id).trim());
+    chip.addEventListener("mousedown", function (e) { e.preventDefault(); });   // the box keeps focus (and the phone keyboard)
+    chip.addEventListener("click", function () { el._sgOff = false; sgTake(el); el.focus(); });
+    el._sg = { ghost: ghost, chip: chip };
+  }
+  doc.querySelectorAll("[data-suggest]").forEach(sgSetup);
+  doc.addEventListener("keydown", function (e) {
+    var el = e.target; if (!el._sg) return;
+    if (e.key === "Tab" && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing && sgRest(el) !== null) {
+      e.preventDefault(); sgTake(el);
+    } else if (e.key === "Escape" && sgRest(el) !== null) {
+      el._sgOff = true; sgPaint(el);
+    }
+  });
+  doc.addEventListener("focusin", function (e) { var el = e.target; if (el._sg) { el._sgOff = false; sgPaint(el); } });
+  doc.addEventListener("focusout", function (e) {
+    var el = e.target; if (!el._sg) return;
+    setTimeout(function () { if (doc.activeElement !== el) { el._sg.chip.classList.remove("is-on"); el._sg.ghost.hidden = true; } }, 150);
+  });
+  doc.addEventListener("input", function (e) { if (e.target._sg) sgPaint(e.target); });
+  doc.addEventListener("scroll", function (e) { var el = e.target; if (el && el._sg && !el._sg.ghost.hidden) el._sg.ghost.scrollTop = el.scrollTop; }, true);
+  doc.addEventListener("change", function (e) {     // a box that follows this field shows the matching suggestion
+    var n = e.target.name, form = e.target.form; if (!n || !form) return;
+    form.querySelectorAll('[data-suggest-key="' + (window.CSS && CSS.escape ? CSS.escape(n) : n) + '"]').forEach(function (el) {
+      el.placeholder = sgText(el) || el.getAttribute("data-suggest-example") || "";
+    });
+  });
 
   // Theme
   doc.addEventListener("click", function (e) {
@@ -22403,6 +25502,31 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   fit();
   window.addEventListener("resize", fit);
 
+  // The review step's phone glides through the whole website, rests at the end, then returns to the top.
+  // Only while it's on screen, and not at all for anyone who prefers less motion (they see the opening).
+  doc.querySelectorAll("iframe[data-autoscroll]").forEach(function (f) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var on = !("IntersectionObserver" in window), raf = 0, last = 0, y = 0, rest = 2600;
+    function tick(t) {
+      raf = 0;
+      var w = f.contentWindow, de;
+      try { de = w.document.documentElement; } catch (e) { return; }
+      if (!on || doc.hidden || !de) { last = 0; return; }
+      de.style.scrollBehavior = "auto";                      // the website scrolls smoothly by itself; not here
+      var dt = last ? Math.min(50, t - last) : 0, max = de.scrollHeight - w.innerHeight;
+      last = t;
+      if (rest > 0) { rest -= dt; }
+      else if (y >= max) { y = 0; rest = 2600; w.scrollTo({ top: 0, behavior: "smooth" }); }
+      else { y = Math.min(max, y + dt * 0.11); w.scrollTo(0, y); if (y >= max) rest = 2200; }
+      raf = requestAnimationFrame(tick);
+    }
+    function go() { if (!raf && on) raf = requestAnimationFrame(tick); }
+    if (!on) new IntersectionObserver(function (es) { on = es[0].isIntersecting; go(); }).observe(f);
+    f.addEventListener("load", function () { y = 0; rest = 2600; go(); });
+    doc.addEventListener("visibilitychange", go);
+    go();
+  });
+
   // File drop zones show chosen file names
   doc.querySelectorAll(".file-drop").forEach(function (z) {
     var input = z.querySelector("input[type=file]"), label = z.querySelector("[data-files]");
@@ -22478,12 +25602,90 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
       if (target) target.hidden = el.type === "checkbox" ? !el.checked : !el.value;
     }
   });
+
+  // Door check-in: find a guest as you type, tick them in without reloading, and keep in step with
+  // other helpers' phones (every 20 seconds, and whenever the page comes back into view).
+  var door = doc.querySelector("[data-door]");
+  if (door) {
+    var droot = door.getAttribute("data-door-root"), dlist = door.querySelector("[data-door-list]");
+    var dq = door.querySelector("[data-door-search]"), dnone = door.querySelector("[data-door-none]"), dfilter = "all";
+    var fold = function (s) { return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+    var drows = function () { return dlist ? Array.prototype.slice.call(dlist.querySelectorAll(".door-row")) : []; };
+    var dapply = function () {
+      var words = fold(dq ? dq.value : "").split(/\s+/).filter(Boolean), shown = 0;
+      drows().forEach(function (r) {
+        var hay = fold(r.getAttribute("data-search")), here = r.getAttribute("data-here") === "1";
+        var ok = words.every(function (w) { return hay.indexOf(w) !== -1; }) &&
+          (dfilter === "all" || (dfilter === "in" ? here : (!here && r.getAttribute("data-going") === "1")));
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (dnone) dnone.hidden = shown > 0;
+    };
+    var dtext = function (sel, v) { door.querySelectorAll(sel).forEach(function (el) { el.textContent = v; }); };
+    var dcounts = function (c) {
+      dtext("[data-door-here]", c.here); dtext("[data-door-people]", c.people);
+      dtext("[data-door-parties-here]", c.parties_here); dtext("[data-door-parties]", c.parties);
+      dtext("[data-door-to-arrive]", c.to_arrive);
+      var bar = door.querySelector("[data-door-bar]");
+      if (bar) bar.style.setProperty("--p", c.people ? (c.here / c.people).toFixed(4) : 0);
+    };
+    var dmark = function (r, here, time) {
+      r.setAttribute("data-here", here ? "1" : "0");
+      var t = r.querySelector("[data-door-time]");
+      if (t) t.textContent = time || "";
+    };
+    if (dq) dq.addEventListener("input", dapply);
+    door.querySelectorAll("[data-door-filter]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        dfilter = b.getAttribute("data-door-filter");
+        door.querySelectorAll("[data-door-filter]").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        dapply();
+      });
+    });
+    if (dlist && window.fetch) dlist.addEventListener("submit", function (e) {
+      var form = e.target, r = form.closest(".door-row");
+      if (!r) return;
+      e.preventDefault();
+      r.classList.add("is-busy");
+      fetch(form.getAttribute("action"), { method: "POST", credentials: "same-origin", body: new URLSearchParams(new FormData(form)),
+                                           headers: { "Accept": "application/json", "X-Requested-With": "fetch" } })
+        .then(function (res) { if (!res.ok) { throw new Error(String(res.status)); } return res.json(); })
+        .then(function (j) {
+          dmark(r, j.here, j.time); dcounts(j.counts); dapply();
+          r.classList.remove("is-new");
+          if (j.here) { void r.offsetWidth; r.classList.add("is-new"); }
+          window.Aurelia.toast(j.message);
+        })
+        .catch(function () { window.Aurelia.toast("That didn't go through. Check the connection and try again.", "error"); })
+        .then(function () { r.classList.remove("is-busy"); });
+    });
+    var dpoll = function () {
+      if (doc.hidden || !window.fetch) return;
+      fetch(droot + "/state", { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (j) {
+          if (!j) return;
+          drows().forEach(function (r) {
+            if (r.classList.contains("is-busy")) return;
+            var t = j.here[r.getAttribute("data-id")];
+            dmark(r, t !== undefined, t);
+          });
+          dcounts(j.counts); dapply();
+          var stale = door.querySelector("[data-door-stale]");
+          if (stale) stale.hidden = j.total <= drows().length;
+        })
+        .catch(function () {});
+    };
+    setInterval(dpoll, 20000);
+    doc.addEventListener("visibilitychange", function () { if (!doc.hidden) dpoll(); });
+  }
 })();
 ```
 
 ### `static/js/eventsite.js`
 
-<!-- FILE: static/js/eventsite.js sha256=a67f7d4438655955e44ddce8a0626c56c2c4cc72983dd357718078794f452510 nl=1 -->
+<!-- FILE: static/js/eventsite.js sha256=b218249cbd977ecde68d906dd096bf306dd2febea5d2671f109689d05f14a872 nl=1 -->
 ```javascript
 /* Event website behaviour: live countdown, show/hide attending details, focus the thank-you. */
 (function () {
@@ -22498,6 +25700,12 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
     box.querySelectorAll("[data-u]").forEach(function (b) { cells[b.getAttribute("data-u")] = b; });
     var done = box.parentElement.querySelector(".ev-count__done");
     function pad(n) { return (n < 10 ? "0" : "") + n; }
+    var tickFx = document.body.classList.contains("ev-sig") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function set(cell, v) {
+      if (cell.textContent === v) return;
+      cell.textContent = v;
+      if (tickFx) { cell.classList.remove("is-tick"); void cell.offsetWidth; cell.classList.add("is-tick"); }
+    }
     function tick() {
       var ms = target - Date.now();
       if (ms <= 0) {
@@ -22506,10 +25714,10 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
         return false;
       }
       var s = Math.floor(ms / 1000);
-      cells.d.textContent = Math.floor(s / 86400);
-      cells.h.textContent = pad(Math.floor(s % 86400 / 3600));
-      cells.m.textContent = pad(Math.floor(s % 3600 / 60));
-      cells.s.textContent = pad(s % 60);
+      set(cells.d, String(Math.floor(s / 86400)));
+      set(cells.h, pad(Math.floor(s % 86400 / 3600)));
+      set(cells.m, pad(Math.floor(s % 3600 / 60)));
+      set(cells.s, pad(s % 60));
       return true;
     }
     if (tick()) { var t = setInterval(function () { if (!tick()) clearInterval(t); }, 1000); }
@@ -22539,6 +25747,103 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
       });
     }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
     reveal.forEach(function (el) { io.observe(el); });
+  }
+
+  // Signature finish (invitation designs): reading progress, where-you-are in the section menu, the RSVP
+  // shortcut, names with a foil glint, and an invitation that tilts towards the pointer and catches the light.
+  if (document.body.classList.contains("ev-sig")) {
+    var bar = document.querySelector(".sig-progress"), pill = document.querySelector("[data-sig-rsvp]");
+    var hero = document.querySelector("#ev-main > header"), rsvp = document.getElementById("rsvp"), ticking = false;
+    var onScroll = function () {
+      ticking = false;
+      var de = document.documentElement, max = de.scrollHeight - window.innerHeight, y = window.scrollY;
+      if (bar) bar.style.setProperty("--sig-p", max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+      if (pill) {
+        var past = hero ? hero.getBoundingClientRect().bottom < 0 : y > 600;
+        var r = rsvp ? rsvp.getBoundingClientRect() : null, atRsvp = r && r.top < window.innerHeight && r.bottom > 0;
+        pill.hidden = !past || atRsvp || y > max - 160;
+      }
+    };
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+
+    var links = {}, dots = {};
+    document.querySelectorAll('.ev-nav a[href^="#"]').forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    if (Object.keys(links).length > 2) {          // wide screens: a dot for each section down the right edge
+      var rail = document.createElement("nav");
+      rail.className = "sig-dots"; rail.setAttribute("aria-hidden", "true");
+      Object.keys(links).forEach(function (k) {
+        var a = document.createElement("a"), label = document.createElement("span");
+        a.href = "#" + k; a.tabIndex = -1; label.textContent = links[k].textContent;
+        a.appendChild(label); rail.appendChild(a); dots[k] = a;
+      });
+      document.body.appendChild(rail);
+    }
+    if ("IntersectionObserver" in window && Object.keys(links).length) {
+      var seen = {};
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+        var current = null;
+        document.querySelectorAll(".ev-sec[id]").forEach(function (sec) { if (!current && seen[sec.id] && links[sec.id]) current = sec.id; });
+        Object.keys(links).forEach(function (k) {
+          [links[k], dots[k]].forEach(function (a) { if (!a) return; if (k === current) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+        });
+      }, { rootMargin: "-35% 0px -55% 0px" });
+      document.querySelectorAll(".ev-sec[id]").forEach(function (sec) { spy.observe(sec); });
+    }
+
+    // names: the glint takes the names' own colour, with a lighter streak (or the accent, on a dark design)
+    var lum = function (rgb) {
+      var m = (rgb || "").match(/[\d.]+/g); if (!m) return 0;
+      var c = m.slice(0, 3).map(function (v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    document.querySelectorAll("#ev-main > header h1, .ev-foot__sign").forEach(function (h) {
+      var cs = getComputedStyle(h), name = h.querySelector(".ev-name"), ink = name ? getComputedStyle(name).color : cs.color;
+      if (h.classList.contains("cs-names") || cs.backgroundImage !== "none" || cs.textShadow !== "none") return;   // already foiled or glowing
+      h.style.setProperty("--sig-ink", ink);
+      h.style.setProperty("--sig-hi", lum(ink) < 0.35 ? "color-mix(in srgb, " + ink + " 30%, #fff)" : "color-mix(in srgb, var(--ev-accent) 75%, #fff)");
+      h.classList.add("sig-foil");
+    });
+
+    var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (fine && !still) {
+      document.querySelectorAll("[data-tilt]").forEach(function (card) {
+        var paper = card.querySelector(".env-card, .cu-card") || card, glare = document.createElement("span");
+        glare.className = "sig-glare"; glare.setAttribute("aria-hidden", "true");
+        if (getComputedStyle(paper).position === "static") paper.style.position = "relative";
+        paper.appendChild(glare);
+        var stage = card.closest("header") || card, raf = 0, px = 0, py = 0;
+        stage.addEventListener("pointermove", function (e) {
+          px = e.clientX; py = e.clientY;
+          if (raf) return;
+          raf = requestAnimationFrame(function () {
+            raf = 0;
+            var r = card.getBoundingClientRect(), x = (px - r.left) / r.width, y = (py - r.top) / r.height;
+            var cx = Math.max(-1, Math.min(1, x * 2 - 1)), cy = Math.max(-1, Math.min(1, y * 2 - 1));
+            card.classList.add("is-tilting");
+            card.style.setProperty("--ry", (cx * 5).toFixed(2) + "deg");
+            card.style.setProperty("--rx", (-cy * 4).toFixed(2) + "deg");
+            var pr = paper.getBoundingClientRect();
+            glare.style.setProperty("--gx", ((px - pr.left) / pr.width * 100).toFixed(1) + "%");
+            glare.style.setProperty("--gy", ((py - pr.top) / pr.height * 100).toFixed(1) + "%");
+          });
+        });
+        stage.addEventListener("pointerleave", function () {
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }        // a frame still queued would tilt it again
+          card.classList.remove("is-tilting"); card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg");
+        });
+      });
+      // the light on each card follows the pointer
+      document.addEventListener("pointermove", function (e) {
+        var c = e.target.closest && e.target.closest(".iv-sec .ev-sec__in"); if (!c) return;
+        var r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", (e.clientX - r.left).toFixed(0) + "px");
+        c.style.setProperty("--my", (e.clientY - r.top).toFixed(0) + "px");
+      }, { passive: true });
+    }
   }
 
   var thanks = document.querySelector("[data-focus-me]");
@@ -22854,7 +26159,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `tests/helpers.py`
 
-<!-- FILE: tests/helpers.py sha256=fa8df9f921e0e964fcc81c1aefb74c1e238de2c85acbb5ae5e8effa7a75e4f27 nl=1 -->
+<!-- FILE: tests/helpers.py sha256=cedc8fcedadf70b73e70f50adc3ef4e522fa0e86791969cd8a288238bb4a3728 nl=1 -->
 ```python
 """In-process test client. Import this before anything from `app` so data goes to a temp folder."""
 from __future__ import annotations
@@ -22886,6 +26191,8 @@ def fresh_app(name: str = "test") -> App:
     global _app
     db.set_path(config.DATA_DIR / f"{name}-{os.getpid()}-{next(_counter)}.sqlite3")
     bootstrap()
+    with auth._hits_lock:        # each test starts with no sign-in attempts counted against it
+        auth._hits.clear()
     if _app is None:
         icons.write_css()
         _app = App()
@@ -23006,7 +26313,7 @@ def find(pattern: str, text: str) -> str:
 
 ### `tests/test_admin.py`
 
-<!-- FILE: tests/test_admin.py sha256=ba2d3f54f6517a1665007078bde88f7d101dd2977b42d94b1870f0b2cfdb95de nl=1 -->
+<!-- FILE: tests/test_admin.py sha256=4ce4dd6b1eb7652371e00379b26970e9b7902b8804e5dc7a9ba83c78159c67dc nl=1 -->
 ```python
 """Admin dashboard permissions and actions, plus the background scheduler."""
 from __future__ import annotations
@@ -23148,6 +26455,11 @@ class AdminActions(unittest.TestCase):
         self.assertTrue(any("no RESEND_API_KEY" in t for t in texts))
         self.assertTrue(any("merchant ID or key is missing" in t for t in texts))
         self.assertFalse(any(secret in t for t in texts))                  # values are never shown
+        real = {"EMAIL_FROM": "Aurelia Studios <invites@aureliastudios.co.za>", "ADMIN_EMAIL": "<your email>"}
+        with mock.patch.dict("os.environ", real):
+            texts = [t for _, t in admin_view.launch_checks()]
+        self.assertFalse(any(t.startswith("EMAIL_FROM still holds") for t in texts))   # a real sender is fine
+        self.assertTrue(any(t.startswith("ADMIN_EMAIL still holds") for t in texts))
         with mock.patch.object(config, "ON_RAILWAY", True), mock.patch.object(config, "APP_ENV", "development"), \
                 mock.patch("os.path.ismount", return_value=True):
             self.assertTrue(any("APP_ENV isn't production" in t for _, t in admin_view.launch_checks()))
@@ -23167,7 +26479,53 @@ class AdminActions(unittest.TestCase):
     def test_bad_price_rejected(self):
         r = self.c.post("/admin/packages/premium", {"name": "Premium", "price": "abc", "rank": "2"})
         self.assertEqual(r.status, 400)
-        self.assertEqual(catalog.package("premium")["price_cents"], 1_299_900)
+        self.assertEqual(catalog.package("premium")["price_cents"], 986_000)
+
+    def test_confirmed_prices_reach_a_live_catalogue(self):
+        db.run("UPDATE packages SET price_cents = 899900 WHERE code = 'essential'")    # the old launch prices
+        db.run("UPDATE packages SET price_cents = 1799900 WHERE code = 'signature'")
+        db.run("DELETE FROM schema_migrations WHERE name = '009_prices.sql'")
+        self.assertIn("009_prices.sql", db.migrate())
+        self.assertEqual([catalog.package(c)["price_cents"] for c in ("essential", "premium", "signature")],
+                         [778_000, 1_286_000, 1_982_000])
+
+    def test_new_prices_and_email_allowances_reach_a_live_catalogue(self):
+        # a live catalogue as it stood after 6 December 2026 (other tests here edit the prices, so set all three)
+        db.run("UPDATE packages SET price_cents = 778000, limits = ? WHERE code = 'essential'",
+               (db.dumps({"email_sends": 300, "hosting_months": 6, "functions": 1, "admins": 1, "gallery_photos": 0}),))
+        db.run("UPDATE packages SET price_cents = 1286000, limits = ? WHERE code = 'premium'",
+               (db.dumps({"email_sends": 1500, "hosting_months": 9, "functions": 3, "admins": 1, "gallery_photos": 40}),))
+        db.run("UPDATE packages SET price_cents = 1982000, limits = ? WHERE code = 'signature'",
+               (db.dumps({"email_sends": 5000, "hosting_months": 18, "functions": 8, "admins": 4, "gallery_photos": 150}),))
+        db.run("DELETE FROM schema_migrations WHERE name = '010_prices_and_emails.sql'")
+        self.assertIn("010_prices_and_emails.sql", db.migrate())
+        self.assertEqual([catalog.package(c)["price_cents"] for c in ("essential", "premium", "signature")],
+                         [778_000, 986_000, 1_267_000])
+        self.assertEqual(catalog.package_limits("premium")["email_sends"], 600)
+        self.assertEqual(catalog.package_limits("signature")["email_sends"], 1500)
+        self.assertEqual(catalog.package_limits("signature")["gallery_photos"], 150)     # other limits are kept
+        self.assertEqual(catalog.package_limits("essential")["email_sends"], 300)
+        page = self.c.get("/pricing").text
+        for text in ("R7,780", "R9,860", "R12,670", "1,500"):
+            self.assertIn(text, page)
+        self.assertNotIn("R12,860", page)
+        self.assertNotIn("R19,820", page)
+
+    def test_legal_pages_are_final_and_show_the_contact_email(self):
+        for path, updated in (("/privacy", "6 December 2026"), ("/terms", "19 December 2026"), ("/refunds", "19 December 2026")):
+            page = self.c.get(path).text
+            self.assertNotIn("Draft for legal review", page)
+            self.assertIn(config.SUPPORT_EMAIL, page)
+            self.assertIn(updated, page)
+
+    def test_no_refunds_is_stated_everywhere_a_customer_decides(self):
+        refunds = self.c.get("/refunds").text
+        self.assertIn("All payments are final", refunds)
+        self.assertNotIn("full refund within 14 days", refunds)
+        self.assertIn("Consumer Protection Act", refunds)            # statutory rights are left untouched
+        self.assertIn("No refunds", self.c.get("/terms").text)
+        self.assertIn("Can I get a refund?", self.c.get("/faq").text)
+        self.assertIn("no refunds", self.c.get("/pricing").text.lower())
 
     def test_suspend_makes_event_not_live(self):
         ev = live_event(new_user())
@@ -23344,7 +26702,7 @@ class BackupTest(unittest.TestCase):
 
 ### `tests/test_core.py`
 
-<!-- FILE: tests/test_core.py sha256=5c8ce64ad3bc4e085e318a6043ccecc8ac49cd91ace66af83e9cb7d344b0dcb2 nl=1 -->
+<!-- FILE: tests/test_core.py sha256=1f98c406baf17dca8d32bd75f5ca597a5347250897cd84017c854e58672459ec nl=1 -->
 ```python
 """Accounts, marketing pages, the create flow, the wizard and payments."""
 import json
@@ -23543,8 +26901,10 @@ class WizardTest(unittest.TestCase):
         self.assertEqual(r.location, base + "/8")
         self.assertEqual(events.get(uid)["info"]["registry"][0]["url"], "https://yuppiechef.com")
         page8 = self.c.get(base + "/8").text
-        self.assertIn("Pay R12,999", page8)
+        self.assertIn("Pay R9,860", page8)
         self.assertIn("Show someone before you pay", page8)
+        self.assertRegex(page8, r'<input type="checkbox" name="accept" value="1" required>')   # the no-refund tick-box
+        self.assertIn("all payments are final: there are no refunds", page8)
         self.assertEqual(self.c.get(base + "/10").location, base + "/8")       # old links still land on the last step
         self.assertEqual(set(events.get(uid)["wizard_done"]), set(range(1, 8)))
 
@@ -23623,7 +26983,7 @@ class PaymentsTest(unittest.TestCase):
         order = db.one("SELECT * FROM orders WHERE uid = ?", (order_uid,))
         self.assertEqual(order["status"], "paid")
         self.assertEqual(order["mode"], "sandbox")
-        self.assertEqual(order["amount_cents"], 1_299_900)
+        self.assertEqual(order["amount_cents"], 986_000)
         self.assertTrue(order["invoice_no"].startswith("INV-"))
         ev = events.get(self.ev["uid"])
         self.assertEqual(ev["paid_package"], "premium")
@@ -23687,7 +27047,7 @@ class PaymentsTest(unittest.TestCase):
         order_uid = self.checkout("essential")
         self.c.post(f"/pay/sandbox/{order_uid}", {"decision": "approve"})
         order_uid = self.checkout("signature")
-        self.assertEqual(db.val("SELECT amount_cents FROM orders WHERE uid = ?", (order_uid,)), 1_799_900 - 899_900)
+        self.assertEqual(db.val("SELECT amount_cents FROM orders WHERE uid = ?", (order_uid,)), 1_267_000 - 778_000)
         r = self.c.post(f"/dashboard/events/{self.ev['uid']}/checkout", {"package": "essential", "accept": "1"})
         self.assertIn("/setup/8", r.location)
 
@@ -23806,6 +27166,814 @@ class OwnDomainTest(unittest.TestCase):
         c = Client(self.app)
         self.assertEqual(c.get("/pricing", headers={"Host": "aurelia-studio-production.up.railway.app"}).status, 200)
 
+```
+
+### `tests/test_december.py`
+
+<!-- FILE: tests/test_december.py sha256=5a3ffd9336d2c20b10c08b833124342abdd6c5200b407a264a523d006d6706fa nl=1 -->
+```python
+"""The December 2026 changes: the signed-in profile, uploads that show in the preview, the design step,
+testimonials, calendar links and the other customer-facing improvements."""
+import html
+import re
+import struct
+import unittest
+import zlib
+
+from tests.helpers import Client, fresh_app, find, login, make_user  # noqa: F401  (helpers sets env first)
+
+from app import db
+
+
+def tiny_png(w: int = 2, h: int = 2) -> bytes:
+    """A real (tiny) PNG, so the upload checks that sniff the file's bytes accept it."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + b"\xd4\xaf\x37" * w for _ in range(h))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+class ProfileTest(unittest.TestCase):
+    def setUp(self):
+        self.app = fresh_app("profile")
+        self.c = Client(self.app)
+        self.user = make_user()
+
+    def test_signed_out_header_offers_log_in_not_a_profile(self):
+        r = self.c.get("/")
+        self.assertIn('href="/login"', r.text)
+        self.assertNotIn("data-profile-menu", r.text)
+
+    def test_signed_in_header_shows_who_is_signed_in(self):
+        login(self.c)
+        for path in ("/", "/pricing", "/templates"):
+            text = self.c.get(path).text
+            self.assertIn("data-profile-menu", text, path)
+            self.assertIn(">TM<", text, path)                        # initials on the gold ring
+            self.assertIn("Thandi", text, path)
+            self.assertIn("organiser@example.com", text, path)
+            self.assertIn('action="/logout"', text, path)
+            self.assertNotIn('>Log in</a>', text, path)
+        dash = self.c.get("/dashboard").text
+        self.assertIn('class="side-profile"', dash)
+        self.assertIn('class="topbar__me"', dash)
+
+    def test_new_customer_gets_a_welcome_with_the_three_steps(self):
+        login(self.c)
+        text = self.c.get("/dashboard").text
+        self.assertIn("your account is ready", text)
+        for step in ("Choose a template", "Add your details", "Preview it free"):
+            self.assertIn(step, text)
+        self.assertIn("Add a profile photo", text)
+
+    def test_create_page_says_which_account_it_saves_to(self):
+        self.assertNotIn("Saving to your account", self.c.get("/create").text)
+        login(self.c)
+        text = self.c.get("/create").text
+        self.assertIn("Saving to your account", text)
+        self.assertIn("organiser@example.com", text)
+        self.assertNotIn('name="contact_email"', text)
+
+    def test_profile_photo_upload_show_and_remove(self):
+        login(self.c)
+        self.assertEqual(self.c.get("/account/photo").status, 404)
+        r = self.c.multipart("/account", {"action": "photo"}, {"photo": ("me.png", tiny_png(), "image/png")})
+        self.assertEqual(r.status, 303)
+        key = db.val("SELECT avatar_key FROM users WHERE id = ?", (self.user["id"],))
+        self.assertTrue(key and key.startswith(f"avatars/{self.user['id']}-") and key.endswith(".png"))
+        photo = self.c.get("/account/photo")
+        self.assertEqual(photo.status, 200)
+        self.assertEqual(photo.header("Content-Type"), "image/png")
+        self.assertIn("private", photo.header("Cache-Control"))
+        self.assertTrue(photo.body.startswith(b"\x89PNG"))
+        self.assertIn('src="/account/photo?v=', self.c.get("/").text)    # the header shows the photo, not initials
+        # someone else never sees it
+        other = Client(self.app)
+        make_user("someone@example.com")
+        login(other, "someone@example.com")
+        self.assertEqual(other.get("/account/photo").status, 404)
+        self.assertEqual(Client(self.app).get("/account/photo").status, 303)   # signed out: sent to log in
+        # a file that isn't a photo is refused
+        r = self.c.multipart("/account", {"action": "photo"}, {"photo": ("me.png", b"not really a picture", "image/png")})
+        self.assertIn("Upload a JPG, PNG or WebP photo.", self.c.get(r.location).text)
+        self.assertEqual(db.val("SELECT avatar_key FROM users WHERE id = ?", (self.user["id"],)), key)
+        # remove it
+        r = self.c.post("/account", {"action": "photo", "remove": "1"})
+        self.assertEqual(r.status, 303)
+        self.assertIsNone(db.val("SELECT avatar_key FROM users WHERE id = ?", (self.user["id"],)))
+        self.assertEqual(self.c.get("/account/photo").status, 404)
+
+    def test_password_boxes_have_an_eye(self):
+        for path in ("/login", "/register"):
+            text = self.c.get(path).text
+            self.assertIn("data-pw-toggle", text, path)
+            self.assertIn('aria-label="Show password"', text, path)
+
+
+class EmailBrandTest(unittest.TestCase):
+    def setUp(self):
+        self.app = fresh_app("emailbrand")
+        self.c = Client(self.app)
+
+    def test_every_email_opens_with_the_website_logo(self):
+        from app import config
+        from app.services import email as mail
+        for key in ("login_link", "welcome", "verify_email", "password_reset"):
+            html = mail.compose(key, {"first_name": "Thandi", "login_url": "x", "verify_url": "x", "reset_url": "x"})["html"]
+            self.assertIn(f'src="{config.BASE_URL}/static/img/email/aurelia-logo-email.png"', html, key)
+            self.assertIn('alt="Aurelia Studios"', html, key)
+            self.assertIn('width="221" height="62"', html, key)
+            self.assertNotIn("&#10022;", html, key)                 # the old star-and-Georgia stand-in is gone
+        r = self.c.get("/static/img/email/aurelia-logo-email.png")
+        self.assertEqual(r.status, 200)
+        self.assertEqual(r.header("Content-Type"), "image/png")
+        self.assertEqual(r.body[16:24], (663).to_bytes(4, "big") + (186).to_bytes(4, "big"))   # drawn at 3x for sharp phones
+
+    def test_bimi_logo_is_svg_tiny_ps(self):
+        r = self.c.get("/static/bimi/aurelia-logo.svg")
+        self.assertEqual(r.status, 200)
+        self.assertIn('baseProfile="tiny-ps"', r.text)
+        self.assertIn("<title>Aurelia Studios</title>", r.text)
+        self.assertNotRegex(r.text, r"<svg[^>]*\s[xy]=")           # BIMI refuses x/y on the root element
+        self.assertNotIn("<script", r.text)
+        self.assertNotIn("<image", r.text)
+
+
+class PlacesTest(unittest.TestCase):
+    """Address suggestions while typing a venue. The map services are never called in tests."""
+
+    def setUp(self):
+        from app.services import places
+        self.places = places
+        self.app = fresh_app("places")
+        self.c = Client(self.app)
+        self.user = make_user()
+        places._cache.clear()
+        self.calls = []
+        self._orig = places._get_json
+        places._get_json = self.fake
+
+    def tearDown(self):
+        self.places._get_json = self._orig
+
+    def fake(self, url, data=None, headers=None):
+        self.calls.append(url)
+        return {"features": [
+            {"geometry": {"coordinates": [18.7836, -33.9727]},
+             "properties": {"name": "Spier Wine Farm", "street": "Baden Powell Drive", "city": "Stellenbosch",
+                            "state": "Western Cape", "postcode": "7600", "countrycode": "ZA", "osm_type": "W", "osm_id": 42}},
+            {"geometry": {"coordinates": [28.2669, -25.7653]},
+             "properties": {"housenumber": "12", "street": "Spier Road", "locality": "Lynnwood", "city": "Pretoria",
+                            "state": "Gauteng", "countrycode": "ZA"}},
+        ]}
+
+    def test_photon_results_become_suggestions_with_a_pin(self):
+        out = self.places.suggest("Spier")
+        self.assertEqual(out[0], {"id": "W42", "name": "Spier Wine Farm", "address": "Baden Powell Drive, Stellenbosch, Western Cape, 7600",
+                                  "label": "Spier Wine Farm, Baden Powell Drive, Stellenbosch, Western Cape, 7600", "lat": -33.9727, "lng": 18.7836})
+        self.assertEqual(out[1]["name"], "")
+        self.assertEqual(out[1]["address"], "12 Spier Road, Lynnwood, Pretoria, Gauteng")
+        self.assertIn("bbox=16.3%2C-35.0%2C33.0%2C-22.0", self.calls[0])           # South Africa only
+        self.places.suggest("spier ")                                                  # cached: no second call
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.places.suggest("Sp"), [])                                # too short to search
+
+    def test_route_needs_an_account_and_answers_json(self):
+        self.assertEqual(self.c.get("/api/places?q=Spier").status, 303)
+        login(self.c)
+        r = self.c.get("/api/places?q=Spier")
+        self.assertEqual(r.status, 200)
+        data = __import__("json").loads(r.text)
+        self.assertEqual(data["provider"], "photon")
+        self.assertEqual(data["results"][0]["name"], "Spier Wine Farm")
+
+    def test_a_service_failure_is_a_polite_message(self):
+        def broken(*a, **k):
+            raise self.places.PlacesError("down")
+        self.places._get_json = broken
+        login(self.c)
+        r = self.c.get("/api/places?q=Somewhere%20new")
+        self.assertEqual(r.status, 503)
+        self.assertIn("Type the address in full", r.text)
+
+    def test_pin_links_and_waze(self):
+        url = self.places.pin_link(-33.9727, 18.7836)
+        self.assertEqual(url, "https://www.google.com/maps/search/?api=1&query=-33.972700,18.783600")
+        self.assertEqual(self.places.coords_from_link(url), (-33.9727, 18.7836))
+        self.assertEqual(self.places.coords_from_link("https://www.google.com/maps/place/X/@-26.1574,28.0863,17z"), (-26.1574, 28.0863))
+        self.assertIsNone(self.places.coords_from_link("https://maps.app.goo.gl/abc"))
+        self.assertEqual(self.places.waze_link(-33.9727, 18.7836), "https://waze.com/ul?ll=-33.972700,18.783600&navigate=yes")
+
+    def test_wizard_boxes_suggest_places_and_the_website_offers_waze(self):
+        from app import events
+        login(self.c)
+        r = self.c.post("/create", {"category": "white-wedding", "template": "ribbon", "hosts": "Emma & Daniel"})
+        uid = r.location.split("/events/")[1].split("/")[0]
+        page1 = self.c.get(f"/dashboard/events/{uid}/setup/1").text
+        self.assertIn('data-places="name"', page1)
+        self.assertIn('data-places="address"', page1)
+        self.assertIn('data-places-map="map_url"', page1)
+        self.assertIn("pick your venue from the list to pin it", page1)
+        ev = events.parse(db.one("SELECT * FROM events WHERE uid = ?", (uid,)))
+        events.save_json(ev["id"], "venue", {"name": "Spier Wine Farm", "address": "Baden Powell Drive, Stellenbosch",
+                                             "map_url": self.places.pin_link(-33.9727, 18.7836)})
+        preview = self.c.get(f"/dashboard/events/{uid}/preview").text
+        self.assertIn("https://waze.com/ul?ll=-33.972700,18.783600&amp;navigate=yes", preview)
+        self.assertIn("Directions in Waze", preview)
+        events.save_json(ev["id"], "venue", {"name": "Spier Wine Farm", "address": "Baden Powell Drive, Stellenbosch", "map_url": ""})
+        self.assertNotIn("Directions in Waze", self.c.get(f"/dashboard/events/{uid}/preview").text)
+
+    def test_suggestions_can_be_switched_off(self):
+        from app import config
+        old = config.PLACES_PROVIDER
+        config.PLACES_PROVIDER = "off"
+        try:
+            self.assertEqual(self.places.suggest("Spier"), [])
+            login(self.c)
+            r = self.c.post("/create", {"category": "white-wedding", "template": "ribbon", "hosts": "Emma & Daniel"})
+            uid = r.location.split("/events/")[1].split("/")[0]
+            self.assertNotIn("data-places", self.c.get(f"/dashboard/events/{uid}/setup/1").text)
+        finally:
+            config.PLACES_PROVIDER = old
+
+
+class DesignStepTest(unittest.TestCase):
+    def setUp(self):
+        self.app = fresh_app("designstep")
+        self.c = Client(self.app)
+        make_user()
+        login(self.c)
+
+    def new_event(self, template="ribbon", category="white-wedding"):
+        r = self.c.post("/create", {"category": category, "template": template, "hosts": "Emma & Daniel"})
+        return r.location.split("/events/")[1].split("/")[0]
+
+    def test_no_palette_blocks_and_no_try_another_look(self):
+        uid = self.new_event()
+        text = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        self.assertNotIn('name="palette"', text)
+        self.assertNotIn("Try another look", text)
+        self.assertNotIn("data-surprise", text)
+        self.assertNotIn("Colour palette", text)
+        self.assertIn("Use my own colours", text)                   # Premium's own colours stay
+
+    def test_typography_is_shown_in_the_real_fonts(self):
+        uid = self.new_event()
+        text = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        self.assertIn('class="choice font-choice"', text)
+        self.assertRegex(text, r'font-choice__names" style="font-family:&#x27;Instrument Serif&#x27;|font-choice__names" style="font-family:\'Instrument Serif\'')
+        self.assertIn(">Emma &amp; Daniel</span>", text)            # their own names, in each style
+        self.assertIn("More typography (", text)
+        link = next(h for h in re.findall(r'<link rel="stylesheet" href="(https://fonts.googleapis.com/css2\?[^"]+)"', text) if "text=" in h)
+        self.assertIn("family=Pinyon+Script", link)
+        self.assertIn("&amp;text=", link)                           # only the letters shown are downloaded
+        self.assertEqual(text.count('name="font_pair"'), 16)
+
+    def test_saving_keeps_the_palette_chosen_earlier(self):
+        uid = self.new_event()
+        ev_id = db.val("SELECT id FROM events WHERE uid = ?", (uid,))
+        db.run("UPDATE events SET design = ? WHERE id = ?", (db.dumps({"palette": "burgundy"}), ev_id))
+        r = self.c.post(f"/dashboard/events/{uid}/setup/2", {"template": "ribbon", "font_pair": "playfair-lato", "background": "plain", "nav": "stay"})
+        self.assertEqual(r.status, 303)
+        design = db.loads(db.val("SELECT design FROM events WHERE id = ?", (ev_id,)), {})
+        self.assertEqual(design["palette"], "burgundy")
+        self.assertEqual(design["font_pair"], "playfair-lato")
+
+    def test_heritage_keeps_its_cultural_editions(self):
+        uid = self.new_event("heritage", "traditional-wedding")
+        text = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        self.assertIn("Cultural style", text)
+        self.assertEqual(text.count('name="palette"'), 8)            # the classic colours and seven cultures
+        self.assertNotIn("Classic colours", text)
+
+
+class PhotoUploadTest(unittest.TestCase):
+    def setUp(self):
+        self.app = fresh_app("photos")
+        self.c = Client(self.app)
+        make_user()
+        login(self.c)
+        r = self.c.post("/create", {"category": "white-wedding", "template": "ribbon", "hosts": "Emma & Daniel"})
+        self.uid = r.location.split("/events/")[1].split("/")[0]
+        self.ev_id = db.val("SELECT id FROM events WHERE uid = ?", (self.uid,))
+
+    def up(self, kind, data=None, client=None):
+        import json
+        r = (client or self.c).multipart(f"/dashboard/events/{self.uid}/upload/{kind}", {}, {"file": ("p.png", data or tiny_png(), "image/png")})
+        return r, (json.loads(r.text) if r.header("Content-Type") == "application/json" else None)
+
+    def design(self):
+        return db.loads(db.val("SELECT design FROM events WHERE id = ?", (self.ev_id,)), {})
+
+    def test_design_step_photos_upload_as_soon_as_they_are_chosen(self):
+        text = self.c.get(f"/dashboard/events/{self.uid}/setup/2").text
+        for kind in ("hero", "background", "logo"):
+            self.assertIn(f'data-instant-upload="{kind}"', text)
+            self.assertIn(f'data-upload-url="/dashboard/events/{self.uid}/upload/{kind}"', text)
+        self.assertIn("data-keep-png", text)                                   # logos keep their transparency
+
+    def test_main_photo_shows_in_the_preview_with_its_focal_point(self):
+        r, j = self.up("hero")
+        self.assertEqual(r.status, 200)
+        self.assertTrue(j["ok"])
+        self.assertIn("data-focus-pick", j["html"])
+        self.assertIn(j["url"], self.c.get(f"/dashboard/events/{self.uid}/preview").text)
+        self.assertIn('id="ev-photo"', self.c.get(f"/dashboard/events/{self.uid}/preview").text)
+        # a second photo replaces the first
+        r, j2 = self.up("hero")
+        self.assertEqual(db.val("SELECT COUNT(*) FROM uploads WHERE event_id = ? AND kind = 'hero'", (self.ev_id,)), 1)
+        # the spot that stays in view
+        self.c.post(f"/dashboard/events/{self.uid}/setup/2", {"template": "ribbon", "font_pair": "playfair-lato", "background": "paper",
+                                                               "photo_focus": "30% 20%", "nav": "stay"})
+        self.assertEqual(self.design()["photo_focus"], "30% 20%")
+        self.assertIn("--ev-photo-pos:30% 20%;", self.c.get(f"/dashboard/events/{self.uid}/preview").text)
+        self.c.post(f"/dashboard/events/{self.uid}/setup/2", {"template": "ribbon", "photo_focus": "url(x) 1%", "nav": "stay"})
+        self.assertNotIn("photo_focus", self.design())                         # nonsense is never stored
+
+    def test_background_photo_shows_behind_the_welcome(self):
+        r, j = self.up("background")
+        self.assertTrue(j["ok"])
+        self.assertEqual(j["background"], "image")
+        self.assertEqual(self.design()["background"], "image")
+        page = self.c.get(f"/dashboard/events/{self.uid}/preview").text
+        self.assertRegex(page, r'<body class="[^"]*bg-image[^"]*has-bg-photo')
+        self.assertIn(f"--ev-bg-image:url('{j['url']}')", page)
+
+    def test_logo_shows_whole_above_the_names_in_every_template(self):
+        r, j = self.up("logo")
+        self.assertTrue(j["ok"])
+        from app.eventsite.invites import LAYOUTS
+        for tpl in ("ribbon", "nguni", "glitter", "heritage"):
+            db.run("UPDATE events SET template = ? WHERE id = ?", (tpl, self.ev_id))
+            page = self.c.get(f"/dashboard/events/{self.uid}/preview").text
+            self.assertIn(f'<div class="iv-crest"><img src="{j["url"]}" alt=""></div>', page, tpl)
+        self.assertTrue(set(LAYOUTS) >= {"ribbon", "nguni", "glitter", "heritage"})
+
+    def test_upload_refuses_strangers_and_non_images(self):
+        r, j = self.up("hero", b"definitely not a picture")
+        self.assertEqual(r.status, 400)
+        self.assertFalse(j["ok"])
+        self.assertIn("JPG, PNG, WebP or GIF", j["error"])
+        self.assertEqual(self.c.multipart(f"/dashboard/events/{self.uid}/upload/gallery", {}, {"file": ("p.png", tiny_png(), "image/png")}).status, 404)
+        other = Client(self.app)
+        make_user("someone@example.com")
+        login(other, "someone@example.com")
+        r, j = self.up("hero", client=other)
+        self.assertIn(r.status, (403, 404))
+        self.assertEqual(db.val("SELECT COUNT(*) FROM uploads WHERE event_id = ?", (self.ev_id,)), 0)
+
+    def test_gallery_photos_are_shrunk_before_they_upload(self):
+        db.run("UPDATE events SET paid_package = 'premium' WHERE id = ?", (self.ev_id,))
+        text = self.c.get(f"/dashboard/events/{self.uid}/setup/7").text
+        self.assertIn('name="gallery" multiple', text)
+        self.assertIn("data-shrink", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class HelpersTest(unittest.TestCase):
+    """The readable "No list yet" note, helpers that glint, and suggestions Tab copies into a box."""
+    def setUp(self):
+        self.app = fresh_app("helpers")
+        self.c = Client(self.app)
+        make_user()
+        login(self.c)
+
+    def new_event(self, category="white-wedding", template="ribbon", hosts="Emma & Daniel"):
+        r = self.c.post("/create", {"category": category, "template": template, "hosts": hosts})
+        return r.location.split("/events/")[1].split("/")[0]
+
+    def attr(self, text, name, attr):
+        tag = re.search(r'<(?:input|textarea)[^>]*\sname="%s"[^>]*>' % name, text)
+        self.assertIsNotNone(tag, name)
+        a = re.search(r'\s%s="([^"]*)"' % attr, tag.group(0))
+        return html.unescape(a.group(1)) if a else None
+
+    def test_no_list_yet_note_is_easy_to_read(self):
+        text = self.c.get(f"/dashboard/events/{self.new_event()}/setup/3").text
+        self.assertIn('<div class="notice notice--tip">', text)
+        self.assertIn("<b>No list yet? That's fine.</b>", text)
+        self.assertNotIn('<p class="small muted">No list yet', text)
+
+    def test_helpers_that_write_for_you_glint(self):
+        uid = self.new_event()
+        self.assertRegex(self.c.get(f"/dashboard/events/{uid}/setup/4").text, r'class="btn btn--magic btn--sm" type="submit" name="nav" value="sample"')
+        design = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        self.assertIn('class="btn btn--magic btn--sm" type="button" data-fill=', design)
+
+    def test_wording_boxes_suggest_what_the_website_shows_when_empty(self):
+        uid = self.new_event()
+        text = self.c.get(f"/dashboard/events/{uid}/setup/2").text
+        invitation = "Together with their families, Emma & Daniel invite you to share in the joy of their celebration."
+        self.assertEqual(self.attr(text, "w_invitation", "data-suggest"), invitation)
+        self.assertEqual(self.attr(text, "w_invitation", "placeholder"), invitation)
+        self.assertEqual(self.attr(text, "w_welcome", "data-suggest"), "We're getting married")
+        self.assertEqual(self.attr(text, "w_closing", "data-suggest"), "We can't wait to celebrate with you.")
+        self.assertEqual(self.attr(text, "monogram", "data-suggest"), "ED")       # the initials the template uses
+        self.assertIn("<kbd>Tab</kbd>", text)
+        preview = self.c.get(f"/dashboard/events/{uid}/preview").text            # the same words on the website
+        self.assertIn("Together with their families, Emma &amp; Daniel invite you to share in the joy", preview)
+
+    def test_event_name_suggests_the_automatic_name(self):
+        text = self.c.get(f"/dashboard/events/{self.new_event()}/setup/1").text
+        self.assertEqual(self.attr(text, "name", "data-suggest"), "Emma & Daniel's wedding")
+        self.assertIn('"white-wedding": "wedding"', self.attr(text, "name", "data-suggest-name"))
+
+    def test_extras_suggestions_suit_the_occasion(self):
+        wedding = self.c.get(f"/dashboard/events/{self.new_event()}/setup/7").text
+        self.assertIn("honeymoon fund", self.attr(wedding, "gift_note", "data-suggest"))
+        self.assertIn("Unplugged ceremony", self.attr(wedding, "instructions", "data-suggest"))
+        self.assertEqual(self.attr(wedding, "dress_code_notes", "data-suggest-key"), "dress_code")
+        self.assertIn('"Black tie": "Floor-length gowns', self.attr(wedding, "dress_code_notes", "data-suggest-map"))
+        funeral = self.c.get(f"/dashboard/events/{self.new_event('funeral', 'ribbon', 'Gogo Nomsa Dlamini')}/setup/7").text
+        self.assertIsNone(self.attr(funeral, "gift_note", "data-suggest"))           # no gift wording for a funeral
+        self.assertEqual(self.attr(funeral, "gift_note", "placeholder"), "How guests can give, if they'd like to")
+        self.assertIsNone(self.attr(funeral, "instructions", "data-suggest"))
+        self.assertNotIn("honeymoon", funeral)
+
+
+class SignatureFinishTest(unittest.TestCase):
+    """Item 16: every invitation template gets the same premium finish (light, halo, numbered sections, a
+    signed footer, a reading line and an RSVP shortcut), and the review step shows the website on devices."""
+    ACTIVE = ("festive", "matcha", "heritage", "nguni", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial")
+
+    def setUp(self):
+        self.app = fresh_app("signature")
+        self.c = Client(self.app)
+
+    def test_every_active_template_has_the_finish(self):
+        for slug in self.ACTIVE:
+            text = self.c.get(f"/templates/{slug}/preview").text
+            body = re.search(r'<body class="([^"]*)"', text)
+            self.assertIsNotNone(body, slug)
+            self.assertIn("ev-sig", body.group(1).split(), slug)
+            self.assertIn('class="sig-light"', text, slug)
+            self.assertIn('class="sig-progress"', text, slug)
+            self.assertIn('class="sig-rail"', text, slug)
+            self.assertIn('<header class="ev-h" data-n="01">', text, slug)          # numbered sections
+            self.assertIn('data-n="02"', text, slug)
+            self.assertIn('class="ev-foot__sign"', text, slug)                       # the names sign the footer
+            if slug not in ("glitter", "memorial"):                                   # no card to tilt; and not at a funeral
+                self.assertIn("data-tilt", text, slug)                               # the invitation tilts
+            self.assertIn('class="sig-halo"', text, slug)
+
+    def test_dust_only_where_the_design_has_none_of_its_own(self):
+        for slug in ("festive", "glitter", "cheers", "reveal"):                       # snow, sparks and confetti already
+            self.assertNotIn('class="sig-dust"', self.c.get(f"/templates/{slug}/preview").text, slug)
+        for slug in ("ribbon", "nguni", "matcha"):
+            self.assertIn('class="sig-dust"', self.c.get(f"/templates/{slug}/preview").text, slug)
+
+    def test_rsvp_shortcut_but_never_on_a_memorial(self):
+        self.assertIn('class="sig-rsvp" href="#rsvp" data-sig-rsvp hidden', self.c.get("/templates/ribbon/preview").text)
+        self.assertNotIn("data-sig-rsvp", self.c.get("/templates/memorial/preview").text)
+
+    def test_menu_and_programme_headings_keep_their_spacing(self):
+        """`.ev h3/h4 { margin: 0 }` used to flatten the menu's course labels and the programme's groups."""
+        from pathlib import Path
+        css = (Path(__file__).resolve().parent.parent / "static/css/eventsite.css").read_text()
+        self.assertIn(".ev .ev-menu__course { margin: 22px 0 8px;", css)
+        self.assertIn(".ev .ev-prog__group { margin: 28px 0 12px;", css)
+
+    def test_review_step_shows_the_website_on_a_laptop_and_a_phone(self):
+        make_user()
+        login(self.c)
+        r = self.c.post("/create", {"category": "white-wedding", "template": "ribbon", "hosts": "Emma & Daniel"})
+        uid = r.location.split("/events/")[1].split("/")[0]
+        text = self.c.get(f"/dashboard/events/{uid}/setup/8").text
+        self.assertIn('<section class="showroom"', text)
+        self.assertLess(text.index('class="showroom"'), text.index('class="price-grid"'))   # before the prices
+        self.assertIn(f'<iframe src="/dashboard/events/{uid}/preview?thumb=1" width="1440"', text)
+        self.assertRegex(text, rf'<iframe src="/dashboard/events/{uid}/preview\?thumb=1" width="390"[^>]*data-autoscroll')
+        self.assertIn("<b>The Ribbon design</b>", text)
+        self.assertIn("<b>A personal RSVP link</b>", text)
+        self.assertIn("<b>Private</b>: kept out of search engines", text)
+        showroom = re.search(r'<section class="showroom".*?</section>', text, re.S).group(0)
+        self.assertNotIn("Waze", showroom)                                       # no pin yet, so no Waze promise
+        # on the devices: no strip across the top, but an unpaid draft keeps its watermark
+        thumb = self.c.get(f"/dashboard/events/{uid}/preview?thumb=1").text
+        self.assertNotIn('class="ev-banner', thumb)
+        self.assertIn('class="ev-watermark"', thumb)
+        self.assertIn('class="ev-banner ev-banner--draft"', self.c.get(f"/dashboard/events/{uid}/preview").text)
+
+
+class TestimonialsTest(unittest.TestCase):
+    """Item 17: reviews come only from hosts with a paid website (or from the team, with the host's permission),
+    show only once approved, and the host can change or take theirs down at any time."""
+    QUOTE = "Our guests kept saying how easy it was to RSVP, and the seating chart saved us hours."
+
+    def setUp(self):
+        from app import events
+        self.app = fresh_app("reviews")
+        self.c = Client(self.app)
+        self.user = make_user()
+        login(self.c)
+        self.ev = events.create(self.user["id"], "white-wedding", "ribbon", "Emma & Daniel's wedding", "Emma & Daniel")
+
+    def pay(self, days=-3):
+        from datetime import date, timedelta
+        from app import events
+        events.touch(self.ev["id"], paid_package="premium", status="published", published_at=db.now(),
+                     event_date=(date.today() + timedelta(days=days)).isoformat())
+
+    def submit(self, **over):
+        data = {"quote": self.QUOTE, "rating": "5", "name": "Thandi M.", "occasion": "Wedding", "city": "Durban", "consent": "1"}
+        data.update(over)
+        return self.c.post("/dashboard/review", data)
+
+    def admin(self):
+        make_user("boss@example.com", role="admin")
+        a = Client(self.app)
+        login(a, "boss@example.com")
+        return a
+
+    def test_only_hosts_with_a_paid_website_can_review(self):
+        text = self.c.get("/dashboard/review").text
+        self.assertIn("Reviews open once your website is paid for", text)
+        self.assertNotIn('name="quote"', text)
+        self.submit()
+        self.assertEqual(db.val("SELECT COUNT(*) FROM testimonials"), 0)
+        self.assertNotIn("Share a few words", self.c.get("/dashboard").text)
+
+    def test_a_review_waits_for_approval_then_shows_on_the_website(self):
+        self.pay()
+        self.assertIn("How did we do?", self.c.get("/dashboard").text)          # their event has happened
+        form = self.c.get("/dashboard/review").text
+        self.assertIn('value="Thandi M."', form)                                  # first name and initial
+        self.assertIn('value="Wedding"', form)
+        self.assertEqual(self.submit().status, 303)
+        t = db.one("SELECT * FROM testimonials")
+        self.assertEqual((t["status"], t["source"], t["rating"], t["event_id"]), ("pending", "customer", 5, self.ev["id"]))
+        self.assertNotIn("How did we do?", self.c.get("/dashboard").text)       # asked once
+        self.assertNotIn("What hosts say", Client(self.app).get("/").text)      # nothing before approval
+        a = self.admin()
+        self.assertIn("1 review to approve", a.get("/admin").text)
+        a.post(f"/admin/testimonials/{t['id']}", {"action": "approve"})
+        home = Client(self.app).get("/").text
+        self.assertIn("What hosts say", home)
+        self.assertIn(self.QUOTE, home)
+        self.assertIn("Verified host", home)
+        self.assertIn('aria-label="5 out of 5 stars"', home)
+        self.assertIn(self.QUOTE, Client(self.app).get("/pricing").text)
+        self.assertIn(self.QUOTE, Client(self.app).get("/reviews").text)
+        self.assertIn("/reviews", Client(self.app).get("/sitemap.xml").text)
+
+    def test_before_the_event_the_ask_is_a_quiet_line(self):
+        self.pay(days=30)
+        dash = self.c.get("/dashboard").text
+        self.assertNotIn("How did we do?", dash)
+        self.assertIn("Share a few words", dash)
+
+    def test_permission_is_required(self):
+        self.pay()
+        self.assertIn("Tick the box to let us show your review", self.submit(consent="").text)
+        self.assertIn("Your review must be at least 20 characters", self.submit(quote="Lovely!").text)
+        self.assertEqual(db.val("SELECT COUNT(*) FROM testimonials"), 0)
+
+    def test_changed_words_are_checked_again_and_the_host_can_take_it_down(self):
+        self.pay()
+        self.submit()
+        t_id = db.val("SELECT id FROM testimonials")
+        db.run("UPDATE testimonials SET status = 'approved', featured = 1 WHERE id = ?", (t_id,))
+        self.submit(quote="Even better than we hoped: the reminders brought in the last twenty replies.")
+        t = db.one("SELECT * FROM testimonials WHERE id = ?", (t_id,))
+        self.assertEqual((t["status"], t["featured"]), ("pending", 0))
+        self.c.post("/dashboard/review", {"action": "remove"})
+        self.assertEqual(db.val("SELECT COUNT(*) FROM testimonials"), 0)
+
+    def test_the_team_adds_words_a_host_sent_only_with_permission(self):
+        a = self.admin()
+        words = {"quote": "The website made our lobola day so much calmer for both families.", "name": "Sipho D.",
+                 "occasion": "Lobola", "city": "Soweto", "source_note": "WhatsApp from Sipho, 3 December 2026"}
+        self.assertIn("Only add words the host agreed", a.post("/admin/testimonials", words).text)
+        a.post("/admin/testimonials", dict(words, consent="1"))
+        t = db.one("SELECT * FROM testimonials")
+        self.assertEqual((t["status"], t["source"]), ("approved", "team"))
+        home = Client(self.app).get("/").text
+        self.assertIn("so much calmer for both families", home)
+        self.assertNotIn("Verified host", home)                                  # not written in a paid host's own account
+        self.assertNotIn("WhatsApp from Sipho", home)                            # where it came from is never shown
+
+    def test_customers_cannot_moderate(self):
+        self.pay()
+        self.submit()
+        t_id = db.val("SELECT id FROM testimonials")
+        self.assertEqual(self.c.post(f"/admin/testimonials/{t_id}", {"action": "approve"}).status, 403)
+        self.assertEqual(db.val("SELECT status FROM testimonials"), "pending")
+
+    def test_the_post_event_email_asks_for_a_review(self):
+        from app import events, notify
+        from app.services import email as mail
+        self.assertIn("[button: Share your experience | {{review_url}}]", mail.template("post_event")["body"])
+        self.assertTrue(notify.event_vars(events.by_id(self.ev["id"]))["review_url"].endswith("/dashboard/review"))
+
+    def test_a_deletion_request_takes_the_review_down_at_once(self):
+        self.pay()
+        self.submit()
+        db.run("UPDATE testimonials SET status = 'approved'")
+        db.insert("orders", {"uid": "ord_review", "user_id": self.user["id"], "event_id": self.ev["id"], "package_code": "premium",
+                             "description": "Premium Experience", "amount_cents": 986_000, "currency": "ZAR", "status": "paid",
+                             "gateway": "sandbox", "mode": "sandbox", "created_at": db.now(), "updated_at": db.now(), "paid_at": db.now()})
+        self.c.post("/account", {"action": "delete", "confirm_email": "organiser@example.com"})
+        self.assertEqual(db.val("SELECT status FROM testimonials"), "hidden")
+        self.assertNotIn(self.QUOTE, Client(self.app).get("/").text)
+
+
+class DoorCheckInTest(unittest.TestCase):
+    """Item 18 (ideas from RSVPify): a door check-in list for the day, a private link for helpers,
+    QR entry passes for guests who said yes, and calendar buttons after a yes."""
+
+    def setUp(self):
+        from app import events
+        self.app = fresh_app("door")
+        self.c = Client(self.app)
+        self.user = make_user()
+        login(self.c)
+        ev = events.create(self.user["id"], "white-wedding", "ribbon", "Emma & Daniel's wedding", "Emma & Daniel")
+        events.touch(ev["id"], paid_package="premium", selected_package="premium", status="published",
+                     published_at=db.now(), event_date="2027-04-16", start_time="14:00", end_time="23:30",
+                     venue=db.dumps({"name": "The Glasshouse", "address": "12 Oakridge Lane, Muldersdrift"}))
+        self.ev = events.by_id(ev["id"])
+        self.root = f"/dashboard/events/{self.ev['uid']}/door"
+        self.yes = self.guest("Marike", "Sithole", "attending", plus_ones=1, children=1, email="marike@example.com")
+        self.maybe = self.guest("Sipho", "Dlamini", "pending")
+
+    def guest(self, first, last, status, **extra):
+        from app import events
+        now = db.now()
+        gid = db.insert("guests", {"event_id": self.ev["id"], "token": events.new_guest_token(), "first_name": first,
+                                   "last_name": last, "status": status, "plus_ones_allowed": extra.get("plus_ones", 0),
+                                   "children_allowed": extra.get("children", 0), "created_at": now, "updated_at": now, **extra})
+        return db.one("SELECT * FROM guests WHERE id = ?", (gid,))
+
+    def here(self, g):
+        return db.val("SELECT checked_in_at FROM guests WHERE id = ?", (g["id"],))
+
+    def settings(self, action):
+        return self.c.post(self.root + "/settings", {"action": action})
+
+    def fresh_event(self):
+        from app import events
+        return events.by_id(self.ev["id"])
+
+    def test_the_door_list_ticks_guests_in_and_counts_people(self):
+        self.assertIn(f'href="/dashboard/events/{self.ev["uid"]}/door"', self.c.get(f"/dashboard/events/{self.ev['uid']}/guests").text)
+        page = self.c.get(self.root)
+        self.assertEqual(page.status, 200)
+        self.assertIn("noindex", page.header("X-Robots-Tag"))
+        self.assertIn("Marike Sithole", page.text)
+        self.assertIn("Party of 3", page.text)                    # herself, a plus-one and a child
+        self.assertIn("No reply yet", page.text)                  # Sipho hasn't replied, but can still be let in
+        self.assertNotIn("marike@example.com", page.text)         # the door never shows contact details
+        r = self.c.post(f"{self.root}/{self.yes['id']}", {"action": "in"}, headers={"Accept": "application/json"})
+        j = r.json() if hasattr(r, "json") else __import__("json").loads(r.text)
+        self.assertTrue(j["here"])
+        self.assertEqual((j["counts"]["here"], j["counts"]["people"], j["counts"]["to_arrive"]), (3, 3, 0))
+        first = self.here(self.yes)
+        self.c.post(f"{self.root}/{self.yes['id']}", {"action": "in"})   # a second tap keeps the first arrival time
+        self.assertEqual(self.here(self.yes), first)
+        self.assertIn("1 checked in at the door", self.c.get(f"/dashboard/events/{self.ev['uid']}/guests").text)
+        self.c.post(f"{self.root}/{self.yes['id']}", {"action": "out"})
+        self.assertIsNone(self.here(self.yes))
+        state = __import__("json").loads(self.c.get(self.root + "/state").text)
+        self.assertEqual(state["here"], {})
+        self.assertEqual(state["total"], 2)
+
+    def test_walk_ins_are_added_and_checked_in(self):
+        self.c.post(self.root + "/walk-in", {"first_name": "Lindiwe", "last_name": "Khumalo", "people": "3"})
+        g = db.one("SELECT * FROM guests WHERE first_name = 'Lindiwe'")
+        self.assertEqual((g["status"], g["source"], g["plus_ones"]), ("attending", "door", 2))
+        self.assertTrue(g["checked_in_at"])
+        self.assertIn("Walk-in", self.c.get(self.root).text)
+        self.assertIn("Walk-in at the door", self.c.get(f"/dashboard/events/{self.ev['uid']}/rsvps").text)
+
+    def test_only_the_hosts_and_their_helpers_get_in(self):
+        stranger = Client(self.app)
+        make_user("someone@example.com")
+        login(stranger, "someone@example.com")
+        self.assertEqual(stranger.get(self.root).status, 404)
+        self.assertEqual(stranger.post(f"{self.root}/{self.yes['id']}", {"action": "in"}).status, 404)
+        self.assertIsNone(self.here(self.yes))
+        from app import events
+        events.touch(self.ev["id"], paid_package="essential", selected_package="essential")    # no guest management
+        self.assertIn("Door check-in is part of the", self.c.get(self.root).text)
+        self.assertEqual(self.c.post(f"{self.root}/{self.yes['id']}", {"action": "in"}).status, 403)
+
+    def test_the_helper_link_works_without_an_account_until_it_is_changed(self):
+        from app import events
+        self.assertNotIn("door_key", self.fresh_event()["guest_settings"])
+        self.settings("link_on")
+        key = events.door_key(self.fresh_event())
+        self.assertTrue(len(key) >= 20)
+        helper = Client(self.app)
+        page = helper.get(f"/events/{self.ev['slug']}/door/{key}")
+        self.assertEqual(page.status, 200)
+        self.assertIn("Marike Sithole", page.text)
+        self.assertNotIn("Helpers and entry passes", page.text)        # the settings are the hosts' only
+        self.assertEqual(helper.get(f"/events/{self.ev['slug']}/door/wrong-key").status, 404)
+        helper.post(f"/events/{self.ev['slug']}/door/{key}/{self.yes['id']}", {"action": "in"})
+        self.assertTrue(self.here(self.yes))
+        helper.post(f"/events/{self.ev['slug']}/door/{key}/walk-in", {"first_name": "Ayanda", "people": "1"})
+        self.assertEqual(db.val("SELECT source FROM guests WHERE first_name = 'Ayanda'"), "door")
+        self.settings("link_new")                                    # the old link stops working at once
+        self.assertEqual(helper.get(f"/events/{self.ev['slug']}/door/{key}").status, 404)
+        self.assertEqual(helper.post(f"/events/{self.ev['slug']}/door/{key}/{self.yes['id']}", {"action": "out"}).status, 404)
+        self.settings("link_off")
+        self.assertEqual(events.door_key(self.fresh_event()), "")
+        self.assertEqual(self.c.post(self.root + "/settings", {"action": "anything"}).status, 400)
+
+    def test_entry_passes_for_guests_who_said_yes(self):
+        from app import events
+        invite = f"/events/{self.ev['slug']}/i/{self.yes['token']}"
+        self.assertNotIn("Your entry pass", Client(self.app).get(invite).text)      # off until the hosts turn it on
+        self.assertEqual(Client(self.app).get(invite + "/pass").status, 303)
+        self.settings("passes_on")
+        guest = Client(self.app)
+        text = guest.get(invite).text
+        self.assertIn("Your entry pass", text)
+        self.assertIn("Admits 3", text)
+        self.assertIn(f'href="{invite}/pass"', text)
+        self.assertIn('class="sig-rsvp" href="' + invite + '/pass"', text)          # the floating pill opens it
+        page = guest.get(invite + "/pass")
+        self.assertEqual(page.status, 200)
+        self.assertIn("Entry pass QR code for Marike Sithole", page.text)
+        self.assertIn("no-store", page.header("Cache-Control"))
+        png = guest.get(invite + "/pass.png")
+        self.assertEqual(png.header("Content-Type"), "image/png")
+        self.assertTrue(png.body.startswith(b"\x89PNG"))
+        # no pass for a guest who hasn't said yes
+        self.assertNotIn("Your entry pass", guest.get(f"/events/{self.ev['slug']}/i/{self.maybe['token']}").text)
+        self.assertEqual(guest.get(f"/events/{self.ev['slug']}/i/{self.maybe['token']}/pass.png").status, 404)
+        # the code checks a guest in but never opens their RSVP link
+        code = events.pass_code(self.yes)
+        self.assertNotIn(self.yes["token"], code)
+        self.assertEqual(events.guest_by_pass(code)["id"], self.yes["id"])
+        self.assertIsNone(events.guest_by_pass(code[:-1] + ("0" if code[-1] != "0" else "1")))
+        self.assertIsNone(events.guest_by_pass(f"{self.maybe['id']}-{code.split('-')[1]}"))
+
+    def test_scanning_a_pass(self):
+        from app import events
+        self.settings("passes_on")
+        code = events.pass_code(self.yes)
+        anyone = Client(self.app).get(f"/c/{code}")
+        self.assertIn("This is an entry pass for", anyone.text)
+        self.assertNotIn("Marike", anyone.text)                     # nothing personal for someone else
+        self.assertEqual(Client(self.app).post(f"/c/{code}", {"action": "in"}).status, 200)
+        self.assertIsNone(self.here(self.yes))
+        self.assertEqual(Client(self.app).get("/c/1-0000000000000000").status, 404)
+        card = self.c.get(f"/c/{code}").text                          # the hosts, signed in
+        self.assertIn("Check in Marike", card)
+        self.assertIn("Party of 3", card)
+        r = self.c.post(f"/c/{code}", {"action": "in"})
+        self.assertEqual(r.status, 303)
+        self.assertTrue(self.here(self.yes))
+        self.assertIn("Welcome in!", self.c.get(r.location).text)
+        self.assertIn("Already checked in at", self.c.get(f"/c/{code}").text)   # a pass used twice is flagged
+        # a helper who opened the door link on their phone can check guests in by scanning
+        self.settings("link_on")
+        helper = Client(self.app)
+        helper.get(f"/events/{self.ev['slug']}/door/{events.door_key(self.fresh_event())}")
+        self.assertIn("Undo the check-in", helper.get(f"/c/{code}").text)
+        helper.post(f"/c/{code}", {"action": "out"})
+        self.assertIsNone(self.here(self.yes))
+
+    def test_the_confirmation_email_carries_the_pass(self):
+        from app import config
+        self.settings("passes_on")
+        guest = Client(self.app)
+        guest.post(f"/events/{self.ev['slug']}/rsvp", {"token": self.yes["token"], "status": "attending",
+                                                       "plus_ones": "1", "children": "1"})
+        log = db.one("SELECT * FROM email_logs WHERE template_key = 'rsvp_confirmation' ORDER BY id DESC")
+        self.assertIsNotNone(log)
+        body = (config.OUTBOX_DIR / f"{log['outbox_file']}.html").read_text()
+        self.assertIn(f"/events/{self.ev['slug']}/i/{self.yes['token']}/pass.png", body)
+        self.assertIn("Your entry pass", body)
+
+    def test_calendar_buttons_after_a_yes(self):
+        from app import events
+        guest = Client(self.app)
+        r = guest.post(f"/events/{self.ev['slug']}/rsvp", {"token": self.yes["token"], "status": "attending",
+                                                           "plus_ones": "1", "children": "1"})
+        thanks = guest.get(r.location.split("#")[0]).text
+        self.assertIn('class="ev-cal"', thanks)
+        self.assertIn("calendar.google.com/calendar/render?action=TEMPLATE", thanks)
+        self.assertIn("dates=20270416T120000Z%2F20270416T213000Z", thanks)          # 14:00–23:30 in Johannesburg
+        # a general-link reply that says no gets no calendar buttons
+        r = guest.post(f"/events/{self.ev['slug']}/rsvp", {"first_name": "Zola", "last_name": "Nkosi",
+                                                           "email": "zola@example.com", "status": "declined"})
+        self.assertNotIn("going=1", r.location)
+        self.assertNotIn('class="ev-cal"', guest.get(r.location.split("#")[0]).text)
+        r = guest.post(f"/events/{self.ev['slug']}/rsvp", {"first_name": "Thabo", "last_name": "Nkosi",
+                                                           "email": "thabo@example.com", "status": "attending"})
+        self.assertIn("going=1", r.location)
+        self.assertIn('class="ev-cal"', guest.get(r.location.split("#")[0]).text)
+        ics = guest.get(f"/events/{self.ev['slug']}/calendar.ics").text
+        self.assertIn("DTSTART:20270416T120000Z", ics)
+        self.assertIn("DTEND:20270416T213000Z", ics)
+        self.assertIn("LOCATION:The Glasshouse\\, 12 Oakridge Lane\\, Muldersdrift", ics)
+        self.assertEqual(events.google_calendar_url({**self.ev, "event_date": None}), "")
 ```
 
 ### `tests/test_ease.py`
@@ -25425,7 +29593,7 @@ print(f"{OUT}: {len(views)} pages + journey, {len(previews)} template samples, l
 
 ### `tools/make_bundle.py`
 
-<!-- FILE: tools/make_bundle.py sha256=37f39b1c2363c1dba51efdbd24acf59b616d7a21f04647905a8bf418abf473c2 nl=1 -->
+<!-- FILE: tools/make_bundle.py sha256=d2644bc4c1f340c6934853c31842fd9b74a9d6803bca62eca844b7b8d6f34168 nl=1 -->
 ````python
 #!/usr/bin/env python3
 """Write AURELIA-COMPLETE.md: the whole project in one Markdown file.
@@ -25548,7 +29716,7 @@ every button and form works and saves data.
 - **Background jobs:** RSVP summaries, deadline reminders, automatic guest reminders, event reminders,
   post-event report, hosting expiry, cleanup.
 
-Packages (editable in the admin): Essential R8,999 · Premium R12,999 · Signature R17,999.
+Packages (editable in the admin): Essential R7,780 · Premium R9,860 · Signature R12,670.
 
 **Technology:** Python 3.9+ standard library only (no `pip install`), SQLite, plain HTML/CSS/JS. It
 runs anywhere Python runs.
@@ -25614,7 +29782,7 @@ APP_ENV=production
 BASE_URL=https://your-domain.co.za
 SECRET_KEY=<paste the output of: python3 -c "import secrets;print(secrets.token_hex(32))">
 TRUST_PROXY=1
-SUPPORT_EMAIL=invitesaurelia@gmail.com
+SUPPORT_EMAIL=contactaureliastudioza@gmail.com
 ```
 
    Add the email and payment settings from sections 4 and 5.
@@ -25700,16 +29868,16 @@ PayFast.
 In development, emails are written to `data/outbox/` and can be read at `/admin/outbox`. For real
 delivery, choose one of these:
 
-- **Gmail SMTP (simplest, low volume, sends as invitesaurelia@gmail.com):** turn on 2-step verification
+- **Gmail SMTP (simplest, low volume, sends as contactaureliastudioza@gmail.com):** turn on 2-step verification
   on the Google account, create an **App password**, then set:
 
 ```ini
 EMAIL_PROVIDER=smtp
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=invitesaurelia@gmail.com
+SMTP_USER=contactaureliastudioza@gmail.com
 SMTP_PASSWORD=<the 16-character app password>
-EMAIL_FROM=Aurelia Studios <invitesaurelia@gmail.com>
+EMAIL_FROM=Aurelia Studios <contactaureliastudioza@gmail.com>
 ```
 
   Gmail allows about 500 messages a day, which suits launch volumes.
@@ -25721,7 +29889,7 @@ EMAIL_FROM=Aurelia Studios <invitesaurelia@gmail.com>
 EMAIL_PROVIDER=resend
 RESEND_API_KEY=re_...
 EMAIL_FROM=Aurelia Studios <invites@your-domain.co.za>
-EMAIL_REPLY_TO=invitesaurelia@gmail.com
+EMAIL_REPLY_TO=contactaureliastudioza@gmail.com
 ```
 
   Resend can't send *from* a Gmail address; replies can still go to Gmail.
@@ -25783,7 +29951,7 @@ Only a private staging or demo copy should set `ALLOW_SANDBOX_PAYMENTS=1`.
 | `SESSION_DAYS` | 14 | Login lifetime |
 | `MAX_BODY_BYTES`, `MAX_UPLOAD_BYTES` | 25 MB, 6 MB | Request and image size limits |
 | `BRAND_NAME`, `BRAND_TAGLINE` | Aurelia Studios | Name and tagline everywhere |
-| `SUPPORT_EMAIL` | invitesaurelia@gmail.com | Contact address on the site and in emails |
+| `SUPPORT_EMAIL` | contactaureliastudioza@gmail.com | Contact address on the site and in emails |
 | `COMPANY_ADDRESS`, `VAT_NUMBER`, `INFORMATION_OFFICER_EMAIL` | placeholders | Footer, receipts, POPIA |
 | `VAT_RATE` | 0.15 | VAT split on receipts (prices include VAT) |
 | `EMAIL_PROVIDER` | outbox | `outbox`, `smtp` or `resend` |
