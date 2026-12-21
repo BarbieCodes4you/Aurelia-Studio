@@ -119,9 +119,12 @@ def guests_list(req, uid):
 
     actions = ""
     if can_edit:
-        actions = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/guests/import">{i("upload")}Import CSV</a>'
+        actions = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/door">{i("check")}Door check-in</a>'
+                   f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/guests/import">{i("upload")}Import CSV</a>'
                    f'<a class="btn btn--primary btn--sm" href="{base(ev)}/guests/new">{i("plus")}Add guest</a>')
-    head = page_head("Guests", f"{s['invited']} on the list · {s['headcount']} people attending including plus-ones and children.", actions)
+    here = db.val("SELECT COUNT(*) FROM guests WHERE event_id = ? AND checked_in_at IS NOT NULL", (ev["id"],), 0)
+    head = page_head("Guests", f"{s['invited']} on the list · {s['headcount']} people attending including plus-ones and children"
+                     + (f" · {here} checked in at the door." if here else "."), actions)
     notice = ""
     if not can_edit:
         notice = ('<div class="notice" style="margin-bottom:16px">' + i("info") + '<div>Guests who RSVP through your '
@@ -620,7 +623,8 @@ def rsvps(req, uid):
                 + "".join(f'<option value="{k}"{" selected" if g["status"] == k else ""}>{l}</option>' for k, l in STATUS_LABEL.items())
                 + '</select><noscript><button class="btn btn--ghost btn--sm">Save</button></noscript></form>')
         party = f'{1 + g["plus_ones"]}{(" + " + str(g["children"]) + " kids") if g["children"] else ""}' if g["status"] == "attending" else "—"
-        trs.append(f'<tr><td><b>{esc(events.guest_name(g))}</b><span class="table__sub">{esc(forms.fmt_dt(g["responded_at"]) or "No reply yet")}'
+        replied = forms.fmt_dt(g["responded_at"]) or ("Walk-in at the door" if g["source"] == "door" else "No reply yet")
+        trs.append(f'<tr><td><b>{esc(events.guest_name(g))}</b><span class="table__sub">{esc(replied)}'
                    f'{" · via general link" if g["source"] == "general_link" else ""}</span></td><td>{form}</td>'
                    f'<td class="mono">{party}</td><td class="small">{esc(details) or "<span class=muted>—</span>"}'
                    f'{("<br><span class=muted>“" + esc(g["special_requests"]) + "”</span>") if g["special_requests"] else ""}</td></tr>')

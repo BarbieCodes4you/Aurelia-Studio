@@ -605,3 +605,198 @@ class TestimonialsTest(unittest.TestCase):
         self.c.post("/account", {"action": "delete", "confirm_email": "organiser@example.com"})
         self.assertEqual(db.val("SELECT status FROM testimonials"), "hidden")
         self.assertNotIn(self.QUOTE, Client(self.app).get("/").text)
+
+
+class DoorCheckInTest(unittest.TestCase):
+    """Item 18 (ideas from RSVPify): a door check-in list for the day, a private link for helpers,
+    QR entry passes for guests who said yes, and calendar buttons after a yes."""
+
+    def setUp(self):
+        from app import events
+        self.app = fresh_app("door")
+        self.c = Client(self.app)
+        self.user = make_user()
+        login(self.c)
+        ev = events.create(self.user["id"], "white-wedding", "ribbon", "Emma & Daniel's wedding", "Emma & Daniel")
+        events.touch(ev["id"], paid_package="premium", selected_package="premium", status="published",
+                     published_at=db.now(), event_date="2027-04-16", start_time="14:00", end_time="23:30",
+                     venue=db.dumps({"name": "The Glasshouse", "address": "12 Oakridge Lane, Muldersdrift"}))
+        self.ev = events.by_id(ev["id"])
+        self.root = f"/dashboard/events/{self.ev['uid']}/door"
+        self.yes = self.guest("Marike", "Sithole", "attending", plus_ones=1, children=1, email="marike@example.com")
+        self.maybe = self.guest("Sipho", "Dlamini", "pending")
+
+    def guest(self, first, last, status, **extra):
+        from app import events
+        now = db.now()
+        gid = db.insert("guests", {"event_id": self.ev["id"], "token": events.new_guest_token(), "first_name": first,
+                                   "last_name": last, "status": status, "plus_ones_allowed": extra.get("plus_ones", 0),
+                                   "children_allowed": extra.get("children", 0), "created_at": now, "updated_at": now, **extra})
+        return db.one("SELECT * FROM guests WHERE id = ?", (gid,))
+
+    def here(self, g):
+        return db.val("SELECT checked_in_at FROM guests WHERE id = ?", (g["id"],))
+
+    def settings(self, action):
+        return self.c.post(self.root + "/settings", {"action": action})
+
+    def fresh_event(self):
+        from app import events
+        return events.by_id(self.ev["id"])
+
+    def test_the_door_list_ticks_guests_in_and_counts_people(self):
+        self.assertIn(f'href="/dashboard/events/{self.ev["uid"]}/door"', self.c.get(f"/dashboard/events/{self.ev['uid']}/guests").text)
+        page = self.c.get(self.root)
+        self.assertEqual(page.status, 200)
+        self.assertIn("noindex", page.header("X-Robots-Tag"))
+        self.assertIn("Marike Sithole", page.text)
+        self.assertIn("Party of 3", page.text)                    # herself, a plus-one and a child
+        self.assertIn("No reply yet", page.text)                  # Sipho hasn't replied, but can still be let in
+        self.assertNotIn("marike@example.com", page.text)         # the door never shows contact details
+        r = self.c.post(f"{self.root}/{self.yes['id']}", {"action": "in"}, headers={"Accept": "application/json"})
+        j = r.json() if hasattr(r, "json") else __import__("json").loads(r.text)
+        self.assertTrue(j["here"])
+        self.assertEqual((j["counts"]["here"], j["counts"]["people"], j["counts"]["to_arrive"]), (3, 3, 0))
+        first = self.here(self.yes)
+        self.c.post(f"{self.root}/{self.yes['id']}", {"action": "in"})   # a second tap keeps the first arrival time
+        self.assertEqual(self.here(self.yes), first)
+        self.assertIn("1 checked in at the door", self.c.get(f"/dashboard/events/{self.ev['uid']}/guests").text)
+        self.c.post(f"{self.root}/{self.yes['id']}", {"action": "out"})
+        self.assertIsNone(self.here(self.yes))
+        state = __import__("json").loads(self.c.get(self.root + "/state").text)
+        self.assertEqual(state["here"], {})
+        self.assertEqual(state["total"], 2)
+
+    def test_walk_ins_are_added_and_checked_in(self):
+        self.c.post(self.root + "/walk-in", {"first_name": "Lindiwe", "last_name": "Khumalo", "people": "3"})
+        g = db.one("SELECT * FROM guests WHERE first_name = 'Lindiwe'")
+        self.assertEqual((g["status"], g["source"], g["plus_ones"]), ("attending", "door", 2))
+        self.assertTrue(g["checked_in_at"])
+        self.assertIn("Walk-in", self.c.get(self.root).text)
+        self.assertIn("Walk-in at the door", self.c.get(f"/dashboard/events/{self.ev['uid']}/rsvps").text)
+
+    def test_only_the_hosts_and_their_helpers_get_in(self):
+        stranger = Client(self.app)
+        make_user("someone@example.com")
+        login(stranger, "someone@example.com")
+        self.assertEqual(stranger.get(self.root).status, 404)
+        self.assertEqual(stranger.post(f"{self.root}/{self.yes['id']}", {"action": "in"}).status, 404)
+        self.assertIsNone(self.here(self.yes))
+        from app import events
+        events.touch(self.ev["id"], paid_package="essential", selected_package="essential")    # no guest management
+        self.assertIn("Door check-in is part of the", self.c.get(self.root).text)
+        self.assertEqual(self.c.post(f"{self.root}/{self.yes['id']}", {"action": "in"}).status, 403)
+
+    def test_the_helper_link_works_without_an_account_until_it_is_changed(self):
+        from app import events
+        self.assertNotIn("door_key", self.fresh_event()["guest_settings"])
+        self.settings("link_on")
+        key = events.door_key(self.fresh_event())
+        self.assertTrue(len(key) >= 20)
+        helper = Client(self.app)
+        page = helper.get(f"/events/{self.ev['slug']}/door/{key}")
+        self.assertEqual(page.status, 200)
+        self.assertIn("Marike Sithole", page.text)
+        self.assertNotIn("Helpers and entry passes", page.text)        # the settings are the hosts' only
+        self.assertEqual(helper.get(f"/events/{self.ev['slug']}/door/wrong-key").status, 404)
+        helper.post(f"/events/{self.ev['slug']}/door/{key}/{self.yes['id']}", {"action": "in"})
+        self.assertTrue(self.here(self.yes))
+        helper.post(f"/events/{self.ev['slug']}/door/{key}/walk-in", {"first_name": "Ayanda", "people": "1"})
+        self.assertEqual(db.val("SELECT source FROM guests WHERE first_name = 'Ayanda'"), "door")
+        self.settings("link_new")                                    # the old link stops working at once
+        self.assertEqual(helper.get(f"/events/{self.ev['slug']}/door/{key}").status, 404)
+        self.assertEqual(helper.post(f"/events/{self.ev['slug']}/door/{key}/{self.yes['id']}", {"action": "out"}).status, 404)
+        self.settings("link_off")
+        self.assertEqual(events.door_key(self.fresh_event()), "")
+        self.assertEqual(self.c.post(self.root + "/settings", {"action": "anything"}).status, 400)
+
+    def test_entry_passes_for_guests_who_said_yes(self):
+        from app import events
+        invite = f"/events/{self.ev['slug']}/i/{self.yes['token']}"
+        self.assertNotIn("Your entry pass", Client(self.app).get(invite).text)      # off until the hosts turn it on
+        self.assertEqual(Client(self.app).get(invite + "/pass").status, 303)
+        self.settings("passes_on")
+        guest = Client(self.app)
+        text = guest.get(invite).text
+        self.assertIn("Your entry pass", text)
+        self.assertIn("Admits 3", text)
+        self.assertIn(f'href="{invite}/pass"', text)
+        self.assertIn('class="sig-rsvp" href="' + invite + '/pass"', text)          # the floating pill opens it
+        page = guest.get(invite + "/pass")
+        self.assertEqual(page.status, 200)
+        self.assertIn("Entry pass QR code for Marike Sithole", page.text)
+        self.assertIn("no-store", page.header("Cache-Control"))
+        png = guest.get(invite + "/pass.png")
+        self.assertEqual(png.header("Content-Type"), "image/png")
+        self.assertTrue(png.body.startswith(b"\x89PNG"))
+        # no pass for a guest who hasn't said yes
+        self.assertNotIn("Your entry pass", guest.get(f"/events/{self.ev['slug']}/i/{self.maybe['token']}").text)
+        self.assertEqual(guest.get(f"/events/{self.ev['slug']}/i/{self.maybe['token']}/pass.png").status, 404)
+        # the code checks a guest in but never opens their RSVP link
+        code = events.pass_code(self.yes)
+        self.assertNotIn(self.yes["token"], code)
+        self.assertEqual(events.guest_by_pass(code)["id"], self.yes["id"])
+        self.assertIsNone(events.guest_by_pass(code[:-1] + ("0" if code[-1] != "0" else "1")))
+        self.assertIsNone(events.guest_by_pass(f"{self.maybe['id']}-{code.split('-')[1]}"))
+
+    def test_scanning_a_pass(self):
+        from app import events
+        self.settings("passes_on")
+        code = events.pass_code(self.yes)
+        anyone = Client(self.app).get(f"/c/{code}")
+        self.assertIn("This is an entry pass for", anyone.text)
+        self.assertNotIn("Marike", anyone.text)                     # nothing personal for someone else
+        self.assertEqual(Client(self.app).post(f"/c/{code}", {"action": "in"}).status, 200)
+        self.assertIsNone(self.here(self.yes))
+        self.assertEqual(Client(self.app).get("/c/1-0000000000000000").status, 404)
+        card = self.c.get(f"/c/{code}").text                          # the hosts, signed in
+        self.assertIn("Check in Marike", card)
+        self.assertIn("Party of 3", card)
+        r = self.c.post(f"/c/{code}", {"action": "in"})
+        self.assertEqual(r.status, 303)
+        self.assertTrue(self.here(self.yes))
+        self.assertIn("Welcome in!", self.c.get(r.location).text)
+        self.assertIn("Already checked in at", self.c.get(f"/c/{code}").text)   # a pass used twice is flagged
+        # a helper who opened the door link on their phone can check guests in by scanning
+        self.settings("link_on")
+        helper = Client(self.app)
+        helper.get(f"/events/{self.ev['slug']}/door/{events.door_key(self.fresh_event())}")
+        self.assertIn("Undo the check-in", helper.get(f"/c/{code}").text)
+        helper.post(f"/c/{code}", {"action": "out"})
+        self.assertIsNone(self.here(self.yes))
+
+    def test_the_confirmation_email_carries_the_pass(self):
+        from app import config
+        self.settings("passes_on")
+        guest = Client(self.app)
+        guest.post(f"/events/{self.ev['slug']}/rsvp", {"token": self.yes["token"], "status": "attending",
+                                                       "plus_ones": "1", "children": "1"})
+        log = db.one("SELECT * FROM email_logs WHERE template_key = 'rsvp_confirmation' ORDER BY id DESC")
+        self.assertIsNotNone(log)
+        body = (config.OUTBOX_DIR / f"{log['outbox_file']}.html").read_text()
+        self.assertIn(f"/events/{self.ev['slug']}/i/{self.yes['token']}/pass.png", body)
+        self.assertIn("Your entry pass", body)
+
+    def test_calendar_buttons_after_a_yes(self):
+        from app import events
+        guest = Client(self.app)
+        r = guest.post(f"/events/{self.ev['slug']}/rsvp", {"token": self.yes["token"], "status": "attending",
+                                                           "plus_ones": "1", "children": "1"})
+        thanks = guest.get(r.location.split("#")[0]).text
+        self.assertIn('class="ev-cal"', thanks)
+        self.assertIn("calendar.google.com/calendar/render?action=TEMPLATE", thanks)
+        self.assertIn("dates=20270416T120000Z%2F20270416T213000Z", thanks)          # 14:00–23:30 in Johannesburg
+        # a general-link reply that says no gets no calendar buttons
+        r = guest.post(f"/events/{self.ev['slug']}/rsvp", {"first_name": "Zola", "last_name": "Nkosi",
+                                                           "email": "zola@example.com", "status": "declined"})
+        self.assertNotIn("going=1", r.location)
+        self.assertNotIn('class="ev-cal"', guest.get(r.location.split("#")[0]).text)
+        r = guest.post(f"/events/{self.ev['slug']}/rsvp", {"first_name": "Thabo", "last_name": "Nkosi",
+                                                           "email": "thabo@example.com", "status": "attending"})
+        self.assertIn("going=1", r.location)
+        self.assertIn('class="ev-cal"', guest.get(r.location.split("#")[0]).text)
+        ics = guest.get(f"/events/{self.ev['slug']}/calendar.ics").text
+        self.assertIn("DTSTART:20270416T120000Z", ics)
+        self.assertIn("DTEND:20270416T213000Z", ics)
+        self.assertIn("LOCATION:The Glasshouse\\, 12 Oakridge Lane\\, Muldersdrift", ics)
+        self.assertEqual(events.google_calendar_url({**self.ev, "event_date": None}), "")

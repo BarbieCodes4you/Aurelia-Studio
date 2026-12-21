@@ -239,6 +239,11 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
         "thanks": bool(req is not None and req.arg("rsvp") == "thanks"),
         "path": f"/events/{ev.get('slug', '')}",
         "solemn": (ev.get("category") or "") in SOLEMN,
+        # said yes: the personal guest's answer, or the general link's thank-you redirect
+        "going": (guest["status"] == "attending") if guest is not None
+                 else bool(req is not None and req.arg("going") == "1"),
+        "entry_pass": (mode != "demo" and guest is not None and not ev.get("_demo")
+                       and guest["status"] == "attending" and events.entry_passes_on(ev, public=public)),
     }
     ctx["guest_functions"] = {}
     if guest is not None and not ev.get("_demo"):
@@ -406,7 +411,10 @@ def document(ctx, body: str) -> str:
         body = SIG_HERO.sub(lambda m: m.group(0) + sig_halo(ctx["design"]), body, count=1)
         sig_foot = (f'<p class="ev-foot__sign">{names}</p>'
                     + (f'<p class="ev-foot__date">{esc(ctx["date_text"])}</p>' if ctx["date"] else ""))
-        if ctx["show"].get("rsvp") and ctx["design"] != "memorial":
+        if ctx.get("entry_pass"):          # said yes: the floating pill opens their entry pass instead
+            sig_foot += (f'<a class="sig-rsvp" href="{esc(ctx["path"])}/i/{esc(ctx["guest"]["token"])}/pass" '
+                         f'data-sig-rsvp hidden>Entry pass</a>')
+        elif ctx["show"].get("rsvp") and ctx["design"] != "memorial":
             sig_foot += '<a class="sig-rsvp" href="#rsvp" data-sig-rsvp hidden>RSVP</a>'
     return f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)}</title>

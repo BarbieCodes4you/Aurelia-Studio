@@ -13,7 +13,7 @@ from .web import (SECURITY_HEADERS, HTTPError, Redirect, Request, Response, json
 
 def _load_views() -> None:
     # Importing a views module registers its routes on the shared router.
-    from .views import (accounts, admin, dashboard, marketing, media, payments_views,  # noqa: F401
+    from .views import (accounts, admin, dashboard, door, marketing, media, payments_views,  # noqa: F401
                         public_event, wizard, manage, products)
 
 

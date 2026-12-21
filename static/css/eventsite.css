@@ -614,3 +614,27 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   .ev-watermark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ev { background: #fff; }
 }
+
+/* After a yes: calendar buttons, and the QR entry pass when the hosts use door check-in */
+.ev-cal { display: flex; flex-wrap: wrap; gap: 10px; }
+.ev-cal .ev-btn { text-align: center; }
+.ev-pass { display: flex; align-items: center; gap: 18px; width: 100%; margin: 6px 0; padding: 16px; border-radius: var(--ev-radius);
+  background: var(--ev-surface); border: 1px dashed color-mix(in srgb, var(--ev-accent) 60%, transparent); text-align: left; }
+.ev-pass__qr { flex: none; padding: 6px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 10px 26px -14px rgb(0 0 0 / .3); }
+.ev-pass__qr svg { display: block; width: 124px; height: 124px; }
+.ev-pass__text { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.ev-pass__text .ev-kicker { margin: 0 !important; }
+.ev-pass__name { font-family: var(--ev-display); font-size: 1.25rem; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.ev-pass__admits { font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ev-muted); }
+.ev-pass .ev-small { margin: 4px 0 6px; }
+.ev-pass .ev-btn { min-height: 40px; padding: 0 16px; font-size: .875rem; }
+@media (max-width: 420px) { .ev-pass { flex-direction: column; text-align: center; } .ev-pass__text { justify-items: center; } }
+.ev-ticket { display: grid; gap: 10px; justify-items: center; }
+.ev-ticket h1 { margin: 0; }
+.ev-ticket__when, .ev-ticket__where { margin: 0; color: var(--ev-muted); }
+.ev-ticket__qr { margin: 10px 0 4px; padding: 12px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 22px 48px -24px rgb(0 0 0 / .35); }
+.ev-ticket__qr svg { display: block; width: min(260px, 66vw); height: auto; aspect-ratio: 1; }
+.ev-ticket__name { display: grid; gap: 2px; margin: 0; }
+.ev-ticket__name b { font-family: var(--ev-display); font-size: 1.5rem; font-weight: 400; }
+.ev-ticket__name span { font-size: .8125rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ev-muted); }
+@media print { .ev-ticket .ev-btn { display: none; } }

@@ -1397,3 +1397,75 @@ main:has(> .section:last-child) + .site-footer { margin-top: 0; }   /* the last 
 @media (min-width: 768px) { html:has(.wizard-actions) { scroll-padding-bottom: 104px; } }
 .suggest-card { display: flex; flex-direction: column; }
 .suggest-card .btn { margin-top: auto; }
+
+/* ---- Door check-in (a full-screen tool for a phone at the door) and scanned entry passes ---- */
+.tool-body { min-height: 100dvh; background: var(--color-bg); }
+.tool-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-line); }
+.tool-bar .brand__name { display: none; }
+.tool-bar__title { display: grid; min-width: 0; flex: 1; line-height: 1.25; }
+.tool-bar__title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-bar__title span { font-size: .8125rem; color: var(--color-muted); }
+.tool { width: min(720px, 100%); margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+.door { display: grid; gap: 14px; }
+.door-tally { padding: 18px 20px; border-radius: var(--radius-lg); background: var(--band-bg); color: var(--band-text); box-shadow: var(--shadow); }
+.door-tally__big { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.door-tally__big > b { font: 400 clamp(2.6rem, 9vw, 3.4rem)/1 var(--font-serif); color: #EDCF86; font-variant-numeric: tabular-nums; }
+.door-tally__big span { color: var(--band-muted); }
+.door-tally__big span b { color: var(--band-text); font-variant-numeric: tabular-nums; }
+.door-tally__bar { height: 6px; margin: 12px 0 8px; border-radius: 99px; background: rgb(255 255 255 / .12); overflow: hidden; }
+.door-tally__bar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: var(--gold-sheen);
+  transition: width .5s var(--ease-out, ease); }
+.door-tally .muted { color: var(--band-muted); margin: 0; }
+.door-find { position: sticky; top: 62px; z-index: 10; display: flex; align-items: center; }
+.door-find .i { position: absolute; left: 16px; color: var(--color-muted); pointer-events: none; }
+.door-find .input { width: 100%; min-height: 54px; padding-left: 46px; font-size: 1.0625rem; border-radius: 999px; box-shadow: var(--shadow); }
+.door-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.door-filters .chip b { font-family: var(--font-mono); font-weight: 500; }
+.door-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.door-row { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: var(--radius); background: var(--color-surface);
+  border: 1px solid var(--color-line); box-shadow: var(--shadow-cell); }
+.door-row[hidden] { display: none; }
+.door-row__who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; flex: 1; }
+.door-row__who b { font-size: 1.0625rem; overflow-wrap: anywhere; }
+.door-row__meta { flex-basis: 100%; font-size: .875rem; color: var(--color-muted); }
+.door-row__meta .nowrap { white-space: nowrap; }
+.door-row__note { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--color-surface-2); color: var(--color-muted); }
+.door-row form { display: flex; align-items: center; gap: 8px; margin: 0; flex: none; }
+.door-row__out .btn { min-height: 48px; padding-inline: 18px; }
+.door-row__in { flex-direction: column; align-items: flex-end !important; gap: 2px !important; }
+.door-row__in .btn { min-height: 36px; padding-inline: 12px; }
+.door-row__time { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--success); white-space: nowrap; }
+.door-row__time .i { width: 18px; height: 18px; }
+.door-row[data-here="1"] { background: color-mix(in srgb, var(--success) 7%, var(--color-surface)); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+.door-row[data-here="1"] .door-row__out, .door-row[data-here="0"] .door-row__in { display: none; }
+.door-row.is-busy { opacity: .6; pointer-events: none; }
+.door-row.is-new { animation: door-flash 1.2s var(--ease-out, ease); }
+@keyframes door-flash { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 45%, transparent); } }
+.door-none, .door-stale { margin: 0; padding: 14px 16px; border-radius: var(--radius); background: var(--color-accent-soft); }
+.door-walkin summary { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; min-height: 32px; }
+.door-walkin[open] summary { margin-bottom: 14px; }
+.door-walkin .form { display: grid; gap: 12px; }
+.door-setup { margin-bottom: 14px; display: grid; gap: 10px; }
+.door-setup:not([open]) { gap: 0; }
+.door-setup summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; cursor: pointer; min-height: 32px; }
+.door-setup summary > span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.door-setup h2 { display: flex; align-items: center; gap: 8px; font-size: 1.125rem; margin: 10px 0 0; }
+.door-setup p { margin: 0; color: var(--color-muted); }
+.door-link { display: flex; flex-wrap: wrap; gap: 8px; }
+.door-link .input { flex: 1 1 260px; font-size: .8125rem; }
+.door-link__qr { display: flex; align-items: center; gap: 14px; }
+.door-link__qr svg { flex: none; border-radius: 10px; border: 1px solid var(--color-line); }
+.scan { display: grid; gap: 12px; text-align: center; padding: 28px 22px; }
+.scan__name { font: 400 clamp(2rem, 8vw, 2.6rem)/1.1 var(--font-serif); margin: 0; overflow-wrap: anywhere; }
+.scan__facts { margin: 0; color: var(--color-muted); }
+.scan__note { display: flex; gap: 8px; align-items: flex-start; text-align: left; margin: 0; padding: 12px 14px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn) 9%, var(--color-surface)); color: var(--warn); }
+.scan__state { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 0; padding: 14px; border-radius: var(--radius); font-weight: 600; }
+.scan__state--ok { background: color-mix(in srgb, var(--success) 10%, var(--color-surface)); color: var(--success); }
+.scan__state--warn { background: color-mix(in srgb, var(--warn) 10%, var(--color-surface)); color: var(--warn); text-align: left; }
+.scan form { display: flex; justify-content: center; }
+.scan .btn--lg { min-height: 60px; font-size: 1.0625rem; }
+.scan__next { text-align: center; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .door-row.is-new { animation: none; } .door-tally__bar i { transition: none; } }

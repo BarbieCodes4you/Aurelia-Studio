@@ -730,4 +730,82 @@
       if (target) target.hidden = el.type === "checkbox" ? !el.checked : !el.value;
     }
   });
+
+  // Door check-in: find a guest as you type, tick them in without reloading, and keep in step with
+  // other helpers' phones (every 20 seconds, and whenever the page comes back into view).
+  var door = doc.querySelector("[data-door]");
+  if (door) {
+    var droot = door.getAttribute("data-door-root"), dlist = door.querySelector("[data-door-list]");
+    var dq = door.querySelector("[data-door-search]"), dnone = door.querySelector("[data-door-none]"), dfilter = "all";
+    var fold = function (s) { return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+    var drows = function () { return dlist ? Array.prototype.slice.call(dlist.querySelectorAll(".door-row")) : []; };
+    var dapply = function () {
+      var words = fold(dq ? dq.value : "").split(/\s+/).filter(Boolean), shown = 0;
+      drows().forEach(function (r) {
+        var hay = fold(r.getAttribute("data-search")), here = r.getAttribute("data-here") === "1";
+        var ok = words.every(function (w) { return hay.indexOf(w) !== -1; }) &&
+          (dfilter === "all" || (dfilter === "in" ? here : (!here && r.getAttribute("data-going") === "1")));
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (dnone) dnone.hidden = shown > 0;
+    };
+    var dtext = function (sel, v) { door.querySelectorAll(sel).forEach(function (el) { el.textContent = v; }); };
+    var dcounts = function (c) {
+      dtext("[data-door-here]", c.here); dtext("[data-door-people]", c.people);
+      dtext("[data-door-parties-here]", c.parties_here); dtext("[data-door-parties]", c.parties);
+      dtext("[data-door-to-arrive]", c.to_arrive);
+      var bar = door.querySelector("[data-door-bar]");
+      if (bar) bar.style.setProperty("--p", c.people ? (c.here / c.people).toFixed(4) : 0);
+    };
+    var dmark = function (r, here, time) {
+      r.setAttribute("data-here", here ? "1" : "0");
+      var t = r.querySelector("[data-door-time]");
+      if (t) t.textContent = time || "";
+    };
+    if (dq) dq.addEventListener("input", dapply);
+    door.querySelectorAll("[data-door-filter]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        dfilter = b.getAttribute("data-door-filter");
+        door.querySelectorAll("[data-door-filter]").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        dapply();
+      });
+    });
+    if (dlist && window.fetch) dlist.addEventListener("submit", function (e) {
+      var form = e.target, r = form.closest(".door-row");
+      if (!r) return;
+      e.preventDefault();
+      r.classList.add("is-busy");
+      fetch(form.getAttribute("action"), { method: "POST", credentials: "same-origin", body: new URLSearchParams(new FormData(form)),
+                                           headers: { "Accept": "application/json", "X-Requested-With": "fetch" } })
+        .then(function (res) { if (!res.ok) { throw new Error(String(res.status)); } return res.json(); })
+        .then(function (j) {
+          dmark(r, j.here, j.time); dcounts(j.counts); dapply();
+          r.classList.remove("is-new");
+          if (j.here) { void r.offsetWidth; r.classList.add("is-new"); }
+          window.Aurelia.toast(j.message);
+        })
+        .catch(function () { window.Aurelia.toast("That didn't go through. Check the connection and try again.", "error"); })
+        .then(function () { r.classList.remove("is-busy"); });
+    });
+    var dpoll = function () {
+      if (doc.hidden || !window.fetch) return;
+      fetch(droot + "/state", { credentials: "same-origin", cache: "no-store", headers: { "Accept": "application/json" } })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (j) {
+          if (!j) return;
+          drows().forEach(function (r) {
+            if (r.classList.contains("is-busy")) return;
+            var t = j.here[r.getAttribute("data-id")];
+            dmark(r, t !== undefined, t);
+          });
+          dcounts(j.counts); dapply();
+          var stale = door.querySelector("[data-door-stale]");
+          if (stale) stale.hidden = j.total <= drows().length;
+        })
+        .catch(function () {});
+    };
+    setInterval(dpoll, 20000);
+    doc.addEventListener("visibilitychange", function () { if (!doc.hidden) dpoll(); });
+  }
 })();
