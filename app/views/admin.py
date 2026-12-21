@@ -197,7 +197,7 @@ def backup(req):
 
 # Settings whose example values in the guides look like "<id>", "re_..." or "your-domain.co.za".
 _CHECKED_SETTINGS = ("BASE_URL", "ADMIN_EMAIL", "ADMIN_PASSWORD", "SUPPORT_EMAIL", "EMAIL_FROM", "EMAIL_REPLY_TO",
-                     "RESEND_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "PAYFAST_MERCHANT_ID",
+                     "RESEND_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "PAYSTACK_SECRET_KEY", "PAYFAST_MERCHANT_ID",
                      "PAYFAST_MERCHANT_KEY", "PAYFAST_PASSPHRASE", "COMPANY_ADDRESS", "VAT_NUMBER",
                      "INFORMATION_OFFICER_EMAIL", "WHATSAPP_NUMBER", "SECRET_KEY")
 # <...> with no @ inside: "<your email>", "<id>". A real "Name <you@domain>" sender is not example text.
@@ -257,9 +257,24 @@ def launch_checks() -> list:
         out.append(("warn", "Delete the ADMIN_PASSWORD variable now that you can sign in. Your account keeps its password."))
     if config.EMAIL_PROVIDER == "outbox":
         out.append(("warn", "Emails aren't sent yet: they're only saved in the outbox. Connect Resend to send them (deploy guide, part 4)."))
-    if config.PAYMENT_GATEWAY != "payfast":
-        out.append(("warn", "Payments are in test mode, so anyone can publish a website without paying. Connect PayFast "
+    key = config.PAYSTACK_SECRET_KEY
+    if config.PAYMENT_GATEWAY == "paystack" and (not key or _is_placeholder(key)):
+        out.append(("error", "PAYMENT_GATEWAY is paystack, but there's no PAYSTACK_SECRET_KEY, so checkout can't work. "
+                             "Add your secret key from Paystack → Settings → API Keys & Webhooks (deploy guide, part 5)."))
+    elif config.PAYMENT_GATEWAY == "paystack" and not key.startswith(("sk_test_", "sk_live_")):
+        out.append(("error", "PAYSTACK_SECRET_KEY doesn't look like a Paystack secret key (it starts with sk_test_ or sk_live_). "
+                             "The public key (pk_...) won't work here."))
+    if config.PAYMENT_GATEWAY not in ("payfast", "paystack"):
+        out.append(("warn", "Payments are in test mode, so anyone can publish a website without paying. Connect Paystack "
                             "(deploy guide, part 5), then delete ALLOW_SANDBOX_PAYMENTS."))
+    elif config.PAYMENT_GATEWAY == "paystack":
+        hook = f"{config.BASE_URL}/webhooks/payments/paystack"
+        if key.startswith("sk_test_"):
+            out.append(("info", "Paystack is in test mode: no real money moves. Pay with Paystack's test card to try it, then "
+                                "put your live secret key (sk_live_...) in PAYSTACK_SECRET_KEY to go live."))
+        elif config.ALLOW_SANDBOX_PAYMENTS and not config.DEBUG:
+            out.append(("warn", "Delete ALLOW_SANDBOX_PAYMENTS: Paystack is live, and the test checkout shouldn't be available."))
+        out.append(("info", f"In Paystack → Settings → API Keys & Webhooks, the Webhook URL (for test and for live) should be {hook}"))
     elif config.PAYFAST_SANDBOX:
         out.append(("info", "PayFast is in sandbox mode: no real money moves. Set PAYFAST_SANDBOX=0 with your live merchant details to go live."))
     elif config.ALLOW_SANDBOX_PAYMENTS and not config.DEBUG:

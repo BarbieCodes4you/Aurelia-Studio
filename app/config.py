@@ -165,8 +165,9 @@ GOOGLE_PLACES_API_KEY = env("GOOGLE_PLACES_API_KEY")
 PHOTON_URL = env("PHOTON_URL", "https://photon.komoot.io")
 
 # --- Payments ---------------------------------------------------------------------------
-# PAYMENT_GATEWAY: "sandbox" (built-in test checkout, no money moves) or "payfast"
-PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", "sandbox")
+# PAYMENT_GATEWAY: "sandbox" (built-in test checkout, no money moves), "paystack" or "payfast"
+PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", "sandbox").lower()
+PAYSTACK_SECRET_KEY = env("PAYSTACK_SECRET_KEY").strip()     # sk_test_... for test payments, sk_live_... for real ones
 PAYFAST_MERCHANT_ID = env("PAYFAST_MERCHANT_ID")
 PAYFAST_MERCHANT_KEY = env("PAYFAST_MERCHANT_KEY")
 PAYFAST_PASSPHRASE = env("PAYFAST_PASSPHRASE")

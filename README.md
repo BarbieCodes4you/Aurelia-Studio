@@ -30,7 +30,7 @@ and running the seed again replaces them. To create a real administrator, run
 Run the tests:
 
 ```bash
-python3 -m unittest discover -s tests -t .     # 97 tests
+python3 -m unittest discover -s tests -t .     # 148 tests
 ```
 
 ## The customer journey
@@ -69,7 +69,7 @@ aurelia/
     eventsite/                website generator: themes.py (palettes, fonts), designs.py (11 layouts), render.py, demo.py
     services/
       email.py                provider interface: outbox (dev) | Resend | SMTP; editable templates; delivery log
-      payments.py             gateway interface: sandbox (dev) | PayFast; verified notifications only
+      payments.py             gateway interface: sandbox (dev) | Paystack | PayFast; verified notifications only
       storage.py              upload interface (local disk; byte-sniffed images, random names)
       pdf.py, qr.py           hand-written PDF writer and QR encoder (PNG + SVG)
       reports.py              guest, RSVP, seating, dietary, meal, outstanding and final reports (CSV/PDF)
@@ -78,7 +78,7 @@ aurelia/
   static/css/app.css          design system (from docs/website-style-playbook.md plus the glass layer)
   static/css/eventsite.css    event website designs; admin.css
   static/js/                  app.js (UI behaviour), seating.js (seating editor), eventsite.js (countdown, RSVP)
-  tests/                      in-process test client and 97 tests
+  tests/                      in-process test client and 148 tests
 ```
 
 **Extras** (`/products`, `app/views/products.py`): physical pieces sold alongside the website:
@@ -143,6 +143,8 @@ Copy `.env.example` to `.env`. Nothing secret is in the code.
 |---|---|
 | Real email with Resend | `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` (verified domain) |
 | Real email with SMTP | `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
+| Paystack test | `PAYMENT_GATEWAY=paystack`, `PAYSTACK_SECRET_KEY=sk_test_...`, and in Paystack the Webhook URL `BASE_URL/webhooks/payments/paystack` |
+| Paystack live | the same with `PAYSTACK_SECRET_KEY=sk_live_...` (set the live Webhook URL too) |
 | PayFast sandbox | `PAYMENT_GATEWAY=payfast`, `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`, `PAYFAST_PASSPHRASE`, `PAYFAST_SANDBOX=1`, and a public `BASE_URL` PayFast can reach for `/webhooks/payments/payfast` |
 | PayFast live | the same, with live credentials and `PAYFAST_SANDBOX=0` |
 | Production | `APP_ENV=production`, a long random `SECRET_KEY`, https `BASE_URL`, `ADMIN_EMAIL`/`ADMIN_PASSWORD` for the first admin |
@@ -150,6 +152,11 @@ Copy `.env.example` to `.env`. Nothing secret is in the code.
 
 In development, emails are written to `data/outbox/` (admins can read them at `/admin/outbox`). Payments
 use the built-in sandbox checkout, which is labelled on every screen. Sandbox orders never count as revenue.
+
+The Paystack integration opens Paystack's checkout through its initialize API (amount in cents, ZAR, the
+order number as the reference) and marks an order paid only from a webhook whose HMAC-SHA512 signature
+matches the secret key, or from our own server's call to Paystack's verify API when the customer comes back.
+Amount and currency must match the order either way.
 
 The PayFast integration builds the MD5 signature, checks the ITN signature, source IP and amount, and
 confirms each notification with PayFast's validate endpoint. It has been unit-tested for signatures but

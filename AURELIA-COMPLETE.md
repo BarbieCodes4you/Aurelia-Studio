@@ -1,6 +1,6 @@
 # Aurelia Studios: complete project and hosting guide
 
-Generated 2026-12-21 from the working project. **100 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
+Generated 2026-12-21 from the working project. **101 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
 
 ## Contents
 
@@ -536,6 +536,7 @@ is manual today, by design).
 | GET | `/pay/cancel/<order_uid>` | payments_views |
 | POST | `/webhooks/payments/sandbox` | payments_views |
 | POST | `/webhooks/payments/payfast` | payments_views |
+| POST | `/webhooks/payments/paystack` | payments_views |
 | GET | `/api/orders/<order_uid>/status` | payments_views |
 | GET | `/dashboard/events/<uid>/payment/<order_uid>` | payments_views |
 | GET | `/dashboard/billing` | payments_views |
@@ -653,6 +654,7 @@ is manual today, by design).
 - `tests/test_ease.py`
 - `tests/test_eventsite.py`
 - `tests/test_manage.py`
+- `tests/test_paystack.py`
 - `tools/add_photos.py`
 - `tools/export_preview.py`
 - `tools/make_bundle.py`
@@ -673,7 +675,7 @@ brand/
 
 ### `.env.example`
 
-<!-- FILE: .env.example sha256=31459a40c571bd42c848f334311aa9dddbc12d4e147726cb6185efaf6f1b781a nl=1 -->
+<!-- FILE: .env.example sha256=cd06b6b2f9cae823c14a05e38688ca61ded7f875b9ea71a608e7321296a49250 nl=1 -->
 ```
 # Settings for running Aurelia Studios on your own computer (copy to .env).
 # Don't paste this file into Railway: its values are for local testing (APP_ENV=development,
@@ -713,8 +715,9 @@ PLACES_PROVIDER=auto
 GOOGLE_PLACES_API_KEY=
 # PHOTON_URL=https://photon.komoot.io
 
-# Payments: sandbox (built-in test checkout, no money moves) or payfast
+# Payments: sandbox (built-in test checkout, no money moves), paystack or payfast
 PAYMENT_GATEWAY=sandbox
+PAYSTACK_SECRET_KEY=                # sk_test_... for test payments, sk_live_... for real ones; webhook: BASE_URL/webhooks/payments/paystack
 PAYFAST_MERCHANT_ID=
 PAYFAST_MERCHANT_KEY=
 PAYFAST_PASSPHRASE=
@@ -751,18 +754,18 @@ dist/
 
 ### `DEPLOY-RAILWAY.md`
 
-<!-- FILE: DEPLOY-RAILWAY.md sha256=a37ba40005c9b375501649312b82fda9a9e1d86acbff6f3099530d1690573d4f nl=1 -->
+<!-- FILE: DEPLOY-RAILWAY.md sha256=15fc8dad5014b40bf870d0cc74d42124cf7b80d1deee811b3d85a95ec30cfcb5 nl=1 -->
 ````markdown
 # Aurelia Studios: launch on Railway with your own domain
 
-The full platform: accounts and "My events", guest RSVPs, seating, WhatsApp invitations, PayFast
+The full platform: accounts and "My events", guest RSVPs, seating, WhatsApp invitations, Paystack
 checkout that publishes the website by itself, emails and the admin area. Follow the parts in order.
 Menu names can shift slightly when Railway, Cloudflare or Resend update their dashboards; look for the
 closest match, or send me a screenshot.
 
 **Monthly cost, roughly:** Railway Hobby about US$5 (card needed) · domain: a yearly fee at a South
 African registrar · Cloudflare DNS: free · Resend email: free plan to start (check its daily limit) ·
-PayFast: a fee per transaction.
+Paystack: a fee per transaction.
 
 ---
 
@@ -892,32 +895,30 @@ BIMI publishes your logo in your domain's DNS so mail apps show it beside every 
     (so from about December 2027);
   - a **VMC** needs a registered trademark and also adds Gmail's blue tick.
 
-## Part 5: PayFast (real payments)
+## Part 5: Paystack (real payments)
 
-1. Open and verify a PayFast merchant account (see `GO-LIVE-GUIDE.md`, Part 2, for documents).
-2. In PayFast, set a **passphrase** (developer or integration settings) and copy your merchant ID and key.
-3. Railway variables, first against PayFast's sandbox:
+1. Sign in at **dashboard.paystack.com**. Your business must be activated (verified) before live payments work;
+   test payments work straight away.
+2. Go to **Settings → API Keys & Webhooks**. With the **Test mode** switch on, copy the **Test Secret Key**
+   (`sk_test_...`). Never the public key (`pk_...`), and never paste a secret key into a chat.
+3. On the same page, set **Test Webhook URL** to `https://aureliastudios.co.za/webhooks/payments/paystack`
+   and save.
+4. Railway → Variables: `PAYMENT_GATEWAY=paystack` and `PAYSTACK_SECRET_KEY=` the test secret key.
+5. Test a payment with Paystack's test card (shown on Paystack's checkout page in test mode). The event
+   should go live by itself, and the order shows in `/admin/orders` marked "sandbox".
+6. Go live: switch Paystack to **Live mode**, set the **Live Webhook URL** to the same address, put the
+   **Live Secret Key** (`sk_live_...`) in `PAYSTACK_SECRET_KEY`, and **delete `ALLOW_SANDBOX_PAYMENTS`**
+   so nobody can publish without paying.
 
-```ini
-PAYMENT_GATEWAY=payfast
-PAYFAST_MERCHANT_ID=<id>
-PAYFAST_MERCHANT_KEY=<key>
-PAYFAST_PASSPHRASE=<passphrase>
-PAYFAST_SANDBOX=1
-PAYFAST_CHECK_IP=1
-```
-
-   PayFast tells the platform about each payment at `BASE_URL/webhooks/payments/payfast`; there's
-   nothing to set up for that in PayFast.
-4. Test a payment, see the order in `/admin/orders`, then switch to live: `PAYFAST_SANDBOX=0` and your
-   live merchant details. **Delete `ALLOW_SANDBOX_PAYMENTS`** so nobody can publish without paying.
+PayFast is still supported (`PAYMENT_GATEWAY=payfast`, `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`,
+`PAYFAST_PASSPHRASE`, `PAYFAST_SANDBOX`), if you ever switch back.
 
 ## Part 6: before you announce it
 
 - [ ] Your domain opens with the padlock (HTTPS), and `BASE_URL` is that address
 - [ ] `ADMIN_PASSWORD` and `ALLOW_SANDBOX_PAYMENTS` variables deleted
 - [ ] `/admin` → **Launch checks** shows nothing left to fix
-- [ ] A test email arrived; a PayFast payment published an event by itself
+- [ ] A test email arrived; a Paystack payment published an event by itself
 - [ ] Company address, VAT number and information officer set (`COMPANY_ADDRESS`, `VAT_NUMBER`,
       `INFORMATION_OFFICER_EMAIL`)
 - [ ] Legal pages reviewed (`/privacy`, `/terms`, `/refunds`)
@@ -1143,7 +1144,7 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=adc76a9753dfaf5eaa37ae024ff24022f2662e858287e626ddcc082e0483bc8e nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=86b9993825f18fec95eb5c4a10f9d24148d1f9f8548622397274ef75ca5bfe89 nl=1 -->
 ```markdown
 # Aurelia project log
 
@@ -1187,13 +1188,40 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
   "Add to calendar" and "Google Calendar" buttons.
 
 **Checked**
-- 194 tests pass. Screenshots on desktop and phone of each change, every template at phone size (no sideways
+- 201 tests pass, with the Paystack checkout of 19 December merged in (its test now expects Premium's new
+  price, R9,860). Screenshots on desktop and phone of each change, every template at phone size (no sideways
   scrolling), the review flow, and the door, scan and pass screens.
 
 **Open**
 - RSVPify's own site blocks automated visits, so its features were taken from its public pages, app listing and
   reviews. Possible next step from it: custom RSVP questions with follow-ups.
 - Merge this branch into the branch Railway deploys for the changes to go live.
+
+## 2026-12-19: Paystack checkout; email live through Resend
+
+**Decisions (from you)**
+- Payments go through **Paystack** for now (you already have an account), not PayFast.
+
+**Changes**
+- New Paystack gateway (`PAYMENT_GATEWAY=paystack`, `PAYSTACK_SECRET_KEY`). Checkout opens Paystack's
+  payment page for the order's amount in rand, with the order number as Paystack's reference. An order is
+  marked paid only by Paystack's signed webhook (`/webhooks/payments/paystack`, HMAC-SHA512 with the secret
+  key) or by our server asking Paystack's verify API when the customer comes back; amount and currency must
+  match. Test or live follows the key (`sk_test_` orders are marked sandbox). PayFast stays available.
+- Launch checks: a missing key, a public key pasted by mistake, test mode, and the webhook address to set
+  in Paystack.
+- Guides: `DEPLOY-RAILWAY.md` part 5 is now Paystack; `START-HERE.md` checklist brought up to date.
+
+**Done outside the code (15 Dec)**
+- Resend: domain verified in the contact2bbgroup account (records added through Cloudflare), API key in
+  Railway, `EMAIL_PROVIDER=resend`. Password reset and a test email arrived; admin sign-in works again.
+
+**Checked**
+- 148 tests pass, 7 of them new for Paystack (checkout request, signed webhook, forged and underpaid
+  webhooks, return page confirming with Paystack, Paystack unreachable, launch checks).
+
+**Open**
+- Paystack keys and webhook URL in Railway and Paystack, a test-card payment on the live site, then live keys.
 
 ## 2026-11-30 (night): the logo in the dashboard bar on phones
 
@@ -1784,7 +1812,7 @@ The 21 pain points from the journey review, fixed in both the hosted app and the
 
 ### `README.md`
 
-<!-- FILE: README.md sha256=5814dec06bc1fadd0c22e99d14424eb6ab8456e5c119c169ec6056d97ddca7a9 nl=1 -->
+<!-- FILE: README.md sha256=7d88bf4b43d61119b6c1333eba4d8648091c9813704c1f1c88a0f23b5e83261d nl=1 -->
 ````markdown
 # Aurelia Studios — digital event experience platform
 
@@ -1818,7 +1846,7 @@ and running the seed again replaces them. To create a real administrator, run
 Run the tests:
 
 ```bash
-python3 -m unittest discover -s tests -t .     # 97 tests
+python3 -m unittest discover -s tests -t .     # 148 tests
 ```
 
 ## The customer journey
@@ -1857,7 +1885,7 @@ aurelia/
     eventsite/                website generator: themes.py (palettes, fonts), designs.py (11 layouts), render.py, demo.py
     services/
       email.py                provider interface: outbox (dev) | Resend | SMTP; editable templates; delivery log
-      payments.py             gateway interface: sandbox (dev) | PayFast; verified notifications only
+      payments.py             gateway interface: sandbox (dev) | Paystack | PayFast; verified notifications only
       storage.py              upload interface (local disk; byte-sniffed images, random names)
       pdf.py, qr.py           hand-written PDF writer and QR encoder (PNG + SVG)
       reports.py              guest, RSVP, seating, dietary, meal, outstanding and final reports (CSV/PDF)
@@ -1866,7 +1894,7 @@ aurelia/
   static/css/app.css          design system (from docs/website-style-playbook.md plus the glass layer)
   static/css/eventsite.css    event website designs; admin.css
   static/js/                  app.js (UI behaviour), seating.js (seating editor), eventsite.js (countdown, RSVP)
-  tests/                      in-process test client and 97 tests
+  tests/                      in-process test client and 148 tests
 ```
 
 **Extras** (`/products`, `app/views/products.py`): physical pieces sold alongside the website:
@@ -1931,6 +1959,8 @@ Copy `.env.example` to `.env`. Nothing secret is in the code.
 |---|---|
 | Real email with Resend | `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` (verified domain) |
 | Real email with SMTP | `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
+| Paystack test | `PAYMENT_GATEWAY=paystack`, `PAYSTACK_SECRET_KEY=sk_test_...`, and in Paystack the Webhook URL `BASE_URL/webhooks/payments/paystack` |
+| Paystack live | the same with `PAYSTACK_SECRET_KEY=sk_live_...` (set the live Webhook URL too) |
 | PayFast sandbox | `PAYMENT_GATEWAY=payfast`, `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`, `PAYFAST_PASSPHRASE`, `PAYFAST_SANDBOX=1`, and a public `BASE_URL` PayFast can reach for `/webhooks/payments/payfast` |
 | PayFast live | the same, with live credentials and `PAYFAST_SANDBOX=0` |
 | Production | `APP_ENV=production`, a long random `SECRET_KEY`, https `BASE_URL`, `ADMIN_EMAIL`/`ADMIN_PASSWORD` for the first admin |
@@ -1938,6 +1968,11 @@ Copy `.env.example` to `.env`. Nothing secret is in the code.
 
 In development, emails are written to `data/outbox/` (admins can read them at `/admin/outbox`). Payments
 use the built-in sandbox checkout, which is labelled on every screen. Sandbox orders never count as revenue.
+
+The Paystack integration opens Paystack's checkout through its initialize API (amount in cents, ZAR, the
+order number as the reference) and marks an order paid only from a webhook whose HMAC-SHA512 signature
+matches the secret key, or from our own server's call to Paystack's verify API when the customer comes back.
+Amount and currency must match the order either way.
 
 The PayFast integration builds the MD5 signature, checks the ITN signature, source IP and amount, and
 confirms each notification with PayFast's validate endpoint. It has been unit-tested for signatures but
@@ -2013,7 +2048,7 @@ The Claude preview server can't read the Desktop, so it runs a copy in the sessi
 
 ### `START-HERE.md`
 
-<!-- FILE: START-HERE.md sha256=074118671c64552432c486e7e2103fa828633bf99589040dd595ad1ce242df26 nl=1 -->
+<!-- FILE: START-HERE.md sha256=680d0b425edeb903728de0966a7f76181f74a755e8a2b4f025d3098ef65a8540 nl=1 -->
 ```markdown
 # Aurelia Studios: start here
 
@@ -2021,7 +2056,7 @@ Everything for Aurelia Studios now lives in this repository, and future work hap
 
 ## What this is
 
-A platform where clients choose a template, add their event details, pay once through PayFast and get
+A platform where clients choose a template, add their event details, pay once through Paystack and get
 an event website. It covers RSVPs, the guest list, seating, menus, the programme, WhatsApp invitations,
 emails and reports, plus an admin area for us. It runs on Python's standard library, with no packages to
 install, and stores data in SQLite on a disk mounted at `/data`.
@@ -2040,7 +2075,7 @@ The two preview links are private until you share them from the page's Share men
 
 ## Guides in this repository
 
-- `DEPLOY-RAILWAY.md`: **the launch guide**, covering Railway, domain, email and PayFast, step by step
+- `DEPLOY-RAILWAY.md`: **the launch guide**, covering Railway, domain, email and Paystack, step by step
 - `PROJECT-LOG.md`: decisions, changes and open items, newest first
 - `README.md`: how the code is organised, settings, and business details
 - `GO-LIVE-GUIDE.md`: an older, simpler route (static site on Netlify), kept for reference
@@ -2056,28 +2091,27 @@ The two preview links are private until you share them from the page's Share men
       a mismatch shows "Application failed to respond".
 - [x] Add a **Volume** with mount path **`/data`**. Without it, all data is lost on every update.
 - [x] Variables → Raw Editor: `PORT=8040`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ALLOW_SANDBOX_PAYMENTS=1`
-- [ ] Sign in at `/login`, open `/admin` and follow **Launch checks**. Delete `ADMIN_PASSWORD` afterwards.
+- [x] Sign in at `/login`, open `/admin` and follow **Launch checks**. `ADMIN_PASSWORD` deleted.
 - [ ] Test the full journey with the test checkout: create an event, pay, see it go live, RSVP as a guest
 
 **3. Domain** (Part 3)
 - [x] Domain bought: **aureliastudios.co.za** (GoDaddy)
-- [ ] Move its DNS to Cloudflare (free; nameservers changed at GoDaddy), then add `aureliastudios.co.za` and `www.aureliastudios.co.za` as
-      Custom Domains in Railway
-- [ ] Set `BASE_URL=https://aureliastudios.co.za` once both show a green tick
+- [x] DNS moved to Cloudflare; `aureliastudios.co.za` and `www.aureliastudios.co.za` added as Custom Domains in Railway
+- [x] `BASE_URL=https://aureliastudios.co.za` (the Railway address and www. redirect there)
 
 **4. Email through Resend** (Part 4)
-- [ ] Verify the domain in Resend and create an API key
-- [ ] Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`
-- [ ] `/admin/emails` → **Send test to me**
+- [x] Domain verified in Resend (account contact2bbgroup, region Ireland, records added through Cloudflare) and API key created (15 Dec 2026)
+- [x] `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` set
+- [x] Test email received (`/admin/emails` → open an email → **Send test to me**)
 
-**5. PayFast** (Part 5)
-- [ ] Open and verify a merchant account; set a passphrase
-- [ ] Test in sandbox (`PAYFAST_SANDBOX=1`), then switch to live (`PAYFAST_SANDBOX=0`)
+**5. Paystack** (Part 5)
+- [ ] Test Webhook URL in Paystack: `https://aureliastudios.co.za/webhooks/payments/paystack`
+- [ ] `PAYMENT_GATEWAY=paystack`, `PAYSTACK_SECRET_KEY=sk_test_...`; a test-card payment publishes an event by itself
+- [ ] Go live: Live Webhook URL, `PAYSTACK_SECRET_KEY=sk_live_...` (business must be activated in Paystack)
 - [ ] **Delete `ALLOW_SANDBOX_PAYMENTS`** so nobody can publish without paying
 
 **6. Before announcing**
-- [ ] Company address, VAT number, information officer (`COMPANY_ADDRESS`, `VAT_NUMBER`,
-      `INFORMATION_OFFICER_EMAIL`)
+- [x] Company address and information officer set (`VAT_NUMBER` once VAT-registered)
 - [ ] Legal pages reviewed by someone qualified: `/privacy`, `/terms`, `/refunds`
 - [ ] Package limits checked at `/admin/packages`
 - [ ] Optional: `WHATSAPP_NUMBER`, social links, real customer reviews
@@ -3012,7 +3046,7 @@ def limit(event, key: str, default: int = 0) -> int:
 
 ### `app/config.py`
 
-<!-- FILE: app/config.py sha256=956432cb1f5d2748d0eab7c35273007498bf9b178b9d71fb51d3fdc5cee0a22b nl=1 -->
+<!-- FILE: app/config.py sha256=1710206e27cd7ac7ad7917c43f04f438a8915d99243955b94fd7c958f991b3bc nl=1 -->
 ```python
 """Runtime configuration.
 
@@ -3181,8 +3215,9 @@ GOOGLE_PLACES_API_KEY = env("GOOGLE_PLACES_API_KEY")
 PHOTON_URL = env("PHOTON_URL", "https://photon.komoot.io")
 
 # --- Payments ---------------------------------------------------------------------------
-# PAYMENT_GATEWAY: "sandbox" (built-in test checkout, no money moves) or "payfast"
-PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", "sandbox")
+# PAYMENT_GATEWAY: "sandbox" (built-in test checkout, no money moves), "paystack" or "payfast"
+PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", "sandbox").lower()
+PAYSTACK_SECRET_KEY = env("PAYSTACK_SECRET_KEY").strip()     # sk_test_... for test payments, sk_live_... for real ones
 PAYFAST_MERCHANT_ID = env("PAYFAST_MERCHANT_ID")
 PAYFAST_MERCHANT_KEY = env("PAYFAST_MERCHANT_KEY")
 PAYFAST_PASSPHRASE = env("PAYFAST_PASSPHRASE")
@@ -8266,7 +8301,7 @@ def first_name(name: str) -> str:
 
 ### `app/services/payments.py`
 
-<!-- FILE: app/services/payments.py sha256=d376a1967eb9d5f769e137312833af39970910163433403e3a277ae61923756a nl=1 -->
+<!-- FILE: app/services/payments.py sha256=6cb8efa96708a28b1f189874322a80a5f412b6fc2f0081fdea1f5e5029bed9da nl=1 -->
 ```python
 """Payments behind a gateway interface.
 
@@ -8280,6 +8315,8 @@ Gateways (PAYMENT_GATEWAY):
   sandbox - built-in test checkout for development. No money moves. Its notification is signed with
             HMAC-SHA256 using SECRET_KEY and goes through the same verification path as a real webhook.
   payfast - PayFast (South Africa). PAYFAST_SANDBOX=1 uses sandbox.payfast.co.za.
+  paystack - Paystack. Test or live follows the secret key (sk_test_... or sk_live_...). A payment is
+            confirmed by Paystack's signed webhook, or by our server asking Paystack's verify API.
 """
 from __future__ import annotations
 
@@ -8288,6 +8325,7 @@ import hmac
 import json
 import secrets
 import socket
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -8441,7 +8479,123 @@ class PayFastGateway:
         return n
 
 
+class PaystackGateway:
+    name = "paystack"
+    label = "Paystack"
+    api = "https://api.paystack.co"
+
+    @property
+    def mode(self) -> str:
+        return "sandbox" if config.PAYSTACK_SECRET_KEY.startswith("sk_test_") else "live"
+
+    def _call(self, method: str, path: str, payload: Optional[dict] = None) -> dict:
+        body = json.dumps(payload).encode() if payload is not None else None
+        req = urllib.request.Request(f"{self.api}{path}", data=body, method=method,
+                                     headers={"Authorization": f"Bearer {config.PAYSTACK_SECRET_KEY}",
+                                              "Content-Type": "application/json", "User-Agent": "aurelia/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            try:
+                msg = json.loads(e.read().decode()).get("message", "")
+            except ValueError:
+                msg = ""
+            raise PaymentError(f"Paystack {e.code}: {msg or e.reason}")
+        except (urllib.error.URLError, ValueError) as e:
+            raise PaymentError(f"Paystack unreachable: {e}")
+
+    def checkout(self, order) -> dict:
+        if not config.PAYSTACK_SECRET_KEY:
+            raise PaymentError("Online payments aren't connected yet. Please contact us to complete your booking.")
+        user = db.one("SELECT * FROM users WHERE id = ?", (order["user_id"],))
+        ev = db.one("SELECT uid FROM events WHERE id = ?", (order["event_id"],))
+        try:
+            res = self._call("POST", "/transaction/initialize", {
+                "email": user["email"], "amount": int(order["amount_cents"]), "currency": order["currency"] or "ZAR",
+                "reference": order["uid"],
+                "callback_url": f"{config.BASE_URL}/dashboard/events/{ev['uid']}/payment/{order['uid']}",
+                "metadata": {"order": order["uid"], "description": order["description"],
+                             "cancel_action": f"{config.BASE_URL}/pay/cancel/{order['uid']}"}})
+        except PaymentError as e:
+            print(f"[payments] {e}", file=sys.stderr)
+            raise PaymentError("We couldn't open the payment page just now. Please try again in a minute.")
+        url = (res.get("data") or {}).get("authorization_url", "") if res.get("status") else ""
+        if not url.startswith("https://"):
+            print(f"[payments] Paystack initialize refused: {res.get('message', '')}", file=sys.stderr)
+            raise PaymentError("We couldn't open the payment page just now. Please try again in a minute.")
+        return {"redirect": url}
+
+    @staticmethod
+    def _notification(data: dict) -> Notification:
+        status = {"success": "paid", "failed": "failed", "reversed": "failed"}.get(str(data.get("status", "")), "")
+        try:
+            cents = int(data.get("amount", -1))
+        except (TypeError, ValueError):
+            cents = -1
+        n = Notification(str(data.get("reference", "")), status, cents, str(data.get("id", "")),
+                         {k: data.get(k) for k in ("id", "reference", "status", "amount", "currency", "channel",
+                                                   "gateway_response", "paid_at")})
+        if (data.get("currency") or "").upper() != "ZAR":
+            n.reason = "Unexpected currency"
+        elif not status:
+            n.reason = "Payment not finished"
+        else:
+            n.valid = True
+        if status == "failed":
+            n.raw["reason"] = str(data.get("gateway_response") or "")
+        return n
+
+    def verify_webhook(self, body: bytes, signature: str) -> Optional[Notification]:
+        """None for an event we don't act on. A bad signature gives an invalid notification."""
+        expected = hmac.new(config.PAYSTACK_SECRET_KEY.encode(), body, hashlib.sha512).hexdigest()
+        try:
+            payload = json.loads(body.decode())
+        except ValueError:
+            payload = {}
+        data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+        if not config.PAYSTACK_SECRET_KEY or not signature or not hmac.compare_digest(signature, expected):
+            n = Notification(str(data.get("reference", "")), "", 0)
+            n.reason = "Bad signature"
+            return n
+        if payload.get("event") != "charge.success":
+            return None
+        return self._notification(data)
+
+    def verify_reference(self, reference: str) -> Optional[Notification]:
+        """Ask Paystack directly. None while the payment isn't finished or Paystack can't be reached."""
+        try:
+            res = self._call("GET", "/transaction/verify/" + urllib.parse.quote(reference, safe=""))
+        except PaymentError as e:
+            print(f"[payments] {e}", file=sys.stderr)
+            return None
+        data = res.get("data") if res.get("status") and isinstance(res.get("data"), dict) else None
+        if not data or str(data.get("reference", "")) != reference:
+            return None
+        n = self._notification(data)
+        return n if n.status else None
+
+
+_last_check: dict = {}
+
+
+def check_with_gateway(order) -> None:
+    """For a pending Paystack order, ask Paystack whether it's paid (at most every 5 seconds per order).
+    This is a server-to-server answer, so it may mark the order paid like a webhook would."""
+    if order["status"] != "pending" or order["gateway"] != "paystack" or config.PAYMENT_GATEWAY != "paystack":
+        return
+    now = time.time()
+    if now - _last_check.get(order["uid"], 0) < 5:
+        return
+    _last_check[order["uid"]] = now
+    notif = PaystackGateway().verify_reference(order["uid"])
+    if notif is not None:
+        apply(notif, "paystack")
+
+
 def gateway():
+    if config.PAYMENT_GATEWAY == "paystack":
+        return PaystackGateway()
     return PayFastGateway() if config.PAYMENT_GATEWAY == "payfast" else SandboxGateway()
 
 
@@ -11032,7 +11186,7 @@ def export_data(req):
 
 ### `app/views/admin.py`
 
-<!-- FILE: app/views/admin.py sha256=5c5bdf729c0b3e5530baa6ac8b16bfe83f5c72f1d318dafb7a994352051abeac nl=1 -->
+<!-- FILE: app/views/admin.py sha256=65536358fba1f854a894b8ef97a36c769aa7be8bf9d13d6237547b43bafd783e nl=1 -->
 ```python
 """Platform administrator dashboard.
 
@@ -11233,7 +11387,7 @@ def backup(req):
 
 # Settings whose example values in the guides look like "<id>", "re_..." or "your-domain.co.za".
 _CHECKED_SETTINGS = ("BASE_URL", "ADMIN_EMAIL", "ADMIN_PASSWORD", "SUPPORT_EMAIL", "EMAIL_FROM", "EMAIL_REPLY_TO",
-                     "RESEND_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "PAYFAST_MERCHANT_ID",
+                     "RESEND_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "PAYSTACK_SECRET_KEY", "PAYFAST_MERCHANT_ID",
                      "PAYFAST_MERCHANT_KEY", "PAYFAST_PASSPHRASE", "COMPANY_ADDRESS", "VAT_NUMBER",
                      "INFORMATION_OFFICER_EMAIL", "WHATSAPP_NUMBER", "SECRET_KEY")
 # <...> with no @ inside: "<your email>", "<id>". A real "Name <you@domain>" sender is not example text.
@@ -11293,9 +11447,24 @@ def launch_checks() -> list:
         out.append(("warn", "Delete the ADMIN_PASSWORD variable now that you can sign in. Your account keeps its password."))
     if config.EMAIL_PROVIDER == "outbox":
         out.append(("warn", "Emails aren't sent yet: they're only saved in the outbox. Connect Resend to send them (deploy guide, part 4)."))
-    if config.PAYMENT_GATEWAY != "payfast":
-        out.append(("warn", "Payments are in test mode, so anyone can publish a website without paying. Connect PayFast "
+    key = config.PAYSTACK_SECRET_KEY
+    if config.PAYMENT_GATEWAY == "paystack" and (not key or _is_placeholder(key)):
+        out.append(("error", "PAYMENT_GATEWAY is paystack, but there's no PAYSTACK_SECRET_KEY, so checkout can't work. "
+                             "Add your secret key from Paystack → Settings → API Keys & Webhooks (deploy guide, part 5)."))
+    elif config.PAYMENT_GATEWAY == "paystack" and not key.startswith(("sk_test_", "sk_live_")):
+        out.append(("error", "PAYSTACK_SECRET_KEY doesn't look like a Paystack secret key (it starts with sk_test_ or sk_live_). "
+                             "The public key (pk_...) won't work here."))
+    if config.PAYMENT_GATEWAY not in ("payfast", "paystack"):
+        out.append(("warn", "Payments are in test mode, so anyone can publish a website without paying. Connect Paystack "
                             "(deploy guide, part 5), then delete ALLOW_SANDBOX_PAYMENTS."))
+    elif config.PAYMENT_GATEWAY == "paystack":
+        hook = f"{config.BASE_URL}/webhooks/payments/paystack"
+        if key.startswith("sk_test_"):
+            out.append(("info", "Paystack is in test mode: no real money moves. Pay with Paystack's test card to try it, then "
+                                "put your live secret key (sk_live_...) in PAYSTACK_SECRET_KEY to go live."))
+        elif config.ALLOW_SANDBOX_PAYMENTS and not config.DEBUG:
+            out.append(("warn", "Delete ALLOW_SANDBOX_PAYMENTS: Paystack is live, and the test checkout shouldn't be available."))
+        out.append(("info", f"In Paystack → Settings → API Keys & Webhooks, the Webhook URL (for test and for live) should be {hook}"))
     elif config.PAYFAST_SANDBOX:
         out.append(("info", "PayFast is in sandbox mode: no real money moves. Set PAYFAST_SANDBOX=0 with your live merchant details to go live."))
     elif config.ALLOW_SANDBOX_PAYMENTS and not config.DEBUG:
@@ -16629,7 +16798,7 @@ def media(req, key):
 
 ### `app/views/payments_views.py`
 
-<!-- FILE: app/views/payments_views.py sha256=dfd980be5799ecd50cedf7bf35936c3f18f3b389260a5459bfb900f942184b5a nl=1 -->
+<!-- FILE: app/views/payments_views.py sha256=34f524a1e59f62e9dd1970023eb8a8af640b928a2b250d188048b4359eb0e0ad nl=1 -->
 ```python
 """Checkout, the sandbox test checkout, gateway webhooks, payment status, billing and receipts."""
 from __future__ import annotations
@@ -16741,10 +16910,25 @@ def webhook_payfast(req):
     return Response("OK", content_type="text/plain")   # PayFast expects 200 regardless
 
 
+@router.post("/webhooks/payments/paystack", csrf=False)
+def webhook_paystack(req):
+    if config.PAYMENT_GATEWAY != "paystack":
+        raise HTTPError(404)
+    notif = payments.PaystackGateway().verify_webhook(req.body, req.headers.get("x-paystack-signature", ""))
+    if notif is None:                                   # an event we don't act on
+        return Response("OK", content_type="text/plain")
+    payments.apply(notif, "paystack")
+    if not notif.valid and notif.reason == "Bad signature":
+        return Response("Bad signature", status=401, content_type="text/plain")
+    return Response("OK", content_type="text/plain")
+
+
 # --- status / return page ---------------------------------------------------------------------------
 @router.get("/api/orders/<order_uid>/status")
 def order_status(req, order_uid):
     order = _own_order(req, order_uid)
+    payments.check_with_gateway(order)
+    order = db.one("SELECT * FROM orders WHERE id = ?", (order["id"],))
     ev = events.by_id(order["event_id"])
     return {"status": order["status"], "live": events.is_live(ev), "public_url": events.public_path(ev)}
 
@@ -16755,6 +16939,9 @@ def payment_return(req, uid, order_uid):
     order = _own_order(req, order_uid)
     if order["event_id"] != ev["id"]:
         raise HTTPError(404)
+    payments.check_with_gateway(order)
+    order = db.one("SELECT * FROM orders WHERE id = ?", (order["id"],))
+    ev = events.by_id(ev["id"])
     st = order["status"]
     if st == "paid":
         live = events.is_live(ev)
@@ -29224,6 +29411,162 @@ class ManageTests(unittest.TestCase):
         self.assertIsNotNone(events.by_id(self.ev["id"]))
         r = self.client.post(self.base + "/settings/delete", {"confirm_name": self.ev["name"]})
         self.assertIsNone(events.by_id(self.ev["id"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
+```
+
+### `tests/test_paystack.py`
+
+<!-- FILE: tests/test_paystack.py sha256=9fe1805e065135d7eedfc4817a79002e03fc090e16528612131a35393f699286 nl=1 -->
+```python
+"""Paystack: checkout opens Paystack's page; only a signed webhook or Paystack's own verify answer marks an order paid."""
+import hashlib
+import hmac
+import io
+import json
+import unittest
+import urllib.error
+from unittest import mock
+
+from tests.helpers import Client, fresh_app, login, make_user  # noqa: F401  (helpers sets env first)
+
+from app import config, db, events
+from app.services import payments
+
+KEY = "sk_test_" + "a1" * 20
+
+
+class FakeResponse(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+class PaystackTest(unittest.TestCase):
+    def setUp(self):
+        self.patches = [mock.patch.object(config, "PAYMENT_GATEWAY", "paystack"),
+                        mock.patch.object(config, "PAYSTACK_SECRET_KEY", KEY)]
+        for p in self.patches:
+            p.start()
+        payments._last_check.clear()
+        self.app = fresh_app("paystack")
+        self.c = Client(self.app)
+        self.user = make_user()
+        login(self.c)
+        self.ev = events.create(self.user["id"], "white-wedding", "atelier", "Wedding", "Ayanda & Kabelo")
+        events.touch(self.ev["id"], event_date="2027-06-01")
+        self.calls = []
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+
+    def fake_paystack(self, verify_status="success", amount=None, currency="ZAR"):
+        def urlopen(req, timeout=None):
+            self.calls.append((req.get_method(), req.full_url, req.data, dict(req.header_items())))
+            if req.full_url.endswith("/transaction/initialize"):
+                body = json.loads(req.data)
+                return FakeResponse(json.dumps({"status": True, "data": {
+                    "authorization_url": "https://checkout.paystack.com/abc123", "reference": body["reference"]}}).encode())
+            ref = req.full_url.rsplit("/", 1)[1]
+            order = db.one("SELECT * FROM orders WHERE uid = ?", (ref,))
+            return FakeResponse(json.dumps({"status": True, "data": {
+                "id": 987, "reference": ref, "status": verify_status, "currency": currency,
+                "amount": order["amount_cents"] if amount is None else amount}}).encode())
+        return mock.patch("urllib.request.urlopen", urlopen)
+
+    def checkout(self):
+        with self.fake_paystack():
+            r = self.c.post(f"/dashboard/events/{self.ev['uid']}/checkout", {"package": "premium", "accept": "1"})
+        self.assertEqual((r.status, r.location), (303, "https://checkout.paystack.com/abc123"))
+        return db.one("SELECT * FROM orders ORDER BY id DESC LIMIT 1")
+
+    def webhook(self, payload, key=KEY):
+        body = json.dumps(payload).encode()
+        sig = hmac.new(key.encode(), body, hashlib.sha512).hexdigest()
+        return Client(self.app).post("/webhooks/payments/paystack", body=body,
+                                     headers={"Content-Type": "application/json", "X-Paystack-Signature": sig})
+
+    def test_checkout_sends_amount_in_cents_with_reference_and_return_address(self):
+        order = self.checkout()
+        self.assertEqual((order["gateway"], order["mode"], order["amount_cents"]), ("paystack", "sandbox", 986_000))  # Premium, R9,860
+        method, url, data, headers = self.calls[0]
+        self.assertEqual((method, url), ("POST", "https://api.paystack.co/transaction/initialize"))
+        sent = json.loads(data)
+        self.assertEqual((sent["amount"], sent["currency"], sent["reference"]), (986_000, "ZAR", order["uid"]))
+        self.assertTrue(sent["callback_url"].endswith(f"/payment/{order['uid']}"))
+        self.assertTrue(sent["metadata"]["cancel_action"].endswith(f"/pay/cancel/{order['uid']}"))
+        self.assertEqual(headers["Authorization"], f"Bearer {KEY}")
+
+    def test_signed_webhook_marks_paid_and_publishes(self):
+        order = self.checkout()
+        r = self.webhook({"event": "charge.success", "data": {"id": 1, "reference": order["uid"], "status": "success",
+                                                              "amount": order["amount_cents"], "currency": "ZAR"}})
+        self.assertEqual(r.status, 200)
+        self.assertEqual(db.val("SELECT status FROM orders WHERE id = ?", (order["id"],)), "paid")
+        self.assertEqual(events.get(self.ev["uid"])["paid_package"], "premium")
+        # a replay changes nothing
+        self.webhook({"event": "charge.success", "data": {"id": 1, "reference": order["uid"], "status": "success",
+                                                          "amount": order["amount_cents"], "currency": "ZAR"}})
+        self.assertEqual(db.val("SELECT COUNT(*) FROM orders WHERE status = 'paid'"), 1)
+
+    def test_forged_or_wrong_webhooks_are_refused(self):
+        order = self.checkout()
+        good = {"event": "charge.success", "data": {"id": 1, "reference": order["uid"], "status": "success",
+                                                    "amount": order["amount_cents"], "currency": "ZAR"}}
+        self.assertEqual(self.webhook(good, key="sk_test_wrong").status, 401)
+        cheap = json.loads(json.dumps(good))
+        cheap["data"]["amount"] = 100
+        self.webhook(cheap)
+        other = json.loads(json.dumps(good))
+        other["data"]["currency"] = "NGN"
+        self.webhook(other)
+        self.assertEqual(db.val("SELECT status FROM orders WHERE id = ?", (order["id"],)), "pending")
+        self.assertEqual(self.webhook({"event": "transfer.success", "data": {}}).status, 200)   # ignored, not an error
+
+    def test_return_page_asks_paystack_and_publishes(self):
+        order = self.checkout()
+        with self.fake_paystack("success"):
+            r = self.c.get(f"/dashboard/events/{self.ev['uid']}/payment/{order['uid']}")
+        self.assertIn("Payment confirmed", r.text)
+        self.assertEqual(self.calls[-1][1], f"https://api.paystack.co/transaction/verify/{order['uid']}")
+        self.assertEqual(db.val("SELECT status FROM orders WHERE id = ?", (order["id"],)), "paid")
+
+    def test_return_page_waits_while_unpaid_and_never_trusts_the_browser(self):
+        order = self.checkout()
+        with self.fake_paystack("abandoned"):
+            r = self.c.get(f"/dashboard/events/{self.ev['uid']}/payment/{order['uid']}?reference={order['uid']}&trxref=x")
+        self.assertIn("Waiting for the payment gateway", r.text)
+        payments._last_check.clear()
+        with self.fake_paystack("success", amount=100):          # Paystack says paid, but for less
+            self.c.get(f"/api/orders/{order['uid']}/status")
+        self.assertEqual(db.val("SELECT status FROM orders WHERE id = ?", (order["id"],)), "pending")
+
+    def test_paystack_down_keeps_order_pending(self):
+        order = self.checkout()
+        def down(req, timeout=None):
+            raise urllib.error.URLError("no route")
+        with mock.patch("urllib.request.urlopen", down):
+            r = self.c.get(f"/dashboard/events/{self.ev['uid']}/payment/{order['uid']}")
+            self.assertIn("Waiting for the payment gateway", r.text)
+            r = self.c.post(f"/dashboard/events/{self.ev['uid']}/checkout", {"package": "premium", "accept": "1"})
+        self.assertIn("/setup/8", r.location)
+
+    def test_sandbox_checkout_is_off_and_launch_checks_guide(self):
+        self.assertEqual(self.c.get("/pay/sandbox/AUR-X").status, 404)
+        from app.views import admin as admin_view
+        texts = [t for _, t in admin_view.launch_checks()]
+        self.assertTrue(any("Paystack is in test mode" in t for t in texts))
+        self.assertTrue(any("/webhooks/payments/paystack" in t for t in texts))
+        self.assertFalse(any(KEY in t for t in texts))
+        with mock.patch.object(config, "PAYSTACK_SECRET_KEY", "pk_test_abc"):
+            self.assertTrue(any("public key" in t for _, t in admin_view.launch_checks()))
+        with mock.patch.object(config, "PAYSTACK_SECRET_KEY", ""):
+            self.assertTrue(any("no PAYSTACK_SECRET_KEY" in t for _, t in admin_view.launch_checks()))
 
 
 if __name__ == "__main__":
