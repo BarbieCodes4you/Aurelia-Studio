@@ -993,11 +993,7 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .ev-sig .iv-sec .ev-sec__in { background-color: color-mix(in srgb, var(--ev-surface) 86%, transparent); }   /* the light shows faintly through */
 
-/* numbered sections: the number drawn large and faint behind the title, a foil hairline under it */
-.ev-sig .iv-sec .ev-h[data-n] { position: relative; }
-.ev-sig .iv-sec .ev-h[data-n]::after { content: attr(data-n) / ""; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -52%;
-  font: 400 clamp(5.5rem, 3.6rem + 7vw, 9.5rem)/1 var(--ev-display); letter-spacing: -.02em; color: transparent; pointer-events: none;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--sig-a) 45%, transparent); opacity: .55; }
+/* a foil hairline under each section title */
 .ev-sig .iv-sec .ev-h h2::after { content: ""; display: block; width: 72px; height: 1px; margin: 16px auto 0;
   background: linear-gradient(90deg, transparent, var(--sig-a), transparent); }
 

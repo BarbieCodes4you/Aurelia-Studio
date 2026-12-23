@@ -422,7 +422,7 @@ class HelpersTest(unittest.TestCase):
 
 
 class SignatureFinishTest(unittest.TestCase):
-    """Item 16: every invitation template gets the same premium finish (light, halo, numbered sections, a
+    """Item 16: every invitation template gets the same premium finish (light, halo, glass sections, a
     signed footer, a reading line and an RSVP shortcut), and the review step shows the website on devices."""
     ACTIVE = ("festive", "matcha", "heritage", "nguni", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial")
 
@@ -439,8 +439,7 @@ class SignatureFinishTest(unittest.TestCase):
             self.assertIn('class="sig-light"', text, slug)
             self.assertIn('class="sig-progress"', text, slug)
             self.assertIn('class="sig-rail"', text, slug)
-            self.assertIn('<header class="ev-h" data-n="01">', text, slug)          # numbered sections
-            self.assertIn('data-n="02"', text, slug)
+            self.assertNotIn("data-n=", text, slug)        # no number behind section titles (it ran through them on phones)
             self.assertIn('class="ev-foot__sign"', text, slug)                       # the names sign the footer
             if slug not in ("glitter", "memorial"):                                   # no card to tilt; and not at a funeral
                 self.assertIn("data-tilt", text, slug)                               # the invitation tilts

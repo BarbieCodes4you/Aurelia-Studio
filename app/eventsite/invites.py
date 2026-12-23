@@ -616,18 +616,13 @@ def actions(ctx, label: str = "RSVP") -> str:
     return f'<div class="ev-actions iv-actions">{btns}</div>' if btns else ""
 
 
-def numbered(section_html: str, n: int) -> str:
-    """Give a section its number, drawn large and faint behind its title (invites.css "Signature")."""
-    return section_html.replace('<header class="ev-h">', f'<header class="ev-h" data-n="{n:02d}">', 1)
-
-
 def body(ctx, secs, cls: str, divider: str = "") -> str:
     out = []
     for n, (k, html) in enumerate(secs):
         title = ""
         if k == "venue" and len(ctx["functions"]) > 1:
             title = "The ceremonies" if ctx["group"] in ("weddings", "other") else "Where and when"
-        out.append(numbered(D.section(k, html, title=title, cls=f"iv-sec {cls} rv"), n + 1))
+        out.append(D.section(k, html, title=title, cls=f"iv-sec {cls} rv"))
         if divider and n < len(secs) - 1:
             out.append(divider)
     return "".join(out)
@@ -837,8 +832,8 @@ def memorial(ctx) -> str:
             f'<div class="mm-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "mm-date")}{where(ctx, "mm-where")}'
             f'{actions(ctx, "Let the family know")}{reply_by(ctx)}</div></header>')
     out = []
-    for n, (k, html) in enumerate(secs):
-        out.append(numbered(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"), n + 1))
+    for k, html in secs:
+        out.append(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"))
     nav = D.nav(ctx, secs, "ev-nav iv-nav mm-nav")
     for k, label in MEMORIAL_NAV.items():
         nav = nav.replace(f'href="#{k}">{esc(D.NAV_LABELS[k])}<', f'href="#{k}">{esc(label)}<')

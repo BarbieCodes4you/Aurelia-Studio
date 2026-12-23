@@ -26,9 +26,11 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
   the client taps the main photo to choose what stays in view.
 - Guests step: "No list yet?" is bold and readable. Sample programme, wording and seating helpers glint in gold.
   Grey suggestions in boxes: Tab takes them (phones get a "Use suggestion" chip).
-- Templates: a premium finish on every invitation (light sweep, reading progress, numbered sections, tilting
+- Templates: a premium finish on every invitation (light sweep, reading progress, glass sections, tilting
   cards that catch the light, foil names, a signed footer). The review step shows the client's own website on a
-  laptop and a phone, with what the package includes, built from their real details.
+  laptop and a phone, with what the package includes, built from their real details. On a phone the finish is
+  subtle: the layouts are the same as before. The large numbers behind section titles were taken out on 23
+  December because on a phone they ran through the words.
 - Reviews (`migrations/012_testimonials.sql`): only hosts with a paid website can write one, with permission to
   show it; nothing shows until approved at `/admin/testimonials`; hosts can change or take theirs down. The team
   can add a review a host sent, with a note of their permission. The thank-you email after the event asks for one.

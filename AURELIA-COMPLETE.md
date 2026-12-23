@@ -1,6 +1,6 @@
 # Aurelia Studios: complete project and hosting guide
 
-Generated 2026-12-21 from the working project. **101 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
+Generated 2026-12-23 from the working project. **101 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
 
 ## Contents
 
@@ -1144,7 +1144,7 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=86b9993825f18fec95eb5c4a10f9d24148d1f9f8548622397274ef75ca5bfe89 nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=42f07e40262fe5e1d9b0f57bde00aac0be8b6f2b4a5780878c48ae8171896ab4 nl=1 -->
 ```markdown
 # Aurelia project log
 
@@ -1174,9 +1174,11 @@ Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLE
   the client taps the main photo to choose what stays in view.
 - Guests step: "No list yet?" is bold and readable. Sample programme, wording and seating helpers glint in gold.
   Grey suggestions in boxes: Tab takes them (phones get a "Use suggestion" chip).
-- Templates: a premium finish on every invitation (light sweep, reading progress, numbered sections, tilting
+- Templates: a premium finish on every invitation (light sweep, reading progress, glass sections, tilting
   cards that catch the light, foil names, a signed footer). The review step shows the client's own website on a
-  laptop and a phone, with what the package includes, built from their real details.
+  laptop and a phone, with what the package includes, built from their real details. On a phone the finish is
+  subtle: the layouts are the same as before. The large numbers behind section titles were taken out on 23
+  December because on a phone they ran through the words.
 - Reviews (`migrations/012_testimonials.sql`): only hosts with a paid website can write one, with permission to
   show it; nothing shows until approved at `/admin/testimonials`; hosts can change or take theirs down. The team
   can add a review a host sent, with a note of their permission. The thank-you email after the event asks for one.
@@ -3870,7 +3872,7 @@ def suggested_rsvp_deadline(event_date: str) -> str:
 
 ### `app/eventsite/cultures.py`
 
-<!-- FILE: app/eventsite/cultures.py sha256=32cc5afaad24f84326479bd422c7ca79b905a86641392a9db4674a96e78d5874 nl=1 -->
+<!-- FILE: app/eventsite/cultures.py sha256=493bf63fd8456f1c47f2a89585707f3635d86af1e27d2d86da206626f5b02f59 nl=1 -->
 ```python
 """Heritage: one traditional wedding invitation, in an edition for each culture.
 
@@ -4164,9 +4166,9 @@ def heritage(ctx) -> str:
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>')
     hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate" data-tilt>{doors}{card}{medallion(ctx["monogram"])}</div></header>')
     sections = []
-    for n, (k, html) in enumerate(secs):
+    for k, html in secs:
         title = "The ceremonies" if (k == "venue" and len(ctx["functions"]) > 1) else ""
-        sections.append(I.numbered(D.section(k, html, title=title, cls="iv-sec cu-sec rv"), n + 1).replace(
+        sections.append(D.section(k, html, title=title, cls="iv-sec cu-sec rv").replace(
             '<div class="ev-sec__in">', f'<div class="ev-sec__in">{band("cu-band--sec", small=True)}', 1))
     return (hero + D.nav(ctx, secs, "ev-nav iv-nav cu-nav") + I.photo(ctx, "cu-photo")
             + f'<div class="cu-body">{"".join(sections)}</div>')
@@ -5269,7 +5271,7 @@ LAYOUTS = {
 
 ### `app/eventsite/invites.py`
 
-<!-- FILE: app/eventsite/invites.py sha256=1963e929daf0d1ec0f566eb7b4065004ddd4137f454a6063d55475abeda7cca9 nl=1 -->
+<!-- FILE: app/eventsite/invites.py sha256=776f1537b2b92bf29ff46a0f738256580f0f32c29faf983f8f1b93ff39cd6fff nl=1 -->
 ```python
 """The invitation collection: event websites that open like a real invitation.
 
@@ -5889,18 +5891,13 @@ def actions(ctx, label: str = "RSVP") -> str:
     return f'<div class="ev-actions iv-actions">{btns}</div>' if btns else ""
 
 
-def numbered(section_html: str, n: int) -> str:
-    """Give a section its number, drawn large and faint behind its title (invites.css "Signature")."""
-    return section_html.replace('<header class="ev-h">', f'<header class="ev-h" data-n="{n:02d}">', 1)
-
-
 def body(ctx, secs, cls: str, divider: str = "") -> str:
     out = []
     for n, (k, html) in enumerate(secs):
         title = ""
         if k == "venue" and len(ctx["functions"]) > 1:
             title = "The ceremonies" if ctx["group"] in ("weddings", "other") else "Where and when"
-        out.append(numbered(D.section(k, html, title=title, cls=f"iv-sec {cls} rv"), n + 1))
+        out.append(D.section(k, html, title=title, cls=f"iv-sec {cls} rv"))
         if divider and n < len(secs) - 1:
             out.append(divider)
     return "".join(out)
@@ -6110,8 +6107,8 @@ def memorial(ctx) -> str:
             f'<div class="mm-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "mm-date")}{where(ctx, "mm-where")}'
             f'{actions(ctx, "Let the family know")}{reply_by(ctx)}</div></header>')
     out = []
-    for n, (k, html) in enumerate(secs):
-        out.append(numbered(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"), n + 1))
+    for k, html in secs:
+        out.append(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"))
     nav = D.nav(ctx, secs, "ev-nav iv-nav mm-nav")
     for k, label in MEMORIAL_NAV.items():
         nav = nav.replace(f'href="#{k}">{esc(D.NAV_LABELS[k])}<', f'href="#{k}">{esc(label)}<')
@@ -23989,7 +23986,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `static/css/invites.css`
 
-<!-- FILE: static/css/invites.css sha256=5f7d1a6b666af74eb56984b6c25de560fbe3b17a3315812d91512738d238bc0f nl=1 -->
+<!-- FILE: static/css/invites.css sha256=8d6cd4e8f19c695893c3ef2c8c1e4be08a05ce91c9b89f8d675eb323ffc911c6 nl=1 -->
 ```css
 /* Aurelia invitation collection (app/eventsite/invites.py), loaded after eventsite.css.
    Each design opens like a real invitation. The finished invitation is the base style: every
@@ -24986,11 +24983,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .ev-sig .iv-sec .ev-sec__in { background-color: color-mix(in srgb, var(--ev-surface) 86%, transparent); }   /* the light shows faintly through */
 
-/* numbered sections: the number drawn large and faint behind the title, a foil hairline under it */
-.ev-sig .iv-sec .ev-h[data-n] { position: relative; }
-.ev-sig .iv-sec .ev-h[data-n]::after { content: attr(data-n) / ""; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -52%;
-  font: 400 clamp(5.5rem, 3.6rem + 7vw, 9.5rem)/1 var(--ev-display); letter-spacing: -.02em; color: transparent; pointer-events: none;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--sig-a) 45%, transparent); opacity: .55; }
+/* a foil hairline under each section title */
 .ev-sig .iv-sec .ev-h h2::after { content: ""; display: block; width: 72px; height: 1px; margin: 16px auto 0;
   background: linear-gradient(90deg, transparent, var(--sig-a), transparent); }
 
@@ -27357,7 +27350,7 @@ class OwnDomainTest(unittest.TestCase):
 
 ### `tests/test_december.py`
 
-<!-- FILE: tests/test_december.py sha256=5a3ffd9336d2c20b10c08b833124342abdd6c5200b407a264a523d006d6706fa nl=1 -->
+<!-- FILE: tests/test_december.py sha256=01ecd0abee996a852af589261ef736a4e5ed8c9ef2baf0e7f7a24ecda6c3c46d nl=1 -->
 ```python
 """The December 2026 changes: the signed-in profile, uploads that show in the preview, the design step,
 testimonials, calendar links and the other customer-facing improvements."""
@@ -27783,7 +27776,7 @@ class HelpersTest(unittest.TestCase):
 
 
 class SignatureFinishTest(unittest.TestCase):
-    """Item 16: every invitation template gets the same premium finish (light, halo, numbered sections, a
+    """Item 16: every invitation template gets the same premium finish (light, halo, glass sections, a
     signed footer, a reading line and an RSVP shortcut), and the review step shows the website on devices."""
     ACTIVE = ("festive", "matcha", "heritage", "nguni", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial")
 
@@ -27800,8 +27793,7 @@ class SignatureFinishTest(unittest.TestCase):
             self.assertIn('class="sig-light"', text, slug)
             self.assertIn('class="sig-progress"', text, slug)
             self.assertIn('class="sig-rail"', text, slug)
-            self.assertIn('<header class="ev-h" data-n="01">', text, slug)          # numbered sections
-            self.assertIn('data-n="02"', text, slug)
+            self.assertNotIn("data-n=", text, slug)        # no number behind section titles (it ran through them on phones)
             self.assertIn('class="ev-foot__sign"', text, slug)                       # the names sign the footer
             if slug not in ("glitter", "memorial"):                                   # no card to tilt; and not at a funeral
                 self.assertIn("data-tilt", text, slug)                               # the invitation tilts
