@@ -7,13 +7,14 @@ in designs.py.
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Optional
 from urllib.parse import quote_plus
 
 from .. import catalog, config, db, events
 from ..views.forms import fmt_date, fmt_time
-from ..web import esc
+from ..web import asset, esc
 from . import themes
 
 GROUP_WORDING = {
@@ -73,6 +74,25 @@ def split_names(text: str) -> list[str]:
             a, b = text.split(sep, 1)
             return [a.strip(), b.strip()]
     return [text.strip()]
+
+
+_FOCUS = __import__("re").compile(r"^(\d{1,3})% (\d{1,3})%$")
+
+
+def photo_focus(ev) -> str:
+    """Where the main photo stays in view when it is cropped to fit ("50% 30%"), as the client chose it."""
+    d = ev.get("design") if isinstance(ev, dict) else None
+    m = _FOCUS.match(str((d or {}).get("photo_focus") or "")) if isinstance(d, dict) else None
+    if not m or int(m.group(1)) > 100 or int(m.group(2)) > 100:
+        return ""
+    return f"{int(m.group(1))}% {int(m.group(2))}%"
+
+
+def waze_for(map_url: str) -> str:
+    """Waze directions to a pinned venue (the set-up pins one when the host picks a suggested place)."""
+    from ..services.places import coords_from_link, waze_link
+    c = coords_from_link(map_url)
+    return waze_link(*c) if c else ""
 
 
 def maps_link(name: str, address: str, url: str = "") -> str:
@@ -147,6 +167,26 @@ def allowances(ev, guest=None) -> dict:
     return {"plus_ones": max(0, min(plus, 10)), "children": max(0, min(kids, 10))}
 
 
+def _deadline_text(gs: dict) -> str:
+    return fmt_date(gs.get("rsvp_deadline")) if gs.get("rsvp_deadline") else "the date on your invitation"
+
+
+def _default_wording_raw(ev) -> dict:
+    return dict(GROUP_WORDING.get(_group(ev), GROUP_WORDING["other"]), **CATEGORY_WORDING.get(ev.get("category") or "", {}))
+
+
+def default_wording(ev) -> dict:
+    """The words a template shows when a wording box is left empty, with the names and RSVP date filled in.
+    The design step shows them as each box's grey suggestion (Tab copies one in)."""
+    hosts, deadline = events.title(ev), _deadline_text(ev.get("guest_settings") or {})
+    return {k: v.replace("{hosts}", hosts).replace("{deadline}", deadline) for k, v in _default_wording_raw(ev).items()}
+
+
+def default_monogram(ev) -> str:
+    """The initials a template shows when no monogram is typed, e.g. "LS" for Lerato & Sipho."""
+    return "".join(n[:1] for n in split_names(events.title(ev)) if n)[:3].upper()
+
+
 def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = "", form: Optional[dict] = None) -> dict:
     public = mode != "preview"
     group = _group(ev)
@@ -162,11 +202,10 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
     venue = ev.get("venue") or {}
     info = ev.get("info") or {}
     hosts = events.title(ev)
-    deadline = fmt_date(gs.get("rsvp_deadline")) if gs.get("rsvp_deadline") else "the date on your invitation"
-    defaults = dict(GROUP_WORDING.get(group, GROUP_WORDING["other"]), **CATEGORY_WORDING.get(ev.get("category") or "", {}))
+    deadline = _deadline_text(gs)
     raw_w = design.get("wording") or {}
     wording = {}
-    for k, v in defaults.items():
+    for k, v in _default_wording_raw(ev).items():
         text = (raw_w.get(k) or "").strip() or v
         wording[k] = text.replace("{hosts}", hosts).replace("{deadline}", deadline)
     d = None
@@ -188,9 +227,10 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
         "time_text": " – ".join(x for x in (fmt_time(ev.get("start_time")), fmt_time(ev.get("end_time"))) if x),
         "countdown_iso": countdown_iso, "venue": venue, "info": info, "gs": gs,
         "map_url": maps_link(venue.get("name", ""), venue.get("address", ""), venue.get("map_url", "")),
+        "waze_url": waze_for(venue.get("map_url", "")),
         "functions": functions, "schedule": rel["schedule"], "menus": rel["menus"], "meals": meals,
         "hero": rel["hero"], "logo": rel["logo"], "background": rel["background"], "gallery": rel["gallery"],
-        "monogram": (design.get("monogram") or "").strip() or "".join(n[:1] for n in split_names(hosts) if n)[:3].upper(),
+        "monogram": (design.get("monogram") or "").strip() or default_monogram(ev),
         "wording": wording, "deadline_text": deadline,
         "table": guest_table(ev, guest) if guest else ("Table 4 · Jacaranda" if mode == "demo" else ""),
         "closed": "" if mode == "demo" else rsvp_closed(ev),
@@ -199,6 +239,11 @@ def build_context(ev, mode: str = "public", guest=None, req=None, notice: str = 
         "thanks": bool(req is not None and req.arg("rsvp") == "thanks"),
         "path": f"/events/{ev.get('slug', '')}",
         "solemn": (ev.get("category") or "") in SOLEMN,
+        # said yes: the personal guest's answer, or the general link's thank-you redirect
+        "going": (guest["status"] == "attending") if guest is not None
+                 else bool(req is not None and req.arg("going") == "1"),
+        "entry_pass": (mode != "demo" and guest is not None and not ev.get("_demo")
+                       and guest["status"] == "attending" and events.entry_passes_on(ev, public=public)),
     }
     ctx["guest_functions"] = {}
     if guest is not None and not ev.get("_demo"):
@@ -281,6 +326,10 @@ WATERMARK = ("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' wi
 def banner(ctx) -> str:
     if ctx["mode"] == "preview":
         ev = ctx["ev"]
+        req = ctx.get("req")
+        if req is not None and req.arg("thumb") == "1":
+            # The review step's laptop and phone: no strip across the top, but an unpaid draft keeps its watermark.
+            return "" if ev.get("paid_package") else f'<div class="ev-watermark" aria-hidden="true" style="background-image:url(&quot;{WATERMARK}&quot;)"></div>'
         if not ev.get("paid_package"):
             # Unpaid: an unmissable strip and a watermark over the whole page (on screen and in print),
             # so a draft can't stand in for the real invitation.
@@ -310,6 +359,21 @@ def banner(ctx) -> str:
     return ""
 
 
+# A glow and two orbit rings behind the invitation, and gold dust rising, for the designs whose own art
+# leaves room for it (the festive, glitter, cheers and reveal designs bring their own snow, sparks and confetti).
+SIG_HERO = re.compile(r'<header class="[a-z]{2}-hero"[^>]*>')
+NO_DUST = {"festive", "glitter", "cheers", "reveal"}
+
+
+def sig_halo(design: str) -> str:
+    halo = '<div class="sig-halo" aria-hidden="true"><i></i></div>'
+    if design in NO_DUST:
+        return halo
+    dots = "".join(f'<i style="--x:{(k * 37 + 11) % 97}%;--d:{9 + (k * 7) % 8}s;--w:{-((k * 13) % 17)}s;--s:{2 + (k * 5) % 4}px"></i>'
+                   for k in range(18))
+    return halo + f'<div class="sig-dust" aria-hidden="true">{dots}</div>'
+
+
 def document(ctx, body: str) -> str:
     t = ctx["theme"]
     ev = ctx["ev"]
@@ -318,7 +382,11 @@ def document(ctx, body: str) -> str:
     robots = '<meta name="robots" content="noindex">'  # event pages are private by default
     bg_img = ctx["background"] or (ctx["hero"] if t["background"] == "image" else "")
     style = themes.css_vars(t) + contrast_vars(t["colors"]) + (f"--ev-bg-image:url('{esc(bg_img)}');" if bg_img else "")
-    classes = f"ev d-{ctx['design']} bg-{t['background']} grp-{ctx['group']}" + (" has-hero" if ctx["hero"] else "")
+    focus = photo_focus(ctx["ev"])
+    if focus:
+        style += f"--ev-photo-pos:{focus};"
+    classes = (f"ev d-{ctx['design']} bg-{t['background']} grp-{ctx['group']}" + (" has-hero" if ctx["hero"] else "")
+               + (" has-bg-photo" if t["background"] == "image" and bg_img else ""))
     cult = themes.culture(ctx["design"], t.get("palette", ""))
     if cult:
         classes += f" cult-{cult}"
@@ -327,7 +395,27 @@ def document(ctx, body: str) -> str:
     if extra:
         style += f"--ev-extra:'{extra}',var(--ev-display);"
     from .invites import LAYOUTS as INVITES
-    invite_css = '<link rel="stylesheet" href="/static/css/invites.css">' if ctx["design"] in INVITES else ""
+    invite = ctx["design"] in INVITES
+    invite_css = f'<link rel="stylesheet" href="{asset("css/invites.css")}">' if invite else ""
+    # The invitation collection shares a finish on top of each design (invites.css "Signature"): a soft light
+    # that drifts behind the page, a reading-progress line, a closing signature and an RSVP shortcut.
+    sig_top = sig_foot = ""
+    if invite:
+        classes += " ev-sig"
+        sig_top = ('<div class="sig-light" aria-hidden="true"><i></i><i></i><i></i></div>'
+                   '<div class="sig-progress" aria-hidden="true"><i></i></div>')
+        names = esc(" & ".join(ctx["names"])) if ctx["names"] else esc(ctx["hosts"])
+        # wide screens: the names and date run up the left edge (the section dots on the right come from eventsite.js)
+        sig_top += (f'<div class="sig-rail" aria-hidden="true"><span>{names}</span>'
+                    + (f'<span>{esc(ctx["date"].strftime("%d.%m.%Y"))}</span>' if ctx["date"] else "") + '</div>')
+        body = SIG_HERO.sub(lambda m: m.group(0) + sig_halo(ctx["design"]), body, count=1)
+        sig_foot = (f'<p class="ev-foot__sign">{names}</p>'
+                    + (f'<p class="ev-foot__date">{esc(ctx["date_text"])}</p>' if ctx["date"] else ""))
+        if ctx.get("entry_pass"):          # said yes: the floating pill opens their entry pass instead
+            sig_foot += (f'<a class="sig-rsvp" href="{esc(ctx["path"])}/i/{esc(ctx["guest"]["token"])}/pass" '
+                         f'data-sig-rsvp hidden>Entry pass</a>')
+        elif ctx["show"].get("rsvp") and ctx["design"] != "memorial":
+            sig_foot += '<a class="sig-rsvp" href="#rsvp" data-sig-rsvp hidden>RSVP</a>'
     return f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">{robots}
@@ -336,10 +424,10 @@ def document(ctx, body: str) -> str:
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{esc(themes.fonts_url(t['display'], t['body'], *([extra] if extra else [])))}">
-<link rel="stylesheet" href="/static/css/eventsite.css">{invite_css}
+<link rel="stylesheet" href="{asset("css/eventsite.css")}">{invite_css}
 </head><body class="{classes}" style="{style}">
-<a class="ev-skip" href="#ev-main">Skip to content</a>{banner(ctx)}
+<a class="ev-skip" href="#ev-main">Skip to content</a>{banner(ctx)}{sig_top}
 <main id="ev-main">{body}</main>
-<footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>
+<footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>{sig_foot}
 <p class="ev-made"><a href="/" target="_blank" rel="noopener">Made with {esc(config.BRAND_NAME)}</a></p></footer>
-<script src="/static/js/eventsite.js" defer></script></body></html>"""
+<script src="{asset("js/eventsite.js")}" defer></script></body></html>"""

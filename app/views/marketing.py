@@ -1,7 +1,7 @@
 """The customer-facing marketing website."""
 from __future__ import annotations
 
-from .. import auth, catalog, config, db, stock
+from .. import auth, catalog, config, db, stock, testimonials
 from ..eventsite import invites
 from ..eventsite.invites import CREST
 from ..icons import i
@@ -98,7 +98,7 @@ def price_cards(highlight_cta: bool = True) -> str:
             f'<li class="{"is-first" if n == 0 and b.startswith("Everything") else ""}">{i("check")}<span>{esc(b)}</span></li>'
             for n, b in enumerate(bullets))
         lim = "".join(
-            f'<div><span>{esc(label)}</span><b>{esc(limits.get(k, "-")) if limits.get(k, 0) else "Not included"}</b></div>'
+            f'<div><span>{esc(label)}</span><b>{esc(catalog.limit_text(limits.get(k))) if limits.get(k, 0) else "Not included"}</b></div>'
             for k, label in catalog.LIMIT_LABELS.items())
         badge = '<span class="price__badge">Recommended</span>' if p["highlight"] else ""
         btn = "btn--primary" if p["highlight"] else "btn--secondary"
@@ -129,6 +129,10 @@ FAQ = [
      "Your website stays online for your hosting period (6 to 18 months depending on package, counted from publishing), and never goes offline before a month after your event, so guests can revisit the gallery. You can download every report before it closes."),
     ("Can I upgrade later?",
      "Yes. Upgrade from your dashboard and pay only the difference between packages. Your content carries over."),
+    ("Can I get a refund?",
+     "No. All payments are final, so we make sure you know exactly what you're buying first: build your whole website "
+     "for free, see the full preview on a phone and a computer, and send a draft link to family before you pay. Your "
+     "website goes live the moment your payment is confirmed. If something on our side doesn't work, we fix it."),
     ("What if I need help?",
      "Write to us from the contact page or your dashboard. Signature Experience customers get priority replies."),
 ]
@@ -220,8 +224,19 @@ FEATURES = [
     ("file", "Reports in one click", "Guest list, RSVPs, seating, dietary and final reports as PDF or Excel-ready CSV."),
 ]
 
-# Real customer reviews only: (quote, "Name · occasion, city"). The section is hidden while this is empty.
-TESTIMONIALS: list = []
+def reviews_section(limit: int = 6) -> str:
+    """Approved reviews from real hosts (app/testimonials.py). Nothing at all until the first one is approved."""
+    rows = testimonials.shown(limit)
+    if not rows:
+        return ""
+    s = testimonials.summary()
+    intro = f"Written by hosts who used {esc(config.BRAND_NAME)} for their events, and shown with their permission."
+    if s["rated"] >= 3:
+        intro += f" Average {s['average']:.1f} out of 5 from {s['rated']} reviews with stars."
+    more = (f'<a class="arrow-link" href="/reviews"><span>All {s["count"]} reviews</span>{i("arrow")}</a>'
+            if s["count"] > len(rows) else "")
+    return (f'<section class="section"><div class="container">{section_head("What hosts say", intro, more, "split" if more else "")}'
+            f'<div class="grid grid--3 quotes" data-stagger>{"".join(testimonials.card(t) for t in rows)}</div></div></section>')
 
 
 def why_digital() -> str:
@@ -259,6 +274,8 @@ def robots(req):
 def sitemap(req):
     from ..web import Response
     paths = SITEMAP_PATHS + [f"/templates/{t['slug']}" for t in db.q("SELECT slug FROM templates WHERE active = 1 ORDER BY sort, id")]
+    if testimonials.summary()["count"]:
+        paths.append("/reviews")
     urls = "".join(f"<url><loc>{esc(config.BASE_URL + p)}</loc></url>" for p in paths)
     return Response(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
                     content_type="application/xml; charset=utf-8")
@@ -281,10 +298,7 @@ def home(req):
     tpl_cards = "".join(template_card(t) for t in templates)
     feats = "".join(f'<div class="feature card" data-reveal><span class="icon-tile">{i(ic)}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></div>'
                     for ic, t, d in FEATURES)
-    quotes = "".join(f'<figure class="card quote" data-reveal><blockquote>“{esc(q)}”</blockquote><figcaption>{esc(c)}</figcaption></figure>'
-                     for q, c in TESTIMONIALS)
-    reviews = (f'<section class="section"><div class="container">{section_head("What hosts say", "From hosts who used " + esc(config.BRAND_NAME) + " for their events.")}'
-               f'<div class="grid grid--3" data-stagger>{quotes}</div></div></section>') if TESTIMONIALS else ""
+    reviews = reviews_section(6)
     reviews += f"""<section class="section"><div class="container"><div class="cta-panel"><div><h2 style="font-size:1.6rem">Short on time? We'll set it up for you.</h2>
 <p>Send us your details on WhatsApp or by email and our team builds your website. You check it, we change anything you like, and you pay once you're happy.</p></div>
 <div class="btn-row"><a class="btn btn--primary btn--lg" href="/help-me-set-up">Ask us to set it up</a></div></div></div></section>"""
@@ -482,13 +496,14 @@ def pricing(req):
             for p in pkgs)
         rows.append(f"<tr><th scope='row' style='font-weight:400'>{esc(label)}</th>{cells}</tr>")
     for key, label in catalog.LIMIT_LABELS.items():
-        cells = "".join(f'<td class="mono">{esc(db.loads(p["limits"], {}).get(key, 0)) or "—"}</td>' for p in pkgs)
+        cells = "".join(f'<td class="mono">{esc(catalog.limit_text(db.loads(p["limits"], {}).get(key))) if db.loads(p["limits"], {}).get(key) else "—"}</td>' for p in pkgs)
         rows.append(f"<tr><th scope='row' style='font-weight:400'>{esc(label)}</th>{cells}</tr>")
     notes = [
         ("Unlimited link sharing", "Share your event link with as many people as you like, on any channel. It is not unlimited email: each package includes the guest email allowance shown above."),
         ("Pay once", "One payment per event. No subscriptions, no per-guest or per-invitation charges."),
         ("Upgrade any time", "Move to a bigger package from your dashboard and pay only the difference."),
         ("Hosting period", "Your website stays online for the months shown, counted from when it is published, and never goes offline before a month after your event. Extensions are available."),
+        ("Preview first, no refunds", "Build and preview your whole website for free, and pay only when you're happy with it. All payments are final: we don't offer refunds."),
     ]
     note_html = "".join(f'<div class="box"><h3 style="font-size:1rem">{esc(t)}</h3><p class="muted small" style="margin-top:8px">{esc(d)}</p></div>' for t, d in notes)
     body = page_hero('Simple pricing, <span class="serif grad">paid once</span>',
@@ -499,6 +514,7 @@ def pricing(req):
 <section class="section section--surface"><div class="container">{section_head("Compare every feature")}
 <div class="table-wrap table-wrap--sticky"><table class="compare"><thead><tr><th scope="col">Feature</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></div></section>
 <section class="section"><div class="container">{section_head("Good to know")}<div class="grid grid--4">{note_html}</div></div></section>
+{reviews_section(3)}
 <section class="section section--surface"><div class="container container--narrow">{section_head("Pricing questions")}{faq_list([FAQ[2], FAQ[4], FAQ[8], FAQ[7]])}</div></section>
 {cta_panel()}"""
     return page(req, "Pricing", body, "/pricing", description="Essential, Premium and Signature event packages in South African Rand. Pay once, no per-guest fees.")
@@ -527,6 +543,35 @@ def how_it_works(req):
 <section class="section section--surface"><div class="container">{section_head("What your guests experience")}<div class="grid grid--4" data-stagger>{gcards}</div></div></section>
 {cta_panel()}"""
     return page(req, "How it works", body, "/how-it-works")
+
+
+@router.get("/reviews")
+def reviews_page(req):
+    """Every approved review. Linked from the home page once there are more than it shows."""
+    rows = testimonials.shown()
+    s = testimonials.summary()
+    if rows:
+        n, k, noun = s["count"], s["rated"], f"{s['count']} review{'s' if s['count'] != 1 else ''}"
+        if not k:
+            line = noun + "."
+        elif n == 1:
+            line = f"{noun}, rated {s['average']:g} out of 5."
+        elif k == n:
+            line = f"{noun}, averaging {s['average']:.1f} out of 5."
+        else:
+            line = f"{noun}. The {k} with stars average {s['average']:.1f} out of 5."
+        content = (f'<p class="muted" style="margin-bottom:22px">{esc(line)} Each one was written by a host who used '
+                   f'{esc(config.BRAND_NAME)} for their event, and is shown with their permission.</p>'
+                   f'<div class="grid grid--3 quotes">{"".join(testimonials.card(t, reveal=False) for t in rows)}</div>')
+    else:
+        content = (f'<div class="empty"><span class="icon-tile icon-tile--soft">{i("star")}</span><h2 style="font-size:1.25rem">No reviews yet</h2>'
+                   f'<p>Hosts share theirs from their dashboard after their event, and they appear here with their permission.</p>'
+                   f'<a class="btn btn--primary" href="/templates">See the templates</a></div>')
+    body = page_hero('What hosts <span class="serif grad">say</span>',
+                     f"Reviews from hosts who planned their celebrations with {esc(config.BRAND_NAME)}.", [("Reviews", "")]) + \
+        f'<section class="section"><div class="container">{content}</div></section>{cta_panel()}'
+    return page(req, "Reviews", body, "/reviews",
+                description=f"What hosts say about planning their events with {config.BRAND_NAME}: reviews from real customers, shown with their permission.")
 
 
 @router.get("/faq")
@@ -672,7 +717,8 @@ def contact(req):
 
 
 # --- legal ---------------------------------------------------------------------------------------
-LEGAL_UPDATED = "6 December 2026"
+LEGAL_UPDATED = "6 December 2026"          # the privacy notice
+TERMS_UPDATED = "19 December 2026"         # terms and refund policy: all payments final, no refunds
 
 
 def legal_contact() -> str:
@@ -682,8 +728,8 @@ def legal_contact() -> str:
             f'<a href="/contact">contact page</a>.</p>')
 
 
-def legal(req, title, path, html):
-    body = page_hero(esc(title), f"Last updated {LEGAL_UPDATED}.", [(title, "")]) + \
+def legal(req, title, path, html, updated: str = LEGAL_UPDATED):
+    body = page_hero(esc(title), f"Last updated {updated}.", [(title, "")]) + \
         f'<section class="section"><div class="container"><article class="prose">{html}{legal_contact()}</article></div></section>'
     return page(req, title, body, path)
 
@@ -713,17 +759,29 @@ def terms(req):
 <h2>Your account</h2><p>Keep your password safe. You are responsible for activity on your account and for the content you publish, including photos you upload, which must be yours to use.</p>
 <h2>Guests and communication</h2><p>You confirm you have a lawful basis to add each guest's details and to email them about your event. Don't use the platform for marketing, spam or anything unlawful. We may suspend events that break these terms.</p>
 <h2>Payments</h2><p>Prices are in South African Rand{' and include VAT' if config.VAT_REGISTERED else ''}. Your website is published only once our payment gateway confirms payment. Upgrades are charged as the difference between packages.</p>
+<h2>No refunds</h2><p>All payments are final and we don't give refunds, including for a change of mind, a cancelled or postponed event, or features and email allowance you didn't use. You can build and preview your whole website for free before you pay, and paying starts the service straight away. See our <a href="/refunds">refund policy</a>.</p>
 <h2>Hosting period</h2><p>Your event website stays online for the hosting period of your package from the date it is first published. Whenever you book, it never goes offline before one month after your event date, including if you move the date. We'll remind you before it ends.</p>
 <h2>Email allowance</h2><p>Unlimited link sharing means you can share your link as often as you like. Emails sent through the platform are limited to your package's allowance.</p>
 <h2>Liability</h2><p>We work hard to keep the service available, but we can't guarantee it will be uninterrupted. To the extent the law allows, our liability is limited to the amount you paid for the event concerned. Nothing in these terms limits your rights under the Consumer Protection Act.</p>
-<h2>Changes</h2><p>We'll tell you about material changes to these terms by email before they take effect.</p>""")
+<h2>Changes</h2><p>We'll tell you about material changes to these terms by email before they take effect.</p>""", TERMS_UPDATED)
 
 
 @router.get("/refunds")
 def refunds(req):
     return legal(req, "Refund policy", "/refunds", """
-<p>We want you to be happy with your event website.</p>
-<h2>Before you publish</h2><p>If you've paid but haven't published your website or emailed any guests, you can ask for a full refund within 14 days of payment.</p>
-<h2>After you publish</h2><p>Once your website is live or guest emails have been sent, the service has been delivered and payments aren't refundable, except where the law requires it or the service failed because of a fault on our side.</p>
-<h2>Cancelled or postponed events</h2><p>Change your date and details at any time at no cost. If your event is postponed beyond your hosting period, ask us about a free extension.</p>
-<h2>How to ask</h2><p>Use the contact page and choose "Payments and receipts". Approved refunds go back to the original payment method within 10 working days.</p>""")
+<p><b>All payments are final. We don't offer refunds</b>, including for a change of mind, a cancelled or postponed event,
+guests who don't use the website, or features and email allowance you didn't use.</p>
+<h2>See everything before you pay</h2><p>You can build your whole website first, for free: choose your template, add your
+details, photos, guest list, programme and menu, and check the full preview on a phone and a computer. You can also send a
+draft link to family for their opinion. You pay only when you're happy with it.</p>
+<h2>Why payments are final</h2><p>Your website is made for your event and goes live as soon as your payment is confirmed, so
+the service starts the moment you pay. When you pay, you ask us to start it straight away, which means the seven-day
+cooling-off period for online purchases doesn't apply (Electronic Communications and Transactions Act, section 42).</p>
+<h2>Upgrades</h2><p>Moving to a bigger package is charged as the difference between the two, and is final too.</p>
+<h2>Postponed events</h2><p>Change your date, venue and details at any time at no cost. If your event moves beyond your
+hosting period, ask us about an extension.</p>
+<h2>Printed extras</h2><p>Sleeves, wristbands, tags and signs are printed to order with your names and details, so they
+can't be returned or refunded. If one arrives damaged or with a printing mistake on our side, we reprint it at no cost.</p>
+<h2>If something doesn't work</h2><p>If a feature you paid for doesn't work because of a fault on our side, tell us through the
+contact page (choose "Payments and receipts") and we'll fix it promptly. This policy doesn't affect any rights you have
+under the Consumer Protection Act that can't be excluded.</p>""", TERMS_UPDATED)

@@ -278,7 +278,7 @@ def heritage(ctx) -> str:
     secs = D.collect(ctx)
     fam = I.families(ctx)
     card = (f'<article class="cu-card" aria-labelledby="cu-names">{band("cu-band--top")}<div class="cu-in">'
-            f'{emblem(key)}{D.greeting(ctx)}'
+            f'{emblem(key)}{I.crest(ctx)}{D.greeting(ctx)}'
             f'{f"<p class=cu-word>{esc(word)}</p>" if word else ""}<p class="cu-line">{esc(line)}</p>'
             f'<h1 class="cu-names" id="cu-names">{D.names_html(ctx, "&amp;")}</h1>'
             f'{fam}<p class="cu-welcome">{esc(ctx["wording"]["welcome"])}</p>'
@@ -288,7 +288,7 @@ def heritage(ctx) -> str:
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>'
              f'<div class="cu-door cu-door--r" aria-hidden="true"><div class="cu-face cu-face--out">{panel_fill()}</div>'
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>')
-    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate">{doors}{card}{medallion(ctx["monogram"])}</div></header>')
+    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate" data-tilt>{doors}{card}{medallion(ctx["monogram"])}</div></header>')
     sections = []
     for k, html in secs:
         title = "The ceremonies" if (k == "venue" and len(ctx["functions"]) > 1) else ""

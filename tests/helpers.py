@@ -28,6 +28,8 @@ def fresh_app(name: str = "test") -> App:
     global _app
     db.set_path(config.DATA_DIR / f"{name}-{os.getpid()}-{next(_counter)}.sqlite3")
     bootstrap()
+    with auth._hits_lock:        # each test starts with no sign-in attempts counted against it
+        auth._hits.clear()
     if _app is None:
         icons.write_css()
         _app = App()

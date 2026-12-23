@@ -187,6 +187,10 @@ def field(name: str, label: str, value: Any = "", type: str = "text", required: 
     else:
         control = (f'<input class="input" id="{fid}" name="{esc(name)}" type="{type}" value="{esc(value)}"'
                    f'{req_attr}{inv}{described}{a}>')
+        if type == "password":           # an eye button shows what was typed (app.js swaps the type)
+            control = (f'<div class="pw-wrap">{control}<button class="pw-toggle" type="button" data-pw-toggle '
+                       f'aria-controls="{fid}" aria-label="Show password" aria-pressed="false">'
+                       f'<i class="i i--eye" aria-hidden="true"></i></button></div>')
     req_mark = ' <span class="req" aria-hidden="true">*</span>' if required else ""
     hint_html = f'<span class="hint" id="{fid}-hint">{hint}</span>' if hint else ""
     err_html = f'<span class="field-error" id="{fid}-err">{esc(err)}</span>' if err else ""

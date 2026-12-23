@@ -76,7 +76,7 @@ DEFAULT_TEMPLATES = {
                        "Hi {{first_name}},\n\n{{event_name}} is {{days_text_lower}}. A quick checklist:\n\n- Download the final guest report for your venue and caterer.\n- Print the seating chart.\n- Send guests the final event information.\n\n[button: Open your dashboard | {{dashboard_url}}]"),
     "post_event": ("organiser", "Post-event report",
                    "Thank you for celebrating with {{brand}}",
-                   "Hi {{first_name}},\n\nWe hope {{event_name}} was everything you planned. Your final numbers:\n\n{{{summary_table}}}\n\nYou can send guests a thank-you note from your dashboard. Your website stays online until {{hosting_until}}.\n\n[button: Send a thank-you | {{comms_url}}]"),
+                   "Hi {{first_name}},\n\nWe hope {{event_name}} was everything you planned. Your final numbers:\n\n{{{summary_table}}}\n\nYou can send guests a thank-you note from your dashboard. Your website stays online until {{hosting_until}}.\n\n[button: Send a thank-you | {{comms_url}}]\n\nHow did we do? A few words from you help other hosts choose, and we only show them with your permission.\n\n[button: Share your experience | {{review_url}}]"),
     "co_admin_invite": ("organiser", "Administrator access",
                         "You've been added to {{event_name}}",
                         "Hi,\n\n{{inviter}} added you as an administrator for {{event_name}} on {{brand}}.\n\n[button: Open the event | {{dashboard_url}}]\n\nIf you don't have an account yet, register with this email address first."),
@@ -170,6 +170,17 @@ def render_body(body: str, vars: dict) -> tuple[str, str]:
     return "".join(html_parts), "\n\n".join(text_parts)
 
 
+# The website's own logo (gold rings and "Aurelia" in Instrument Serif), drawn at three times its size so
+# it is sharp on phones. It has its own pearl background, so it stays readable when a mail app switches
+# to dark mode (Gmail's apps recolour the email but never the pictures).
+LOGO_PATH = "/static/img/email/aurelia-logo-email.png"
+LOGO_SIZE = (221, 62)
+
+
+def logo_url() -> str:
+    return config.BASE_URL + LOGO_PATH
+
+
 def wrap(inner: str, preheader: str = "", footer_note: str = "") -> str:
     brand = esc(config.BRAND_NAME)
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -178,8 +189,8 @@ def wrap(inner: str, preheader: str = "", footer_note: str = "") -> str:
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">{esc(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF8F2"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td style="padding:0 8px 18px;font:italic 400 26px/1 Georgia,'Times New Roman',serif;color:#1F1A12">
-<span style="color:#C99A3C">&#10022;</span>&nbsp;{brand}</td></tr>
+<tr><td align="center" style="padding:0 8px 18px"><a href="{esc(config.BASE_URL)}" style="text-decoration:none">
+<img src="{esc(logo_url())}" width="{LOGO_SIZE[0]}" height="{LOGO_SIZE[1]}" alt="{brand}" style="display:block;margin:0 auto;border:0;outline:none;width:{LOGO_SIZE[0]}px;height:{LOGO_SIZE[1]}px;font:italic 400 26px/{LOGO_SIZE[1]}px Georgia,'Times New Roman',serif;color:#87651C;text-align:center"></a></td></tr>
 <tr><td style="background:#ffffff;border:1px solid #EDE4D2;border-radius:20px;padding:32px 30px;font:400 16px/1.6 Helvetica,Arial,sans-serif;color:#1F1A12;overflow-wrap:anywhere;word-break:break-word">
 <div style="height:2px;width:48px;margin:0 0 24px;background:linear-gradient(96deg,#C99A3C,#EBCB7E,#C99A3C);border-radius:2px"></div>
 {inner}</td></tr>

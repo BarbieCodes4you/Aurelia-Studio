@@ -13,7 +13,7 @@ from .web import (SECURITY_HEADERS, HTTPError, Redirect, Request, Response, json
 
 def _load_views() -> None:
     # Importing a views module registers its routes on the shared router.
-    from .views import (accounts, admin, dashboard, marketing, media, payments_views,  # noqa: F401
+    from .views import (accounts, admin, dashboard, door, marketing, media, payments_views,  # noqa: F401
                         public_event, wizard, manage, products)
 
 
@@ -79,7 +79,8 @@ class App:
         if moved:
             raise Redirect(moved, 301)
         if req.path.startswith("/static/"):
-            cache = "no-cache" if config.DEBUG else "public, max-age=86400"
+            cache = ("no-cache" if config.DEBUG else
+                     "public, max-age=31536000, immutable" if req.query.get("v") else "public, max-age=86400")
             return serve_file(config.STATIC_DIR, req.path[len("/static/"):], cache)
         if req.path in ("/favicon.ico", "/favicon.svg"):
             return serve_file(config.STATIC_DIR, "img/favicon.svg")

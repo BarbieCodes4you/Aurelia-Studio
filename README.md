@@ -148,6 +148,7 @@ Copy `.env.example` to `.env`. Nothing secret is in the code.
 | PayFast sandbox | `PAYMENT_GATEWAY=payfast`, `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`, `PAYFAST_PASSPHRASE`, `PAYFAST_SANDBOX=1`, and a public `BASE_URL` PayFast can reach for `/webhooks/payments/payfast` |
 | PayFast live | the same, with live credentials and `PAYFAST_SANDBOX=0` |
 | Production | `APP_ENV=production`, a long random `SECRET_KEY`, https `BASE_URL`, `ADMIN_EMAIL`/`ADMIN_PASSWORD` for the first admin |
+| Address suggestions from Google | `GOOGLE_PLACES_API_KEY` (Places API). Without it, suggestions come from Photon (OpenStreetMap, free, no key; `PHOTON_URL` to use your own). `PLACES_PROVIDER=off` turns them off |
 
 In development, emails are written to `data/outbox/` (admins can read them at `/admin/outbox`). Payments
 use the built-in sandbox checkout, which is labelled on every screen. Sandbox orders never count as revenue.
@@ -165,10 +166,13 @@ confirms each notification with PayFast's validate endpoint. It has been unit-te
 
 - Brand: Aurelia Studios, aureliastudios.co.za. Contact and information officer: contactaureliastudioza@gmail.com.
   Address shown: Johannesburg, South Africa. No phone number is shown.
-- Packages: Essential R7,780, Premium R12,860, Signature R19,820 (once-off; edit at `/admin/packages`).
+- Packages: Essential R7,780, Premium R9,860, Signature R12,670 (once-off; edit at `/admin/packages`).
+  Guest emails included: 300, 600 and 1,500 (confirmed 19 December 2026).
 - No VAT number set, so prices don't mention VAT. Set `VAT_NUMBER` once registered and receipts and prices show it.
 - Legal pages (`/privacy`, `/terms`, `/refunds`) are published without the draft banner.
-- Customer reviews: the home page section stays hidden until real reviews are added (`TESTIMONIALS`).
+- Customer reviews: only from hosts with a paid website (or sent to you by a host, with their permission),
+  shown once approved at `/admin/testimonials`. The home page section stays hidden until one is approved.
+  No review is ever invented.
 - WhatsApp support number and social links: hidden until set (`WHATSAPP_NUMBER`, `SOCIAL_*`).
 - Package limits (email allowance, hosting months, functions, admins, gallery photos) are proposals.
   Edit them at `/admin/packages`.

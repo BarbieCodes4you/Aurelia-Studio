@@ -13,6 +13,7 @@ from __future__ import annotations
 from ..web import esc
 from ..views.forms import fmt_date, fmt_time
 from .. import events
+from ..services import qr
 
 ORDER = ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp", "seating",
          "accommodation", "registry", "gallery", "contact"]
@@ -92,6 +93,12 @@ def s_countdown(ctx) -> str:
             f'<p class="ev-count__done" hidden>The celebration has begun.</p>')
 
 
+def _waze_day(map_url) -> str:
+    from .render import waze_for
+    w = waze_for(map_url or "")
+    return btn(w, "Waze", "ev-btn--ghost ev-btn--sm", True) if w else ""
+
+
 def s_venue(ctx) -> str:
     v = ctx["venue"]
     funcs = ctx["functions"]
@@ -105,6 +112,8 @@ def s_venue(ctx) -> str:
         out += f'<p class="ev-venue__time">{esc(ctx["date_text"])}{(" · " + esc(ctx["time_text"])) if ctx["time_text"] else ""}</p>'
         if ctx["map_url"]:
             out += f'<div class="ev-actions">{btn(ctx["map_url"], "Open in Google Maps", "", True)}'
+            if ctx.get("waze_url"):
+                out += btn(ctx["waze_url"], "Directions in Waze", "ev-btn--ghost", True)
             if ctx["mode"] != "demo" and ctx["ev"].get("slug"):
                 out += f'<a class="ev-btn ev-btn--ghost" href="{esc(ctx["path"])}/calendar.ics">Add to calendar</a>'
             out += "</div>"
@@ -131,7 +140,8 @@ def s_venue(ctx) -> str:
                     f'{("<p class=ev-func__venue>" + esc(f.get("venue_name") or "") + ("<br>" + esc(f["address"]) if f.get("address") else "") + "</p>") if (f.get("venue_name") or f.get("address")) else ""}'
                     f'{p(f.get("description") or "", "ev-small")}'
                     f'{("<p class=ev-small><b>Dress:</b> " + esc(f["dress_code"]) + "</p>") if f.get("dress_code") else ""}'
-                    f'{btn(murl, "Map", "ev-btn--ghost ev-btn--sm", True) if murl else ""}</li>')
+                    f'{btn(murl, "Map", "ev-btn--ghost ev-btn--sm", True) if murl else ""}'
+                    f'{_waze_day(f.get("map_url"))}</li>')
         out += "</ol>"
     return out
 
@@ -312,6 +322,36 @@ def _number_select(ctx, name, label, maximum) -> str:
             f'<select class="ev-input" id="r-{name}" name="{name}">{opts}</select>{_err(ctx, name)}</div>')
 
 
+def calendar_buttons(ctx) -> str:
+    """After a guest says yes: put the day in their calendar (Apple, Outlook and most phones take the .ics file)."""
+    if ctx["mode"] == "demo" or not ctx["date"] or not ctx.get("going"):
+        return ""
+    ev, guest = ctx["ev"], ctx["guest"]
+    google = events.google_calendar_url(ev, events.invite_url(ev, guest) if guest is not None else events.public_url(ev))
+    if not google:
+        return ""
+    return (f'<div class="ev-cal" role="group" aria-label="Add the day to your calendar">'
+            f'<a class="ev-btn" href="{esc(ctx["path"])}/calendar.ics" download>Add to calendar</a>'
+            f'<a class="ev-btn ev-btn--ghost" href="{esc(google)}" target="_blank" rel="noopener">Google Calendar</a></div>')
+
+
+def entry_pass(ctx) -> str:
+    """The QR the hosts' team scans at the door, for a guest who said yes (when the hosts use entry passes)."""
+    guest = ctx["guest"]
+    if not ctx.get("entry_pass") or guest is None:
+        return ""
+    name = events.guest_name(guest)
+    code = qr.svg(events.pass_scan_url(guest), size=124).replace(
+        'aria-label="QR code"', f'aria-label="Entry pass QR code for {esc(name)}"')
+    n = events.party_size(guest)
+    return (f'<div class="ev-pass"><div class="ev-pass__qr">{code}</div><div class="ev-pass__text">'
+            f'<p class="ev-kicker">Your entry pass</p><b class="ev-pass__name">{esc(name)}</b>'
+            f'<span class="ev-pass__admits">Admits {n}</span>'
+            f'<p class="ev-small">Show this at the door and you\'ll be welcomed straight in.</p>'
+            f'<a class="ev-btn ev-btn--ghost" href="{esc(ctx["path"])}/i/{esc(guest["token"])}/pass">Open full screen</a>'
+            f'</div></div>')
+
+
 def rsvp_form(ctx) -> str:
     ev, guest, mode = ctx["ev"], ctx["guest"], ctx["mode"]
     w = ctx["wording"]
@@ -328,7 +368,8 @@ def rsvp_form(ctx) -> str:
         else:
             msg, change = "Thank you, your reply has been sent to the hosts.", ""
         conf = " A confirmation is on its way to your inbox." if (guest is not None and guest["email"]) else ""
-        return f'<div class="ev-thanks" role="status" tabindex="-1" data-focus-me><h3>Reply received</h3><p>{esc(msg)}{conf}</p>{change}</div>'
+        return (f'<div class="ev-thanks" role="status" tabindex="-1" data-focus-me><h3>Reply received</h3><p>{esc(msg)}{conf}</p>'
+                f'{entry_pass(ctx)}{calendar_buttons(ctx)}{change}</div>')
     if ctx["closed"]:
         return f'<div class="ev-thanks"><p>{esc(ctx["closed"])}</p><p class="ev-small">Please contact the hosts if your plans have changed.</p></div>'
     demo = mode == "demo"
@@ -345,7 +386,7 @@ def rsvp_form(ctx) -> str:
         if guest["status"] in ("attending", "declined") and guest["responded_at"]:
             replied = f' You replied <b>{"attending" if guest["status"] == "attending" else "not attending"}</b>; you can change it below.'
         parts.append(f'<p class="ev-rsvp__as">Replying as <b>{esc(events.guest_name(guest))}</b>.{replied}</p>'
-                     f'<input type="hidden" name="token" value="{esc(guest["token"])}">')
+                     f'{entry_pass(ctx)}<input type="hidden" name="token" value="{esc(guest["token"])}">')
     else:
         parts.append('<div class="ev-grid2">' + _field(ctx, "first_name", "First name", required=True, auto="given-name")
                      + _field(ctx, "last_name", "Surname", required=True, auto="family-name") + "</div>"

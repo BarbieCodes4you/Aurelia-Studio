@@ -162,7 +162,7 @@ class AdminActions(unittest.TestCase):
     def test_bad_price_rejected(self):
         r = self.c.post("/admin/packages/premium", {"name": "Premium", "price": "abc", "rank": "2"})
         self.assertEqual(r.status, 400)
-        self.assertEqual(catalog.package("premium")["price_cents"], 1_286_000)
+        self.assertEqual(catalog.package("premium")["price_cents"], 986_000)
 
     def test_confirmed_prices_reach_a_live_catalogue(self):
         db.run("UPDATE packages SET price_cents = 899900 WHERE code = 'essential'")    # the old launch prices
@@ -171,17 +171,44 @@ class AdminActions(unittest.TestCase):
         self.assertIn("009_prices.sql", db.migrate())
         self.assertEqual([catalog.package(c)["price_cents"] for c in ("essential", "premium", "signature")],
                          [778_000, 1_286_000, 1_982_000])
-        self.assertEqual(self.c.get("/pricing").status, 200)
+
+    def test_new_prices_and_email_allowances_reach_a_live_catalogue(self):
+        # a live catalogue as it stood after 6 December 2026 (other tests here edit the prices, so set all three)
+        db.run("UPDATE packages SET price_cents = 778000, limits = ? WHERE code = 'essential'",
+               (db.dumps({"email_sends": 300, "hosting_months": 6, "functions": 1, "admins": 1, "gallery_photos": 0}),))
+        db.run("UPDATE packages SET price_cents = 1286000, limits = ? WHERE code = 'premium'",
+               (db.dumps({"email_sends": 1500, "hosting_months": 9, "functions": 3, "admins": 1, "gallery_photos": 40}),))
+        db.run("UPDATE packages SET price_cents = 1982000, limits = ? WHERE code = 'signature'",
+               (db.dumps({"email_sends": 5000, "hosting_months": 18, "functions": 8, "admins": 4, "gallery_photos": 150}),))
+        db.run("DELETE FROM schema_migrations WHERE name = '010_prices_and_emails.sql'")
+        self.assertIn("010_prices_and_emails.sql", db.migrate())
+        self.assertEqual([catalog.package(c)["price_cents"] for c in ("essential", "premium", "signature")],
+                         [778_000, 986_000, 1_267_000])
+        self.assertEqual(catalog.package_limits("premium")["email_sends"], 600)
+        self.assertEqual(catalog.package_limits("signature")["email_sends"], 1500)
+        self.assertEqual(catalog.package_limits("signature")["gallery_photos"], 150)     # other limits are kept
+        self.assertEqual(catalog.package_limits("essential")["email_sends"], 300)
         page = self.c.get("/pricing").text
-        for price in ("R7,780", "R12,860", "R19,820"):
-            self.assertIn(price, page)
+        for text in ("R7,780", "R9,860", "R12,670", "1,500"):
+            self.assertIn(text, page)
+        self.assertNotIn("R12,860", page)
+        self.assertNotIn("R19,820", page)
 
     def test_legal_pages_are_final_and_show_the_contact_email(self):
-        for path in ("/privacy", "/terms", "/refunds"):
+        for path, updated in (("/privacy", "6 December 2026"), ("/terms", "19 December 2026"), ("/refunds", "19 December 2026")):
             page = self.c.get(path).text
             self.assertNotIn("Draft for legal review", page)
             self.assertIn(config.SUPPORT_EMAIL, page)
-            self.assertIn("6 December 2026", page)
+            self.assertIn(updated, page)
+
+    def test_no_refunds_is_stated_everywhere_a_customer_decides(self):
+        refunds = self.c.get("/refunds").text
+        self.assertIn("All payments are final", refunds)
+        self.assertNotIn("full refund within 14 days", refunds)
+        self.assertIn("Consumer Protection Act", refunds)            # statutory rights are left untouched
+        self.assertIn("No refunds", self.c.get("/terms").text)
+        self.assertIn("Can I get a refund?", self.c.get("/faq").text)
+        self.assertIn("no refunds", self.c.get("/pricing").text.lower())
 
     def test_suspend_makes_event_not_live(self):
         ev = live_event(new_user())

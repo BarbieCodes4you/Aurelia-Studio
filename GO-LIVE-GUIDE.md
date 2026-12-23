@@ -61,7 +61,7 @@ receive the notification email. Also send yourself a message from **Contact** an
 
 ### Option A (recommended): a "Pay now" button for each package
 
-The booking page then shows **Pay R12,860 securely**, and clients pay straight away.
+The booking page then shows **Pay R9,860 securely**, and clients pay straight away.
 
 1. In the PayFast dashboard, find **Pay Now buttons** and click **Generate** (or Create).
 2. Make one button per package, with a fixed amount:
@@ -69,8 +69,8 @@ The booking page then shows **Pay R12,860 securely**, and clients pay straight a
    | Package | Item name | Amount |
    |---|---|---|
    | Essential | Aurelia Studios Essential | 7780.00 |
-   | Premium | Aurelia Studios Premium | 12860.00 |
-   | Signature | Aurelia Studios Signature | 19820.00 |
+   | Premium | Aurelia Studios Premium | 9860.00 |
+   | Signature | Aurelia Studios Signature | 12670.00 |
 
 3. If it asks for return or cancel pages, use your site address, e.g. `https://aurelia-invites.netlify.app/`.
 4. Click **Create button** and copy the code it shows. If PayFast also gives you a link for the button,

@@ -2,14 +2,14 @@
 plus the organiser preview and the template-gallery sample render."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timezone
 
 from .. import auth, catalog, config, db, events, notify
 from ..eventsite import render as R
 from ..eventsite import themes
 from ..eventsite.demo import demo_event
 from ..services import email as mail
-from ..web import HTTPError, Response, esc, redirect, router
+from ..web import HTTPError, Response, asset, esc, redirect, router
 from .forms import EMAIL_RE, Form
 
 
@@ -36,7 +36,7 @@ def simple_page(ev, title: str, body: str, status: int = 200) -> Response:
         fonts = f'<link rel="stylesheet" href="{esc(themes.fonts_url(t["display"], t["body"]))}">'
     html = f"""<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg" type="image/svg+xml">{fonts}
-<link rel="stylesheet" href="/static/css/eventsite.css"></head>
+<link rel="stylesheet" href="{asset("css/eventsite.css")}"></head>
 <body class="ev ev-simple" style="{style}"><main class="ev-simple__card">{body}
 <p class="ev-made"><a href="/">Made with {esc(config.BRAND_NAME)}</a></p></main></body></html>"""
     return Response(html, status=status)
@@ -196,15 +196,20 @@ def rsvp(req, slug):
                                                           "functions": sorted(chosen_funcs)})})
     g = db.one("SELECT * FROM guests WHERE id = ?", (guest_id,))
     _notify(ev, g)
-    return redirect(f"/events/{ev['slug']}/i/{g['token']}?rsvp=thanks#rsvp" if guest else back + "?rsvp=thanks#rsvp")
+    if guest:
+        return redirect(f"/events/{ev['slug']}/i/{g['token']}?rsvp=thanks#rsvp")
+    # a guest who replied through the general link has no personal page; `going` only decides
+    # whether the thank-you note offers the calendar buttons
+    return redirect(back + "?rsvp=thanks" + ("&going=1" if status == "attending" else "") + "#rsvp")
 
 
 def _notify(ev, g) -> None:
     details = notify.rsvp_details_html(ev, g)
     try:
         if notify.can_email_guest(g):
+            from .door import email_block
             v = {**notify.event_vars(ev), **notify.guest_vars(ev, g),
-                 "status_text": STATUS_TEXT_GUEST.get(g["status"], g["status"]), "details": details}
+                 "status_text": STATUS_TEXT_GUEST.get(g["status"], g["status"]), "details": details + email_block(ev, g)}
             mail.send(g["email"], "rsvp_confirmation", v, event_id=ev["id"], guest_id=g["id"])
         if (ev.get("report_prefs") or {}).get("new_rsvp", True):
             st = events.stats(ev["id"])
@@ -252,21 +257,15 @@ def _ics_text(s: str) -> str:
 @router.get("/events/<slug:slug>/calendar.ics")
 def calendar(req, slug):
     ev = events.by_slug(slug)
-    if ev is None or not (is_available(ev) or auth.can_manage_event(req.user, ev)) or not ev.get("event_date"):
+    times = events.calendar_times(ev) if ev is not None else None
+    if ev is None or not (is_available(ev) or auth.can_manage_event(req.user, ev)) or times is None:
         return unavailable(ev)
-    start = datetime.fromisoformat(f"{ev['event_date']}T{ev.get('start_time') or '12:00'}") - timedelta(hours=2)
-    if ev.get("end_time"):
-        end = datetime.fromisoformat(f"{ev['event_date']}T{ev['end_time']}") - timedelta(hours=2)
-        if end <= start:
-            end += timedelta(days=1)
-    else:
-        end = start + timedelta(hours=4)
+    start, end = times
     fmt = "%Y%m%dT%H%M%SZ"
-    v = ev.get("venue") or {}
-    loc = ", ".join(x for x in (v.get("name"), v.get("address")) if x)
+    loc = events.venue_line(ev)
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//{config.BRAND_NAME}//Events//EN", "CALSCALE:GREGORIAN",
              "BEGIN:VEVENT", f"UID:{ev['uid']}@{config.BRAND_NAME.lower()}",
-             f"DTSTAMP:{datetime.utcnow().strftime(fmt)}", f"DTSTART:{start.strftime(fmt)}", f"DTEND:{end.strftime(fmt)}",
+             f"DTSTAMP:{datetime.now(timezone.utc).strftime(fmt)}", f"DTSTART:{start.strftime(fmt)}", f"DTEND:{end.strftime(fmt)}",
              f"SUMMARY:{_ics_text(ev['name'])}", f"LOCATION:{_ics_text(loc)}", f"URL:{events.public_url(ev)}",
              f"DESCRIPTION:{_ics_text('Details and RSVP: ' + events.public_url(ev))}", "END:VEVENT", "END:VCALENDAR"]
     r = Response("\r\n".join(lines) + "\r\n", content_type="text/calendar; charset=utf-8")

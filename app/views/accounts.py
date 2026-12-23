@@ -9,7 +9,7 @@ from ..services import email as mail
 from ..web import Response, download, esc, redirect, router, safe_next, url
 from . import forms
 from .forms import Form, csrf, errors_summary, field, honeypot
-from .layout import bare
+from .layout import avatar, bare
 from .shell import account_page, page_head
 
 AUTH_QUOTES = [
@@ -285,6 +285,51 @@ def resend_verification(req):
     return redirect("/account")
 
 
+# --- profile photo -----------------------------------------------------------------------------
+PHOTO_TYPES = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
+
+
+def _remove_photo(user) -> None:
+    from ..services.storage import storage
+    if user["avatar_key"]:
+        storage.delete(user["avatar_key"])
+    db.run("UPDATE users SET avatar_key = NULL WHERE id = ?", (user["id"],))
+
+
+def save_photo(user, upload) -> str:
+    """Store a new profile photo for `user` and return "" or a message saying what's wrong with it."""
+    import secrets
+    from ..services.storage import sniff, storage
+    if upload is None or not upload.data:
+        return "Choose a photo to upload."
+    if upload.size > config.MAX_UPLOAD_BYTES:
+        return f"Photos must be {config.MAX_UPLOAD_BYTES // (1024 * 1024)} MB or smaller."
+    kind = sniff(upload.data)
+    if not kind:
+        return "Upload a JPG, PNG or WebP photo."
+    key = f"avatars/{user['id']}-{secrets.token_hex(8)}.{kind[1]}"
+    storage.put(key, upload.data)
+    if user["avatar_key"]:
+        storage.delete(user["avatar_key"])
+    db.run("UPDATE users SET avatar_key = ? WHERE id = ?", (key, user["id"]))
+    return ""
+
+
+@router.get("/account/photo")
+def account_photo(req):
+    """The signed-in customer's own profile photo (it is never shown to anyone else)."""
+    from ..services.storage import storage
+    from ..web import HTTPError
+    user = auth.require_user(req)
+    data = storage.get(user["avatar_key"]) if user["avatar_key"] else None
+    if not data:
+        raise HTTPError(404)
+    r = Response(data, content_type=PHOTO_TYPES.get(user["avatar_key"].rsplit(".", 1)[-1], "application/octet-stream"))
+    r.header("Cache-Control", "private, max-age=86400")
+    r.header("Content-Security-Policy", "default-src 'none'; sandbox")
+    return r
+
+
 # --- account page -----------------------------------------------------------------------------
 @router.route("/account", methods=("GET", "POST"))
 def account(req):
@@ -292,6 +337,14 @@ def account(req):
     f = Form(req)
     pw = Form(req)
     action = req.get("action")
+    if req.method == "POST" and action == "photo":
+        if req.get("remove"):
+            _remove_photo(user)
+            req.flash("success", "Your photo is removed. Your initials show instead.")
+        else:
+            problem = save_photo(user, req.file("photo"))
+            req.flash("error" if problem else "success", problem or "Your new profile photo is saved.")
+        return redirect("/account")
     if req.method == "POST" and action == "profile":
         name = f.text("name", "Your name", required=True, max=120, min=2)
         phone = f.phone("phone")
@@ -324,10 +377,13 @@ def account(req):
                                            "topic": "privacy", "message": "Account deletion requested (has paid orders; "
                                            "keep invoices for tax records, delete the rest).", "priority": 1,
                                            "created_at": db.now(), "updated_at": db.now()})
+            # a review signed with their name comes off the website straight away
+            db.run("UPDATE testimonials SET status = 'hidden', featured = 0, updated_at = ? WHERE user_id = ?", (db.now(), user["id"]))
             req.flash("info", "We've logged your deletion request. Because you have paid orders, we keep invoices "
                               "for tax law and delete everything else within 30 days.")
             return redirect("/account")
         auth.audit(user["id"], "user.delete", user["email"])
+        _remove_photo(user)
         db.run("DELETE FROM users WHERE id = ?", (user["id"],))
         resp = redirect("/")
         resp.set_cookie(auth.SESSION_COOKIE, "", max_age=0)
@@ -335,9 +391,17 @@ def account(req):
     verified = (f'<span class="pill pill--ok">Confirmed</span>' if user["email_verified_at"] else
                 f'<form method="post" action="/account/verify" class="row">{csrf(req)}<span class="pill pill--pending">Not confirmed</span>'
                 f'<button class="btn btn--sm btn--secondary" type="submit">Resend link</button></form>')
-    body = page_head("Account", "Your details, password and privacy choices.") + f"""
+    has_photo = bool(user["avatar_key"])
+    photo_form = (f'<form class="profile-photo" method="post" enctype="multipart/form-data" data-photo-form>{csrf(req)}<input type="hidden" name="action" value="photo">'
+                  f'{avatar(user, "xl")}<div class="profile-photo__text"><b>{esc(user["name"])}</b><span class="muted small">{esc(user["email"])}</span>'
+                  f'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn btn--secondary btn--sm file-btn">{i("upload")} {"Change photo" if has_photo else "Add a photo"}'
+                  f'<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-photo-input data-max-side="640"></label>'
+                  + (f'<button class="btn btn--ghost btn--sm" type="submit" name="remove" value="1">{i("trash")} Remove</button>' if has_photo else "")
+                  + '</div><span class="hint">Optional. It shows in the menu at the top of the site and in your dashboard.</span></div>'
+                  '<noscript><button class="btn btn--sm btn--secondary" type="submit">Upload</button></noscript></form>')
+    body = page_head("Your profile", "Your photo, details, password and privacy choices.") + f"""
 <div class="cols cols--even">
-<section class="box"><div class="box__head"><h2>Your details</h2></div>
+<section class="box"><div class="box__head"><h2>Your details</h2></div>{photo_form}
 <form class="form" method="post" novalidate>{csrf(req)}<input type="hidden" name="action" value="profile">{errors_summary(f.errors)}
 {field("name", "Name", f.data.get("name", user["name"]), required=True, errors=f.errors)}
 <div class="field"><span class="label">Email</span><div class="row"><span>{esc(user["email"])}</span>{verified}</div></div>

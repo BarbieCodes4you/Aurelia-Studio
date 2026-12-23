@@ -9,10 +9,10 @@ import json
 import re
 
 from .. import auth, catalog, config, db, events, suggestions
-from ..eventsite import themes
+from ..eventsite import render as site_render, themes
 from ..icons import i
-from ..services import storage
-from ..web import HTTPError, esc, json_response, redirect, router, url
+from ..services import places, storage
+from ..web import HTTPError, asset, esc, json_response, redirect, router, url
 from . import forms
 from .forms import Form, check, csrf, errors_summary, field, select
 from .layout import page
@@ -29,6 +29,14 @@ KINDS = [("ceremony", "Ceremony"), ("reception", "Reception"), ("speech", "Speec
          ("meal", "Meal"), ("activity", "Activity"), ("other", "Other")]
 DRESS_CODES = ["", "Black tie", "Formal", "Cocktail", "Smart casual", "Traditional attire", "Cultural attire", "All white",
                "Garden party", "Casual", "Themed"]
+
+
+def suggest(text: str, example: str = "") -> dict:
+    """Attributes for a box with a suggestion: its grey text is the suggestion itself, and Tab (or "Use
+    suggestion" on a phone) copies it in, see app.js. Without one, the box keeps an ordinary example."""
+    if text:
+        return {"placeholder": text, "data-suggest": text}
+    return {"placeholder": example} if example else {}
 
 
 def step_url(ev, n: int) -> str:
@@ -170,6 +178,11 @@ def create(req):
 <div class="form-row form-row--2">{new_password_fields(f)}</div>
 <div class="field{' has-error' if 'terms' in f.errors else ''}" data-field="terms">{check("terms", 'I accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and the <a class="text-link" href="/privacy" target="_blank">privacy notice</a>.', bool(req.get("terms")))}</div>
 {forms.honeypot()}</div>"""
+    else:
+        from .layout import avatar
+        about = (f'<div class="box signed-as">{avatar(req.user, "lg")}<div><b>Saving to your account</b>'
+                 f'<span class="muted small">Signed in as {esc(req.user["name"])} ({esc(req.user["email"])}). Not you? '
+                 f'<button class="text-link" type="submit" formaction="/logout" formnovalidate style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Log out</button></span></div></div>')
     body = f"""<section class="page-hero"><div class="grid-texture"></div><div class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Create your event</span></nav>
 <h1>Let's create your <span class="serif grad">event</span></h1><p class="lead">Three quick questions, then we build your website as you go. Nothing is published or charged until you're ready.</p>
@@ -249,18 +262,18 @@ WIZARD_JS = """<script>(function(){
 var plan=document.querySelector('[data-plan-package]');if(plan){var b=plan.querySelector('[data-plan-submit]');if(b)b.hidden=true;plan.querySelector('select').addEventListener('change',function(){plan.submit();});}
 var f=document.querySelector('[data-wizard-form]');if(!f)return;var dirty=false;
 function fire(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
-f.addEventListener('input',function(e){dirty=true;if(e.target.name==='name')e.target.setAttribute('data-autoname','0');
-if(e.target.name==='hosts'||e.target.name==='category'){var n=f.querySelector('[data-autoname="1"]');if(n){var h=f.querySelector('[name=hosts]').value.trim(),c=f.querySelector('[name=category]');
-var nn=JSON.parse(n.getAttribute('data-nouns')||'{}')[c?c.value:''];n.value=!h||!nn?h:h+(/s$/.test(h)&&!/'s$/.test(h)?"' ":"'s ")+nn;}}});
-f.addEventListener('change',function(e){if(e.target.name==='category')f.dispatchEvent(new Event('input'));});
+function autoName(){var n=f.querySelector('[data-suggest-name]'),hb=f.querySelector('[name=hosts]');if(!n||!hb)return;var h=hb.value.trim(),c=f.querySelector('[name=category]');c=c?c.value:'';
+var nn=JSON.parse(n.getAttribute('data-suggest-name')||'{}')[c],s=!h?'':c==='funeral'?'Funeral service for '+h:!nn?h:h+(/s$/.test(h)&&!/'s$/.test(h)?"' ":"'s ")+nn;
+n.setAttribute('data-suggest',s);n.placeholder=s;}
+f.addEventListener('input',function(e){dirty=true;if(e.target.name==='hosts'||e.target.name==='category')autoName();});
+f.addEventListener('change',function(e){if(e.target.name==='category')autoName();});
 f.addEventListener('submit',function(){dirty=false;});
 document.querySelectorAll('[data-step-link]').forEach(function(a){a.addEventListener('click',function(e){if(dirty&&!confirm('You have unsaved changes on this step. Leave without saving?'))e.preventDefault();});});
-f.addEventListener('click',function(e){var t=e.target.closest('[data-fill],[data-surprise],[data-confirm]');if(!t)return;
+f.addEventListener('click',function(e){var t=e.target.closest('[data-fill],[data-confirm]');if(!t)return;
 if(t.hasAttribute('data-confirm')&&!confirm(t.getAttribute('data-confirm'))){e.preventDefault();return;}
 if(t.hasAttribute('data-fill')){var v=JSON.parse(t.getAttribute('data-fill'));Object.keys(v).forEach(function(k){var el=f.querySelector('[name="'+k+'"]');if(el){el.value=v[k];fire(el);}});
 if(window.Aurelia&&Aurelia.toast)Aurelia.toast(t.getAttribute('data-done')||'Added. Edit it as you like.');}
-if(t.hasAttribute('data-surprise')){var pals=f.querySelectorAll('input[name=palette]');if(pals.length){var p=pals[Math.floor(Math.random()*pals.length)];p.checked=true;fire(p);}
-['font_pair','background'].forEach(function(k){var s=f.querySelector('select[name='+k+']');if(s&&s.options.length){s.selectedIndex=Math.floor(Math.random()*Math.min(s.options.length,k==='font_pair'?4:s.options.length));fire(s);}});}});
+});
 var live=document.querySelector('[data-live-preview]');if(!live||!f.hasAttribute('data-autosave'))return;var t=0;
 f.addEventListener('change',function(e){if(e.target.type==='file')return;clearTimeout(t);t=setTimeout(function(){var fd=new FormData(f);fd.set('nav','autosave');
 ['hero','logo','background'].forEach(function(k){fd.delete(k);});
@@ -344,20 +357,22 @@ def step_details(req, ev):
     label, ph = HOST_LABEL.get(g, ("Hosts", ""))
     cats = [(c["slug"], f'{catalog.GROUPS[c["group_slug"]]["name"]}: {c["name"]}') for c in catalog.categories()]
     more_open = " open" if any(v.get(k) for k in ("parking", "directions", "accommodation")) or d.get("description") or (f.errors.keys() & {"map_url"}) else ""
+    auto = suggestions.auto_event_name(d.get("category") or "", d.get("hosts") or "")
+    name_attrs = {"placeholder": auto, "data-suggest": auto, "data-suggest-name": json.dumps(suggestions.NAME_NOUN)}
     inner = f"""{errors_summary(f.errors)}
 {field("hosts", label, d.get("hosts"), required=True, errors=f.errors, attrs={"placeholder": ph, "autofocus": not d.get("hosts")}, hint="Shown large on your website and used for your link, e.g. /events/lerato-and-sipho.")}
 <div class="form-row form-row--3">{field("event_date", "Date", d.get("event_date"), type="date", required=True, errors=f.errors)}
 {field("start_time", "Starts", d.get("start_time"), type="time", errors=f.errors)}{field("end_time", "Ends", d.get("end_time"), type="time", errors=f.errors)}</div>
 {check("ends_next_day", "Ends after midnight", bool(req.get("ends_next_day")))}
-<div class="form-row form-row--2">{field("venue_name", "Venue", v.get("name"), required=True, errors=f.errors, attrs={"placeholder": "Oakhaven Wine Estate"})}
-{field("address", "Address", v.get("address"), required=True, errors=f.errors, hint="Guests get directions and a map from this.")}</div>
+<div class="form-row form-row--2">{field("venue_name", "Venue", v.get("name"), required=True, errors=f.errors, attrs={"placeholder": "Oakhaven Wine Estate", **places_attrs("name", "venue_name", "address", "map_url")})}
+{field("address", "Address", v.get("address"), required=True, errors=f.errors, hint=places_hint(), attrs={"placeholder": "Start typing, then pick it from the list", **places_attrs("address", "venue_name", "address", "map_url")})}</div>
 <p class="tiny muted">More than one day, or a second venue? Add each day in the Programme step.</p>
 <details class="box" style="padding:14px 16px"{more_open}><summary style="cursor:pointer;font-weight:500">More details (optional): map pin, parking, directions, a short welcome</summary><div style="display:grid;gap:16px;margin-top:16px">
 {field("map_url", "Google Maps link", v.get("map_url"), type="url", errors=f.errors, hint="For an exact pin, e.g. a farm gate. Paste the share link from Google Maps.")}
 {field("parking", "Parking", v.get("parking"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="Where to park, security, drop-off.")}
 {field("directions", "Directions", v.get("directions"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="Landmarks, gate codes, the last turn that GPS gets wrong.")}
 {field("description", "A short welcome", d.get("description"), type="textarea", errors=f.errors, attrs={"rows": 2}, hint="One or two sentences guests read first.")}
-<div class="form-row form-row--2">{field("name", "Event name", d.get("name"), errors=f.errors, hint="Used in invitation messages. Filled in from your names.")}
+<div class="form-row form-row--2">{field("name", "Event name", d.get("name"), errors=f.errors, hint="Used in invitation messages. Filled in from your names.", attrs=name_attrs)}
 {select("category", "Occasion", cats, d.get("category"), errors=f.errors)}</div></div></details>"""
     return wizard_frame(req, ev, 1, inner)
 
@@ -382,7 +397,11 @@ def step_design(req, ev):
             design.pop("background", None)
             design.pop("colors", None)
         else:
-            design["palette"] = f.choice("palette", [p[0] for p in dsg["palettes"]], "palettes", default=dsg["palettes"][0][0])
+            # Colours come with the template (and its cultural edition); the step no longer asks for a palette,
+            # so a palette chosen earlier is kept rather than reset.
+            pal_keys = [p[0] for p in dsg["palettes"]]
+            keep = design.get("palette") if design.get("palette") in pal_keys else pal_keys[0]
+            design["palette"] = f.choice("palette", pal_keys, "palettes", default=keep)
             design["font_pair"] = f.choice("font_pair", list(themes.FONT_PAIRS), "fonts", default=dsg["font_pair"])
             design["background"] = f.choice("background", list(themes.BACKGROUND_LABELS), "backgrounds", default=dsg["background"])
             if req.get("custom_colors") and catalog.has_feature(ev, "advanced_design"):
@@ -390,6 +409,11 @@ def step_design(req, ev):
                 design["colors"] = {k: f.color(f"color_{k}", base[k]) for k in ("bg", "text", "accent", "accent2")}
             else:
                 design.pop("colors", None)
+        focus = (req.get("photo_focus") or "").strip()
+        if re.fullmatch(r"(100|\d{1,2})% (100|\d{1,2})%", focus):
+            design["photo_focus"] = focus
+        elif "photo_focus" in req.form:
+            design.pop("photo_focus", None)
         design["monogram"] = f.text("monogram", "Monogram", max=12)
         design["wording"] = {
             "welcome": f.text("w_welcome", "Welcome line", max=160),
@@ -438,34 +462,37 @@ def step_design(req, ev):
         return (f'<label class="choice"><input type="radio" name="palette" value="{esc(k)}"{" checked" if k == res["palette"] else ""}>'
                 f'<span><span class="palette-swatches">{"".join(f"<i style=background:{c}></i>" for c in colours)}</span>{esc(label)}'
                 f'{f"<small>{esc(sub)}</small>" if sub else ""}</span></label>')
+    # The template sets the colours (the client chose it for its look), so there is no palette to pick here.
+    # Heritage keeps its cultural editions: those are patterns as much as colours.
     cults = dsg.get("cultures") or []
-    pal_opts = "".join(pal_choice(k, label, [c[x] for x in ("bg", "text", "accent", "accent2")])
-                       for k, label, c in dsg["palettes"] if k not in cults)
-    surprise = f'<button class="btn btn--ghost btn--sm" type="button" data-surprise style="margin-top:10px">{i("sparkle")} Try another look</button>'
-    pal_block = f'<fieldset><legend>Colour palette</legend><div class="choice-grid">{pal_opts}</div>{surprise}</fieldset>'
+    pal_block = ""
     if cults:
-        cult_opts = "".join(pal_choice(k, themes.CULTURES[k][0], themes.CULTURES[k][3][:4], themes.CULTURES[k][1]) for k in cults)
+        classic = next((k for k, _, _ in dsg["palettes"] if k not in cults), dsg["palettes"][0][0])
+        cult_opts = (pal_choice(classic, "Classic", [c[x] for k, _, c in dsg["palettes"] if k == classic for x in ("bg", "text", "accent", "accent2")],
+                                "The template's own colours")
+                     + "".join(pal_choice(k, themes.CULTURES[k][0], themes.CULTURES[k][3][:4], themes.CULTURES[k][1]) for k in cults))
         pal_block = (f'<fieldset><legend>Cultural style</legend><p class="hint" style="margin-bottom:10px">Patterns and colours from '
-                     f'Ndebele, Zulu, Xhosa, Pedi, Venda, Tsonga and Swati design. Choose yours, or a classic palette below.</p>'
-                     f'<div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">{cult_opts}</div></fieldset>'
-                     f'<fieldset><legend>Classic colours</legend><div class="choice-grid">{pal_opts}</div>{surprise}</fieldset>')
-    fonts = [(k, themes.FONT_PAIRS[k][0] + f" ({themes.FONT_PAIRS[k][1]} + {themes.FONT_PAIRS[k][2]})") for k in dsg["fonts"]]
-    fonts += [(k, v[0] + f" ({v[1]} + {v[2]})") for k, v in themes.FONT_PAIRS.items() if k not in dsg["fonts"]]
+                     f'Ndebele, Zulu, Xhosa, Pedi, Venda, Tsonga and Swati design.</p>'
+                     f'<div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">{cult_opts}</div></fieldset>')
+    font_block = font_cards(ev, dsg, res["font_pair"])
     bgs = [(k, themes.BACKGROUND_LABELS[k]) for k in dsg["backgrounds"]]
     custom = bool((ev["design"] or {}).get("colors"))
     adv = catalog.has_feature(ev, "advanced_design")
     color_fields = "".join(forms.color(f"color_{k}", label, res["colors"][k]) for k, label in
                            (("bg", "Background"), ("text", "Text"), ("accent", "Accent"), ("accent2", "Second accent")))
 
+    focus = (ev["design"] or {}).get("photo_focus") or "50% 35%"
+
     def thumb(kind, label, hint):
         ups = events.uploads(ev["id"], kind)
-        cur = ""
-        if ups:
-            cur = (f'<div class="row" style="gap:10px"><img src="{events.upload_url(ups[0])}" alt="" style="width:72px;height:54px;object-fit:cover;border-radius:8px">'
-                   f'<button class="btn btn--sm btn--ghost" type="submit" name="remove_upload" value="{ups[0]["id"]}" formnovalidate>{i("trash")} Remove</button></div>')
-        return (f'<div class="field"><span class="label">{esc(label)}</span>{cur}<label class="file-drop" style="position:relative">{i("upload")}'
-                f'<span>{"Replace" if ups else "Upload"} {esc(label.lower())}</span><span class="hint">{esc(hint)}</span><span class="tiny" data-files></span>'
-                f'<input type="file" name="{kind}" accept="image/jpeg,image/png,image/webp,image/gif"></label></div>')
+        cur = current_image(kind, ups[0] if ups else None, focus)
+        max_side = "1000" if kind == "logo" else "2400"
+        return (f'<div class="field upload-field" data-upload-field="{kind}"><span class="label">{esc(label)}</span><div data-thumb>{cur}</div>'
+                f'<label class="file-drop" style="position:relative">{i("upload")}'
+                f'<span data-drop-label>{"Replace" if ups else "Upload"} {esc(label.lower())}</span><span class="hint">{esc(hint)}</span><span class="tiny" data-files></span>'
+                f'<input type="file" name="{kind}" accept="image/jpeg,image/png,image/webp,image/gif" data-instant-upload="{kind}" data-max-side="{max_side}"'
+                f' data-upload-url="/dashboard/events/{esc(ev["uid"])}/upload/{kind}"'
+                f'{" data-keep-png" if kind == "logo" else ""}></label></div>')
 
     deadline = forms.fmt_date((ev["guest_settings"] or {}).get("rsvp_deadline")) if (ev["guest_settings"] or {}).get("rsvp_deadline") else ""
     cards = []
@@ -473,24 +500,78 @@ def step_design(req, ev):
         filled = {k: suggestions.fill_wording(opt[k], ev["hosts"] or "", deadline) for k in ("welcome", "invitation", "rsvp_note", "closing")}
         payload = esc(json.dumps({"w_" + k: v for k, v in filled.items()}))
         cards.append(f'<div class="suggest-card"><b>{esc(opt["label"])}</b><p>{esc(filled["welcome"])}</p><p>{esc(filled["invitation"])}</p>'
-                     f'<button class="btn btn--secondary btn--sm" type="button" data-fill="{payload}" data-done="Wording added. Edit it as you like.">Use this wording</button></div>')
+                     f'<button class="btn btn--magic btn--sm" type="button" data-fill="{payload}" data-done="Wording added. Edit it as you like.">{i("sparkle")}Use this wording</button></div>')
+    dw = site_render.default_wording(ev)
     inner = f"""{errors_summary(f.errors)}
 <fieldset><legend>Template</legend><div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">{"".join(tpl_opts)}</div>
 <p class="hint" style="margin-top:8px">Switching template resets colours and fonts to that template's defaults. Your content stays.</p></fieldset>
 {pal_block}
 <div class="box" style="padding:16px">{check("custom_colors", "Use my own colours" + ("" if adv else " <span class='pill pill--gold pill--plain'>Premium</span>"), custom, attrs={"data-reveals": "#custom-colors", "disabled": not adv})}
 <div id="custom-colors" class="form-row form-row--4" style="margin-top:12px"{"" if custom else " hidden"}>{color_fields}</div></div>
-<div class="form-row form-row--2">{select("font_pair", "Typography", fonts, res["font_pair"])}{select("background", "Background", bgs, res["background"])}</div>
-<div class="form-row form-row--3">{thumb("hero", "Main photo", "Landscape, at least 1600px wide.")}{thumb("background", "Background image", "Used when Background is set to your photo.")}{thumb("logo", "Logo or crest", "PNG with transparency works best.")}</div>
-{field("monogram", "Monogram or initials", (ev["design"] or {}).get("monogram", ""), errors=f.errors, attrs={"maxlength": 12, "placeholder": "L & S"}, hint="Shown where the template uses a monogram, if you don't upload a logo.")}
-<fieldset><legend>Your wording</legend><p class="hint" style="margin-bottom:12px">Pick ready-made wording for your occasion, then change anything you like. Leave a box empty to use the template's own wording.</p>
+{font_block}
+<div class="form-row form-row--2">{select("background", "Background", bgs, res["background"])}</div>
+<input type="hidden" name="photo_focus" value="{esc(focus)}" data-photo-focus>
+<div class="form-row form-row--3">{thumb("hero", "Main photo", "Any photo: it is resized and cropped to fit.")}{thumb("background", "Background image", "Shown behind your welcome, under a soft veil.")}{thumb("logo", "Logo or crest", "Shown whole above your names. PNG with transparency works best.")}</div>
+{field("monogram", "Monogram or initials", (ev["design"] or {}).get("monogram", ""), errors=f.errors, attrs={"maxlength": 12, **suggest(site_render.default_monogram(ev), "L & S")}, hint="Shown where the template uses a monogram, if you don't upload a logo.")}
+<fieldset><legend>Your wording</legend><p class="hint" style="margin-bottom:12px">Pick ready-made wording for your occasion, or start from the grey words in each box: they're what your website shows if you leave the box empty. Press <kbd>Tab</kbd> in a box to copy them in, then make them yours.</p>
 <div class="suggest-grid">{"".join(cards)}</div><div class="form-row">
-{field("w_welcome", "Welcome line", w.get("welcome", ""), attrs={"placeholder": "Together with their families"})}
-{field("w_invitation", "Invitation wording", w.get("invitation", ""), type="textarea", attrs={"rows": 4, "placeholder": "Request the pleasure of your company as they celebrate their marriage."})}
-<div class="form-row form-row--2">{field("w_rsvp_note", "RSVP note", w.get("rsvp_note", ""), attrs={"placeholder": "Kindly reply by 1 February."})}
-{field("w_closing", "Closing line", w.get("closing", ""), attrs={"placeholder": "We can't wait to celebrate with you."})}</div></div></fieldset>"""
+{field("w_welcome", "Welcome line", w.get("welcome", ""), attrs=suggest(dw["welcome"]))}
+{field("w_invitation", "Invitation wording", w.get("invitation", ""), type="textarea", attrs={"rows": 4, **suggest(dw["invitation"])})}
+{field("w_rsvp_note", "RSVP note", w.get("rsvp_note", ""), attrs=suggest(dw["rsvp_note"]))}
+{field("w_closing", "Closing line", w.get("closing", ""), attrs=suggest(dw["closing"]))}</div></fieldset>"""
     html = wizard_frame(req, ev, 2, inner, wide_preview=True, enctype="multipart/form-data")
     return html.replace("data-wizard-form", "data-wizard-form data-autosave", 1)
+
+
+def current_image(kind: str, up, focus: str = "50% 35%") -> str:
+    """What the design step shows for an uploaded image: the main photo large enough to choose what stays in
+    view when it's cropped (tap a spot), the background and logo as small previews; each with Remove."""
+    if not up:
+        return ""
+    url = esc(events.upload_url(up))
+    remove = (f'<button class="btn btn--sm btn--ghost" type="submit" name="remove_upload" value="{up["id"]}" formnovalidate>'
+              f'{i("trash")} Remove</button>')
+    if kind == "hero":
+        x, _, y = focus.partition(" ")
+        return (f'<div class="focus-wrap"><div class="focus-pick" data-focus-pick tabindex="0" role="slider" aria-label="What stays in view when your photo is cropped"'
+                f' aria-valuetext="{esc(focus)}" title="Tap the part of the photo that must always show">'
+                f'<img src="{url}" alt="Your main photo"><span class="focus-pick__dot" style="left:{esc(x)};top:{esc(y)}"></span></div></div>'
+                f'<div class="row" style="gap:10px;justify-content:space-between"><span class="tiny muted">Tap the photo to choose what always stays in view.</span>{remove}</div>')
+    fit = "contain" if kind == "logo" else "cover"
+    return (f'<div class="row" style="gap:10px"><img class="thumb-img thumb-img--{kind}" src="{url}" alt="" style="object-fit:{fit}">{remove}</div>')
+
+
+def font_cards(ev, dsg, current: str) -> str:
+    """Typography as cards drawn in the real fonts: the client's own names in the display font and a line
+    of their details in the body font, so they see what they pick. The template's suggested pairs come
+    first; the rest open under "More typography". Fonts load as a small subset (only these letters)."""
+    from urllib.parse import quote
+    names = (ev["hosts"] or "").strip() or "Lerato & Sipho"
+    when = forms.fmt_date(ev["event_date"]) if ev["event_date"] else "Saturday, 14 February 2027"
+    venue = ((ev["venue"] or {}).get("name") or "").strip()
+    sample = when + (f" · {venue}" if venue else "")
+    suggested = [k for k in dsg["fonts"] if k in themes.FONT_PAIRS]
+    others = [k for k in themes.FONT_PAIRS if k not in suggested]
+    if current in others:                     # the client's own choice is always in view
+        others.remove(current)
+        suggested.append(current)
+    families = sorted({f for k in themes.FONT_PAIRS for f in themes.FONT_PAIRS[k][1:]})
+    letters = "".join(sorted(set(names + sample + "0123456789 &,·")))
+    href = ("https://fonts.googleapis.com/css2?" + "&".join("family=" + quote(fam).replace("%20", "+") for fam in families)
+            + "&text=" + quote(letters) + "&display=swap")
+
+    def card(k):
+        label, display, body = themes.FONT_PAIRS[k]
+        return (f'<label class="choice font-choice"><input type="radio" name="font_pair" value="{esc(k)}"{" checked" if k == current else ""}>'
+                f'<span><span class="font-choice__names" style="font-family:\'{esc(display)}\',Georgia,serif">{esc(names)}</span>'
+                f'<span class="font-choice__line" style="font-family:\'{esc(body)}\',system-ui,sans-serif">{esc(sample)}</span>'
+                f'<small><b>{esc(label)}</b> · {esc(display)}{"" if display == body else " + " + esc(body)}</small></span></label>')
+    more = "".join(card(k) for k in others)
+    return (f'<link rel="stylesheet" href="{esc(href)}">'
+            f'<fieldset class="font-pick"><legend>Typography</legend><p class="hint" style="margin-bottom:10px">Your names and date in each style. '
+            f'The preview shows the whole website.</p><div class="choice-grid font-grid">{"".join(card(k) for k in suggested)}</div>'
+            + (f'<details class="font-more"><summary>More typography ({len(others)})</summary><div class="choice-grid font-grid">{more}</div></details>' if more else "")
+            + '</fieldset>')
 
 
 # --- step 3: guests --------------------------------------------------------------------------------
@@ -591,7 +672,7 @@ def step_guests(req, ev):
 <p class="small" data-guest-file-name hidden></p>
 <details data-paste-box{" open" if req.get("guest_paste") or f.errors.get("guest_paste") else ""}><summary class="small" style="cursor:pointer;font-weight:500">Paste a list <span class="muted" data-pending-count></span></summary>
 {field("guest_paste", "Names to add", req.get("guest_paste") if f.errors else "", type="textarea", errors=f.errors, attrs={"rows": 7, "placeholder": "Mokoena family:" + chr(10) + "Thandi Mokoena, 082 123 4567" + chr(10) + "Gogo Nomsa" + chr(10) + "Friends:" + chr(10) + "Sipho Dlamini, sipho@example.com"}, hint="One guest per line, with a mobile or email if you have it. A line ending in a colon, like “Mokoena family:”, groups the names below it. Copying a column from Excel, Google Sheets or your phone's notes works too.")}</details>
-<p class="small muted">No list yet? That's fine. Skip this step: when guests reply through your link, they're added to your list for you.</p></fieldset>"""
+<div class="notice notice--tip">{i("users")}<p><b>No list yet? That's fine.</b> Skip this step: when guests reply through your link, they're added to your list for you.</p></div></fieldset>"""
     else:
         paste = (f'<div class="notice">{i("users")}<span>With Essential, guests reply through your one link and appear in your dashboard as they do. '
                  f'Keeping your own guest list, with a personal link for each guest, is part of Premium.</span></div>')
@@ -627,9 +708,24 @@ def _rm():
     return f'<button class="btn btn--ghost btn--icon" type="button" data-remove-row aria-label="Remove row">{i("trash")}</button>'
 
 
-def _in(name, value="", type="text", ph="", label=""):
+def _in(name, value="", type="text", ph="", label="", attrs=None):
+    extra = "".join(f' {k}="{esc(v)}"' for k, v in (attrs or {}).items())
     return (f'<div class="field"><label class="tiny muted" for="{name}">{esc(label)}</label><input class="input input--sm" id="{name}" name="{name}" type="{type}" '
-            f'value="{esc(value)}" placeholder="{esc(ph)}"></div>')
+            f'value="{esc(value)}" placeholder="{esc(ph)}"{extra}></div>')
+
+
+def places_attrs(role: str, name_field: str, address_field: str, map_field: str) -> dict:
+    """Turns a venue or address box into one that suggests places as you type (see app.js, "Places")."""
+    if places.provider() == "off":
+        return {}
+    return {"data-places": role, "data-places-name": name_field, "data-places-address": address_field,
+            "data-places-map": map_field, "autocomplete": "off"}
+
+
+def places_hint() -> str:
+    if places.provider() == "off":
+        return "Guests get directions and a map from this."
+    return "Start typing and pick your venue from the list to pin it on the map. Guests get directions from the pin."
 
 
 def _sel(name, options, value, label):
@@ -663,8 +759,8 @@ def _day_block(d, fn, rows: list, single_hint: bool) -> str:
 <div class="form-row form-row--4">{_in(f"fn-{d}-name", g("name"), ph="e.g. Negotiations, or Ceremony", label="What's on this day")}{_in(f"fn-{d}-date", g("func_date"), "date", label="Date")}
 {_in(f"fn-{d}-start", g("start_time"), "time", label="Starts")}{_in(f"fn-{d}-end", g("end_time"), "time", label="Ends")}</div>
 <details{" open" if has_place else ""}><summary class="small" style="cursor:pointer">Different venue for this day?</summary>
-<div class="form-row form-row--3" style="margin-top:10px">{_in(f"fn-{d}-venue", g("venue_name"), ph="Leave empty for the main venue", label="Venue")}
-{_in(f"fn-{d}-address", g("address"), ph="Address", label="Address")}{_in(f"fn-{d}-map", g("map_url"), "url", ph="Google Maps link", label="Map link")}</div></details></div>
+<div class="form-row form-row--3" style="margin-top:10px">{_in(f"fn-{d}-venue", g("venue_name"), ph="Leave empty for the main venue", label="Venue", attrs=places_attrs("name", f"fn-{d}-venue", f"fn-{d}-address", f"fn-{d}-map"))}
+{_in(f"fn-{d}-address", g("address"), ph="Start typing the address", label="Address", attrs=places_attrs("address", f"fn-{d}-venue", f"fn-{d}-address", f"fn-{d}-map"))}{_in(f"fn-{d}-map", g("map_url"), "url", ph="Filled in when you pick a place", label="Map link")}</div></details></div>
 <div data-items>{"".join(rows)}</div>
 <div><button class="btn btn--sm btn--secondary" type="button" data-add-item>{i("plus")} Add to this day</button></div></section>"""
 
@@ -771,8 +867,8 @@ def step_programme(req, ev):
            if multi else "")
     occasion = esc(catalog.category_name(ev["category"]).lower())
     inner = f"""{errors_summary(f.errors)}{feature_note(ev, "programme", "The programme")}
-<div class="notice" style="margin-bottom:6px">{i("wand")}<div><span>Start from a typical {occasion} programme{" timed from " + esc(ev["start_time"]) if ev["start_time"] else ""}, then change the times and titles.</span>
-<div style="margin-top:10px"><button class="btn btn--secondary btn--sm" type="submit" name="nav" value="sample" formnovalidate{' data-confirm="This replaces the items for the first day with a sample. Continue?"' if sched else ""}>Use a sample programme</button></div></div></div>
+<div class="notice notice--magic" style="margin-bottom:6px">{i("wand")}<div><span>Start from a typical {occasion} programme{" timed from " + esc(ev["start_time"]) if ev["start_time"] else ""}, then change the times and titles.</span>
+<div style="margin-top:10px"><button class="btn btn--magic btn--sm" type="submit" name="nav" value="sample" formnovalidate{' data-confirm="This replaces the items for the first day with a sample. Continue?"' if sched else ""}>{i("sparkle")}Use a sample programme</button></div></div></div>
 <div class="days" data-days data-next-day="{nd}" data-next-item="{k}" data-max-days="{max_days}">{"".join(blocks)}</div>
 <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn btn--secondary btn--sm" type="button" data-add-day>{i("calendar")} Add another day</button>
 <p class="small muted" style="margin:0">{tip}{f"Your package includes up to {max_days} days." if max_days > 1 else ""}</p>
@@ -879,7 +975,7 @@ GUEST_CHOICES = [("round", "Round tables", "Easy conversation. 8 to 10 per table
                  ("long", "Long tables", "Family style, in rows. Seats more in the same space."),
                  ("mixed", "A mix", "Round tables with a few long ones for big families.")]
 
-SEATING_STEP_JS = """<script src="/static/js/floorplan.js"></script><script>(function(){var f=document.querySelector('[data-wizard-form]');if(!f||!window.AureliaFloor)return;
+SEATING_STEP_JS = '<script src="' + asset("js/floorplan.js") + '"></script>' + """<script>(function(){var f=document.querySelector('[data-wizard-form]');if(!f||!window.AureliaFloor)return;
 f.querySelectorAll('[data-fp-icon]').forEach(function(el){el.innerHTML=AureliaFloor.icon(el.getAttribute('data-fp-icon'));});
 var box=f.querySelector('[data-plan-preview]');function v(n){var el=f.querySelector('[name='+n+']:checked')||f.querySelector('[name='+n+']');return el?el.value:'';}
 function draw(){box.innerHTML=AureliaFloor.plan({top:v('top_table'),guest:v('guest_tables'),count:v('table_count'),cap:v('capacity'),dance:box.getAttribute('data-dance')==='1'});}
@@ -999,20 +1095,23 @@ def step_extras(req, ev):
                      f'<button class="btn btn--sm btn--glass" style="position:absolute;right:6px;bottom:6px" type="submit" name="remove_upload" value="{g["id"]}" formnovalidate aria-label="Remove photo">{i("trash")}</button></div>'
                      for g in gallery)
     dc_opts = [(d, d or "No dress code") for d in DRESS_CODES]
+    dress_example = "Shades of emerald and gold; comfortable shoes for the lawn"
+    dress_attrs = {"placeholder": suggestions.DRESS_NOTES.get(info.get("dress_code", "")) or dress_example, "data-suggest": "",
+                   "data-suggest-key": "dress_code", "data-suggest-map": json.dumps(suggestions.DRESS_NOTES), "data-suggest-example": dress_example}
     inner = f"""{errors_summary(f.errors)}
 <div class="form-row form-row--2">{select("dress_code", "Dress code", dc_opts, info.get("dress_code", ""))}
-{field("dress_code_notes", "Dress code notes", info.get("dress_code_notes", ""), attrs={"placeholder": "Shades of emerald and gold; comfortable shoes for the lawn"})}</div>
+{field("dress_code_notes", "Dress code notes", info.get("dress_code_notes", ""), attrs=dress_attrs)}</div>
 <fieldset><legend>Gift registry</legend>{_repeat("rg", "", rg_rows, rg_t, "Add a registry", 10)}
-{field("gift_note", "Gift preferences", info.get("gift_note", ""), type="textarea", attrs={"rows": 2, "placeholder": "Your presence is our present. If you'd like to give, a contribution to our honeymoon fund is welcome."})}</fieldset>
+{field("gift_note", "Gift preferences", info.get("gift_note", ""), type="textarea", attrs={"rows": 2, **suggest(suggestions.GIFT_NOTES.get(ev["category"], ""), "How guests can give, if they'd like to")})}</fieldset>
 <details class="box" style="padding:14px 16px"{" open" if info.get("contacts") else ""}><summary style="cursor:pointer;font-weight:500">Someone guests can call on the day (optional)</summary>
 <p class="hint" style="margin:10px 0 12px">For guests who are lost, running late or need help on the day, e.g. your planner, MC or a cousin. It shows on your website, so you're not the one answering calls. Leave it empty if you don't need it.</p>
 {_repeat("ct", "", ct_rows, crow("__i__"), "Add a person", 8)}</details>
 <fieldset><legend>Accommodation</legend>{_repeat("ac", "", ac_rows, ac_t, "Add a place to stay", 10)}</fieldset>
-{field("instructions", "Special instructions", info.get("instructions", ""), type="textarea", attrs={"rows": 3, "placeholder": "Unplugged ceremony: please keep phones away until the reception."})}
+{field("instructions", "Special instructions", info.get("instructions", ""), type="textarea", attrs={"rows": 3, **suggest(suggestions.INSTRUCTION_NOTES.get(ev["category"], ""), "Anything guests should know, e.g. parking is limited, so please share lifts")})}
 <fieldset><legend>Photo gallery</legend>{feature_note(ev, "gallery", "The photo gallery")}
 <p class="hint" style="margin-bottom:12px">Add a few photos now, like your engagement shoot, or come back after the event and add photos from the day. Guests see them on the same link they already have.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:12px">{thumbs}</div>
-{('<label class="file-drop" style="position:relative">' + i("image") + f'<span>Add photos ({len(gallery)} of {glimit})</span><span class="hint">JPG, PNG or WebP up to {config.MAX_UPLOAD_BYTES // 1048576} MB each.</span><span class="tiny" data-files></span><input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/gif"></label>') if glimit else '<p class="hint">Your current package has no gallery. Premium includes 40 photos.</p>'}</fieldset>"""
+{('<label class="file-drop" style="position:relative">' + i("image") + f'<span>Add photos ({len(gallery)} of {glimit})</span><span class="hint">JPG, PNG or WebP. Big phone photos are made smaller for you before they upload.</span><span class="tiny" data-files></span><input type="file" name="gallery" multiple accept="image/jpeg,image/png,image/webp,image/gif" data-shrink data-max-side="2000"></label>') if glimit else '<p class="hint">Your current package has no gallery. Premium includes 40 photos.</p>'}</fieldset>"""
     return wizard_frame(req, ev, 7, inner, enctype="multipart/form-data")
 
 
@@ -1026,6 +1125,43 @@ def _q(text: str) -> str:
 
 
 # --- step 8: review and pay ------------------------------------------------------------------------------
+def showroom(ev, t_row, n_guests: int) -> str:
+    """The top of the review step: their own website on a laptop and a phone (the phone scrolls through it),
+    and what it does for their guests, in their own details. Every line is something the website really does."""
+    from ..eventsite import designs as D
+    show = events.visible_sections(ev, public=False)
+    secs = [label for k, label in D.NAV_LABELS.items() if show.get(k)]
+    venue = ev["venue"] or {}
+    tpl = t_row["name"] if t_row else "Your"
+    items = [("sparkle", f"<b>The {esc(tpl)} design</b>, finished with soft moving light, foil lettering "
+                         "and an invitation that catches the light")]
+    if len(secs) >= 3:
+        listed = ", ".join(secs[:5]) + (" and more" if len(secs) > 5 else "")
+        items.append(("list", f"<b>{len(secs)} sections</b> guests can tap through: {esc(listed)}"))
+    if show.get("rsvp"):
+        so_far = f" ({n_guests} guest{'s' if n_guests != 1 else ''} so far)" if n_guests else ""
+        items.append(("send", f"<b>A personal RSVP link</b> for every guest{so_far}, with replies straight to your dashboard"))
+    if show.get("countdown") and ev["event_date"]:
+        items.append(("clock", f"<b>A live countdown</b> to {esc(forms.fmt_date(ev['event_date']))}"))
+    if show.get("venue") and (venue.get("address") or venue.get("map_url")):
+        items.append(("pin", "<b>Directions</b> with your map pin, and Google Maps and Waze in one tap"
+                      if site_render.waze_for(venue.get("map_url", "")) else "<b>Directions</b>: Google Maps opens at your venue in one tap"))
+    items.append(("phone", "<b>Made for phones</b>: it opens straight from WhatsApp, with no app to install"))
+    items.append(("shield", "<b>Private</b>: kept out of search engines, so only people with your link find it"))
+    lis = "".join(f'<li><span class="showroom__ic">{i(ic)}</span><span>{text}</span></li>' for ic, text in items)
+    src = f"/dashboard/events/{ev['uid']}/preview?thumb=1"
+    return f"""<section class="showroom" aria-labelledby="showroom-h">
+<figure class="showroom__devices">
+<div class="device device--browser showroom__laptop"><div class="device__screen" data-fit><iframe src="{src}" width="1440" title="Your website on a computer" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div></div>
+<div class="device device--phone showroom__phone"><div class="device__screen" data-fit><iframe src="{src}" width="390" title="Your website on a phone" loading="lazy" tabindex="-1" aria-hidden="true" data-autoscroll></iframe></div></div>
+<figcaption class="sr-only">Your website as guests will see it, on a computer and on a phone.</figcaption></figure>
+<div class="showroom__copy"><p class="showroom__live"><span aria-hidden="true"></span>Your website, as it is now</p>
+<h3 id="showroom-h">This is what your guests will open</h3>
+<ul class="showroom__list">{lis}</ul>
+<div class="btn-row showroom__actions"><a class="btn btn--primary btn--sm" href="/dashboard/events/{ev['uid']}/preview" target="_blank" rel="noopener">{i("eye")} Open the full preview</a>
+<a class="btn btn--ghost btn--sm" href="{step_url(ev, 2)}">{i("palette")} Change the design</a></div></div></section>"""
+
+
 def step_review_pay(req, ev):
     """One page to check and pay: what's still needed, the packages with a Pay button each, a draft link to
     show family, and everything entered so far (folded away)."""
@@ -1071,7 +1207,7 @@ def step_review_pay(req, ev):
         bullets = db.loads(p["bullets"], [])
         limits = db.loads(p["limits"], {})
         bl = "".join(f'<li>{i("check")}<span>{esc(b)}</span></li>' for b in bullets)
-        lim = "".join(f'<div><span>{esc(label)}</span><b>{esc(limits.get(k, 0)) or "—"}</b></div>' for k, label in catalog.LIMIT_LABELS.items())
+        lim = "".join(f'<div><span>{esc(label)}</span><b>{esc(catalog.limit_text(limits.get(k))) if limits.get(k) else "—"}</b></div>' for k, label in catalog.LIMIT_LABELS.items())
         p_gaps = [] if is_paid else events.package_gaps(ev, p["code"])
         gap_html = (f'<p class="small price__gap">{i("lock")} Won\'t show {esc(_join(p_gaps))}.</p>' if p_gaps else "")
         if is_paid:
@@ -1120,10 +1256,11 @@ def step_review_pay(req, ev):
     ])
     pay_note = ("Finish the details marked “needed” above, then pay." if missing_needed else
                 "Secure payment by card or instant EFT. Your website goes live as soon as the payment is confirmed, and you get a receipt by email.")
-    inner = f"""{status}{sandbox}{checklist}
-<form method="post" action="/dashboard/events/{ev['uid']}/checkout" class="form" novalidate>{csrf(req)}<input type="hidden" name="accept" value="1">
+    inner = f"""{status}{showroom(ev, t_row, n_guests)}{sandbox}{checklist}
+<form method="post" action="/dashboard/events/{ev['uid']}/checkout" class="form" data-checkout>{csrf(req)}
+<label class="check final-sale"><input type="checkbox" name="accept" value="1" required><span>I accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and understand that <b>all payments are final: there are no refunds</b>. <a class="text-link" href="/refunds" target="_blank">Refund policy</a></span></label>
 <div class="price-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">{"".join(cards)}</div>
-<p class="small muted">{pay_note} By paying, you accept the <a class="text-link" href="/terms" target="_blank">terms of service</a> and <a class="text-link" href="/refunds" target="_blank">refund policy</a>.</p></form>
+<p class="small muted">{pay_note}</p></form>
 {share}
 <details class="box" style="padding:14px 16px"><summary style="cursor:pointer;font-weight:500">See everything you've entered</summary><div style="display:grid;gap:16px;margin-top:16px">
 <div class="notice">{i("link")}<span>Your website address will be <b class="mono">{esc(events.public_url(ev))}</b>. Change it in Settings.</span></div>
@@ -1137,3 +1274,64 @@ def step_review_pay(req, ev):
 
 STEP_HANDLERS = {1: step_details, 2: step_design, 3: step_guests, 4: step_programme, 5: step_food, 6: step_seating, 7: step_extras,
                  8: step_review_pay}
+
+
+# --- address suggestions ------------------------------------------------------------------------------
+@router.get("/api/places")
+def places_suggest(req):
+    """Places matching what a signed-in customer has typed into a venue or address box."""
+    user = auth.require_user(req)
+    if auth.rate_limited(f"places:{user['id']}", 400, 3600):
+        return json_response({"results": [], "error": "That's a lot of searching. Type the rest of the address in full."}, 429)
+    try:
+        return {"results": places.suggest(req.arg("q"), req.arg("s")), "provider": places.provider()}
+    except places.PlacesError:
+        return json_response({"results": [], "error": "Suggestions aren't available right now. Type the address in full."}, 503)
+
+
+@router.get("/api/places/<place_id>")
+def places_pin(req, place_id):
+    """The exact pin for a suggestion that came without one (Google suggestions)."""
+    user = auth.require_user(req)
+    if auth.rate_limited(f"places:{user['id']}", 400, 3600):
+        raise HTTPError(429)
+    try:
+        d = places.details(place_id, req.arg("s"))
+    except places.PlacesError:
+        d = None
+    if not d:
+        raise HTTPError(404)
+    return {**d, "map_url": places.pin_link(d["lat"], d["lng"], d["id"], ", ".join(x for x in (d["name"], d["address"]) if x))}
+
+
+# --- photos upload the moment they're chosen --------------------------------------------------------------
+@router.post("/dashboard/events/<uid>/upload/<kind>")
+def instant_upload(req, uid, kind):
+    """The design step's main photo, background and logo: stored at once (already shrunk by the browser) so
+    the client sees them in the live preview straight away. Answers JSON."""
+    if kind not in ("hero", "background", "logo"):
+        raise HTTPError(404)
+    ev = events.parse(auth.event_for(req, uid))
+    up = req.file("file") or req.file(kind)
+    try:
+        for old in events.uploads(ev["id"], kind):
+            storage.delete_upload(old["id"], ev["id"])
+        row = storage.save_image(up, ev, req.user["id"], kind)
+    except storage.UploadError as e:
+        return json_response({"ok": False, "error": str(e)}, 400)
+    design = dict(ev["design"] or {})
+    t_row = catalog.template(ev["template"])
+    dsg = themes.design(t_row["design"] if t_row else "atelier")
+    if kind == "background" and "image" in dsg["backgrounds"] and design.get("background") != "image":
+        design["background"] = "image"               # a background photo is meant to be seen
+        events.touch(ev["id"], design=db.dumps(design))
+    focus = design.get("photo_focus") or "50% 35%"
+    auth.audit(req.user["id"], "event.upload", ev["uid"], kind=kind)
+    return {"ok": True, "kind": kind, "id": row["id"], "url": events.upload_url(row),
+            "background": themes.resolve(dsg_key(ev), design)["background"], "html": current_image(kind, row, focus)}
+
+
+def dsg_key(ev) -> str:
+    t_row = catalog.template(ev["template"])
+    return t_row["design"] if t_row else "atelier"
+
