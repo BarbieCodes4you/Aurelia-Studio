@@ -656,13 +656,99 @@ def occasion(ctx) -> tuple:
 
 
 # --- layouts ---------------------------------------------------------------------------------------------
+# --- Traditional wedding (Nguni), below the envelope -------------------------------------------------------
+# The invitation suite carries on down the page instead of a stack of matching cards. Paper, night and
+# cowhide take turns: a letter sealed in gold, the countdown at night, the ceremonies as a journey on a gold
+# thread, the programme as a timeline, the menu printed on a card that rests on cowhide, the dress code
+# between pampas with a string of beads, a reply card sealed like the envelope, a place card for the table,
+# and the practical notes side by side. The words are the shared sections' (designs.py); this is the setting.
+NV_ORDER = ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp", "seating",
+            "gallery", "accommodation", "registry", "contact"]
+NV_KICKERS = {"countdown": "Until the day", "venue": "Where to be", "programme": "On the day", "menu": "At the table",
+              "dress_code": "What to wear", "rsvp": "Kindly reply", "seating": "Your place", "gallery": "Moments",
+              "accommodation": "Staying over", "registry": "With thanks", "contact": "Get in touch"}
+NV_INFO = ("accommodation", "registry", "contact")          # shown side by side on wide screens
+
+
+def _nv_in(sec: str, before: str = "", inside: str = "", reveal: bool = False) -> str:
+    """Put art behind a section's content (`before`) or at the top of it (`inside`); `reveal` moves the
+    drift-in from the full-width band to the content, so a band of colour never slides about."""
+    cls = "ev-sec__in rv" if reveal else "ev-sec__in"
+    return sec.replace('<div class="ev-sec__in">', f'{before}<div class="{cls}">{inside}', 1)
+
+
+def _nv_tiles(html: str, mono: str) -> str:
+    """A sample gallery (no photos yet) shows the suite's own materials rather than plain colour tiles."""
+    art = [f'<span class="nv-tile nv-tile--hide">{hide_fill()}</span>',
+           f'<span class="nv-tile nv-tile--baskets">{BASKETS}</span>',
+           f'<span class="nv-tile nv-tile--gold">{pampas("nv-tile__pm", 6, 4, 2)}</span>',
+           '<span class="nv-tile nv-tile--beads"></span>',
+           f'<span class="nv-tile nv-tile--seal">{seal(mono, "nv-seal-g")}</span>',
+           f'<span class="nv-tile nv-tile--hide nv-tile--small">{hide_fill(small=True)}</span>']
+    for k, a in enumerate(art):
+        html = html.replace(f'ev-art-{k}" aria-hidden="true">', f'ev-art-{k}" aria-hidden="true">{a}', 1)
+    return html
+
+
+def nv_body(ctx, secs) -> str:
+    mono = ctx["monogram"]
+    band_hide = f'<div class="nv-band__bg" aria-hidden="true">{hide_fill()}</div>'
+    out, info = [], []
+    for k, html in secs:
+        cls = f"iv-sec nv-sec nv-{k.replace('_', '-')}"
+        kicker = NV_KICKERS.get(k, "")
+        if k == "invitation":        # a letter, sealed: the seal also presses onto the photo above it
+            sec = _nv_in(D.section(k, html + '<span class="nv-letter__rule" aria-hidden="true"><i></i></span>',
+                                   cls=cls + " rv", heading=False),
+                         inside=f'<div class="nv-letter__seal" aria-hidden="true">{seal(mono, "nv-seal-l")}</div>')
+        elif k == "countdown":       # at night: the numbers in gold foil, the day and the place beneath
+            when = " · ".join(x for x in (ctx["date_text"], ctx["venue"].get("name") or "") if x)
+            sec = _nv_in(D.section(k, html + (f'<p class="nv-count__when">{esc(when)}</p>' if when else ""), kicker=kicker,
+                                   cls=cls + " nv-band nv-band--night"), before=band_hide, reveal=True)
+        elif k == "menu":            # a printed menu card resting on cowhide
+            sec = _nv_in(D.section(k, html, kicker=kicker, cls=cls + " nv-band nv-band--hide"), before=band_hide, reveal=True)
+        elif k == "rsvp":            # the reply card, sealed like the envelope
+            sec = _nv_in(D.section(k, html, kicker=kicker, cls=cls + " nv-band nv-band--night"),
+                         inside=f'<div class="nv-reply__seal" aria-hidden="true">{seal(mono, "nv-seal-r")}</div>', reveal=True)
+        elif k == "dress_code":      # between two sprays of pampas, over a string of beads
+            sec = _nv_in(D.section(k, html + '<span class="nv-beads" aria-hidden="true"></span>', kicker=kicker, cls=cls + " rv"),
+                         inside=pampas("nv-dress__pm nv-dress__pm--l", 5, 4, 2) + pampas("nv-dress__pm nv-dress__pm--r", 9, 4, 2))
+        else:
+            title = ""
+            if k == "venue":
+                if len(ctx["functions"]) > 1:
+                    title = "The ceremonies" if ctx["group"] in ("weddings", "other") else "Where and when"
+                html = html.replace('<div class="ev-venue">', '<div class="ev-venue"><span class="nv-venue__cap" aria-hidden="true">'
+                                    f'{hide_fill(small=True)}</span><span class="nv-venue__pin" aria-hidden="true">{ICONS["venue"]}</span>', 1)
+            elif k == "gallery":
+                html = _nv_tiles(html, mono)
+            sec = D.section(k, html, title=title, kicker=kicker, cls=cls + " rv")
+        if k in NV_INFO:
+            info.append(sec)
+            continue
+        if info:
+            out.append(f'<div class="nv-info nv-info--{len(info)}">{"".join(info)}</div>')
+            info = []
+        out.append(sec)
+    if info:
+        out.append(f'<div class="nv-info nv-info--{len(info)}">{"".join(info)}</div>')
+    return "".join(out)
+
+
+def name_fit(ctx, fits: int = 9) -> str:
+    """Spaced capitals fit about nine letters across the card: a longer word (Nomvuselelo) is set smaller so it
+    never breaks mid-word. A hyphen is a place to break, so each part of a double-barrelled name counts alone."""
+    longest = max((len(w) for w in re.split(r"[\s-]+", " ".join(ctx["names"])) if w), default=0)
+    return f' style="--nv-fit:{fits / longest:.2f}"' if longest > fits else ""
+
+
 def nguni(ctx) -> str:
     """Nguni: a cowhide envelope sealed in gold wax opens, and the invitation card rises out of it."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, NV_ORDER)
     fam = families(ctx)
     card = (f'<article class="nv-card env-card" id="welcome" aria-labelledby="nv-names">{seal(ctx["monogram"], "nv-seal-c", "nv-card__seal")}'
             f'{crest(ctx)}{D.greeting(ctx)}{fam}<p class="nv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
-            f'<h1 class="nv-names" id="nv-names">{D.names_html(ctx, "and")}</h1>'
+            f'<h1 class="nv-names" id="nv-names"{name_fit(ctx)}>{D.names_html(ctx, "and")}</h1>'
             f'<div class="nv-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "nv-date")}{where(ctx, "nv-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article>')
     env = (f'<div class="env-scene nv-scene" data-tilt>{pampas("nv-pampas nv-pampas--l", 3)}{pampas("nv-pampas nv-pampas--r", 8)}{BASKETS}'
@@ -671,9 +757,8 @@ def nguni(ctx) -> str:
            f'{card}<div class="env-pocket" aria-hidden="true">{hide_fill()}<span class="env-pocket__seams"></span></div></div>')
     hero = (f'<header class="nv-hero">{defs_hide()}{env}'
             f'<a class="iv-scroll" href="#{secs[0][0] if secs else "welcome"}">Read the invitation</a></header>')
-    strip = f'<div class="nv-strip" aria-hidden="true">{hide_fill(small=True)}</div>'
     return (hero + D.nav(ctx, secs, "ev-nav iv-nav nv-nav") + photo(ctx, "nv-photo")
-            + f'<div class="nv-body">{body(ctx, secs, "nv-sec", strip)}</div>')
+            + f'<div class="nv-body">{nv_body(ctx, secs)}</div>')
 
 
 def terracotta(ctx) -> str:

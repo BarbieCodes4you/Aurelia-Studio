@@ -484,6 +484,88 @@ class SignatureFinishTest(unittest.TestCase):
         self.assertIn('class="ev-banner ev-banner--draft"', self.c.get(f"/dashboard/events/{uid}/preview").text)
 
 
+class TraditionalWeddingRedesignTest(unittest.TestCase):
+    """The Traditional wedding template, redesigned below the envelope: each part of the day has its own
+    setting instead of a stack of matching cards, and the cowhide, gold seal, pampas and beads carry on down."""
+
+    def setUp(self):
+        self.app = fresh_app("nguni-redesign")
+        self.c = Client(self.app)
+        self.text = self.c.get("/templates/nguni/preview").text
+
+    def section(self, key):
+        m = re.search(rf'<section class="ev-sec ev-sec--{key} ([^"]*)"', self.text)
+        self.assertIsNotNone(m, key)
+        return m.group(1).split()
+
+    def test_each_part_of_the_day_has_its_own_setting(self):
+        self.assertIn("nv-band--night", self.section("countdown"))          # the countdown at night
+        self.assertIn("nv-band--hide", self.section("menu"))                # the menu card rests on cowhide
+        self.assertIn("nv-band--night", self.section("rsvp"))
+        self.assertIn('class="nv-reply__seal"', self.text)                  # the reply card is sealed like the envelope
+        self.assertIn('class="nv-letter__seal"', self.text)                 # and so is the letter
+        self.assertIn('class="nv-count__when"', self.text)                  # the day and the place under the countdown
+        self.assertIn('class="nv-venue__pin"', self.text)
+        self.assertIn('class="nv-beads"', self.text)                        # the dress code over a string of beads
+        self.assertEqual(self.text.count("nv-dress__pm "), 2)                # between two sprays of pampas
+        self.assertIn('class="nv-tile nv-tile--baskets"', self.text)         # a sample gallery shows the suite's materials
+        self.assertNotIn("nv-strip", self.text)                              # no more pill dividers between cards
+        for kicker in ("Until the day", "Where to be", "On the day", "At the table", "Kindly reply", "Get in touch"):
+            self.assertIn(f'<p class="ev-kicker">{kicker}</p>', self.text, kicker)
+        # the envelope opening the page is unchanged
+        for mark in ("env-flap", "nv-hide", "nv-card__seal"):
+            self.assertIn(mark, self.text, mark)
+
+    def test_the_page_follows_the_order_of_the_day(self):
+        order = re.findall(r'<section class="ev-sec ev-sec--(\w+)', self.text)
+        self.assertEqual(order, ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp",
+                                 "seating", "gallery", "accommodation", "registry", "contact"])
+        nav = re.search(r'<nav class="ev-nav iv-nav nv-nav".*?</nav>', self.text, re.S).group(0)
+        links = re.findall(r'href="#(\w+)"', nav)
+        self.assertEqual(links, [k for k in order if k != "countdown"])     # the menu at the top agrees
+        # the practical notes sit side by side on wide screens
+        info = re.search(r'<div class="nv-info nv-info--3">(.*?)</div></section></div>', self.text, re.S)
+        self.assertIsNotNone(info)
+        self.assertEqual(re.findall(r'ev-sec--(\w+)', info.group(1)), ["accommodation", "registry", "contact"])
+
+    def test_no_id_is_used_twice(self):
+        """Each gold seal draws with its own gradients: a repeated id would paint one seal with another's."""
+        ids = re.findall(r'\sid="([^"]+)"', self.text)
+        self.assertEqual(sorted(k for k in set(ids) if ids.count(k) > 1), [])
+
+    def test_sections_with_nothing_to_show_are_left_out(self):
+        from app.eventsite import demo, render as R
+        ev = demo.demo_event("nguni", "weddings")
+        ev["_functions"] = ev["_functions"][:1]
+        ev["_schedule"], ev["_menus"], ev["_gallery"], ev["_hero"] = [], [], [], ""
+        ev["info"].update(registry=[], accommodation=[], gift_note="", dress_code="", dress_code_notes="", drinks="")
+        text = R.render(ev, "demo", None, None)
+        self.assertEqual(re.findall(r'<section class="ev-sec ev-sec--(\w+)', text),
+                         ["invitation", "countdown", "venue", "rsvp", "seating", "contact"])
+        self.assertIn('<div class="nv-info nv-info--1">', text)
+        self.assertNotIn('class="iv-photo', text)                             # no photo: the letter's seal stands alone
+        self.assertIn('class="nv-letter__seal"', text)
+
+    def test_long_names_are_set_smaller_not_broken_mid_word(self):
+        from app.eventsite.invites import name_fit
+        self.assertEqual(name_fit({"names": ["Lerato", "Sipho"]}), "")
+        self.assertEqual(name_fit({"names": ["Nomvuselelo Thandeka", "Sipho"]}), ' style="--nv-fit:0.82"')
+        self.assertEqual(name_fit({"names": ["Ntokozo-Nomaswazi"]}), "")     # a hyphen is a place to break
+        self.assertEqual(name_fit({"names": []}), "")
+        from pathlib import Path
+        css = (Path(__file__).resolve().parent.parent / "static/css/invites.css").read_text()
+        self.assertIn("font-size: calc(clamp(2rem, 11.4cqw, 3.3rem) * var(--nv-fit, 1));", css)
+
+    def test_the_layout_stays_inside_the_screen_and_the_gallery_has_no_holes(self):
+        """Checked in a browser for 1 to 13 pictures on a phone and a laptop; these rules are what make it so."""
+        from pathlib import Path
+        css = (Path(__file__).resolve().parent.parent / "static/css/invites.css").read_text()
+        self.assertIn(".d-nguni .nv-dress-code { overflow: clip; }", css)    # the pampas never widen the page
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(3n+2):last-child { grid-column: 1 / -1;", css)
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1):nth-last-child(2) { grid-row: auto; }", css)
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(6n+5):last-child { grid-column: span 2;", css)
+
+
 class TestimonialsTest(unittest.TestCase):
     """Item 17: reviews come only from hosts with a paid website (or from the team, with the host's permission),
     show only once approved, and the host can change or take theirs down at any time."""

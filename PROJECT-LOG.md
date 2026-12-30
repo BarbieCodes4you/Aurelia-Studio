@@ -3,6 +3,37 @@
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
 
+## 2026-12-30: Traditional wedding redesigned below the envelope (for your approval)
+
+**Decisions (from you)**
+- Redo the templates properly, starting with Traditional wedding so you can approve the look before the other 10.
+- Kept apart from the 18 changes: this work is on the branch `claude/kind-euler-k3fl60-redesign`, so it goes live
+  only once you approve it.
+
+**Changes**
+- Below the cowhide envelope, each part of the day now has its own setting instead of a stack of matching cards:
+  the couple's photo edge to edge, with the gold seal pressed onto it; the invitation as a sealed letter; the
+  countdown at night in large gold numbers; the ceremonies as a journey on a gold thread, then the venue card; the
+  programme on a gold thread that draws itself as you scroll; the menu printed on a card resting on cowhide; the
+  dress code between pampas over a string of beads; a reply card sealed like the envelope; a place card for the
+  table; a gallery in a close-set pattern; and the stay, gifts and contacts side by side on wide screens.
+- The order follows the day: the menu comes before the dress code and the reply, and the gallery before the notes.
+- With no photos yet, the sample gallery shows cowhide, baskets, gold pampas, beads and the seal instead of plain
+  colour tiles. The gallery fills every row whatever the number of photos (checked for 1 to 13).
+- Long names on the envelope's card (for example Nomvuselelo) are set smaller instead of breaking mid-word.
+- The words are unchanged: only the setting changed (`invites.nv_body`, and the Traditional wedding block at
+  the end of `static/css/invites.css`).
+
+**Checked**
+- 207 tests pass, 6 of them new for this layout.
+- Phone and laptop screenshots of the sample, of a version with very long names, one ceremony, ten programme
+  items, seven real photos and no main photo, and of a version with only the essentials, across the brown, black
+  and golden cowhide colours: no sideways scrolling, no text below the contrast standard, every part visible with
+  animations switched off, and the reply form's "declines" still hides the questions for guests who are coming.
+
+**Open**
+- Your approval of the look. Then the same depth for the other 10 templates, each in its own style.
+
 ## 2026-12-21: your 18 changes (prices, no refunds, set-up, premium templates, reviews, door check-in)
 
 **Decisions (from you)**

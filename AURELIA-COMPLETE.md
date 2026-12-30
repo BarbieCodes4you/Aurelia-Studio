@@ -1,6 +1,6 @@
 # Aurelia Studios: complete project and hosting guide
 
-Generated 2026-12-23 from the working project. **101 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
+Generated 2026-12-30 from the working project. **101 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
 
 ## Contents
 
@@ -1144,12 +1144,43 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=42f07e40262fe5e1d9b0f57bde00aac0be8b6f2b4a5780878c48ae8171896ab4 nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=17e05af6f5de27855856c07bb19d9ec74994d104aaddd65ca19d19fa4ef9e1d6 nl=1 -->
 ```markdown
 # Aurelia project log
 
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
+
+## 2026-12-30: Traditional wedding redesigned below the envelope (for your approval)
+
+**Decisions (from you)**
+- Redo the templates properly, starting with Traditional wedding so you can approve the look before the other 10.
+- Kept apart from the 18 changes: this work is on the branch `claude/kind-euler-k3fl60-redesign`, so it goes live
+  only once you approve it.
+
+**Changes**
+- Below the cowhide envelope, each part of the day now has its own setting instead of a stack of matching cards:
+  the couple's photo edge to edge, with the gold seal pressed onto it; the invitation as a sealed letter; the
+  countdown at night in large gold numbers; the ceremonies as a journey on a gold thread, then the venue card; the
+  programme on a gold thread that draws itself as you scroll; the menu printed on a card resting on cowhide; the
+  dress code between pampas over a string of beads; a reply card sealed like the envelope; a place card for the
+  table; a gallery in a close-set pattern; and the stay, gifts and contacts side by side on wide screens.
+- The order follows the day: the menu comes before the dress code and the reply, and the gallery before the notes.
+- With no photos yet, the sample gallery shows cowhide, baskets, gold pampas, beads and the seal instead of plain
+  colour tiles. The gallery fills every row whatever the number of photos (checked for 1 to 13).
+- Long names on the envelope's card (for example Nomvuselelo) are set smaller instead of breaking mid-word.
+- The words are unchanged: only the setting changed (`invites.nv_body`, and the Traditional wedding block at
+  the end of `static/css/invites.css`).
+
+**Checked**
+- 207 tests pass, 6 of them new for this layout.
+- Phone and laptop screenshots of the sample, of a version with very long names, one ceremony, ten programme
+  items, seven real photos and no main photo, and of a version with only the essentials, across the brown, black
+  and golden cowhide colours: no sideways scrolling, no text below the contrast standard, every part visible with
+  animations switched off, and the reply form's "declines" still hides the questions for guests who are coming.
+
+**Open**
+- Your approval of the look. Then the same depth for the other 10 templates, each in its own style.
 
 ## 2026-12-21: your 18 changes (prices, no refunds, set-up, premium templates, reviews, door check-in)
 
@@ -5271,7 +5302,7 @@ LAYOUTS = {
 
 ### `app/eventsite/invites.py`
 
-<!-- FILE: app/eventsite/invites.py sha256=776f1537b2b92bf29ff46a0f738256580f0f32c29faf983f8f1b93ff39cd6fff nl=1 -->
+<!-- FILE: app/eventsite/invites.py sha256=35738baf4dc7e919f6e946f5b15f37a09cc44cbc81b62f16034badf2a7f6d05d nl=1 -->
 ```python
 """The invitation collection: event websites that open like a real invitation.
 
@@ -5931,13 +5962,99 @@ def occasion(ctx) -> tuple:
 
 
 # --- layouts ---------------------------------------------------------------------------------------------
+# --- Traditional wedding (Nguni), below the envelope -------------------------------------------------------
+# The invitation suite carries on down the page instead of a stack of matching cards. Paper, night and
+# cowhide take turns: a letter sealed in gold, the countdown at night, the ceremonies as a journey on a gold
+# thread, the programme as a timeline, the menu printed on a card that rests on cowhide, the dress code
+# between pampas with a string of beads, a reply card sealed like the envelope, a place card for the table,
+# and the practical notes side by side. The words are the shared sections' (designs.py); this is the setting.
+NV_ORDER = ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp", "seating",
+            "gallery", "accommodation", "registry", "contact"]
+NV_KICKERS = {"countdown": "Until the day", "venue": "Where to be", "programme": "On the day", "menu": "At the table",
+              "dress_code": "What to wear", "rsvp": "Kindly reply", "seating": "Your place", "gallery": "Moments",
+              "accommodation": "Staying over", "registry": "With thanks", "contact": "Get in touch"}
+NV_INFO = ("accommodation", "registry", "contact")          # shown side by side on wide screens
+
+
+def _nv_in(sec: str, before: str = "", inside: str = "", reveal: bool = False) -> str:
+    """Put art behind a section's content (`before`) or at the top of it (`inside`); `reveal` moves the
+    drift-in from the full-width band to the content, so a band of colour never slides about."""
+    cls = "ev-sec__in rv" if reveal else "ev-sec__in"
+    return sec.replace('<div class="ev-sec__in">', f'{before}<div class="{cls}">{inside}', 1)
+
+
+def _nv_tiles(html: str, mono: str) -> str:
+    """A sample gallery (no photos yet) shows the suite's own materials rather than plain colour tiles."""
+    art = [f'<span class="nv-tile nv-tile--hide">{hide_fill()}</span>',
+           f'<span class="nv-tile nv-tile--baskets">{BASKETS}</span>',
+           f'<span class="nv-tile nv-tile--gold">{pampas("nv-tile__pm", 6, 4, 2)}</span>',
+           '<span class="nv-tile nv-tile--beads"></span>',
+           f'<span class="nv-tile nv-tile--seal">{seal(mono, "nv-seal-g")}</span>',
+           f'<span class="nv-tile nv-tile--hide nv-tile--small">{hide_fill(small=True)}</span>']
+    for k, a in enumerate(art):
+        html = html.replace(f'ev-art-{k}" aria-hidden="true">', f'ev-art-{k}" aria-hidden="true">{a}', 1)
+    return html
+
+
+def nv_body(ctx, secs) -> str:
+    mono = ctx["monogram"]
+    band_hide = f'<div class="nv-band__bg" aria-hidden="true">{hide_fill()}</div>'
+    out, info = [], []
+    for k, html in secs:
+        cls = f"iv-sec nv-sec nv-{k.replace('_', '-')}"
+        kicker = NV_KICKERS.get(k, "")
+        if k == "invitation":        # a letter, sealed: the seal also presses onto the photo above it
+            sec = _nv_in(D.section(k, html + '<span class="nv-letter__rule" aria-hidden="true"><i></i></span>',
+                                   cls=cls + " rv", heading=False),
+                         inside=f'<div class="nv-letter__seal" aria-hidden="true">{seal(mono, "nv-seal-l")}</div>')
+        elif k == "countdown":       # at night: the numbers in gold foil, the day and the place beneath
+            when = " · ".join(x for x in (ctx["date_text"], ctx["venue"].get("name") or "") if x)
+            sec = _nv_in(D.section(k, html + (f'<p class="nv-count__when">{esc(when)}</p>' if when else ""), kicker=kicker,
+                                   cls=cls + " nv-band nv-band--night"), before=band_hide, reveal=True)
+        elif k == "menu":            # a printed menu card resting on cowhide
+            sec = _nv_in(D.section(k, html, kicker=kicker, cls=cls + " nv-band nv-band--hide"), before=band_hide, reveal=True)
+        elif k == "rsvp":            # the reply card, sealed like the envelope
+            sec = _nv_in(D.section(k, html, kicker=kicker, cls=cls + " nv-band nv-band--night"),
+                         inside=f'<div class="nv-reply__seal" aria-hidden="true">{seal(mono, "nv-seal-r")}</div>', reveal=True)
+        elif k == "dress_code":      # between two sprays of pampas, over a string of beads
+            sec = _nv_in(D.section(k, html + '<span class="nv-beads" aria-hidden="true"></span>', kicker=kicker, cls=cls + " rv"),
+                         inside=pampas("nv-dress__pm nv-dress__pm--l", 5, 4, 2) + pampas("nv-dress__pm nv-dress__pm--r", 9, 4, 2))
+        else:
+            title = ""
+            if k == "venue":
+                if len(ctx["functions"]) > 1:
+                    title = "The ceremonies" if ctx["group"] in ("weddings", "other") else "Where and when"
+                html = html.replace('<div class="ev-venue">', '<div class="ev-venue"><span class="nv-venue__cap" aria-hidden="true">'
+                                    f'{hide_fill(small=True)}</span><span class="nv-venue__pin" aria-hidden="true">{ICONS["venue"]}</span>', 1)
+            elif k == "gallery":
+                html = _nv_tiles(html, mono)
+            sec = D.section(k, html, title=title, kicker=kicker, cls=cls + " rv")
+        if k in NV_INFO:
+            info.append(sec)
+            continue
+        if info:
+            out.append(f'<div class="nv-info nv-info--{len(info)}">{"".join(info)}</div>')
+            info = []
+        out.append(sec)
+    if info:
+        out.append(f'<div class="nv-info nv-info--{len(info)}">{"".join(info)}</div>')
+    return "".join(out)
+
+
+def name_fit(ctx, fits: int = 9) -> str:
+    """Spaced capitals fit about nine letters across the card: a longer word (Nomvuselelo) is set smaller so it
+    never breaks mid-word. A hyphen is a place to break, so each part of a double-barrelled name counts alone."""
+    longest = max((len(w) for w in re.split(r"[\s-]+", " ".join(ctx["names"])) if w), default=0)
+    return f' style="--nv-fit:{fits / longest:.2f}"' if longest > fits else ""
+
+
 def nguni(ctx) -> str:
     """Nguni: a cowhide envelope sealed in gold wax opens, and the invitation card rises out of it."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, NV_ORDER)
     fam = families(ctx)
     card = (f'<article class="nv-card env-card" id="welcome" aria-labelledby="nv-names">{seal(ctx["monogram"], "nv-seal-c", "nv-card__seal")}'
             f'{crest(ctx)}{D.greeting(ctx)}{fam}<p class="nv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
-            f'<h1 class="nv-names" id="nv-names">{D.names_html(ctx, "and")}</h1>'
+            f'<h1 class="nv-names" id="nv-names"{name_fit(ctx)}>{D.names_html(ctx, "and")}</h1>'
             f'<div class="nv-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "nv-date")}{where(ctx, "nv-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article>')
     env = (f'<div class="env-scene nv-scene" data-tilt>{pampas("nv-pampas nv-pampas--l", 3)}{pampas("nv-pampas nv-pampas--r", 8)}{BASKETS}'
@@ -5946,9 +6063,8 @@ def nguni(ctx) -> str:
            f'{card}<div class="env-pocket" aria-hidden="true">{hide_fill()}<span class="env-pocket__seams"></span></div></div>')
     hero = (f'<header class="nv-hero">{defs_hide()}{env}'
             f'<a class="iv-scroll" href="#{secs[0][0] if secs else "welcome"}">Read the invitation</a></header>')
-    strip = f'<div class="nv-strip" aria-hidden="true">{hide_fill(small=True)}</div>'
     return (hero + D.nav(ctx, secs, "ev-nav iv-nav nv-nav") + photo(ctx, "nv-photo")
-            + f'<div class="nv-body">{body(ctx, secs, "nv-sec", strip)}</div>')
+            + f'<div class="nv-body">{nv_body(ctx, secs)}</div>')
 
 
 def terracotta(ctx) -> str:
@@ -23986,7 +24102,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `static/css/invites.css`
 
-<!-- FILE: static/css/invites.css sha256=8d6cd4e8f19c695893c3ef2c8c1e4be08a05ce91c9b89f8d675eb323ffc911c6 nl=1 -->
+<!-- FILE: static/css/invites.css sha256=ecc9493539352382cde1efd283abd703024b7ea53f5d9d2d17d6701f79801c6f nl=1 -->
 ```css
 /* Aurelia invitation collection (app/eventsite/invites.py), loaded after eventsite.css.
    Each design opens like a real invitation. The finished invitation is the base style: every
@@ -24128,7 +24244,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 .nv-card .ev-greet { font-family: var(--ev-extra); font-style: normal; font-size: 1.5rem; }
 .nv-card .iv-families { margin-bottom: 12px !important; }
 .nv-kicker { font-family: var(--ev-extra); font-size: clamp(1.35rem, 6.6cqw, 1.95rem); line-height: 1.3; color: var(--ev-ink-s); }
-.ev .nv-names { display: grid; justify-items: center; margin: 14px 0 0; font-weight: 400; font-size: clamp(2rem, 11.4cqw, 3.3rem); line-height: 1.02; letter-spacing: .14em; text-transform: uppercase; overflow-wrap: anywhere; }
+.ev .nv-names { display: grid; justify-items: center; margin: 14px 0 0; font-weight: 400; font-size: calc(clamp(2rem, 11.4cqw, 3.3rem) * var(--nv-fit, 1)); line-height: 1.02; letter-spacing: .14em; text-transform: uppercase; overflow-wrap: anywhere; }
 .nv-names .ev-name { padding-left: .14em; }
 .nv-names .ev-amp { font-family: var(--ev-extra); font-size: .6em; letter-spacing: 0; text-transform: none; color: var(--ev-ink-s); line-height: 1.2; }
 .nv-rule { display: flex; align-items: center; gap: 10px; width: 64%; margin: 20px auto; }
@@ -24167,16 +24283,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes pm-sway { from { rotate: -2.6deg; } to { rotate: 2.6deg; } }
 @keyframes nv-baskets { from { opacity: 0; rotate: 40deg; translate: -20% 0; } }
 @keyframes nudge { 50% { translate: 0 2px; } }
-.nv-body { padding: 4px 0 24px; }
-.nv-sec .ev-sec__in { position: relative; max-width: 760px; border-radius: 3px; box-shadow: 0 0 0 1px rgb(110 80 35 / .12), 0 22px 44px -34px rgb(40 24 8 / .5); }
-.nv-sec .ev-sec__in::before { content: ""; position: absolute; inset: 10px; border: 1px solid color-mix(in srgb, var(--ev-accent) 38%, transparent); pointer-events: none; }
-.nv-sec .ev-h h2 { text-transform: uppercase; letter-spacing: .16em; font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.2rem); }
-.nv-sec .ev-h::before { content: ""; display: block; width: 9px; height: 9px; margin: 0 auto 16px; rotate: 45deg; background: var(--ev-accent); }
-.nv-sec .ev-lead { font-style: italic; }
-.d-nguni .ev-count__cell { border-radius: 3px; }
-.nv-strip { position: relative; width: min(56%, 340px); height: 18px; margin: 0 auto; border-radius: 999px; overflow: hidden;
-  box-shadow: 0 0 0 1.5px var(--ev-accent), 0 0 0 4px var(--ev-bg), 0 0 0 5px color-mix(in srgb, var(--ev-accent) 45%, transparent); }
-.nv-photo .ev-photo { border-radius: 3px; box-shadow: 0 0 0 10px var(--ev-surface), 0 0 0 11px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 30px 50px -30px rgb(40 24 8 / .5); }
+/* the page below the envelope: see "Traditional wedding (Nguni): the page below the envelope" at the end */
 @media (max-width: 599px) {
   .nv-pampas { width: 54%; top: -24%; }
   .nv-pampas--l { left: -30%; } .nv-pampas--r { right: -30%; }
@@ -25037,6 +25144,311 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   .ev-motion .ev-sig .rv.is-in { filter: none; scale: 1; }
 }
 @keyframes sig-ang { to { --sig-ang: 360deg; } }
+
+/* =========================================================================================== */
+/* Traditional wedding (Nguni): the page below the envelope (December 2026)
+   The invitation suite carries on down the page instead of a stack of matching cards. Paper, night and
+   cowhide take turns: the photo edge to edge with the seal pressed onto it, a letter, the countdown at night
+   in gold foil, the ceremonies as a journey, the programme on a gold thread that draws itself, a printed
+   menu card resting on cowhide, the dress code between pampas over a string of beads, a reply card sealed
+   like the envelope, a place card for the table, and the practical notes side by side. Placed after the
+   shared finish ("Signature") on purpose: where both style the same thing, this wins. */
+.d-nguni { --nv-cream: #F7F1E7; --nv-gold: #E4C27A;
+  --nv-night: color-mix(in srgb, var(--ev-accent2) 30%, #120B07);
+  --nv-foil: linear-gradient(100deg, #9A7128 0%, #D3AC57 22%, #F8E7B6 42%, #E4BE63 56%, #B98D31 78%, #9A7128 100%);
+  --nv-rule: color-mix(in srgb, var(--ev-accent) 28%, transparent); }
+
+/* every part: open on the paper, a gold kicker over a large title */
+.d-nguni .nv-body { padding: 0; }
+.d-nguni .nv-sec { padding: clamp(64px, 10vw, 128px) var(--ev-pad); }
+.d-nguni .nv-sec .ev-sec__in { position: relative; max-width: 760px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.d-nguni .nv-sec .ev-sec__in::before, .d-nguni .nv-sec .ev-sec__in::after { content: none; }
+.d-nguni .nv-sec .ev-h { margin-bottom: clamp(30px, 5vw, 50px); }
+.d-nguni .nv-sec .ev-kicker { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 16px !important;
+  font-size: .6875rem; letter-spacing: .34em; color: var(--ev-ink); }
+.d-nguni .nv-sec .ev-kicker::before, .d-nguni .nv-sec .ev-kicker::after { content: ""; width: 32px; height: 1px; background: currentColor; opacity: .5; }
+.d-nguni .nv-sec .ev-h h2 { font-weight: 400; font-size: clamp(2.4rem, 1.55rem + 3.4vw, 4rem); line-height: 1.02; letter-spacing: 0; text-transform: none; }
+.d-nguni .nv-sec .ev-h h2::after { width: 132px; height: 9px; margin: 22px auto 0;
+  background: radial-gradient(circle, var(--ev-accent) 0 2.6px, transparent 3.2px) 50% 50% / 9px 9px no-repeat,
+              linear-gradient(90deg, transparent, var(--ev-accent) 38%, transparent 44% 56%, var(--ev-accent) 62%, transparent) 50% 50% / 100% 1px no-repeat; }
+
+/* the photo, edge to edge, framed in a hairline and melting into the paper */
+.d-nguni .nv-photo { position: relative; max-width: none; margin: 0; padding: 0; }
+.d-nguni .nv-photo .ev-photo { width: 100%; aspect-ratio: 4 / 5; max-height: 88vh; border-radius: 0; box-shadow: none; }
+.d-nguni .nv-photo .ev-photo img { width: 100%; height: 100%; object-fit: cover; }
+.d-nguni .nv-photo .ev-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-bg) 50%, transparent), transparent 14%, transparent 64%, var(--ev-bg)); }
+.d-nguni .nv-photo::after { content: ""; position: absolute; z-index: 1; inset: clamp(14px, 2.4vw, 24px) clamp(14px, 2.4vw, 24px) 18%; pointer-events: none;
+  border: 1px solid rgb(255 248 230 / .6); border-bottom: 0; }
+@media (min-width: 720px) { .d-nguni .nv-photo .ev-photo { aspect-ratio: 21 / 10; } }
+
+/* the letter: sealed in gold (the seal presses onto the photo when it follows it) */
+.d-nguni .nv-invitation .ev-sec__in { max-width: 720px; }
+.nv-letter__seal { width: clamp(88px, 22vw, 112px); margin: 0 auto clamp(26px, 4vw, 38px); filter: drop-shadow(0 12px 14px rgb(70 45 10 / .32)); }
+.d-nguni .nv-photo + .nv-body > .nv-invitation:first-child { padding-top: 0; }
+.d-nguni .nv-photo + .nv-body > .nv-invitation:first-child .nv-letter__seal { position: relative; z-index: 2; margin-top: calc(clamp(88px, 22vw, 112px) / -2); }
+.d-nguni .nv-invitation .ev-lead { max-width: 23ch; margin: 0 auto; font-weight: 400; font-style: italic; font-size: clamp(1.75rem, 1.15rem + 2.7vw, 3.1rem); line-height: 1.22; }
+.d-nguni .nv-invitation .ev-text { max-width: 44ch; margin: 28px auto 0; font-size: 1.0625rem; color: var(--ev-muted); }
+.nv-letter__rule { display: flex; align-items: center; gap: 12px; width: min(220px, 60%); margin: clamp(30px, 5vw, 44px) auto 0; }
+.nv-letter__rule::before, .nv-letter__rule::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--ev-accent) 60%, transparent); }
+.nv-letter__rule i { width: 8px; height: 8px; rotate: 45deg; background: var(--ev-accent); }
+
+/* bands: full width, with their own art behind the content */
+.d-nguni .nv-band { position: relative; isolation: isolate; overflow: hidden; }
+.nv-band__bg { position: absolute; inset: -8% 0; z-index: -1; pointer-events: none; }
+.d-nguni .nv-band--night { color: var(--nv-cream);
+  background: radial-gradient(90% 70% at 50% -12%, color-mix(in srgb, var(--ev-accent) 32%, transparent), transparent 70%),
+              radial-gradient(60% 50% at 50% 118%, color-mix(in srgb, var(--ev-accent) 20%, transparent), transparent 70%), var(--nv-night); }
+.d-nguni .nv-band--night .nv-band__bg { opacity: .06; mix-blend-mode: screen; }
+.d-nguni .nv-band--night::before, .d-nguni .nv-band--night::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; opacity: .55;
+  background: linear-gradient(90deg, transparent, var(--nv-gold), transparent); }
+.d-nguni .nv-band--night::before { top: 10px; } .d-nguni .nv-band--night::after { bottom: 10px; }
+.d-nguni .nv-band--night .ev-kicker { color: var(--nv-gold); }
+.d-nguni .nv-band--night .ev-h h2 { color: var(--nv-cream); }
+.d-nguni .nv-band--hide { background: var(--hide-base); }
+.d-nguni .nv-band--hide .nv-band__bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 50%, rgb(20 12 6 / .06), rgb(20 12 6 / .34)); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .d-nguni .nv-band__bg { animation: nv-drift linear both; animation-timeline: view(); }
+  }
+}
+@keyframes nv-drift { from { translate: 0 -6%; } to { translate: 0 6%; } }
+
+/* countdown at night: the numbers in gold foil */
+.d-nguni .nv-countdown .ev-count { max-width: 760px; gap: 0; }
+.d-nguni .nv-countdown .ev-count__cell { padding: 4px 2px; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.d-nguni .nv-countdown .ev-count__cell::before { content: none; }
+.d-nguni .nv-countdown .ev-count__cell + .ev-count__cell { border-left: 1px solid rgb(228 194 122 / .28); }
+.d-nguni .nv-countdown .ev-count__cell b { font-variant-numeric: lining-nums tabular-nums; font-weight: 300; font-size: clamp(2.7rem, 1.2rem + 7.6vw, 6.6rem); line-height: .95; color: var(--nv-gold);
+  background: var(--nv-foil); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.d-nguni .nv-countdown .ev-count__cell span { margin-top: 12px; font-size: .625rem; letter-spacing: .3em; color: rgb(247 241 231 / .74); }
+.d-nguni .nv-countdown .ev-count__done { color: var(--nv-cream); }
+.nv-count__when { margin-top: clamp(30px, 4vw, 42px) !important; font-size: .75rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: rgb(247 241 231 / .8); }
+@media (prefers-reduced-motion: no-preference) {
+  .d-nguni .nv-countdown .ev-count__cell b { animation: nv-foil 7s ease-in-out infinite; }
+  .d-nguni .nv-countdown .ev-count__cell b.is-tick { animation: nv-foil 7s ease-in-out infinite, sig-tick .5s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes nv-foil { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+
+/* where to be: the ceremonies as a journey on a gold thread, then the venue card, then the notes */
+.d-nguni .nv-venue .ev-sec__body { display: flex; flex-direction: column; align-items: center; }
+.d-nguni .nv-venue .ev-funcs { order: 1; width: 100%; max-width: 560px; margin: 0 auto clamp(40px, 6vw, 64px); gap: 0; text-align: left; }
+.d-nguni .nv-venue .ev-venue { order: 2; }
+.d-nguni .nv-venue .ev-notes { order: 3; }
+.d-nguni .nv-venue .ev-func { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 0 0 38px 50px;
+  border: 0; border-radius: 0; background: none; }
+.d-nguni .nv-venue .ev-func > :not(.ev-btn) { flex: 0 0 100%; }
+.d-nguni .nv-venue .ev-func::before { content: ""; position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--nv-foil);
+  box-shadow: 0 0 0 5px var(--ev-bg), 0 0 0 6px color-mix(in srgb, var(--ev-accent) 45%, transparent), 0 8px 16px -6px rgb(70 45 10 / .55); }
+.d-nguni .nv-venue .ev-func::after { content: ""; position: absolute; left: 11.5px; top: 36px; bottom: 6px; width: 1px;
+  background: linear-gradient(var(--ev-accent), color-mix(in srgb, var(--ev-accent) 15%, transparent)); }
+.d-nguni .nv-venue .ev-func:last-child { padding-bottom: 0; }
+.d-nguni .nv-venue .ev-func:last-child::after { content: none; }
+.d-nguni .nv-venue .ev-func h3 { font-weight: 400; font-size: clamp(1.65rem, 1.3rem + 1.3vw, 2.2rem); }
+.d-nguni .nv-venue .ev-func__when { order: -1; font-variant-numeric: lining-nums; font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ev-ink); }
+.d-nguni .nv-venue .ev-func__venue { color: var(--ev-muted); }
+.d-nguni .nv-venue .ev-func .ev-btn { margin-top: 10px; justify-self: auto; }
+@media (min-width: 760px) {
+  .d-nguni .nv-venue .ev-funcs { max-width: 1000px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 28px; text-align: center; }
+  .d-nguni .nv-venue .ev-func { justify-content: center; align-content: start; padding: 52px 0 0; }
+  .d-nguni .nv-venue .ev-func::before { left: 50%; translate: -50% 0; }
+  .d-nguni .nv-venue .ev-func::after { content: ""; left: calc(50% + 24px); right: calc(-50% - 4px); top: 11.5px; bottom: auto; width: auto; height: 1px;
+    background: linear-gradient(90deg, var(--ev-accent), color-mix(in srgb, var(--ev-accent) 35%, transparent)); }
+  .d-nguni .nv-venue .ev-func:last-child::after { content: none; }
+}
+.d-nguni .nv-venue .ev-venue { position: relative; width: 100%; max-width: 600px; overflow: hidden; padding: 62px clamp(22px, 6vw, 52px) clamp(32px, 5vw, 46px);
+  border-radius: 3px; background: var(--ev-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 32%, transparent), 0 36px 64px -42px rgb(40 24 8 / .65); }
+.nv-venue__cap { position: absolute; inset: 0 0 auto; height: 14px; }
+.nv-venue__pin { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 18px; border-radius: 50%; background: var(--nv-foil);
+  box-shadow: 0 0 0 4px var(--ev-surface), 0 0 0 5px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 12px 20px -10px rgb(70 45 10 / .55); }
+.nv-venue__pin svg { width: 24px; height: 24px; fill: none; stroke: #4A3210; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.d-nguni .nv-venue .ev-venue__name { font-weight: 400; font-size: clamp(1.85rem, 1.4rem + 1.7vw, 2.6rem); }
+.d-nguni .nv-venue .ev-venue__time { font-variant-numeric: lining-nums; margin-top: 14px !important; font-size: .75rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-ink); }
+.d-nguni .nv-venue .ev-venue .ev-actions { margin-top: 26px; }
+.d-nguni .nv-venue .ev-notes { display: flex; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 760px; margin-top: 22px; gap: 0 28px; text-align: center; }
+.d-nguni .nv-venue .ev-note { flex: 1 1 240px; max-width: 420px; }
+.d-nguni .nv-venue .ev-note { padding: 16px 4px; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--nv-rule); }
+.d-nguni .nv-sec .ev-note h4 { margin-bottom: 4px; font-size: .6875rem; letter-spacing: .26em; text-transform: uppercase; color: var(--ev-ink); }
+
+/* programme: a timeline on a gold thread that draws itself; alternating sides on wide screens */
+.d-nguni .nv-programme .ev-sec__in { max-width: 860px; }
+.d-nguni .nv-programme .ev-prog { position: relative; max-width: 520px; }
+.d-nguni .nv-programme .ev-prog::before { content: ""; position: absolute; left: calc(78px + 14px + 10px); top: 22px; bottom: 22px; width: 1px; translate: -.5px 0;
+  transform-origin: 50% 0; background: linear-gradient(180deg, transparent, var(--ev-accent) 6%, var(--ev-accent) 94%, transparent); }
+.d-nguni .nv-programme .ev-prog__item { grid-template-columns: 78px 20px minmax(0, 1fr); gap: 0 14px; padding: 16px 0; background: none; }
+.d-nguni .nv-programme .ev-prog__item > time { font-variant-numeric: lining-nums; font-family: var(--ev-display); font-size: 1.45rem; font-weight: 500; line-height: 1.15; letter-spacing: .02em; color: var(--ev-ink); }
+.d-nguni .nv-programme .ev-prog__item::before { position: relative; z-index: 1; width: 15px; height: 15px; margin-top: .35em; border: 0; background: var(--nv-foil);
+  box-shadow: 0 0 0 4px var(--ev-bg), 0 0 0 5px color-mix(in srgb, var(--ev-accent) 45%, transparent), 0 0 16px color-mix(in srgb, var(--ev-accent) 60%, transparent); }
+.d-nguni .nv-programme .ev-prog__item h4 { font-size: clamp(1.35rem, 1.2rem + .6vw, 1.6rem); font-weight: 500; }
+.d-nguni .nv-programme .ev-prog__item .ev-small { margin-top: 4px; color: var(--ev-muted); }
+.d-nguni .nv-programme .ev-prog__group { margin: 44px 0 18px; text-align: center; font-weight: 400; font-style: italic; font-size: clamp(1.5rem, 1.25rem + 1vw, 1.9rem); }
+.d-nguni .nv-programme .ev-prog__group:first-child { margin-top: 0; }
+.d-nguni .nv-programme .ev-prog__group small { display: block; margin-top: 6px; font: 600 .6875rem/1.4 var(--ev-body); font-style: normal; letter-spacing: .26em; text-transform: uppercase; color: var(--ev-ink); }
+@media (min-width: 900px) {
+  .d-nguni .nv-programme .ev-prog { max-width: 820px; }
+  .d-nguni .nv-programme .ev-prog::before { left: 50%; }
+  .d-nguni .nv-programme .ev-prog__item { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 0 30px; }
+  .d-nguni .nv-programme .ev-prog__item > time { grid-column: 1; text-align: right; }
+  .d-nguni .nv-programme .ev-prog__item > :not(time) { grid-column: 3; text-align: left; }
+  .d-nguni .nv-programme .ev-prog__item:nth-child(even) > time { grid-column: 3; text-align: left; }
+  .d-nguni .nv-programme .ev-prog__item:nth-child(even) > :not(time) { grid-column: 1; text-align: right; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ev-motion .d-nguni .nv-programme .ev-prog::before { scale: 1 0; transition: scale 1.9s cubic-bezier(.65, 0, .35, 1) .25s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog::before { scale: 1 1; }
+  .ev-motion .d-nguni .nv-programme .ev-prog__item { opacity: 0; translate: 0 14px; transition: opacity .8s ease, translate .8s cubic-bezier(.16, 1, .3, 1); }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item { opacity: 1; translate: 0 0; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(2) { transition-delay: .3s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(3) { transition-delay: .55s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(4) { transition-delay: .8s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(5) { transition-delay: 1.05s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(n+6) { transition-delay: 1.3s; }
+}
+
+/* the menu, printed on a card with a double gold rule, resting on cowhide */
+.d-nguni .nv-menu .ev-sec__in { max-width: 580px; padding: clamp(54px, 9vw, 82px) clamp(28px, 7vw, 66px) clamp(46px, 8vw, 70px); border-radius: 2px;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, -30%), color-mix(in srgb, var(--ev-accent) 9%, transparent), transparent 60%),
+              radial-gradient(120% 50% at 50% 0%, #fff, transparent 70%), var(--ev-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 56px 90px -44px rgb(30 18 8 / .8), 0 18px 32px -18px rgb(30 18 8 / .5); }
+.d-nguni .nv-menu .ev-sec__in::before, .d-nguni .nv-menu .ev-sec__in::after { content: ""; position: absolute; pointer-events: none; padding: 0; background: none;
+  -webkit-mask: none; mask: none; border-radius: 0; }
+@media (prefers-reduced-motion: no-preference) { .d-nguni .nv-menu .ev-sec__in::after { animation: none; } }   /* no turning foil edge on the printed card */
+.d-nguni .nv-menu .ev-sec__in::before { inset: 12px; border: 1px solid color-mix(in srgb, var(--ev-accent) 60%, transparent); }
+.d-nguni .nv-menu .ev-sec__in::after { inset: 17px; border: 1px solid color-mix(in srgb, var(--ev-accent) 24%, transparent); }
+.d-nguni .nv-menu .ev-h h2 { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem); }
+.d-nguni .nv-menu .ev-menu__name { margin-bottom: 4px; font-family: var(--ev-extra, var(--ev-display)); font-weight: 400; font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.5rem); line-height: 1.2; color: var(--ev-ink-s); }
+.d-nguni .nv-menu .ev-menu__course { display: flex; align-items: center; gap: 14px; margin: 32px 0 16px; font-size: .6875rem; letter-spacing: .32em; }
+.d-nguni .nv-menu .ev-menu__course::before { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ev-accent) 70%, transparent)); }
+.d-nguni .nv-menu .ev-menu__course::after { content: ""; flex: 1; height: 1px; background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--ev-accent) 70%, transparent)); }
+.d-nguni .nv-menu .ev-menu__items { gap: 18px; }
+.d-nguni .nv-menu .ev-menu__dish { display: block; font-size: clamp(1.3rem, 1.15rem + .6vw, 1.6rem); line-height: 1.25; }
+.d-nguni .nv-menu .ev-menu__items .ev-small { margin-top: 2px; font-style: italic; color: var(--ev-muted); }
+.d-nguni .nv-menu .ev-tag { background: transparent; border: 1px solid color-mix(in srgb, var(--ev-accent) 50%, transparent); font-size: .6875rem; letter-spacing: .08em; }
+.d-nguni .nv-menu .ev-note { margin-top: 32px; padding: 24px 0 0; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--nv-rule); }
+
+/* dress code: large, between two sprays of pampas, over a string of beads */
+.d-nguni .nv-dress-code { overflow: clip; }
+.d-nguni .nv-dress-code .ev-sec__in { max-width: 700px; isolation: isolate; }
+.d-nguni .nv-dress-code .ev-dress { margin-bottom: 18px !important; font-weight: 400; font-style: italic; font-size: clamp(2.5rem, 1.4rem + 4.8vw, 4.6rem); line-height: 1.02; }
+.d-nguni .nv-dress-code .ev-text { margin-inline: auto; color: var(--ev-muted); }
+.nv-dress__pm { position: absolute; z-index: -1; top: 50%; width: clamp(120px, 20vw, 210px); height: auto; translate: 0 -50%; opacity: .95; }
+.nv-dress__pm--l { left: clamp(-80px, -7vw, -24px); rotate: -12deg; }
+.nv-dress__pm--r { right: clamp(-80px, -7vw, -24px); rotate: 12deg; scale: -1 1; }
+.nv-beads { display: block; width: 176px; height: 10px; margin: 30px auto 0;
+  background:
+    radial-gradient(circle, #C99A44 3.1px, transparent 3.7px) 0 0 / 55px 10px repeat-x,
+    radial-gradient(circle, var(--ev-accent2) 3.1px, transparent 3.7px) 11px 0 / 55px 10px repeat-x,
+    radial-gradient(circle, #FFF8EA 2.6px, rgb(120 90 40 / .55) 3.1px, transparent 3.7px) 22px 0 / 55px 10px repeat-x,
+    radial-gradient(circle, #2A1F18 3.1px, transparent 3.7px) 33px 0 / 55px 10px repeat-x,
+    radial-gradient(circle, #A4512D 3.1px, transparent 3.7px) 44px 0 / 55px 10px repeat-x; }
+@media (max-width: 599px) {
+  .nv-dress__pm { width: 104px; opacity: .5; }
+  .nv-dress__pm--l { left: -46px; } .nv-dress__pm--r { right: -46px; }
+}
+
+/* the reply card, sealed like the envelope, on a night band */
+.d-nguni .nv-rsvp .ev-sec__in { max-width: 660px; padding: 82px clamp(22px, 6vw, 58px) clamp(38px, 6vw, 58px); border-radius: 3px; color: var(--ev-text);
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, -30%), color-mix(in srgb, var(--ev-accent) 9%, transparent), transparent 60%),
+              radial-gradient(120% 50% at 50% 0%, #fff, transparent 70%), var(--ev-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 42%, transparent), 0 60px 110px -50px rgb(0 0 0 / .9), 0 20px 40px -24px rgb(0 0 0 / .6); }
+.d-nguni .nv-rsvp .ev-sec__in::before { content: ""; position: absolute; inset: 12px; border: 1px solid color-mix(in srgb, var(--ev-accent) 50%, transparent); pointer-events: none; }
+.nv-reply__seal { position: absolute; z-index: 3; top: 0; left: 50%; width: 98px; translate: -50% -48%; filter: drop-shadow(0 12px 14px rgb(0 0 0 / .45)); }
+.d-nguni .nv-rsvp .ev-sec__in .ev-kicker { color: var(--ev-ink); }
+.d-nguni .nv-rsvp .ev-sec__in .ev-h h2 { color: var(--ev-text); }
+.d-nguni .nv-rsvp .ev-rsvp { text-align: left; }
+.d-nguni .nv-rsvp .ev-rsvp__note { text-align: center; font-family: var(--ev-display); font-style: italic; font-size: 1.3rem; line-height: 1.4; color: var(--ev-text); }
+.d-nguni .nv-rsvp .ev-choice { justify-content: flex-start; }
+.d-nguni .nv-rsvp .ev-input { border-radius: 3px; background: color-mix(in srgb, var(--ev-bg) 38%, var(--ev-surface)); border-color: color-mix(in srgb, var(--ev-accent) 34%, var(--ev-line)); }
+.d-nguni .nv-rsvp .ev-input:focus { border-color: var(--ev-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ev-accent) 20%, transparent); }
+.d-nguni .nv-rsvp .ev-radio span, .d-nguni .nv-rsvp .ev-check span { background: transparent; border-color: color-mix(in srgb, var(--ev-accent) 48%, transparent); }
+.d-nguni .nv-rsvp .ev-radio input:checked + span, .d-nguni .nv-rsvp .ev-check input:checked + span { background: var(--ev-btn); border-color: transparent; }
+.d-nguni .nv-rsvp .ev-attending { border-style: solid; border-color: var(--nv-rule); border-radius: 3px; background: color-mix(in srgb, var(--ev-bg) 35%, transparent); }
+.d-nguni .nv-rsvp .ev-btn--wide { position: relative; overflow: hidden; min-height: 56px; }
+.d-nguni .nv-rsvp .ev-btn--wide::after { content: ""; position: absolute; inset: 0; translate: -120% 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .38) 50%, transparent 70%); }
+.d-nguni .nv-rsvp .ev-thanks { margin-inline: auto; padding: 0; border: 0; background: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .d-nguni .nv-rsvp .ev-btn--wide::after { animation: nv-sheen 5s ease-in-out 1.5s infinite; }
+  .ev-motion .d-nguni .nv-reply__seal, .ev-motion .d-nguni .nv-letter__seal { opacity: 0; scale: 1.7; transition: opacity .45s ease .45s, scale .8s cubic-bezier(.3, 1.45, .5, 1) .45s; }
+  .ev-motion .d-nguni .is-in > .nv-reply__seal, .ev-motion .d-nguni .is-in .nv-letter__seal { opacity: 1; scale: 1; }
+}
+@keyframes nv-sheen { 0%, 70% { translate: -120% 0; } 100% { translate: 120% 0; } }
+
+/* your table: a place card with a fold */
+.d-nguni .nv-seating .ev-table { position: relative; max-width: 520px; margin: 0 auto; padding: clamp(46px, 7vw, 60px) 28px clamp(32px, 5vw, 42px); gap: 8px;
+  border: 0; border-radius: 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-accent2) 9%, var(--ev-surface)) 0 28px, var(--ev-surface) 28px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 36%, transparent), 0 34px 54px -32px rgb(40 24 8 / .6); }
+.d-nguni .nv-seating .ev-table::before { content: ""; position: absolute; left: 0; right: 0; top: 28px; height: 1px; background: color-mix(in srgb, var(--ev-accent) 45%, transparent); }
+.d-nguni .nv-seating .ev-table::after { content: ""; position: absolute; left: 50%; top: 28px; width: 9px; height: 9px; translate: -50% -50%; rotate: 45deg;
+  background: var(--ev-accent); box-shadow: 0 0 0 5px var(--ev-surface); }
+.d-nguni .nv-seating .ev-table__label { font-size: .75rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-muted); }
+.d-nguni .nv-seating .ev-table__name { font-weight: 400; font-style: italic; font-size: clamp(2.4rem, 1.7rem + 3vw, 3.6rem); color: var(--ev-ink-s); }
+
+/* moments: the gallery wide, close-set */
+.d-nguni .nv-gallery { padding-inline: clamp(8px, 1.6vw, 18px); }
+.d-nguni .nv-gallery .ev-sec__in { max-width: 1200px; }
+.d-nguni .nv-gallery .ev-gal { gap: clamp(6px, 1vw, 12px); grid-auto-flow: row dense; text-align: left; }
+.d-nguni .nv-gallery .ev-gal__item { grid-row: auto; aspect-ratio: 4 / 5; }
+@media (max-width: 719px) {   /* a wide picture, then two side by side; a last pair's second picture goes wide */
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(3n+1), .d-nguni .nv-gallery .ev-gal__item:nth-child(3n+2):last-child { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+}
+@media (min-width: 720px) {   /* a large picture beside two, then three in a row; the large one changes sides */
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(12n+7) { grid-column: 2 / span 2; }
+  /* whatever is left over at the end still fills its row */
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1):last-child,
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+4):last-child { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 21 / 9; }
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1):nth-last-child(2) { grid-row: auto; }   /* a last pair: wide beside tall */
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+5):last-child { grid-column: span 2; aspect-ratio: auto; }
+}
+.d-nguni .nv-gallery .ev-gal__item { border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 20%, transparent); }
+.d-nguni .nv-gallery .ev-gal__art { background: var(--ev-surface); }
+.nv-tile { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.nv-tile--baskets { background: radial-gradient(80% 70% at 50% 45%, #F3E7D2, #E2CFAE); }
+.nv-tile--baskets .baskets { width: 92%; height: auto; translate: 6% 0; }
+.nv-tile--gold { background: var(--nv-foil); }
+.nv-tile__pm { width: 78%; height: auto; translate: 0 12%; }
+.nv-tile--gold .pm-s { stroke: #8A6420; } .nv-tile--gold .pm-f { stroke: #FFF6DC; } .nv-tile--gold .pm-glow { stroke: #FFF4D6; }
+.nv-tile--beads { background:
+  radial-gradient(circle, #C99A44 4px, transparent 4.6px) 0 0 / 22px 22px,
+  radial-gradient(circle, var(--ev-accent2) 4px, transparent 4.6px) 11px 11px / 22px 22px,
+  var(--nv-cream); }
+.nv-tile--seal { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--ev-accent) 30%, transparent), transparent 70%), var(--nv-night); }
+.nv-tile--seal .seal { width: 48%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .5)); }
+
+/* the practical notes, side by side on wide screens */
+.d-nguni .nv-info { max-width: 1240px; margin: 0 auto; padding: clamp(8px, 2vw, 24px) 0 clamp(24px, 4vw, 56px); }
+.d-nguni .nv-info .nv-sec { padding-block: clamp(52px, 7vw, 76px); }
+.d-nguni .nv-info .nv-sec + .nv-sec { border-top: 1px solid var(--nv-rule); }
+.d-nguni .nv-info .ev-sec__in { max-width: 520px; }
+.d-nguni .nv-info .ev-h h2 { font-size: clamp(2.1rem, 1.5rem + 2vw, 2.8rem); }
+.d-nguni .nv-info .ev-list, .d-nguni .nv-info .ev-contacts { gap: 0; margin-top: 10px; text-align: center; grid-template-columns: none; }
+.d-nguni .nv-info .ev-list li, .d-nguni .nv-info .ev-contacts li { padding: 20px 0; justify-items: center; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--nv-rule); }
+.d-nguni .nv-info .ev-list h4, .d-nguni .nv-info .ev-contacts h4 { font-family: var(--ev-display); font-weight: 500; font-size: 1.4rem; line-height: 1.2; }
+.d-nguni .nv-info .ev-list li .ev-btn { justify-self: center; }
+.d-nguni .nv-info .ev-contacts .ev-actions { justify-content: center; }
+.d-nguni .nv-info .ev-note { padding: 0 0 12px; border: 0; background: none; }
+@media (min-width: 900px) {
+  .d-nguni .nv-info--2, .d-nguni .nv-info--3 { display: grid; padding-inline: var(--ev-pad); }
+  .d-nguni .nv-info--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .d-nguni .nv-info--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .d-nguni .nv-info .nv-sec { padding-inline: clamp(20px, 2.6vw, 40px); }
+  .d-nguni .nv-info .nv-sec + .nv-sec { border-top: 0; border-left: 1px solid var(--nv-rule); }
+}
+
+/* the journey's stops light up one after another */
+@media (prefers-reduced-motion: no-preference) {
+  .ev-motion .d-nguni .nv-venue .ev-func::before { scale: 0; transition: scale .7s cubic-bezier(.3, 1.5, .5, 1) .3s; }
+  .ev-motion .d-nguni .nv-venue.is-in .ev-func::before { scale: 1; }
+  .ev-motion .d-nguni .nv-venue.is-in .ev-func:nth-child(2)::before { transition-delay: .65s; }
+  .ev-motion .d-nguni .nv-venue.is-in .ev-func:nth-child(n+3)::before { transition-delay: 1s; }
+}
+@media print {
+  .nv-band__bg, .nv-dress__pm { display: none !important; }
+  .d-nguni .nv-band--night { background: none; color: inherit; }
+}
 ```
 
 ### `static/img/favicon.svg`
@@ -27350,7 +27762,7 @@ class OwnDomainTest(unittest.TestCase):
 
 ### `tests/test_december.py`
 
-<!-- FILE: tests/test_december.py sha256=01ecd0abee996a852af589261ef736a4e5ed8c9ef2baf0e7f7a24ecda6c3c46d nl=1 -->
+<!-- FILE: tests/test_december.py sha256=5eb0bdf690711f5ebb089d764b05a0ce87b507e651f506c495072953c0aa9f14 nl=1 -->
 ```python
 """The December 2026 changes: the signed-in profile, uploads that show in the preview, the design step,
 testimonials, calendar links and the other customer-facing improvements."""
@@ -27836,6 +28248,88 @@ class SignatureFinishTest(unittest.TestCase):
         self.assertNotIn('class="ev-banner', thumb)
         self.assertIn('class="ev-watermark"', thumb)
         self.assertIn('class="ev-banner ev-banner--draft"', self.c.get(f"/dashboard/events/{uid}/preview").text)
+
+
+class TraditionalWeddingRedesignTest(unittest.TestCase):
+    """The Traditional wedding template, redesigned below the envelope: each part of the day has its own
+    setting instead of a stack of matching cards, and the cowhide, gold seal, pampas and beads carry on down."""
+
+    def setUp(self):
+        self.app = fresh_app("nguni-redesign")
+        self.c = Client(self.app)
+        self.text = self.c.get("/templates/nguni/preview").text
+
+    def section(self, key):
+        m = re.search(rf'<section class="ev-sec ev-sec--{key} ([^"]*)"', self.text)
+        self.assertIsNotNone(m, key)
+        return m.group(1).split()
+
+    def test_each_part_of_the_day_has_its_own_setting(self):
+        self.assertIn("nv-band--night", self.section("countdown"))          # the countdown at night
+        self.assertIn("nv-band--hide", self.section("menu"))                # the menu card rests on cowhide
+        self.assertIn("nv-band--night", self.section("rsvp"))
+        self.assertIn('class="nv-reply__seal"', self.text)                  # the reply card is sealed like the envelope
+        self.assertIn('class="nv-letter__seal"', self.text)                 # and so is the letter
+        self.assertIn('class="nv-count__when"', self.text)                  # the day and the place under the countdown
+        self.assertIn('class="nv-venue__pin"', self.text)
+        self.assertIn('class="nv-beads"', self.text)                        # the dress code over a string of beads
+        self.assertEqual(self.text.count("nv-dress__pm "), 2)                # between two sprays of pampas
+        self.assertIn('class="nv-tile nv-tile--baskets"', self.text)         # a sample gallery shows the suite's materials
+        self.assertNotIn("nv-strip", self.text)                              # no more pill dividers between cards
+        for kicker in ("Until the day", "Where to be", "On the day", "At the table", "Kindly reply", "Get in touch"):
+            self.assertIn(f'<p class="ev-kicker">{kicker}</p>', self.text, kicker)
+        # the envelope opening the page is unchanged
+        for mark in ("env-flap", "nv-hide", "nv-card__seal"):
+            self.assertIn(mark, self.text, mark)
+
+    def test_the_page_follows_the_order_of_the_day(self):
+        order = re.findall(r'<section class="ev-sec ev-sec--(\w+)', self.text)
+        self.assertEqual(order, ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp",
+                                 "seating", "gallery", "accommodation", "registry", "contact"])
+        nav = re.search(r'<nav class="ev-nav iv-nav nv-nav".*?</nav>', self.text, re.S).group(0)
+        links = re.findall(r'href="#(\w+)"', nav)
+        self.assertEqual(links, [k for k in order if k != "countdown"])     # the menu at the top agrees
+        # the practical notes sit side by side on wide screens
+        info = re.search(r'<div class="nv-info nv-info--3">(.*?)</div></section></div>', self.text, re.S)
+        self.assertIsNotNone(info)
+        self.assertEqual(re.findall(r'ev-sec--(\w+)', info.group(1)), ["accommodation", "registry", "contact"])
+
+    def test_no_id_is_used_twice(self):
+        """Each gold seal draws with its own gradients: a repeated id would paint one seal with another's."""
+        ids = re.findall(r'\sid="([^"]+)"', self.text)
+        self.assertEqual(sorted(k for k in set(ids) if ids.count(k) > 1), [])
+
+    def test_sections_with_nothing_to_show_are_left_out(self):
+        from app.eventsite import demo, render as R
+        ev = demo.demo_event("nguni", "weddings")
+        ev["_functions"] = ev["_functions"][:1]
+        ev["_schedule"], ev["_menus"], ev["_gallery"], ev["_hero"] = [], [], [], ""
+        ev["info"].update(registry=[], accommodation=[], gift_note="", dress_code="", dress_code_notes="", drinks="")
+        text = R.render(ev, "demo", None, None)
+        self.assertEqual(re.findall(r'<section class="ev-sec ev-sec--(\w+)', text),
+                         ["invitation", "countdown", "venue", "rsvp", "seating", "contact"])
+        self.assertIn('<div class="nv-info nv-info--1">', text)
+        self.assertNotIn('class="iv-photo', text)                             # no photo: the letter's seal stands alone
+        self.assertIn('class="nv-letter__seal"', text)
+
+    def test_long_names_are_set_smaller_not_broken_mid_word(self):
+        from app.eventsite.invites import name_fit
+        self.assertEqual(name_fit({"names": ["Lerato", "Sipho"]}), "")
+        self.assertEqual(name_fit({"names": ["Nomvuselelo Thandeka", "Sipho"]}), ' style="--nv-fit:0.82"')
+        self.assertEqual(name_fit({"names": ["Ntokozo-Nomaswazi"]}), "")     # a hyphen is a place to break
+        self.assertEqual(name_fit({"names": []}), "")
+        from pathlib import Path
+        css = (Path(__file__).resolve().parent.parent / "static/css/invites.css").read_text()
+        self.assertIn("font-size: calc(clamp(2rem, 11.4cqw, 3.3rem) * var(--nv-fit, 1));", css)
+
+    def test_the_layout_stays_inside_the_screen_and_the_gallery_has_no_holes(self):
+        """Checked in a browser for 1 to 13 pictures on a phone and a laptop; these rules are what make it so."""
+        from pathlib import Path
+        css = (Path(__file__).resolve().parent.parent / "static/css/invites.css").read_text()
+        self.assertIn(".d-nguni .nv-dress-code { overflow: clip; }", css)    # the pampas never widen the page
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(3n+2):last-child { grid-column: 1 / -1;", css)
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1):nth-last-child(2) { grid-row: auto; }", css)
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(6n+5):last-child { grid-column: span 2;", css)
 
 
 class TestimonialsTest(unittest.TestCase):
