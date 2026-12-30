@@ -26825,7 +26825,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `static/css/suite.css`
 
-<!-- FILE: static/css/suite.css sha256=66b5e55e0c6b3339ce866238af4f7e79b93b2aaffb60c610e7f5584f667bad3b nl=1 -->
+<!-- FILE: static/css/suite.css sha256=333f4c414413810bedb28ad802e1c0e04bcc9743640e0cc19527f741d885a06f nl=1 -->
 ```css
 /* The suite: the page below each invitation's opening (app/eventsite/suite.py), December 2026.
    Shared structure only; each design's skin (static/css/skins/<design>.css) sets the variables below and
@@ -26965,13 +26965,14 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   background: linear-gradient(180deg, rgb(255 255 255 / .17), rgb(255 255 255 / .05) 49.6%, rgb(0 0 0 / .2) 50%, rgb(255 255 255 / .06));
   border: 1px solid rgb(255 255 255 / .18);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -10px 24px -16px rgb(0 0 0 / .6), 0 28px 44px -24px rgb(0 0 0 / .8);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); isolation: isolate; }
 .ev-sig .st-countdown .ev-count__cell b::before { content: attr(data-was); position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
-.ev-sig .st-countdown .ev-count__cell b::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: 1px; background: rgb(0 0 0 / .35); box-shadow: 0 1px 0 rgb(255 255 255 / .14); }
+.ev-sig .st-countdown .ev-count__cell b::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; z-index: -1; height: 1px; background: rgb(0 0 0 / .35); box-shadow: 0 1px 0 rgb(255 255 255 / .14); }
 .ev-sig .st-countdown .ev-count__cell span { font-size: .625rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: color-mix(in srgb, var(--st-on-deep) 76%, transparent); }
 .ev-sig .st-countdown:not(.st-band--deep) .ev-count__cell b { --st-num: var(--ev-ink); text-shadow: none; color: var(--ev-ink);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ev-surface) 96%, transparent), color-mix(in srgb, var(--ev-surface) 70%, transparent) 49.6%, color-mix(in srgb, var(--ev-accent2) 14%, var(--ev-surface)) 50%);
   border-color: color-mix(in srgb, var(--ev-accent) 18%, rgb(255 255 255 / .8)); box-shadow: inset 0 1px 0 #fff, 0 28px 44px -28px var(--st-shadow); }
+.ev-sig .st-countdown:not(.st-band--deep) .ev-count__cell b::after { background: color-mix(in srgb, var(--ev-ink) 12%, transparent); box-shadow: 0 1px 0 rgb(255 255 255 / .75); }
 .ev-sig .st-countdown:not(.st-band--deep) .ev-count__cell span { color: var(--ev-muted); }
 .st-countdown .ev-count__done { font-family: var(--ev-display); font-style: italic; font-size: 1.6rem; }
 .st-when { margin-top: clamp(30px, 4vw, 44px) !important; font-size: .75rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; opacity: .85; }
