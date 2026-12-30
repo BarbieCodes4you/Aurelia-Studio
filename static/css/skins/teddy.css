@@ -1,0 +1,41 @@
+/* Teddy skin (suite.css carries the structure). A storybook sky: the countdown is a night with a glowing moon
+   and twinkling stars, clouds drift through the reply band with glossy balloons floating up, and the bear,
+   the balloons and the rainbow are soft and lacquered. */
+.ev-sig.d-teddy { --st-m-hi: #FFF3CF; --st-m: #E7C47A; --st-m-lo: #A27E33; --st-radius: 30px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 12%, #101C3C); --st-tint: color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)); }
+
+/* ---------- the opening ---------- */
+.tb-hstars { z-index: 0; }
+.tb-hstars i { background: var(--st-m); opacity: .7; }
+.tb-card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 22%, transparent), 0 44px 80px -44px color-mix(in srgb, var(--ev-accent) 70%, #1A2410); }
+
+/* ---------- the suite ---------- */
+.tb-suite .st-invitation .st-emblem { width: clamp(130px, 34vw, 168px); }
+.tb-suite .st-emblem .sa-bear { filter: drop-shadow(0 16px 16px rgb(70 40 20 / .22)); }
+.tb-suite .st-reply__emblem { width: clamp(110px, 28vw, 140px); translate: -50% -70%; }
+.tb-suite .st-band--deep { background: radial-gradient(60% 40% at 80% 0%, color-mix(in srgb, var(--st-m) 22%, transparent), transparent 70%),
+  linear-gradient(180deg, color-mix(in srgb, var(--st-deep) 80%, #000), var(--st-deep) 60%, color-mix(in srgb, var(--st-deep) 70%, var(--ev-accent))); }
+.tb-moon { position: absolute; top: clamp(26px, 5vw, 56px); right: max(7%, calc(50% - 420px)); width: clamp(64px, 11vw, 110px);
+  filter: drop-shadow(0 0 30px rgb(255 236 180 / .55)); }
+.tb-suite .st-band .sa-stars i { opacity: .9; }
+.tb-suite .st-band .tb-clouds { z-index: 0; } .tb-suite .st-band .tb-clouds i { opacity: .8; }
+.tb-float { position: absolute; bottom: 8%; width: clamp(44px, 7vw, 70px); filter: drop-shadow(0 14px 14px rgb(0 0 0 / .16)); }
+.tb-float--1 { left: max(4%, calc(50% - 470px)); } .tb-float--2 { right: max(4%, calc(50% - 470px)); bottom: 22%; }
+@media (max-width: 719px) { .tb-float { display: none; } }
+.tb-suite .st-rsvp .ev-sec__in { padding-top: 70px; }
+/* the moments: a nursery of soft shapes */
+.tb-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 35%, #fff, color-mix(in srgb, var(--ev-accent2) 50%, var(--ev-surface))); }
+.tb-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 45%, var(--ev-surface), color-mix(in srgb, var(--ev-accent) 26%, var(--ev-surface))); }
+.tb-suite .st-gallery .ev-art-2 { background: linear-gradient(180deg, color-mix(in srgb, var(--ev-accent) 40%, #fff), color-mix(in srgb, var(--ev-accent) 14%, #fff)); }
+.tb-suite .st-gallery .ev-art-3 { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--st-m) 26%, #fff), color-mix(in srgb, var(--st-m) 40%, var(--ev-surface))); }
+.tb-suite .st-gallery .ev-art-4 { background: radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--st-deep) 70%, #5A6A9A), var(--st-deep)); }
+.tb-suite .st-gallery .ev-art-5 { background: linear-gradient(180deg, color-mix(in srgb, var(--ev-accent2) 26%, #fff), #fff); }
+.tb-suite .st-tile > .sa-balloon { width: 30%; } .tb-suite .st-tile > .sa-bear { width: 64%; } .tb-suite .st-tile > .sa-star { width: 46%; }
+.tb-suite .st-tile > .sa-moon { width: 42%; filter: drop-shadow(0 0 26px rgb(255 236 180 / .55)); } .tb-suite .st-tile > .sa-rainbow { width: 74%; }
+.tb-tilecloud { width: 64%; } .tb-tilecloud svg { display: block; width: 100%; height: auto; fill: #fff; filter: drop-shadow(0 10px 14px rgb(0 0 0 / .08)); }
+@media (prefers-reduced-motion: no-preference) {
+  .tb-float { animation: tb-float 7s ease-in-out infinite alternate; } .tb-float--2 { animation-duration: 9s; animation-delay: -3s; }
+  .tb-moon { animation: tb-glow 6s ease-in-out infinite alternate; }
+}
+@keyframes tb-float { from { translate: 0 0; rotate: -4deg; } to { translate: 0 -26px; rotate: 4deg; } }
+@keyframes tb-glow { from { filter: drop-shadow(0 0 18px rgb(255 236 180 / .35)); } to { filter: drop-shadow(0 0 40px rgb(255 236 180 / .7)); } }

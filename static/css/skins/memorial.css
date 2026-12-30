@@ -1,0 +1,41 @@
+/* Memorial skin (suite.css carries the structure). Quiet and dignified: soft light falls in rays through the
+   deep band, motes of light drift slowly upward, a laurel crowns the letter and a lily rests on the reply card.
+   Motion here is slow and never bouncy. */
+.ev-sig.d-memorial { --st-m-hi: #F6EEDA; --st-m: #BDA373; --st-m-lo: #7A6642; --st-radius: 18px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 22%, #10131A); --st-tint: color-mix(in srgb, var(--st-m) 11%, var(--ev-bg)); }
+.st-band--tint .mm-rays { background: conic-gradient(from 166deg at 50% -8%, transparent 0deg, color-mix(in srgb, var(--st-m) 18%, transparent) 5deg, transparent 10deg,
+  transparent 13deg, color-mix(in srgb, var(--st-m) 13%, transparent) 17deg, transparent 22deg, color-mix(in srgb, var(--st-m) 15%, transparent) 26deg, transparent 31deg, transparent 360deg); }
+.st-band--tint .mm-motes i { background: radial-gradient(circle, var(--st-m), transparent 70%); opacity: .35; }
+.ev-sig.d-memorial.pal-lavender { --st-m-hi: #F5F1FB; --st-m: #B7A8CE; --st-m-lo: #6A5689; }
+.ev-sig.d-memorial.pal-sage { --st-m-hi: #F1F4EC; --st-m: #AEB99E; --st-m-lo: #5E7052; }
+
+/* ---------- light: rays from above and drifting motes ---------- */
+.mm-rays { position: absolute; inset: 0; pointer-events: none;
+  background: conic-gradient(from 168deg at 50% -10%, transparent 0deg, rgb(255 246 222 / .1) 4deg, transparent 8deg, transparent 12deg, rgb(255 246 222 / .07) 15deg,
+    transparent 19deg, rgb(255 246 222 / .09) 24deg, transparent 28deg, transparent 360deg);
+  -webkit-mask: linear-gradient(180deg, #000 30%, transparent 95%); mask: linear-gradient(180deg, #000 30%, transparent 95%); }
+.mm-hrays { z-index: 0; opacity: 1; background: conic-gradient(from 166deg at 50% -8%, transparent 0deg, color-mix(in srgb, var(--st-m) 16%, transparent) 5deg, transparent 10deg,
+  transparent 13deg, color-mix(in srgb, var(--st-m) 12%, transparent) 17deg, transparent 22deg, color-mix(in srgb, var(--st-m) 14%, transparent) 26deg, transparent 31deg, transparent 360deg); }
+.mm-motes i { clip-path: none; border-radius: 50%; background: radial-gradient(circle, var(--st-m-hi), transparent 70%); opacity: .55; }
+.mm-hero .mm-motes { z-index: 0; } .mm-hero .mm-motes i { background: radial-gradient(circle, var(--st-m), transparent 70%); opacity: .35; }
+.mm-stage { position: relative; z-index: 1; }
+
+/* ---------- the suite ---------- */
+.mm-suite .st-invitation .st-emblem { width: clamp(130px, 34vw, 170px); }
+.mm-suite .st-reply__emblem { width: clamp(66px, 17vw, 84px); translate: -50% -62%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .25)); }
+.mm-suite .st-reply__emblem .sa-pet, .mm-suite .st-tile > .sa-lily .sa-pet { fill: #FFFDF8; }
+.mm-suite .st-rsvp .ev-sec__in { padding-top: 84px; }
+/* the moments: a candle, a lily, a laurel and a dove, in quiet light */
+.mm-suite .st-gallery .ev-gal__art { background: radial-gradient(70% 60% at 50% 40%, var(--ev-surface), color-mix(in srgb, var(--ev-accent2) 40%, var(--ev-surface))); }
+.mm-suite .st-gallery .ev-art-0 { background: radial-gradient(50% 45% at 50% 40%, rgb(255 226 160 / .35), transparent 70%), var(--st-deep); }
+.mm-suite .st-gallery .ev-art-4 { background: linear-gradient(180deg, var(--ev-surface), color-mix(in srgb, var(--st-m) 24%, var(--ev-surface))); }
+.mm-suite .st-gallery .ev-art-5 { background: var(--st-deep); }
+.mm-suite .st-tile > .candle { width: 22%; } .mm-suite .st-tile > .sa-lily { width: 34%; } .mm-suite .st-tile > .sa-laurel { width: 62%; } .mm-suite .st-tile > .sa-dove { width: 60%; }
+/* calm: settle without overshoot */
+@media (prefers-reduced-motion: no-preference) {
+  .ev-motion .mm-suite :is(.st-emblem, .st-reply__emblem, .st-badge, .st-swatches i, .st-node) { transition-timing-function: ease; }
+  .mm-motes i { animation: mm-mote var(--d) ease-in-out var(--w) infinite; }
+  .mm-rays { animation: mm-rays 16s ease-in-out infinite alternate; }
+}
+@keyframes mm-mote { 0% { translate: 0 30px; opacity: 0; } 30%, 70% { opacity: .6; } 100% { translate: 12px -60px; opacity: 0; } }
+@keyframes mm-rays { from { opacity: .6; } to { opacity: 1; } }

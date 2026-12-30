@@ -14,6 +14,7 @@
     var tickFx = document.body.classList.contains("ev-sig") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function set(cell, v) {
       if (cell.textContent === v) return;
+      cell.setAttribute("data-was", cell.textContent);   // the number that rolls away (suite.css)
       cell.textContent = v;
       if (tickFx) { cell.classList.remove("is-tick"); void cell.offsetWidth; cell.classList.add("is-tick"); }
     }

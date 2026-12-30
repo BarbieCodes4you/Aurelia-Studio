@@ -317,12 +317,6 @@
   .rb-bows i { animation: float-bow var(--d) ease-in-out var(--dl) infinite alternate; }
 }
 @keyframes float-bow { from { translate: 0 -6px; rotate: calc(var(--r, 0deg) - 6deg); } to { translate: 0 6px; rotate: calc(var(--r, 0deg) + 6deg); } }
-.rb-body { padding: 8px 0 24px; }
-.rb-sec .ev-sec__in { max-width: 740px; border-radius: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 22%, transparent), 0 26px 50px -40px rgb(40 30 20 / .4); }
-.rb-sec .ev-h h2 { font-style: italic; font-size: clamp(2.1rem, 1.6rem + 2vw, 3.1rem); color: var(--ev-ink); }
-.rb-div { display: grid; place-items: center; }
-.rb-div .bow { width: 74px; }
-.rb-photo .ev-photo { border-radius: 4px; outline: 5px solid var(--ev-accent); outline-offset: 8px; }
 
 /* =========================================================================================== */
 /* WEAVE: a woven chevron envelope and a soft pink card                                         */
@@ -349,11 +343,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .wv-card .wv-mono { animation: iv-fade .8s ease 2.5s both; }
 }
-.wv-body { padding: 8px 0 24px; }
-.wv-sec .ev-sec__in { max-width: 760px; border-radius: 24px; box-shadow: 0 26px 50px -40px rgb(80 20 30 / .45); }
-.wv-sec .ev-h h2 { font-style: italic; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); color: var(--ev-ink-s); }
-.wv-strip { position: relative; width: min(64%, 420px); height: 18px; margin: 0 auto; border-radius: 4px; overflow: hidden; }
-.wv-photo .ev-photo { border-radius: 24px; }
 
 /* =========================================================================================== */
 /* GLITTER: chrome balloons, a turning disco ball, sequins                                      */
@@ -418,11 +407,7 @@
 @keyframes gl-up { from { opacity: 0; translate: 0 40vh; } }
 @keyframes bob { from { translate: 0 -5px; rotate: -2deg; } to { translate: 0 5px; rotate: 2deg; } }
 @keyframes chrome-glint { 0% { background-position: 220% 0, 0 0; } 35%, 100% { background-position: -120% 0, 0 0; } }
-.gl-body { padding: 8px 0 24px; }
-.gl-sec .ev-sec__in { max-width: 780px; border-radius: 26px; background: color-mix(in srgb, var(--ev-surface) 88%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 26%, transparent), 0 30px 60px -40px rgb(0 0 0 / .6); }
-.gl-sec .ev-h h2 { font-style: italic; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .d-glitter.bg-pattern { background-image: radial-gradient(circle, color-mix(in srgb, var(--ev-accent) 18%, transparent) 0 .8px, transparent 1.3px); background-size: 14px 14px; }
-.gl-photo .ev-photo { border-radius: 26px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 30px 60px -30px rgb(0 0 0 / .6); }
 
 /* =========================================================================================== */
 /* MATCHA: pink cabana stripes, an olive bow, a matcha latte and a pilates ball                 */
@@ -468,13 +453,7 @@
 @keyframes mt-wave { from { transform: translateX(0); } to { transform: translateX(60px); } }
 @keyframes pb-bounce { from { translate: 0 -12px; scale: 1; } 85% { scale: 1; } to { translate: 0 0; scale: 1.05 .95; } }
 @keyframes pb-shadow { from { scale: .7; opacity: .6; } to { scale: 1; opacity: 1; } }
-.mt-body { padding: 8px 0 24px; }
-.mt-sec .ev-sec__in { max-width: 740px; border-radius: 28px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ev-accent) 22%, transparent); }
-.mt-sec .ev-h h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); color: var(--ev-text); }
-.mt-div { display: grid; place-items: center; }
-.mt-div i { display: block; width: min(40%, 220px); height: 14px; border-radius: 999px; background: repeating-linear-gradient(90deg, var(--ev-accent) 0 14px, var(--ev-surface) 14px 28px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 50%, transparent); }
 .d-matcha .ev-btn { letter-spacing: .06em; }
-.mt-photo .ev-photo { border-radius: 30px; }
 
 /* =========================================================================================== */
 /* FESTIVE: candy stripes, an arched card tied in red ribbon, a tree with bows, snow            */
@@ -520,11 +499,6 @@
 @keyframes lights { from { opacity: .3; } to { opacity: 1; } }
 @keyframes star { 0%, 100% { scale: 1; rotate: 0deg; } 50% { scale: 1.15; rotate: 8deg; } }
 @keyframes stripes { to { background-position: 92px 0; } }
-.fs-body { padding: 8px 0 24px; }
-.fs-sec .ev-sec__in { position: relative; max-width: 740px; border-radius: 22px; box-shadow: 0 0 0 6px var(--ev-surface), 0 0 0 8px var(--ev-accent), 0 30px 50px -40px rgb(40 0 0 / .45); }
-.fs-sec .ev-h h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); color: var(--ev-ink-s); }
-.fs-div { width: min(56%, 360px); height: 12px; margin: 10px auto; border-radius: 999px; background: repeating-linear-gradient(-45deg, var(--ev-accent) 0 9px, var(--ev-surface) 9px 18px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 50%, transparent); }
-.fs-photo .ev-photo { border-radius: 999px 999px 22px 22px; aspect-ratio: 4 / 3; box-shadow: 0 0 0 8px var(--ev-surface), 0 0 0 10px var(--ev-accent); }
 
 /* =========================================================================================== */
 /* CHEERS: a champagne bottle pops, bubbles fizz and gold confetti falls round a golden ticket   */
@@ -592,14 +566,6 @@
 @keyframes cs-ticket { from { opacity: 0; translate: 0 40px; rotate: -4deg; scale: .94; } }
 @keyframes cs-shine { 0% { background-position: 200% 0; } 35%, 100% { background-position: -60% 0; } }
 @media (min-width: 900px) { .cs-bottlewrap { --tilt: -26deg; } }
-.cs-body { padding: 8px 0 24px; }
-.cs-sec .ev-sec__in { max-width: 760px; border-radius: 20px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 35%, transparent), 0 30px 60px -40px rgb(0 0 0 / .55); }
-.cs-sec .ev-h h2 { font-style: italic; font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.cs-light .cs-sec .ev-h h2 { background: none; color: var(--ev-ink); }
-.cs-div { display: flex; justify-content: center; gap: 10px; }
-.cs-div i { width: 8px; height: 8px; rotate: 45deg; background: var(--ev-accent); }
-.cs-div i:nth-child(2) { width: 12px; height: 12px; background: var(--ev-accent2); }
-.cs-photo .ev-photo { border-radius: 20px; box-shadow: 0 0 0 6px var(--ev-surface), 0 0 0 8px var(--ev-accent); }
 
 /* =========================================================================================== */
 /* TEDDY: a bear peeks over the card holding balloons, clouds drift by                          */
@@ -644,13 +610,6 @@
 @keyframes tb-sway { from { rotate: -3deg; } to { rotate: 3deg; } }
 @keyframes tb-bob { from { translate: 0 -3px; } to { translate: 0 4px; } }
 @keyframes blink { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 .1; } }
-.tb-body { padding: 8px 0 24px; }
-.tb-sec .ev-sec__in { max-width: 740px; border-radius: 28px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--ev-accent) 14%, transparent); }
-.tb-sec .ev-h h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem); color: var(--ev-text); }
-.tb-div { display: flex; justify-content: center; gap: 8px; }
-.tb-div i { width: 14px; height: 17px; border-radius: 50%; background: var(--tb1); }
-.tb-div i:nth-child(2) { background: var(--tb2); } .tb-div i:nth-child(3) { background: var(--tb3); }
-.tb-photo .ev-photo { border-radius: 30px; }
 
 /* =========================================================================================== */
 /* REVEAL: a question balloon pops into pink and blue confetti                                  */
@@ -673,7 +632,7 @@
 .rv-names .ev-amp { font-size: .6em; color: var(--ev-muted); }
 .rv-teams { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 4px 0 18px !important; font-weight: 700; font-size: .8125rem; letter-spacing: .06em; }
 .rv-team { padding: 6px 14px; border-radius: 999px; color: #fff; }
-.rv-team--pink { background: color-mix(in srgb, var(--pink) 80%, #8a1d4a); } .rv-team--blue { background: color-mix(in srgb, var(--blue) 70%, #12345a); }
+.rv-team--pink { background: color-mix(in srgb, var(--pink) 45%, #7A1240); } .rv-team--blue { background: color-mix(in srgb, var(--blue) 45%, #0F2E57); }
 .rv-or { color: var(--ev-muted); font-weight: 600; }
 .rv-card .iv-actions { margin-top: 22px; }
 .pb { display: none; width: 96px; height: auto; }
@@ -698,12 +657,6 @@
 @keyframes rv-card { from { opacity: 0; scale: .9; translate: 0 20px; } }
 @keyframes pb-in { from { opacity: 0; translate: 0 60px; } }
 @keyframes pb-bob { from { translate: 0 -6px; rotate: -3deg; } to { translate: 0 6px; rotate: 3deg; } }
-.rv-body { padding: 8px 0 24px; }
-.rv-sec .ev-sec__in { max-width: 740px; border-radius: 28px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--pink) 25%, transparent), 0 0 0 8px color-mix(in srgb, var(--blue) 18%, transparent); }
-.rv-sec .ev-h h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem); }
-.rv-div { display: flex; justify-content: center; gap: 6px; }
-.rv-div i { width: 34px; height: 6px; border-radius: 999px; background: var(--pink); } .rv-div i + i { background: var(--blue); }
-.rv-photo .ev-photo { border-radius: 30px; }
 
 /* =========================================================================================== */
 /* MEMORIAL: calm and respectful, a candle that gently flickers and white lilies                */
@@ -746,10 +699,6 @@
 }
 @keyframes flicker { 0%, 100% { scale: 1 1; rotate: 0deg; } 20% { scale: .96 1.04; rotate: -2deg; } 45% { scale: 1.02 .97; rotate: 1.5deg; } 70% { scale: .98 1.03; rotate: -1deg; } }
 @keyframes glow { 0%, 100% { opacity: .85; scale: 1; } 50% { opacity: 1; scale: 1.06; } }
-.mm-body { padding: 8px 0 24px; }
-.mm-sec .ev-sec__in { max-width: 720px; border-radius: 6px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 25%, transparent); }
-.mm-sec .ev-h h2 { font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem); }
-.mm-sec .ev-lead { font-style: italic; }
 @media (max-width: 599px) {
   .mm-frame { width: 200px; } .mm-portrait { width: 160px; }
   .lilies { width: 116px; } .lilies--l { left: -52px; } .lilies--r { right: -52px; }
@@ -839,15 +788,7 @@
 @keyframes xibelani { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }
 @keyframes tassel { from { rotate: -6deg; } to { rotate: 6deg; } }
 @keyframes hat { from { rotate: -2deg; } to { rotate: 2deg; } }
-.cu-body { padding: 8px 0 24px; }
-.cu-sec .ev-sec__in { --py: clamp(30px, 6vw, 56px); --px: clamp(20px, 5vw, 56px); position: relative; overflow: hidden; max-width: 760px; padding: var(--py) var(--px);
-  border-radius: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-text) 9%, transparent), 0 26px 50px -40px rgb(30 20 10 / .45); }
-.cu-band--sec { margin: calc(-1 * var(--py)) calc(-1 * var(--px)) 28px; }
-.cu-band--sec svg { height: 34px; }
-.cu-sec .ev-h h2 { font-family: var(--ev-display); text-transform: uppercase; letter-spacing: .1em; font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.1rem); color: var(--ev-ink); }
-.cu-sec .ev-lead { font-family: var(--ev-body); font-style: italic; }
 .cu-nav { background: color-mix(in srgb, var(--ev-bg) 90%, transparent); }
-.cu-photo .ev-photo { border-radius: 4px; box-shadow: 0 0 0 8px var(--ev-surface), 0 0 0 11px var(--m1), 0 0 0 14px var(--m3); }
 @media (max-width: 599px) {
   .cu-hero { padding-inline: 22px; }
   .cu-in { padding-top: 54px; }

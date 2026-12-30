@@ -1,0 +1,37 @@
+/* Glitter skin (suite.css carries the structure). A mirror-ball night: light spots sweep across the black
+   bands, sequins sparkle, titles are set in chrome, a disco ball opens the letter and a chrome star sits on
+   the reply card. Silver chrome by default, gold on the gold palette. */
+.ev-sig.d-glitter { --st-m-hi: #FFFFFF; --st-m: #C7CBD6; --st-m-lo: #5C6170; --st-radius: 22px; --st-deep: #07070C;
+  --st-foil: linear-gradient(115deg, #8D92A2 0%, #FFFFFF 26%, #B7BCCB 44%, #F6F7FB 62%, #7D8292 100%); --st-num: #fff; }
+.ev-sig.d-glitter.pal-gold { --st-m-hi: #FFF4D2; --st-m: #E1C078; --st-m-lo: #8C6822; --st-deep: #0A0805; --st-num: #FFF1C9;
+  --st-foil: linear-gradient(115deg, #B8873A 0%, #FFF3CF 26%, #D9B261 44%, #FCEFC8 62%, #A47A2E 100%); }
+.ev-sig.d-glitter.pal-pink { --st-deep: color-mix(in srgb, var(--ev-accent) 30%, #10030B); }
+
+/* ---------- the opening ---------- */
+.gl-hero > .sa-spots { z-index: 0; }
+.gl-hero > .sa-spots i { box-shadow: 0 0 16px 4px color-mix(in srgb, var(--ev-accent2) 30%, rgb(255 255 255 / .5)); }
+
+/* ---------- the suite: chrome titles on the night ---------- */
+.ev-dark .gl-suite .st-sec:not(.st-rsvp) .ev-h h2 .st-tt { color: transparent; background: var(--st-foil); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; }
+.gl-suite .st-band--deep { background: radial-gradient(70% 50% at 50% 0%, color-mix(in srgb, var(--ev-accent2) 26%, transparent), transparent 70%), var(--st-deep); }
+.gl-suite .st-band .sa-spots i { box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ev-accent2) 40%, rgb(255 255 255 / .4)); }
+.gl-bandsparks { z-index: 0; }
+.gl-suite .st-invitation .st-emblem { width: clamp(96px, 24vw, 124px); }
+.gl-suite .st-emblem svg { filter: drop-shadow(0 18px 20px rgb(0 0 0 / .45)); }
+.gl-suite .st-reply__emblem { width: clamp(92px, 24vw, 116px); }
+.gl-suite .st-countdown .ev-count__cell b { border-radius: 16px; }
+.gl-suite .st-card { border-color: color-mix(in srgb, var(--st-m) 30%, transparent); }
+/* the moments: sequins, chrome and mirror light */
+.gl-suite .st-gallery .ev-gal__art { background: radial-gradient(circle, rgb(255 255 255 / .16) 1px, transparent 1.6px) 0 0 / 9px 9px,
+  radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 24%, #15151E), #07070C); }
+.gl-suite .st-gallery .ev-art-3 { background: var(--st-foil); }
+.gl-suite .st-gallery .ev-art-4 { background: radial-gradient(circle, rgb(255 255 255 / .5) 1px, transparent 1.7px) 0 0 / 8px 8px,
+  linear-gradient(135deg, var(--ev-accent2), color-mix(in srgb, var(--ev-accent2) 40%, #000)); }
+.gl-suite .st-tile > svg { width: 54%; }
+.gl-suite .st-tile > .sa-cstar { filter: drop-shadow(0 0 24px rgb(255 255 255 / .35)); }
+@media (prefers-reduced-motion: no-preference) {
+  .ev-dark .gl-suite .st-sec .ev-h h2 .st-tt { animation: gl-chrome 7s ease-in-out infinite; }
+  .gl-suite .st-gallery .ev-art-3 { background-size: 220% 100%; animation: gl-chrome 7s ease-in-out infinite; }
+}
+@keyframes gl-chrome { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }

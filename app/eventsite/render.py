@@ -386,7 +386,9 @@ def document(ctx, body: str) -> str:
     if focus:
         style += f"--ev-photo-pos:{focus};"
     classes = (f"ev d-{ctx['design']} bg-{t['background']} grp-{ctx['group']}" + (" has-hero" if ctx["hero"] else "")
-               + (" has-bg-photo" if t["background"] == "image" and bg_img else ""))
+               + (" has-bg-photo" if t["background"] == "image" and bg_img else "")
+               + (" ev-dark" if luminance(t["colors"]["bg"]) < .2 else "")
+               + (f" pal-{re.sub(r'[^a-z0-9-]', '', str(t.get('palette') or ''))}" if t.get("palette") else ""))
     cult = themes.culture(ctx["design"], t.get("palette", ""))
     if cult:
         classes += f" cult-{cult}"
@@ -397,6 +399,10 @@ def document(ctx, body: str) -> str:
     from .invites import LAYOUTS as INVITES
     invite = ctx["design"] in INVITES
     invite_css = f'<link rel="stylesheet" href="{asset("css/invites.css")}">' if invite else ""
+    from .invites import SUITE
+    if ctx["design"] in SUITE:          # the page below the opening (suite.py) and the design's own skin
+        invite_css += (f'<link rel="stylesheet" href="{asset("css/suite.css")}">'
+                       f'<link rel="stylesheet" href="{asset("css/skins/" + ctx["design"] + ".css")}">')
     # The invitation collection shares a finish on top of each design (invites.css "Signature"): a soft light
     # that drifts behind the page, a reading-progress line, a closing signature and an RSVP shortcut.
     sig_top = sig_foot = ""

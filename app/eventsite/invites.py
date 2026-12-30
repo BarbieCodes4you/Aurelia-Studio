@@ -18,6 +18,8 @@ import re
 
 from ..web import esc
 from . import designs as D
+from . import suite as S
+from . import suite_art as A
 
 
 # --- small helpers for drawing ------------------------------------------------------------------
@@ -787,19 +789,18 @@ def terracotta(ctx) -> str:
 
 def ribbon(ctx) -> str:
     """Ribbon: a card framed by a hand-drawn ribbon that draws itself, then ties into a bow."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="rb-hero" id="welcome">{scatter("rb-bows", 9, 5, MINI_BOW)}<article class="rb-card" aria-labelledby="rb-names" data-tilt>'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="rb-hero" id="welcome"><div class="rb-sky" aria-hidden="true">{A.ribbons()}</div>{scatter("rb-bows", 9, 5, MINI_BOW)}<article class="rb-card" aria-labelledby="rb-names" data-tilt>'
             f'{ribbon_frame("rb-frame")}{BOW_RB}<div class="rb-in">'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="rb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="rb-names" id="rb-names">{D.names_html(ctx, "&amp;")}</h1>{families(ctx)}'
             f'{date_row(ctx, "rb-date")}{where(ctx, "rb-where")}{actions(ctx, "Kindly reply")}{reply_by(ctx)}</div></article></header>')
-    divider = f'<div class="rb-div" aria-hidden="true">{BOW_DIV}</div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav rb-nav") + photo(ctx, "rb-photo") + f'<div class="rb-body">{body(ctx, secs, "rb-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav rb-nav") + S.photo(ctx, "rb") + S.compose(ctx, secs, kit("ribbon", ctx))
 
 
 def weave(ctx) -> str:
     """Weave: a woven chevron envelope opens and a soft pink card rises out."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, S.ORDER)
     card = (f'<article class="wv-card env-card" id="welcome" aria-labelledby="wv-names"><p class="wv-mono" aria-hidden="true">{esc(ctx["monogram"])}</p>'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="wv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="wv-names" id="wv-names">{D.names_html(ctx, "&amp;")}</h1>{families(ctx)}'
@@ -808,82 +809,78 @@ def weave(ctx) -> str:
            f'<div class="env-flapwrap" aria-hidden="true"><div class="env-flap"><div class="env-flap__out">{cloth_fill()}</div>'
            f'<div class="env-flap__in"></div>{seal(ctx["monogram"], "wv-seal-f", "env-flap__seal")}</div></div>'
            f'{card}<div class="env-pocket" aria-hidden="true">{cloth_fill()}<span class="env-pocket__seams"></span></div></div>')
-    hero = f'<header class="wv-hero">{defs_weave()}{env}</header>'
-    strip = f'<div class="wv-strip" aria-hidden="true">{cloth_fill()}</div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav wv-nav") + photo(ctx, "wv-photo") + f'<div class="wv-body">{body(ctx, secs, "wv-sec", strip)}</div>'
+    hero = (f'<header class="wv-hero">{defs_weave()}<div class="wv-hang" aria-hidden="true">{A.tassel("sa-tassel wv-htassel wv-htassel--l")}'
+            f'{A.tassel("sa-tassel wv-htassel wv-htassel--r")}</div>{env}</header>')
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav wv-nav") + S.photo(ctx, "wv") + S.compose(ctx, secs, kit("weave", ctx))
 
 
 def glitter(ctx) -> str:
     """Glitter: chrome balloons, a turning disco ball and sequins that catch the light."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="gl-hero" id="welcome"><div class="gl-sequins" aria-hidden="true"></div>{scatter("gl-sparks", 16, 7, SPARK)}'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="gl-hero" id="welcome"><div class="gl-sequins" aria-hidden="true"></div>{A.light_spots(30, 17)}{scatter("gl-sparks", 16, 7, SPARK)}'
             f'<div class="gl-disco" aria-hidden="true">{DISCO}</div>{balloons(balloon_text(ctx))}<div class="gl-in">'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="gl-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="gl-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "gl-date")}{where(ctx, "gl-where")}'
             f'{actions(ctx, "Count me in")}{reply_by(ctx)}</div></header>')
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav gl-nav") + photo(ctx, "gl-photo") + f'<div class="gl-body">{body(ctx, secs, "gl-sec")}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav gl-nav") + S.photo(ctx, "gl") + S.compose(ctx, secs, kit("glitter", ctx))
 
 
 def matcha(ctx) -> str:
     """Matcha: pink cabana stripes, an olive bow, a matcha latte and a pilates ball."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="mt-hero" id="welcome"><div class="mt-awning" aria-hidden="true"></div>'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="mt-hero" id="welcome"><div class="mt-awning" aria-hidden="true"></div>{A.bubbles(14, 21, "sa-bubbles mt-hbubbles")}'
             f'<div class="mt-card" data-tilt>{BOW_MT}'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="mt-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="mt-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "mt-date")}{where(ctx, "mt-where")}'
             f'{actions(ctx, "Save my spot")}{reply_by(ctx)}</div>'
             f'<div class="mt-still" aria-hidden="true">{MATCHA}{BALL}</div></header>')
-    divider = '<div class="mt-div" aria-hidden="true"><i></i></div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav mt-nav") + photo(ctx, "mt-photo") + f'<div class="mt-body">{body(ctx, secs, "mt-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav mt-nav") + S.photo(ctx, "mt") + S.compose(ctx, secs, kit("matcha", ctx))
 
 
 def festive(ctx) -> str:
     """Festive: candy stripes, an arched card tied with red ribbon, a tree with bows and falling snow."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="fs-hero" id="welcome">{snow()}<div class="fs-arch" data-tilt>'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="fs-hero" id="welcome">{snow()}<div class="fs-hang" aria-hidden="true">{A.lights(16)}{A.baubles(11)}</div>'
+            f'<div class="fs-arch" data-tilt>'
             f'{BOW_FS}<div class="fs-in">'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="fs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="fs-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "fs-date")}{where(ctx, "fs-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</div></div><div class="fs-tree" aria-hidden="true">{TREE}</div></header>')
-    divider = '<div class="fs-div" aria-hidden="true"></div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav fs-nav") + photo(ctx, "fs-photo") + f'<div class="fs-body">{body(ctx, secs, "fs-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav fs-nav") + S.photo(ctx, "fs") + S.compose(ctx, secs, kit("festive", ctx))
 
 
 def cheers(ctx) -> str:
     """Cheers: a champagne bottle pops, bubbles fizz up and gold confetti falls around a golden ticket."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, S.ORDER)
     dp = D.date_parts(ctx)
     stub = (f'<div class="cs-stub" aria-hidden="true"><span class="cs-admit">Admit one</span>'
             f'<b>{esc(dp["day"] or "")}</b><span>{esc(dp["mon"])}</span><span>{esc(dp["year"])}</span></div>') if dp["day"] else ""
-    hero = (f'<header class="cs-hero" id="welcome">{confetti()}<div class="cs-stage">'
+    hero = (f'<header class="cs-hero" id="welcome"><div class="cs-sky" aria-hidden="true">{A.fireworks(37)}<span class="cs-bokeh"></span></div>'
+            f'{confetti()}<div class="cs-stage">'
             f'<div class="cs-bottlewrap" aria-hidden="true">{BOTTLE}{fizz()}</div>'
             f'<article class="cs-ticket" aria-labelledby="cs-names" data-tilt><div class="cs-main">{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="cs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="cs-names" id="cs-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "cs-date")}{where(ctx, "cs-where")}'
             f'{actions(ctx, "Count me in")}{reply_by(ctx)}</div>{stub}</article></div></header>')
-    divider = '<div class="cs-div" aria-hidden="true"><i></i><i></i><i></i></div>'
-    from .render import luminance
-    light = " cs-light" if luminance(ctx["theme"]["colors"]["bg"]) > .4 else ""
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav cs-nav") + photo(ctx, "cs-photo") + f'<div class="cs-body{light}">{body(ctx, secs, "cs-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav cs-nav") + S.photo(ctx, "cs") + S.compose(ctx, secs, kit("cheers", ctx))
 
 
 def teddy(ctx) -> str:
     """Teddy: a teddy bear peeks over the card holding balloons, under drifting clouds."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, S.ORDER)
     tag = '<p class="tb-tag">We can bearly wait!</p>' if ctx["group"] == "baby" else ""
-    hero = (f'<header class="tb-hero" id="welcome">{clouds()}<div class="tb-stage">'
+    hero = (f'<header class="tb-hero" id="welcome">{A.stars(16, 31, "sa-stars tb-hstars")}{clouds()}<div class="tb-stage">'
             f'<article class="tb-card" aria-labelledby="tb-names" data-tilt>{TEDDY}{tag}{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="tb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="tb-names" id="tb-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "tb-date")}{where(ctx, "tb-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article></div></header>')
-    divider = '<div class="tb-div" aria-hidden="true"><i></i><i></i><i></i></div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav tb-nav") + photo(ctx, "tb-photo") + f'<div class="tb-body">{body(ctx, secs, "tb-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav tb-nav") + S.photo(ctx, "tb") + S.compose(ctx, secs, kit("teddy", ctx))
 
 
 def reveal(ctx) -> str:
     """Reveal: a question balloon pops into pink and blue confetti; pink and blue balloons bob either side."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="rv-hero" id="welcome"><div class="rv-pop" aria-hidden="true">{QBALLOON}{burst()}</div>'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="rv-hero" id="welcome">{A.confetti_fall(30, 41, "sa-confetti rv-hconfetti")}<div class="rv-pop" aria-hidden="true">{QBALLOON}{burst()}</div>'
             f'<div class="rv-stage">{pastel_balloon("pb--pink")}'
             f'<article class="rv-card" aria-labelledby="rv-names" data-tilt>{crest(ctx)}{D.greeting(ctx)}<p class="rv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="rv-names" id="rv-names">{D.names_html(ctx, "&amp;")}</h1>'
@@ -891,8 +888,7 @@ def reveal(ctx) -> str:
             f'<span class="rv-team rv-team--blue">Team blue</span></p>'
             f'{date_row(ctx, "rv-date")}{where(ctx, "rv-where")}{actions(ctx, "RSVP")}{reply_by(ctx)}</article>'
             f'{pastel_balloon("pb--blue")}</div></header>')
-    divider = '<div class="rv-div" aria-hidden="true"><i></i><i></i></div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav rv-nav") + photo(ctx, "rv-photo") + f'<div class="rv-body">{body(ctx, secs, "rv-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav rv-nav") + S.photo(ctx, "rv") + S.compose(ctx, secs, kit("reveal", ctx))
 
 
 MEMORIAL_TITLES = {"invitation": "In loving memory", "venue": "The service", "programme": "Order of service",
@@ -904,25 +900,109 @@ MEMORIAL_NAV = {"invitation": "Memory", "venue": "Service", "programme": "Order 
 
 def memorial(ctx) -> str:
     """Memorial: calm and respectful, with a candle that gently flickers and white lilies."""
-    secs = [(k, h) for k, h in D.collect(ctx) if k != "countdown"]
+    secs = [(k, h) for k, h in D.collect(ctx, S.ORDER) if k != "countdown"]
     years = life_years(ctx)
     portrait = (f'<div class="mm-portrait">{D.hero_image(ctx, "ev-photo mm-photo")}</div>'
                 f'<div class="mm-candle" aria-hidden="true">{CANDLE}</div>' if ctx["hero"]          # a candle lit in front of the photo
                 else f'<div class="mm-portrait mm-portrait--candle" aria-hidden="true">{CANDLE}</div>')
     name = ctx["hosts"]
-    hero = (f'<header class="mm-hero" id="welcome"><div class="mm-stage">'
+    hero = (f'<header class="mm-hero" id="welcome"><span class="mm-rays mm-hrays" aria-hidden="true"></span>{A.stars(12, 61, "sa-stars mm-motes")}<div class="mm-stage">'
             f'<div class="mm-frame">{LILIES_L}{portrait}{LILIES_R}</div>'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="mm-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="mm-name">{esc(name)}</h1>{f"<p class=mm-years>{esc(years)}</p>" if years else ""}'
             f'<div class="mm-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "mm-date")}{where(ctx, "mm-where")}'
             f'{actions(ctx, "Let the family know")}{reply_by(ctx)}</div></header>')
-    out = []
-    for k, html in secs:
-        out.append(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"))
     nav = D.nav(ctx, secs, "ev-nav iv-nav mm-nav")
     for k, label in MEMORIAL_NAV.items():
         nav = nav.replace(f'href="#{k}">{esc(D.NAV_LABELS[k])}<', f'href="#{k}">{esc(label)}<')
-    return hero + nav + f'<div class="mm-body">{"".join(out)}</div>'
+    return hero + nav + S.compose(ctx, secs, kit("memorial", ctx))
+
+
+# --- the suite below each opening: the art and words each design brings (suite.py) -------------------------
+SUITE = {"festive", "matcha", "heritage", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial"}
+
+
+def _bow(cls: str) -> str:
+    return BOW.replace('class="bow"', f'class="bow st-bow {cls}"', 1)
+
+
+def kit(design: str, ctx) -> dict:
+    """What the suite needs from each design: its words, which parts sit on a band, and its art."""
+    mono = ctx["monogram"]
+    if design == "festive":
+        return {"p": "fs", "bands": {"countdown": "deep", "menu": "tint", "rsvp": "deep"},
+                "kickers": {"countdown": "Until we celebrate", "menu": "The festive table", "dress_code": "Dress the part"},
+                "prog": {"activity": "gift", "reception": "cloche"},
+                "letter": A.bauble(mono, cls="sa-bauble fs-emblem"), "reply": A.GIFT,
+                "band_art": lambda c, k: (A.baubles() + snow(18, 43)) if k == "countdown" else (A.lights() + snow(14, 47)) if k == "rsvp" else "",
+                "art": {"dress_code": lambda c: A.HOLLY.replace('class="sa sa-holly"', 'class="sa sa-holly fs-dress__holly"', 1)},
+                "tiles": [A.bauble("", "st-gs"), A.GIFT, A.HOLLY, A.STAR, "", A.reid(TREE, "t")]}
+    if design == "matcha":
+        return {"p": "mt", "bands": {"countdown": "tint", "menu": "deep", "rsvp": "tint"},
+                "kickers": {"countdown": "Slowly, slowly", "menu": "On the menu", "programme": "The morning", "dress_code": "What to wear"},
+                "prog": {"activity": "ball", "reception": "cup", "other": "spark"},
+                "letter": A.reid(MATCHA, "l"), "reply": _bow("mt-sbow"),
+                "band_art": lambda c, k: A.bubbles(18, 9) + (A.steam("sa-steam mt-steam") if k == "menu" else ""),
+                "tiles": [A.reid(MATCHA, "t"), A.reid(BALL, "t"), A.WHISK, _bow("mt-sbow"), "", A.bubbles(8, 4, "sa-bubbles sa-bubbles--tile")]}
+    if design == "ribbon":
+        return {"p": "rb", "bands": {"countdown": "tint", "rsvp": "deep"},
+                "kickers": {"countdown": "Until we say I do" if ctx["group"] == "weddings" else "Until the day"},
+                "letter": _bow("rb-sbow"), "reply": A.pearl_wreath(mono),
+                "band_art": lambda c, k: A.ribbons(),
+                "art": {"dress_code": lambda c: A.pearls(cls="sa-pearls rb-dress__pearls")},
+                "tiles": [_bow("rb-sbow"), A.pearl_wreath(mono), A.pearls(), A.ribbons(), "", ""]}
+    if design == "weave":
+        return {"p": "wv", "bands": {"countdown": "deep", "menu": "tint", "rsvp": "deep"},
+                "letter": seal(mono, "wv-seal-l"), "reply": seal(mono, "wv-seal-r"),
+                "band_art": lambda c, k: f'<div class="wv-bandcloth">{cloth_fill()}</div>'
+                                         + (A.tassel("sa-tassel wv-tassel wv-tassel--l") + A.tassel("sa-tassel wv-tassel wv-tassel--r") if k == "countdown" else ""),
+                "art": {"dress_code": lambda c: A.tassel("sa-tassel wv-dress__tassel")},
+                "tiles": [f'<div class="wv-tilecloth">{cloth_fill()}</div>', A.tassel(), A.SPOOL, seal(mono, "wv-seal-g"), "", ""]}
+    if design == "teddy":
+        return {"p": "tb", "bands": {"countdown": "deep", "rsvp": "tint"},
+                "kickers": {"countdown": "Counting the sleeps" if ctx["group"] == "baby" else "Until the party", "menu": "Nibbles and treats"},
+                "prog": {"other": "balloon", "activity": "star", "reception": "cup", "entertainment": "music"},
+                "letter": A.BEAR, "reply": A.BUNCH,
+                "band_art": lambda c, k: (A.stars(22, 5) + A.MOON.replace('class="sa sa-moon"', 'class="sa sa-moon tb-moon"', 1)) if k == "countdown"
+                else clouds(4, 83) + A.balloon("st-gs", "sa-balloon tb-float tb-float--1") + A.balloon("st-gs2", "sa-balloon tb-float tb-float--2"),
+                "tiles": [A.balloon("st-gs"), A.BEAR, f'<div class="tb-tilecloud">{CLOUD}</div>', A.STAR, A.MOON, A.RAINBOW]}
+    if design == "reveal":
+        return {"p": "rv", "bands": {"countdown": "deep", "rsvp": "tint"},
+                "kickers": {"countdown": "Until we find out", "dress_code": "Pink or blue?"},
+                "prog": {"other": "balloon", "activity": "star", "entertainment": "spark"},
+                "letter": A.reid(QBALLOON, "l"), "reply": A.BOW_TIE,
+                "band_art": lambda c, k: A.confetti_fall(28, 13 if k == "countdown" else 31),
+                "tiles": [A.balloon("st-gs"), A.balloon("st-gs2"), A.reid(QBALLOON, "t"), A.BOW_TIE, A.confetti_fall(10, 7, "sa-confetti sa-confetti--tile"), ""]}
+    if design == "glitter":
+        return {"p": "gl", "bands": {"countdown": "deep", "rsvp": "deep"},
+                "kickers": {"countdown": "Until the party", "dress_code": "Dress to shine", "menu": "Food and drinks"},
+                "prog": {"entertainment": "disco", "reception": "glass", "speech": "mic", "other": "spark"},
+                "letter": A.reid(DISCO, "l"), "reply": A.CHROME_STAR,
+                "band_art": lambda c, k: A.light_spots(28, 17 if k == "countdown" else 29) + scatter("gl-sparks gl-bandsparks", 10, 11 if k == "countdown" else 19, SPARK),
+                "tiles": [A.reid(DISCO, "t"), A.CHROME_STAR, A.SPARKLE, "", "", A.light_spots(10, 3)]}
+    if design == "cheers":
+        return {"p": "cs", "bands": {"countdown": "deep", "rsvp": "deep"},
+                "kickers": {"countdown": "Until midnight" if (ctx["date"] and ctx["date"].month == 12 and ctx["date"].day == 31) else "Until we raise a glass",
+                            "programme": "The night", "menu": "Dinner"},
+                "prog": {"speech": "glass", "entertainment": "music", "reception": "cloche", "other": "spark"},
+                "letter": A.COUPES, "reply": A.ticket(mono),
+                "band_art": lambda c, k: (A.fireworks() if k == "countdown" else "") + A.bubbles(16, 5 if k == "countdown" else 21, "sa-bubbles cs-fizz"),
+                "tiles": [A.COUPES, A.reid(BOTTLE, "t"), A.fireworks(7, tile=True), A.bubbles(10, 3, "sa-bubbles cs-fizz sa-bubbles--tile"), A.ticket(mono), ""]}
+    if design == "memorial":
+        return {"p": "mm", "bands": {"programme": "tint", "rsvp": "deep"},
+                "titles": MEMORIAL_TITLES, "letter_heading": True,
+                "kickers": {"venue": "Where we gather", "programme": "The service", "rsvp": "Kindly let us know", "gallery": "Remembering",
+                            "registry": "With gratitude", "contact": "The family", "menu": "Afterwards",
+                            "dress_code": "Dress"},
+                "badges": {"programme": "book", "menu": "cup", "registry": "lily", "venue": "pin"},
+                "prog": {"ceremony": "candle", "speech": "book", "other": "lily", "reception": "cup", "entertainment": "music"},
+                "funcs": [(r"funeral|memorial|vigil|service", "candle"), (r"burial|cemetery|graveside", "lily"),
+                          (r"refreshment|tea|lunch|meal|reception", "cup")],
+                "letter": A.laurel(), "reply": A.LILY,
+                "band_art": lambda c, k: '<span class="mm-rays"></span>' + A.stars(14, 3, "sa-stars mm-motes"),
+                "tiles": [A.reid(CANDLE, "t"), A.LILY, A.laurel(), A.DOVE, "", ""]}
+    raise KeyError(design)
+
 
 
 LAYOUTS = {"nguni": nguni, "terracotta": terracotta, "ribbon": ribbon, "weave": weave, "glitter": glitter,
