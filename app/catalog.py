@@ -46,16 +46,19 @@ CATEGORIES = [
 # of them back on.
 TEMPLATES = [
     ("festive", "Festive", "festive", "Christmas stripes and snow", ["parties", "other"],
-     "Candy-cane stripes, an arched card tied with red ribbon, a tree trimmed with bows and gently falling "
-     "snow. For Christmas lunches and year-end functions.",
+     "Candy-cane satin, glass baubles that swing on their ribbons, fairy lights that glow one by one and "
+     "snow over a midnight-green countdown. Gifts, holly and stars run all the way down the page. For "
+     "Christmas lunches and year-end functions.",
      ["christmas", "snow", "year-end"]),
     ("matcha", "Pilates and matcha", "matcha", "Pink stripes, olive bow, matcha", ["parties", "baby"],
-     "Pink cabana stripes, an olive bow, a matcha latte and a bouncing pilates ball. For pilates mornings, "
-     "brunches, bridal and baby showers and soft-girl birthdays.",
+     "Pink cabana stripes, an olive bow and frosted glass cards, with glassy bubbles drifting up the page, "
+     "a deep matcha menu and a still life of latte, pilates ball and whisk. For pilates mornings, "
+     "brunches, showers and soft-girl birthdays.",
      ["pilates", "pastel", "brunch"]),
     ("heritage", "Heritage", "heritage", "Traditional wedding, an edition per culture", ["weddings", "other"],
-     "A gatefold that opens on a beaded medallion, in an edition for each culture: Ndebele, Zulu, Xhosa, Pedi, "
-     "Venda, Tsonga and Swati, each with its own pattern, emblem and word for the wedding.",
+     "A gatefold that opens on a beaded medallion, in an edition for each culture: Ndebele, Zulu, Xhosa, "
+     "Pedi, Venda, Tsonga and Swati. Jewel-coloured bands carry the culture's pattern and beadwork, its "
+     "emblem and its word for the wedding.",
      ["traditional", "7 cultures", "animated gatefold"]),
     ("nguni", "Traditional wedding", "nguni", "Cowhide envelope, gold wax seal", ["weddings", "other"],
      "A cowhide envelope sealed in gold wax opens, and your invitation card rises out of it, framed by dried "
@@ -66,30 +69,36 @@ TEMPLATES = [
      "invitation itself. Made for lobola.",
      ["lobola", "animated", "countdown"]),
     ("ribbon", "Ribbon", "ribbon", "Hand-drawn ribbon and bow", ["weddings", "baby", "parties", "other"],
-     "A hand-drawn ribbon draws itself around your card and ties into a bow. In olive, burgundy, blush or powder blue.",
+     "A hand-drawn ribbon draws itself around your card and ties into a bow, then satin ribbons drift "
+     "through the page and a pearl wreath crowns the RSVP. In olive, burgundy, blush or powder blue.",
      ["bow", "animated", "romantic"]),
     ("weave", "Weave", "weave", "Woven chevron envelope", ["weddings", "parties", "other"],
-     "A woven chevron envelope in sunset reds, oranges and pinks opens, and a soft pink card slides out.",
+     "A woven chevron envelope opens and a soft pink card slides out. Tassels sway, woven bands carry the "
+     "countdown and wax seals stamp your monogram. In sunset, indigo or earth.",
      ["woven", "animated envelope", "colourful"]),
     ("teddy", "Teddy", "teddy", "Teddy bear and balloons", ["baby", "parties"],
-     "\"We can bearly wait\": a teddy bear peeks over your card holding a bunch of balloons that sway in the "
-     "breeze, under drifting clouds. For baby showers and first birthdays.",
+     "\"We can bearly wait\": a teddy peeks over your card with a bunch of balloons, then the countdown "
+     "becomes a starry night with a glowing moon and glossy balloons float through the clouds. For baby "
+     "showers and first birthdays.",
      ["baby shower", "balloons", "playful"]),
     ("reveal", "Reveal", "reveal", "Pink or blue balloon pop", ["baby"],
-     "Boy or girl? A big question-mark balloon pops into pink and blue confetti, then pink and blue balloons "
-     "bob either side of your card. For gender reveals.",
+     "Boy or girl? A question-mark balloon pops into pink and blue confetti, the bands drift between pink "
+     "and blue, and a bow and a bow tie wait on the RSVP. For gender reveals.",
      ["gender reveal", "confetti", "fun"]),
     ("glitter", "Glitter", "glitter", "Chrome balloons and disco", ["parties", "baby", "other"],
-     "Chrome balloon numbers, a turning disco ball and sequins that catch the light. Made for 21sts, 30ths "
-     "and every birthday that deserves a sparkle.",
+     "Chrome balloon numbers, a turning disco ball and mirror-ball light sweeping across black glass, with "
+     "chrome lettering and sequins that catch the light. Made for 21sts, 30ths and every birthday that "
+     "deserves a sparkle.",
      ["21st", "chrome", "disco"]),
     ("cheers", "Cheers", "cheers", "Champagne pop and a golden ticket", ["parties", "other", "weddings"],
-     "A champagne bottle pops, bubbles fizz up the page and gold confetti falls around a golden ticket. For "
-     "New Year's, year-end parties, engagements and anniversaries.",
+     "A champagne bottle pops over a golden ticket, fireworks open over a midnight countdown, gold bubbles "
+     "rise and two coupes clink over your words. For New Year's, year-end parties, engagements and "
+     "anniversaries.",
      ["new year", "champagne", "confetti"]),
     ("memorial", "Memorial", "memorial", "Candlelight and lilies", ["other"],
-     "For funerals and memorial services: a gently flickering candle, white lilies, a place for a photo of your "
-     "loved one, the order of service and directions. Calm, respectful wording throughout.",
+     "For funerals and memorial services: a gently flickering candle, white lilies and soft rays of light, "
+     "a place for a photo of your loved one, the order of service and directions. Calm, respectful wording "
+     "and slow, quiet motion.",
      ["funeral", "memorial service", "candle"]),
     ("atelier", "Atelier", "atelier", "Minimalist luxury", ["weddings", "other", "parties"],
      "Ivory and ink, a fine serif and generous space. A centred monogram leads into one calm column.", ["ivory", "serif", "monogram"]),
@@ -216,7 +225,20 @@ PACKAGES = [
 
 
 # Earlier default descriptions. A row still holding one (not edited in the admin) takes the new text.
-_REFRESH_TEXT = {"heritage": "Rich ochre, indigo and terracotta with geometric beadwork borders. Built for several ceremonies and both families."}
+# Older descriptions still in databases made before a template changed: a row that still shows one (the admin
+# has not reworded it) takes the current description and tags.
+_REFRESH_TEXT = {
+    "festive": ('Candy-cane stripes, an arched card tied with red ribbon, a tree trimmed with bows and gently falling snow. For Christmas lunches and year-end functions.',),
+    "matcha": ('Pink cabana stripes, an olive bow, a matcha latte and a bouncing pilates ball. For pilates mornings, brunches, bridal and baby showers and soft-girl birthdays.',),
+    "heritage": ('Rich ochre, indigo and terracotta with geometric beadwork borders. Built for several ceremonies and both families.', 'A gatefold that opens on a beaded medallion, in an edition for each culture: Ndebele, Zulu, Xhosa, Pedi, Venda, Tsonga and Swati, each with its own pattern, emblem and word for the wedding.'),
+    "ribbon": ('A hand-drawn ribbon draws itself around your card and ties into a bow. In olive, burgundy, blush or powder blue.',),
+    "weave": ('A woven chevron envelope in sunset reds, oranges and pinks opens, and a soft pink card slides out.',),
+    "teddy": ('"We can bearly wait": a teddy bear peeks over your card holding a bunch of balloons that sway in the breeze, under drifting clouds. For baby showers and first birthdays.',),
+    "reveal": ('Boy or girl? A big question-mark balloon pops into pink and blue confetti, then pink and blue balloons bob either side of your card. For gender reveals.',),
+    "glitter": ('Chrome balloon numbers, a turning disco ball and sequins that catch the light. Made for 21sts, 30ths and every birthday that deserves a sparkle.',),
+    "cheers": ("A champagne bottle pops, bubbles fizz up the page and gold confetti falls around a golden ticket. For New Year's, year-end parties, engagements and anniversaries.",),
+    "memorial": ('For funerals and memorial services: a gently flickering candle, white lilies, a place for a photo of your loved one, the order of service and directions. Calm, respectful wording throughout.',),
+}
 
 
 def ensure_catalog() -> None:
@@ -231,9 +253,9 @@ def ensure_catalog() -> None:
             db.insert("templates", {"slug": slug, "name": name, "design": design, "direction": direction,
                                     "groups": db.dumps(groups), "description": desc, "tags": db.dumps(tags),
                                     "sort": i, "active": 0 if slug in RETIRED else 1, "updated_at": db.now()})
-    for slug, old_text in _REFRESH_TEXT.items():
+    for slug, old_texts in _REFRESH_TEXT.items():
         row = next((t for t in TEMPLATES if t[0] == slug), None)
-        if row:
+        for old_text in old_texts if row else ():
             db.run("UPDATE templates SET description = ?, tags = ?, updated_at = ? WHERE slug = ? AND description = ?",
                    (row[5], db.dumps(row[6]), db.now(), slug, old_text))
     have_products = {r["slug"] for r in db.q("SELECT slug FROM products")}

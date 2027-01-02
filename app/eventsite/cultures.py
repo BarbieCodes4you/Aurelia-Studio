@@ -26,6 +26,7 @@ import math
 
 from ..web import esc
 from . import designs as D
+from . import suite as S
 from . import themes
 
 # word for the wedding (only where a source confirmed it) and the line under it
@@ -275,7 +276,7 @@ def heritage(ctx) -> str:
     from . import invites as I
     key = themes.culture("heritage", ctx["theme"]["palette"]) or "classic"
     word, line = WORDS[key]
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, S.ORDER)
     fam = I.families(ctx)
     card = (f'<article class="cu-card" aria-labelledby="cu-names">{band("cu-band--top")}<div class="cu-in">'
             f'{emblem(key)}{I.crest(ctx)}{D.greeting(ctx)}'
@@ -288,11 +289,14 @@ def heritage(ctx) -> str:
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>'
              f'<div class="cu-door cu-door--r" aria-hidden="true"><div class="cu-face cu-face--out">{panel_fill()}</div>'
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>')
-    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate" data-tilt>{doors}{card}{medallion(ctx["monogram"])}</div></header>')
-    sections = []
-    for k, html in secs:
-        title = "The ceremonies" if (k == "venue" and len(ctx["functions"]) > 1) else ""
-        sections.append(D.section(k, html, title=title, cls="iv-sec cu-sec rv").replace(
-            '<div class="ev-sec__in">', f'<div class="ev-sec__in">{band("cu-band--sec", small=True)}', 1))
-    return (hero + D.nav(ctx, secs, "ev-nav iv-nav cu-nav") + I.photo(ctx, "cu-photo")
-            + f'<div class="cu-body">{"".join(sections)}</div>')
+    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<span class="cu-glow" aria-hidden="true"><i></i><i></i></span><div class="cu-gate" data-tilt>{doors}{card}{medallion(ctx["monogram"])}</div></header>')
+    mono = ctx["monogram"]
+    kit = {"p": "cu", "bands": {"countdown": "deep", "menu": "tint", "rsvp": "deep"},
+           "titles": {"venue": "The ceremonies"} if len(ctx["functions"]) > 1 else {},
+           "letter": emblem(key), "reply": medallion(mono),
+           "band_art": lambda c, k: f'<div class="cu-bandfill">{panel_fill()}</div>' + band("cu-band--edge cu-band--t", small=True)
+                                    + band("cu-band--edge cu-band--b", small=True),
+           "art": {"dress_code": lambda c: band("cu-band--dress", small=True)},
+           "tiles": [f'<div class="cu-tilefill">{panel_fill()}</div>', emblem(key), medallion(mono),
+                     f'<div class="cu-tilefill cu-tilefill--band">{band("", small=False)}</div>', "", ""]}
+    return (hero + D.nav(ctx, secs, "ev-nav iv-nav cu-nav") + S.photo(ctx, "cu") + S.compose(ctx, secs, kit))

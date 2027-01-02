@@ -1,6 +1,6 @@
 # Aurelia Studios: complete project and hosting guide
 
-Generated 2026-12-23 from the working project. **101 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
+Generated 2026-12-30 from the working project. **114 files**, each included in full under section 12, with a checksum. Nothing else is needed to rebuild and host the website.
 
 ## Contents
 
@@ -583,6 +583,8 @@ is manual today, by design).
 - `app/eventsite/designs.py`
 - `app/eventsite/invites.py`
 - `app/eventsite/render.py`
+- `app/eventsite/suite.py`
+- `app/eventsite/suite_art.py`
 - `app/eventsite/themes.py`
 - `app/icons.py`
 - `app/migrations/001_init.sql`
@@ -641,6 +643,17 @@ is manual today, by design).
 - `static/css/eventsite.css`
 - `static/css/icons.css`
 - `static/css/invites.css`
+- `static/css/skins/cheers.css`
+- `static/css/skins/festive.css`
+- `static/css/skins/glitter.css`
+- `static/css/skins/heritage.css`
+- `static/css/skins/matcha.css`
+- `static/css/skins/memorial.css`
+- `static/css/skins/reveal.css`
+- `static/css/skins/ribbon.css`
+- `static/css/skins/teddy.css`
+- `static/css/skins/weave.css`
+- `static/css/suite.css`
 - `static/img/favicon.svg`
 - `static/js/app.js`
 - `static/js/eventsite.js`
@@ -1144,12 +1157,89 @@ also becomes that occasion's tile photo on the home page).
 
 ### `PROJECT-LOG.md`
 
-<!-- FILE: PROJECT-LOG.md sha256=42f07e40262fe5e1d9b0f57bde00aac0be8b6f2b4a5780878c48ae8171896ab4 nl=1 -->
+<!-- FILE: PROJECT-LOG.md sha256=d39224aa05bd29b60a46b85985db016c92862d2fdd81588ae6970b4be27416b8 nl=1 -->
 ```markdown
 # Aurelia project log
 
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
+
+## 2026-12-30: the other 10 templates redesigned, each in its own art direction (for your approval)
+
+**Decisions (from you)**
+- Redesign all 10 (Festive, Pilates and matcha, Heritage, Ribbon, Weave, Teddy, Reveal, Glitter, Cheers,
+  Memorial) from the research: animated, glossy, colour-matched and illustrated, so the preview sells the
+  template. The old Champagne template stays retired.
+- Same branch as the Traditional wedding redesign (`claude/kind-euler-k3fl60-redesign`), so nothing goes live
+  until you approve it.
+
+**Changes**
+- One shared suite below every opening (`app/eventsite/suite.py`, `static/css/suite.css`): the photo edge to
+  edge; the invitation as a letter under an emblem; a countdown on a night band in glass tiles whose numbers roll
+  over; the venue as a journey with an illustrated map and a dropping pin; the programme on a thread with an
+  illustrated stop for each kind of moment; a menu card; dress-code swatches; a reply card with the design's
+  emblem pressed on top; a place card; a bento gallery with no holes for 1 to 13 photos; and the notes side by side.
+- 26 illustrated section icons in each template's own colours (glossy discs, metal rims, a sparkle), and a set
+  of drawn pieces in `app/eventsite/suite_art.py`: glass baubles, fairy lights, a gift, holly, a gold star, a
+  matcha whisk, satin ribbons, pearls, a tassel, a spool, a teddy, balloons, a moon, a rainbow, a bow tie, a
+  chrome star, mirror-ball light, fireworks, champagne coupes that clink, a golden ticket, a laurel, a lily and
+  a dove.
+- A skin per template (`static/css/skins/<template>.css`) with its own metal and night colours for each palette:
+  Festive (baubles swing, lights glow, candy-stripe satin), Matcha (liquid glass, rising bubbles, a deep matcha
+  menu), Heritage (the culture's pattern and beadwork on jewel bands), Ribbon (satin ribbons and pearls; rose gold
+  on blush and burgundy, silver on powder), Weave (woven bands, swaying tassels, wax seals), Teddy (a starry night
+  with a glowing moon, floating balloons), Reveal (pink-to-blue bands and confetti), Glitter (chrome titles,
+  sweeping mirror-ball light), Cheers (fireworks, gold bubbles, foil titles) and Memorial (soft rays and slow motes
+  of light, nothing bouncy).
+- Each opening gained moving art: baubles and lights over Festive, fireworks behind the Cheers ticket, satin
+  ribbons behind Ribbon, tassels either side of the Weave envelope, mirror-ball light in Glitter, bubbles in
+  Matcha, stars over Teddy, confetti in Reveal, light rays in Memorial and a slow glow behind the Heritage gate.
+- The page carries `pal-<palette>` and, on a dark palette, `ev-dark`, so each skin can tune every palette.
+- The old per-template card styling these pages no longer use is removed from `static/css/invites.css`.
+- Reveal's "Team pink" and "Team blue" chips are darker, so the white words pass the contrast standard.
+- The template descriptions on the templates page describe the new pages. A live description that was never
+  reworded in the admin takes the new wording once (`catalog._REFRESH_TEXT`); reworded ones stay.
+
+**Checked**
+- 215 tests pass, 8 of them new for the suite (order, art per template, well-formed icons, no repeated id in any
+  of the 43 palettes, dark palettes, empty sections left out, motion only for visitors who welcome it, and the
+  description refresh).
+- In a browser, every palette of all 10 on a phone: no text below the contrast standard (axe), no repeated ids,
+  no script errors, no sideways scrolling. Phone and laptop screenshots of all 10, with animations on and off.
+
+**Open**
+- Your approval of the look. Then merge this branch after the 18 changes in pull request 1.
+
+## 2026-12-30: Traditional wedding redesigned below the envelope (for your approval)
+
+**Decisions (from you)**
+- Redo the templates properly, starting with Traditional wedding so you can approve the look before the other 10.
+- Kept apart from the 18 changes: this work is on the branch `claude/kind-euler-k3fl60-redesign`, so it goes live
+  only once you approve it.
+
+**Changes**
+- Below the cowhide envelope, each part of the day now has its own setting instead of a stack of matching cards:
+  the couple's photo edge to edge, with the gold seal pressed onto it; the invitation as a sealed letter; the
+  countdown at night in large gold numbers; the ceremonies as a journey on a gold thread, then the venue card; the
+  programme on a gold thread that draws itself as you scroll; the menu printed on a card resting on cowhide; the
+  dress code between pampas over a string of beads; a reply card sealed like the envelope; a place card for the
+  table; a gallery in a close-set pattern; and the stay, gifts and contacts side by side on wide screens.
+- The order follows the day: the menu comes before the dress code and the reply, and the gallery before the notes.
+- With no photos yet, the sample gallery shows cowhide, baskets, gold pampas, beads and the seal instead of plain
+  colour tiles. The gallery fills every row whatever the number of photos (checked for 1 to 13).
+- Long names on the envelope's card (for example Nomvuselelo) are set smaller instead of breaking mid-word.
+- The words are unchanged: only the setting changed (`invites.nv_body`, and the Traditional wedding block at
+  the end of `static/css/invites.css`).
+
+**Checked**
+- 207 tests pass, 6 of them new for this layout.
+- Phone and laptop screenshots of the sample, of a version with very long names, one ceremony, ten programme
+  items, seven real photos and no main photo, and of a version with only the essentials, across the brown, black
+  and golden cowhide colours: no sideways scrolling, no text below the contrast standard, every part visible with
+  animations switched off, and the reply form's "declines" still hides the questions for guests who are coming.
+
+**Open**
+- Your approval of the look. Then the same depth for the other 10 templates, each in its own style.
 
 ## 2026-12-21: your 18 changes (prices, no refunds, set-up, premium templates, reviews, door check-in)
 
@@ -2690,7 +2780,7 @@ def audit(actor_id, action: str, target: str = "", **meta) -> None:
 
 ### `app/catalog.py`
 
-<!-- FILE: app/catalog.py sha256=7f4251b4cd321958f04852b9482f29b7c6aa0b1f128c838f80f5a315c06a8945 nl=1 -->
+<!-- FILE: app/catalog.py sha256=c70e3d91c09f5040d704a01472b187cc71060475b28666066f321cdcd6587d60 nl=1 -->
 ```python
 """Event categories, website templates and packages: defaults, seeding and lookups.
 
@@ -2740,16 +2830,19 @@ CATEGORIES = [
 # of them back on.
 TEMPLATES = [
     ("festive", "Festive", "festive", "Christmas stripes and snow", ["parties", "other"],
-     "Candy-cane stripes, an arched card tied with red ribbon, a tree trimmed with bows and gently falling "
-     "snow. For Christmas lunches and year-end functions.",
+     "Candy-cane satin, glass baubles that swing on their ribbons, fairy lights that glow one by one and "
+     "snow over a midnight-green countdown. Gifts, holly and stars run all the way down the page. For "
+     "Christmas lunches and year-end functions.",
      ["christmas", "snow", "year-end"]),
     ("matcha", "Pilates and matcha", "matcha", "Pink stripes, olive bow, matcha", ["parties", "baby"],
-     "Pink cabana stripes, an olive bow, a matcha latte and a bouncing pilates ball. For pilates mornings, "
-     "brunches, bridal and baby showers and soft-girl birthdays.",
+     "Pink cabana stripes, an olive bow and frosted glass cards, with glassy bubbles drifting up the page, "
+     "a deep matcha menu and a still life of latte, pilates ball and whisk. For pilates mornings, "
+     "brunches, showers and soft-girl birthdays.",
      ["pilates", "pastel", "brunch"]),
     ("heritage", "Heritage", "heritage", "Traditional wedding, an edition per culture", ["weddings", "other"],
-     "A gatefold that opens on a beaded medallion, in an edition for each culture: Ndebele, Zulu, Xhosa, Pedi, "
-     "Venda, Tsonga and Swati, each with its own pattern, emblem and word for the wedding.",
+     "A gatefold that opens on a beaded medallion, in an edition for each culture: Ndebele, Zulu, Xhosa, "
+     "Pedi, Venda, Tsonga and Swati. Jewel-coloured bands carry the culture's pattern and beadwork, its "
+     "emblem and its word for the wedding.",
      ["traditional", "7 cultures", "animated gatefold"]),
     ("nguni", "Traditional wedding", "nguni", "Cowhide envelope, gold wax seal", ["weddings", "other"],
      "A cowhide envelope sealed in gold wax opens, and your invitation card rises out of it, framed by dried "
@@ -2760,30 +2853,36 @@ TEMPLATES = [
      "invitation itself. Made for lobola.",
      ["lobola", "animated", "countdown"]),
     ("ribbon", "Ribbon", "ribbon", "Hand-drawn ribbon and bow", ["weddings", "baby", "parties", "other"],
-     "A hand-drawn ribbon draws itself around your card and ties into a bow. In olive, burgundy, blush or powder blue.",
+     "A hand-drawn ribbon draws itself around your card and ties into a bow, then satin ribbons drift "
+     "through the page and a pearl wreath crowns the RSVP. In olive, burgundy, blush or powder blue.",
      ["bow", "animated", "romantic"]),
     ("weave", "Weave", "weave", "Woven chevron envelope", ["weddings", "parties", "other"],
-     "A woven chevron envelope in sunset reds, oranges and pinks opens, and a soft pink card slides out.",
+     "A woven chevron envelope opens and a soft pink card slides out. Tassels sway, woven bands carry the "
+     "countdown and wax seals stamp your monogram. In sunset, indigo or earth.",
      ["woven", "animated envelope", "colourful"]),
     ("teddy", "Teddy", "teddy", "Teddy bear and balloons", ["baby", "parties"],
-     "\"We can bearly wait\": a teddy bear peeks over your card holding a bunch of balloons that sway in the "
-     "breeze, under drifting clouds. For baby showers and first birthdays.",
+     "\"We can bearly wait\": a teddy peeks over your card with a bunch of balloons, then the countdown "
+     "becomes a starry night with a glowing moon and glossy balloons float through the clouds. For baby "
+     "showers and first birthdays.",
      ["baby shower", "balloons", "playful"]),
     ("reveal", "Reveal", "reveal", "Pink or blue balloon pop", ["baby"],
-     "Boy or girl? A big question-mark balloon pops into pink and blue confetti, then pink and blue balloons "
-     "bob either side of your card. For gender reveals.",
+     "Boy or girl? A question-mark balloon pops into pink and blue confetti, the bands drift between pink "
+     "and blue, and a bow and a bow tie wait on the RSVP. For gender reveals.",
      ["gender reveal", "confetti", "fun"]),
     ("glitter", "Glitter", "glitter", "Chrome balloons and disco", ["parties", "baby", "other"],
-     "Chrome balloon numbers, a turning disco ball and sequins that catch the light. Made for 21sts, 30ths "
-     "and every birthday that deserves a sparkle.",
+     "Chrome balloon numbers, a turning disco ball and mirror-ball light sweeping across black glass, with "
+     "chrome lettering and sequins that catch the light. Made for 21sts, 30ths and every birthday that "
+     "deserves a sparkle.",
      ["21st", "chrome", "disco"]),
     ("cheers", "Cheers", "cheers", "Champagne pop and a golden ticket", ["parties", "other", "weddings"],
-     "A champagne bottle pops, bubbles fizz up the page and gold confetti falls around a golden ticket. For "
-     "New Year's, year-end parties, engagements and anniversaries.",
+     "A champagne bottle pops over a golden ticket, fireworks open over a midnight countdown, gold bubbles "
+     "rise and two coupes clink over your words. For New Year's, year-end parties, engagements and "
+     "anniversaries.",
      ["new year", "champagne", "confetti"]),
     ("memorial", "Memorial", "memorial", "Candlelight and lilies", ["other"],
-     "For funerals and memorial services: a gently flickering candle, white lilies, a place for a photo of your "
-     "loved one, the order of service and directions. Calm, respectful wording throughout.",
+     "For funerals and memorial services: a gently flickering candle, white lilies and soft rays of light, "
+     "a place for a photo of your loved one, the order of service and directions. Calm, respectful wording "
+     "and slow, quiet motion.",
      ["funeral", "memorial service", "candle"]),
     ("atelier", "Atelier", "atelier", "Minimalist luxury", ["weddings", "other", "parties"],
      "Ivory and ink, a fine serif and generous space. A centred monogram leads into one calm column.", ["ivory", "serif", "monogram"]),
@@ -2910,7 +3009,20 @@ PACKAGES = [
 
 
 # Earlier default descriptions. A row still holding one (not edited in the admin) takes the new text.
-_REFRESH_TEXT = {"heritage": "Rich ochre, indigo and terracotta with geometric beadwork borders. Built for several ceremonies and both families."}
+# Older descriptions still in databases made before a template changed: a row that still shows one (the admin
+# has not reworded it) takes the current description and tags.
+_REFRESH_TEXT = {
+    "festive": ('Candy-cane stripes, an arched card tied with red ribbon, a tree trimmed with bows and gently falling snow. For Christmas lunches and year-end functions.',),
+    "matcha": ('Pink cabana stripes, an olive bow, a matcha latte and a bouncing pilates ball. For pilates mornings, brunches, bridal and baby showers and soft-girl birthdays.',),
+    "heritage": ('Rich ochre, indigo and terracotta with geometric beadwork borders. Built for several ceremonies and both families.', 'A gatefold that opens on a beaded medallion, in an edition for each culture: Ndebele, Zulu, Xhosa, Pedi, Venda, Tsonga and Swati, each with its own pattern, emblem and word for the wedding.'),
+    "ribbon": ('A hand-drawn ribbon draws itself around your card and ties into a bow. In olive, burgundy, blush or powder blue.',),
+    "weave": ('A woven chevron envelope in sunset reds, oranges and pinks opens, and a soft pink card slides out.',),
+    "teddy": ('"We can bearly wait": a teddy bear peeks over your card holding a bunch of balloons that sway in the breeze, under drifting clouds. For baby showers and first birthdays.',),
+    "reveal": ('Boy or girl? A big question-mark balloon pops into pink and blue confetti, then pink and blue balloons bob either side of your card. For gender reveals.',),
+    "glitter": ('Chrome balloon numbers, a turning disco ball and sequins that catch the light. Made for 21sts, 30ths and every birthday that deserves a sparkle.',),
+    "cheers": ("A champagne bottle pops, bubbles fizz up the page and gold confetti falls around a golden ticket. For New Year's, year-end parties, engagements and anniversaries.",),
+    "memorial": ('For funerals and memorial services: a gently flickering candle, white lilies, a place for a photo of your loved one, the order of service and directions. Calm, respectful wording throughout.',),
+}
 
 
 def ensure_catalog() -> None:
@@ -2925,9 +3037,9 @@ def ensure_catalog() -> None:
             db.insert("templates", {"slug": slug, "name": name, "design": design, "direction": direction,
                                     "groups": db.dumps(groups), "description": desc, "tags": db.dumps(tags),
                                     "sort": i, "active": 0 if slug in RETIRED else 1, "updated_at": db.now()})
-    for slug, old_text in _REFRESH_TEXT.items():
+    for slug, old_texts in _REFRESH_TEXT.items():
         row = next((t for t in TEMPLATES if t[0] == slug), None)
-        if row:
+        for old_text in old_texts if row else ():
             db.run("UPDATE templates SET description = ?, tags = ?, updated_at = ? WHERE slug = ? AND description = ?",
                    (row[5], db.dumps(row[6]), db.now(), slug, old_text))
     have_products = {r["slug"] for r in db.q("SELECT slug FROM products")}
@@ -3872,7 +3984,7 @@ def suggested_rsvp_deadline(event_date: str) -> str:
 
 ### `app/eventsite/cultures.py`
 
-<!-- FILE: app/eventsite/cultures.py sha256=493bf63fd8456f1c47f2a89585707f3635d86af1e27d2d86da206626f5b02f59 nl=1 -->
+<!-- FILE: app/eventsite/cultures.py sha256=e70cf91249f7e2fbe67ecdb1305f25ac62806db4cfb3d7398e278809e06fb9c0 nl=1 -->
 ```python
 """Heritage: one traditional wedding invitation, in an edition for each culture.
 
@@ -3902,6 +4014,7 @@ import math
 
 from ..web import esc
 from . import designs as D
+from . import suite as S
 from . import themes
 
 # word for the wedding (only where a source confirmed it) and the line under it
@@ -4151,7 +4264,7 @@ def heritage(ctx) -> str:
     from . import invites as I
     key = themes.culture("heritage", ctx["theme"]["palette"]) or "classic"
     word, line = WORDS[key]
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, S.ORDER)
     fam = I.families(ctx)
     card = (f'<article class="cu-card" aria-labelledby="cu-names">{band("cu-band--top")}<div class="cu-in">'
             f'{emblem(key)}{I.crest(ctx)}{D.greeting(ctx)}'
@@ -4164,14 +4277,17 @@ def heritage(ctx) -> str:
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>'
              f'<div class="cu-door cu-door--r" aria-hidden="true"><div class="cu-face cu-face--out">{panel_fill()}</div>'
              f'<div class="cu-face cu-face--in">{panel_fill()}</div></div>')
-    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<div class="cu-gate" data-tilt>{doors}{card}{medallion(ctx["monogram"])}</div></header>')
-    sections = []
-    for k, html in secs:
-        title = "The ceremonies" if (k == "venue" and len(ctx["functions"]) > 1) else ""
-        sections.append(D.section(k, html, title=title, cls="iv-sec cu-sec rv").replace(
-            '<div class="ev-sec__in">', f'<div class="ev-sec__in">{band("cu-band--sec", small=True)}', 1))
-    return (hero + D.nav(ctx, secs, "ev-nav iv-nav cu-nav") + I.photo(ctx, "cu-photo")
-            + f'<div class="cu-body">{"".join(sections)}</div>')
+    hero = (f'<header class="cu-hero" id="welcome">{defs(key)}<span class="cu-glow" aria-hidden="true"><i></i><i></i></span><div class="cu-gate" data-tilt>{doors}{card}{medallion(ctx["monogram"])}</div></header>')
+    mono = ctx["monogram"]
+    kit = {"p": "cu", "bands": {"countdown": "deep", "menu": "tint", "rsvp": "deep"},
+           "titles": {"venue": "The ceremonies"} if len(ctx["functions"]) > 1 else {},
+           "letter": emblem(key), "reply": medallion(mono),
+           "band_art": lambda c, k: f'<div class="cu-bandfill">{panel_fill()}</div>' + band("cu-band--edge cu-band--t", small=True)
+                                    + band("cu-band--edge cu-band--b", small=True),
+           "art": {"dress_code": lambda c: band("cu-band--dress", small=True)},
+           "tiles": [f'<div class="cu-tilefill">{panel_fill()}</div>', emblem(key), medallion(mono),
+                     f'<div class="cu-tilefill cu-tilefill--band">{band("", small=False)}</div>', "", ""]}
+    return (hero + D.nav(ctx, secs, "ev-nav iv-nav cu-nav") + S.photo(ctx, "cu") + S.compose(ctx, secs, kit))
 ```
 
 ### `app/eventsite/demo.py`
@@ -5271,7 +5387,7 @@ LAYOUTS = {
 
 ### `app/eventsite/invites.py`
 
-<!-- FILE: app/eventsite/invites.py sha256=776f1537b2b92bf29ff46a0f738256580f0f32c29faf983f8f1b93ff39cd6fff nl=1 -->
+<!-- FILE: app/eventsite/invites.py sha256=21c412daa0796e37c4e7081f7f0a6ef66831e9038aaf086afffbbf998b3fcd16 nl=1 -->
 ```python
 """The invitation collection: event websites that open like a real invitation.
 
@@ -5293,6 +5409,8 @@ import re
 
 from ..web import esc
 from . import designs as D
+from . import suite as S
+from . import suite_art as A
 
 
 # --- small helpers for drawing ------------------------------------------------------------------
@@ -5931,13 +6049,99 @@ def occasion(ctx) -> tuple:
 
 
 # --- layouts ---------------------------------------------------------------------------------------------
+# --- Traditional wedding (Nguni), below the envelope -------------------------------------------------------
+# The invitation suite carries on down the page instead of a stack of matching cards. Paper, night and
+# cowhide take turns: a letter sealed in gold, the countdown at night, the ceremonies as a journey on a gold
+# thread, the programme as a timeline, the menu printed on a card that rests on cowhide, the dress code
+# between pampas with a string of beads, a reply card sealed like the envelope, a place card for the table,
+# and the practical notes side by side. The words are the shared sections' (designs.py); this is the setting.
+NV_ORDER = ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp", "seating",
+            "gallery", "accommodation", "registry", "contact"]
+NV_KICKERS = {"countdown": "Until the day", "venue": "Where to be", "programme": "On the day", "menu": "At the table",
+              "dress_code": "What to wear", "rsvp": "Kindly reply", "seating": "Your place", "gallery": "Moments",
+              "accommodation": "Staying over", "registry": "With thanks", "contact": "Get in touch"}
+NV_INFO = ("accommodation", "registry", "contact")          # shown side by side on wide screens
+
+
+def _nv_in(sec: str, before: str = "", inside: str = "", reveal: bool = False) -> str:
+    """Put art behind a section's content (`before`) or at the top of it (`inside`); `reveal` moves the
+    drift-in from the full-width band to the content, so a band of colour never slides about."""
+    cls = "ev-sec__in rv" if reveal else "ev-sec__in"
+    return sec.replace('<div class="ev-sec__in">', f'{before}<div class="{cls}">{inside}', 1)
+
+
+def _nv_tiles(html: str, mono: str) -> str:
+    """A sample gallery (no photos yet) shows the suite's own materials rather than plain colour tiles."""
+    art = [f'<span class="nv-tile nv-tile--hide">{hide_fill()}</span>',
+           f'<span class="nv-tile nv-tile--baskets">{BASKETS}</span>',
+           f'<span class="nv-tile nv-tile--gold">{pampas("nv-tile__pm", 6, 4, 2)}</span>',
+           '<span class="nv-tile nv-tile--beads"></span>',
+           f'<span class="nv-tile nv-tile--seal">{seal(mono, "nv-seal-g")}</span>',
+           f'<span class="nv-tile nv-tile--hide nv-tile--small">{hide_fill(small=True)}</span>']
+    for k, a in enumerate(art):
+        html = html.replace(f'ev-art-{k}" aria-hidden="true">', f'ev-art-{k}" aria-hidden="true">{a}', 1)
+    return html
+
+
+def nv_body(ctx, secs) -> str:
+    mono = ctx["monogram"]
+    band_hide = f'<div class="nv-band__bg" aria-hidden="true">{hide_fill()}</div>'
+    out, info = [], []
+    for k, html in secs:
+        cls = f"iv-sec nv-sec nv-{k.replace('_', '-')}"
+        kicker = NV_KICKERS.get(k, "")
+        if k == "invitation":        # a letter, sealed: the seal also presses onto the photo above it
+            sec = _nv_in(D.section(k, html + '<span class="nv-letter__rule" aria-hidden="true"><i></i></span>',
+                                   cls=cls + " rv", heading=False),
+                         inside=f'<div class="nv-letter__seal" aria-hidden="true">{seal(mono, "nv-seal-l")}</div>')
+        elif k == "countdown":       # at night: the numbers in gold foil, the day and the place beneath
+            when = " · ".join(x for x in (ctx["date_text"], ctx["venue"].get("name") or "") if x)
+            sec = _nv_in(D.section(k, html + (f'<p class="nv-count__when">{esc(when)}</p>' if when else ""), kicker=kicker,
+                                   cls=cls + " nv-band nv-band--night"), before=band_hide, reveal=True)
+        elif k == "menu":            # a printed menu card resting on cowhide
+            sec = _nv_in(D.section(k, html, kicker=kicker, cls=cls + " nv-band nv-band--hide"), before=band_hide, reveal=True)
+        elif k == "rsvp":            # the reply card, sealed like the envelope
+            sec = _nv_in(D.section(k, html, kicker=kicker, cls=cls + " nv-band nv-band--night"),
+                         inside=f'<div class="nv-reply__seal" aria-hidden="true">{seal(mono, "nv-seal-r")}</div>', reveal=True)
+        elif k == "dress_code":      # between two sprays of pampas, over a string of beads
+            sec = _nv_in(D.section(k, html + '<span class="nv-beads" aria-hidden="true"></span>', kicker=kicker, cls=cls + " rv"),
+                         inside=pampas("nv-dress__pm nv-dress__pm--l", 5, 4, 2) + pampas("nv-dress__pm nv-dress__pm--r", 9, 4, 2))
+        else:
+            title = ""
+            if k == "venue":
+                if len(ctx["functions"]) > 1:
+                    title = "The ceremonies" if ctx["group"] in ("weddings", "other") else "Where and when"
+                html = html.replace('<div class="ev-venue">', '<div class="ev-venue"><span class="nv-venue__cap" aria-hidden="true">'
+                                    f'{hide_fill(small=True)}</span><span class="nv-venue__pin" aria-hidden="true">{ICONS["venue"]}</span>', 1)
+            elif k == "gallery":
+                html = _nv_tiles(html, mono)
+            sec = D.section(k, html, title=title, kicker=kicker, cls=cls + " rv")
+        if k in NV_INFO:
+            info.append(sec)
+            continue
+        if info:
+            out.append(f'<div class="nv-info nv-info--{len(info)}">{"".join(info)}</div>')
+            info = []
+        out.append(sec)
+    if info:
+        out.append(f'<div class="nv-info nv-info--{len(info)}">{"".join(info)}</div>')
+    return "".join(out)
+
+
+def name_fit(ctx, fits: int = 9) -> str:
+    """Spaced capitals fit about nine letters across the card: a longer word (Nomvuselelo) is set smaller so it
+    never breaks mid-word. A hyphen is a place to break, so each part of a double-barrelled name counts alone."""
+    longest = max((len(w) for w in re.split(r"[\s-]+", " ".join(ctx["names"])) if w), default=0)
+    return f' style="--nv-fit:{fits / longest:.2f}"' if longest > fits else ""
+
+
 def nguni(ctx) -> str:
     """Nguni: a cowhide envelope sealed in gold wax opens, and the invitation card rises out of it."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, NV_ORDER)
     fam = families(ctx)
     card = (f'<article class="nv-card env-card" id="welcome" aria-labelledby="nv-names">{seal(ctx["monogram"], "nv-seal-c", "nv-card__seal")}'
             f'{crest(ctx)}{D.greeting(ctx)}{fam}<p class="nv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
-            f'<h1 class="nv-names" id="nv-names">{D.names_html(ctx, "and")}</h1>'
+            f'<h1 class="nv-names" id="nv-names"{name_fit(ctx)}>{D.names_html(ctx, "and")}</h1>'
             f'<div class="nv-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "nv-date")}{where(ctx, "nv-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article>')
     env = (f'<div class="env-scene nv-scene" data-tilt>{pampas("nv-pampas nv-pampas--l", 3)}{pampas("nv-pampas nv-pampas--r", 8)}{BASKETS}'
@@ -5946,9 +6150,8 @@ def nguni(ctx) -> str:
            f'{card}<div class="env-pocket" aria-hidden="true">{hide_fill()}<span class="env-pocket__seams"></span></div></div>')
     hero = (f'<header class="nv-hero">{defs_hide()}{env}'
             f'<a class="iv-scroll" href="#{secs[0][0] if secs else "welcome"}">Read the invitation</a></header>')
-    strip = f'<div class="nv-strip" aria-hidden="true">{hide_fill(small=True)}</div>'
     return (hero + D.nav(ctx, secs, "ev-nav iv-nav nv-nav") + photo(ctx, "nv-photo")
-            + f'<div class="nv-body">{body(ctx, secs, "nv-sec", strip)}</div>')
+            + f'<div class="nv-body">{nv_body(ctx, secs)}</div>')
 
 
 def terracotta(ctx) -> str:
@@ -5977,19 +6180,18 @@ def terracotta(ctx) -> str:
 
 def ribbon(ctx) -> str:
     """Ribbon: a card framed by a hand-drawn ribbon that draws itself, then ties into a bow."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="rb-hero" id="welcome">{scatter("rb-bows", 9, 5, MINI_BOW)}<article class="rb-card" aria-labelledby="rb-names" data-tilt>'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="rb-hero" id="welcome"><div class="rb-sky" aria-hidden="true">{A.ribbons()}</div>{scatter("rb-bows", 9, 5, MINI_BOW)}<article class="rb-card" aria-labelledby="rb-names" data-tilt>'
             f'{ribbon_frame("rb-frame")}{BOW_RB}<div class="rb-in">'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="rb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="rb-names" id="rb-names">{D.names_html(ctx, "&amp;")}</h1>{families(ctx)}'
             f'{date_row(ctx, "rb-date")}{where(ctx, "rb-where")}{actions(ctx, "Kindly reply")}{reply_by(ctx)}</div></article></header>')
-    divider = f'<div class="rb-div" aria-hidden="true">{BOW_DIV}</div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav rb-nav") + photo(ctx, "rb-photo") + f'<div class="rb-body">{body(ctx, secs, "rb-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav rb-nav") + S.photo(ctx, "rb") + S.compose(ctx, secs, kit("ribbon", ctx))
 
 
 def weave(ctx) -> str:
     """Weave: a woven chevron envelope opens and a soft pink card rises out."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, S.ORDER)
     card = (f'<article class="wv-card env-card" id="welcome" aria-labelledby="wv-names"><p class="wv-mono" aria-hidden="true">{esc(ctx["monogram"])}</p>'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="wv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="wv-names" id="wv-names">{D.names_html(ctx, "&amp;")}</h1>{families(ctx)}'
@@ -5998,82 +6200,78 @@ def weave(ctx) -> str:
            f'<div class="env-flapwrap" aria-hidden="true"><div class="env-flap"><div class="env-flap__out">{cloth_fill()}</div>'
            f'<div class="env-flap__in"></div>{seal(ctx["monogram"], "wv-seal-f", "env-flap__seal")}</div></div>'
            f'{card}<div class="env-pocket" aria-hidden="true">{cloth_fill()}<span class="env-pocket__seams"></span></div></div>')
-    hero = f'<header class="wv-hero">{defs_weave()}{env}</header>'
-    strip = f'<div class="wv-strip" aria-hidden="true">{cloth_fill()}</div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav wv-nav") + photo(ctx, "wv-photo") + f'<div class="wv-body">{body(ctx, secs, "wv-sec", strip)}</div>'
+    hero = (f'<header class="wv-hero">{defs_weave()}<div class="wv-hang" aria-hidden="true">{A.tassel("sa-tassel wv-htassel wv-htassel--l")}'
+            f'{A.tassel("sa-tassel wv-htassel wv-htassel--r")}</div>{env}</header>')
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav wv-nav") + S.photo(ctx, "wv") + S.compose(ctx, secs, kit("weave", ctx))
 
 
 def glitter(ctx) -> str:
     """Glitter: chrome balloons, a turning disco ball and sequins that catch the light."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="gl-hero" id="welcome"><div class="gl-sequins" aria-hidden="true"></div>{scatter("gl-sparks", 16, 7, SPARK)}'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="gl-hero" id="welcome"><div class="gl-sequins" aria-hidden="true"></div>{A.light_spots(30, 17)}{scatter("gl-sparks", 16, 7, SPARK)}'
             f'<div class="gl-disco" aria-hidden="true">{DISCO}</div>{balloons(balloon_text(ctx))}<div class="gl-in">'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="gl-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="gl-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "gl-date")}{where(ctx, "gl-where")}'
             f'{actions(ctx, "Count me in")}{reply_by(ctx)}</div></header>')
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav gl-nav") + photo(ctx, "gl-photo") + f'<div class="gl-body">{body(ctx, secs, "gl-sec")}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav gl-nav") + S.photo(ctx, "gl") + S.compose(ctx, secs, kit("glitter", ctx))
 
 
 def matcha(ctx) -> str:
     """Matcha: pink cabana stripes, an olive bow, a matcha latte and a pilates ball."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="mt-hero" id="welcome"><div class="mt-awning" aria-hidden="true"></div>'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="mt-hero" id="welcome"><div class="mt-awning" aria-hidden="true"></div>{A.bubbles(14, 21, "sa-bubbles mt-hbubbles")}'
             f'<div class="mt-card" data-tilt>{BOW_MT}'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="mt-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="mt-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "mt-date")}{where(ctx, "mt-where")}'
             f'{actions(ctx, "Save my spot")}{reply_by(ctx)}</div>'
             f'<div class="mt-still" aria-hidden="true">{MATCHA}{BALL}</div></header>')
-    divider = '<div class="mt-div" aria-hidden="true"><i></i></div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav mt-nav") + photo(ctx, "mt-photo") + f'<div class="mt-body">{body(ctx, secs, "mt-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav mt-nav") + S.photo(ctx, "mt") + S.compose(ctx, secs, kit("matcha", ctx))
 
 
 def festive(ctx) -> str:
     """Festive: candy stripes, an arched card tied with red ribbon, a tree with bows and falling snow."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="fs-hero" id="welcome">{snow()}<div class="fs-arch" data-tilt>'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="fs-hero" id="welcome">{snow()}<div class="fs-hang" aria-hidden="true">{A.lights(16)}{A.baubles(11)}</div>'
+            f'<div class="fs-arch" data-tilt>'
             f'{BOW_FS}<div class="fs-in">'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="fs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="fs-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "fs-date")}{where(ctx, "fs-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</div></div><div class="fs-tree" aria-hidden="true">{TREE}</div></header>')
-    divider = '<div class="fs-div" aria-hidden="true"></div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav fs-nav") + photo(ctx, "fs-photo") + f'<div class="fs-body">{body(ctx, secs, "fs-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav fs-nav") + S.photo(ctx, "fs") + S.compose(ctx, secs, kit("festive", ctx))
 
 
 def cheers(ctx) -> str:
     """Cheers: a champagne bottle pops, bubbles fizz up and gold confetti falls around a golden ticket."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, S.ORDER)
     dp = D.date_parts(ctx)
     stub = (f'<div class="cs-stub" aria-hidden="true"><span class="cs-admit">Admit one</span>'
             f'<b>{esc(dp["day"] or "")}</b><span>{esc(dp["mon"])}</span><span>{esc(dp["year"])}</span></div>') if dp["day"] else ""
-    hero = (f'<header class="cs-hero" id="welcome">{confetti()}<div class="cs-stage">'
+    hero = (f'<header class="cs-hero" id="welcome"><div class="cs-sky" aria-hidden="true">{A.fireworks(37)}<span class="cs-bokeh"></span></div>'
+            f'{confetti()}<div class="cs-stage">'
             f'<div class="cs-bottlewrap" aria-hidden="true">{BOTTLE}{fizz()}</div>'
             f'<article class="cs-ticket" aria-labelledby="cs-names" data-tilt><div class="cs-main">{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="cs-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="cs-names" id="cs-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "cs-date")}{where(ctx, "cs-where")}'
             f'{actions(ctx, "Count me in")}{reply_by(ctx)}</div>{stub}</article></div></header>')
-    divider = '<div class="cs-div" aria-hidden="true"><i></i><i></i><i></i></div>'
-    from .render import luminance
-    light = " cs-light" if luminance(ctx["theme"]["colors"]["bg"]) > .4 else ""
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav cs-nav") + photo(ctx, "cs-photo") + f'<div class="cs-body{light}">{body(ctx, secs, "cs-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav cs-nav") + S.photo(ctx, "cs") + S.compose(ctx, secs, kit("cheers", ctx))
 
 
 def teddy(ctx) -> str:
     """Teddy: a teddy bear peeks over the card holding balloons, under drifting clouds."""
-    secs = D.collect(ctx)
+    secs = D.collect(ctx, S.ORDER)
     tag = '<p class="tb-tag">We can bearly wait!</p>' if ctx["group"] == "baby" else ""
-    hero = (f'<header class="tb-hero" id="welcome">{clouds()}<div class="tb-stage">'
+    hero = (f'<header class="tb-hero" id="welcome">{A.stars(16, 31, "sa-stars tb-hstars")}{clouds()}<div class="tb-stage">'
             f'<article class="tb-card" aria-labelledby="tb-names" data-tilt>{TEDDY}{tag}{crest(ctx)}{D.greeting(ctx)}'
             f'<p class="tb-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="tb-names" id="tb-names">{D.names_html(ctx, "&amp;")}</h1>{date_row(ctx, "tb-date")}{where(ctx, "tb-where")}'
             f'{actions(ctx, "RSVP")}{reply_by(ctx)}</article></div></header>')
-    divider = '<div class="tb-div" aria-hidden="true"><i></i><i></i><i></i></div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav tb-nav") + photo(ctx, "tb-photo") + f'<div class="tb-body">{body(ctx, secs, "tb-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav tb-nav") + S.photo(ctx, "tb") + S.compose(ctx, secs, kit("teddy", ctx))
 
 
 def reveal(ctx) -> str:
     """Reveal: a question balloon pops into pink and blue confetti; pink and blue balloons bob either side."""
-    secs = D.collect(ctx)
-    hero = (f'<header class="rv-hero" id="welcome"><div class="rv-pop" aria-hidden="true">{QBALLOON}{burst()}</div>'
+    secs = D.collect(ctx, S.ORDER)
+    hero = (f'<header class="rv-hero" id="welcome">{A.confetti_fall(30, 41, "sa-confetti rv-hconfetti")}<div class="rv-pop" aria-hidden="true">{QBALLOON}{burst()}</div>'
             f'<div class="rv-stage">{pastel_balloon("pb--pink")}'
             f'<article class="rv-card" aria-labelledby="rv-names" data-tilt>{crest(ctx)}{D.greeting(ctx)}<p class="rv-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="rv-names" id="rv-names">{D.names_html(ctx, "&amp;")}</h1>'
@@ -6081,8 +6279,7 @@ def reveal(ctx) -> str:
             f'<span class="rv-team rv-team--blue">Team blue</span></p>'
             f'{date_row(ctx, "rv-date")}{where(ctx, "rv-where")}{actions(ctx, "RSVP")}{reply_by(ctx)}</article>'
             f'{pastel_balloon("pb--blue")}</div></header>')
-    divider = '<div class="rv-div" aria-hidden="true"><i></i><i></i></div>'
-    return hero + D.nav(ctx, secs, "ev-nav iv-nav rv-nav") + photo(ctx, "rv-photo") + f'<div class="rv-body">{body(ctx, secs, "rv-sec", divider)}</div>'
+    return hero + D.nav(ctx, secs, "ev-nav iv-nav rv-nav") + S.photo(ctx, "rv") + S.compose(ctx, secs, kit("reveal", ctx))
 
 
 MEMORIAL_TITLES = {"invitation": "In loving memory", "venue": "The service", "programme": "Order of service",
@@ -6094,25 +6291,109 @@ MEMORIAL_NAV = {"invitation": "Memory", "venue": "Service", "programme": "Order 
 
 def memorial(ctx) -> str:
     """Memorial: calm and respectful, with a candle that gently flickers and white lilies."""
-    secs = [(k, h) for k, h in D.collect(ctx) if k != "countdown"]
+    secs = [(k, h) for k, h in D.collect(ctx, S.ORDER) if k != "countdown"]
     years = life_years(ctx)
     portrait = (f'<div class="mm-portrait">{D.hero_image(ctx, "ev-photo mm-photo")}</div>'
                 f'<div class="mm-candle" aria-hidden="true">{CANDLE}</div>' if ctx["hero"]          # a candle lit in front of the photo
                 else f'<div class="mm-portrait mm-portrait--candle" aria-hidden="true">{CANDLE}</div>')
     name = ctx["hosts"]
-    hero = (f'<header class="mm-hero" id="welcome"><div class="mm-stage">'
+    hero = (f'<header class="mm-hero" id="welcome"><span class="mm-rays mm-hrays" aria-hidden="true"></span>{A.stars(12, 61, "sa-stars mm-motes")}<div class="mm-stage">'
             f'<div class="mm-frame">{LILIES_L}{portrait}{LILIES_R}</div>'
             f'{crest(ctx)}{D.greeting(ctx)}<p class="mm-kicker">{esc(ctx["wording"]["welcome"])}</p>'
             f'<h1 class="mm-name">{esc(name)}</h1>{f"<p class=mm-years>{esc(years)}</p>" if years else ""}'
             f'<div class="mm-rule" aria-hidden="true"><i></i></div>{date_row(ctx, "mm-date")}{where(ctx, "mm-where")}'
             f'{actions(ctx, "Let the family know")}{reply_by(ctx)}</div></header>')
-    out = []
-    for k, html in secs:
-        out.append(D.section(k, html, title=MEMORIAL_TITLES.get(k, ""), cls="iv-sec mm-sec rv"))
     nav = D.nav(ctx, secs, "ev-nav iv-nav mm-nav")
     for k, label in MEMORIAL_NAV.items():
         nav = nav.replace(f'href="#{k}">{esc(D.NAV_LABELS[k])}<', f'href="#{k}">{esc(label)}<')
-    return hero + nav + f'<div class="mm-body">{"".join(out)}</div>'
+    return hero + nav + S.compose(ctx, secs, kit("memorial", ctx))
+
+
+# --- the suite below each opening: the art and words each design brings (suite.py) -------------------------
+SUITE = {"festive", "matcha", "heritage", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial"}
+
+
+def _bow(cls: str) -> str:
+    return BOW.replace('class="bow"', f'class="bow st-bow {cls}"', 1)
+
+
+def kit(design: str, ctx) -> dict:
+    """What the suite needs from each design: its words, which parts sit on a band, and its art."""
+    mono = ctx["monogram"]
+    if design == "festive":
+        return {"p": "fs", "bands": {"countdown": "deep", "menu": "tint", "rsvp": "deep"},
+                "kickers": {"countdown": "Until we celebrate", "menu": "The festive table", "dress_code": "Dress the part"},
+                "prog": {"activity": "gift", "reception": "cloche"},
+                "letter": A.bauble(mono, cls="sa-bauble fs-emblem"), "reply": A.GIFT,
+                "band_art": lambda c, k: (A.baubles() + snow(18, 43)) if k == "countdown" else (A.lights() + snow(14, 47)) if k == "rsvp" else "",
+                "art": {"dress_code": lambda c: A.HOLLY.replace('class="sa sa-holly"', 'class="sa sa-holly fs-dress__holly"', 1)},
+                "tiles": [A.bauble("", "st-gs"), A.GIFT, A.HOLLY, A.STAR, "", A.reid(TREE, "t")]}
+    if design == "matcha":
+        return {"p": "mt", "bands": {"countdown": "tint", "menu": "deep", "rsvp": "tint"},
+                "kickers": {"countdown": "Slowly, slowly", "menu": "On the menu", "programme": "The morning", "dress_code": "What to wear"},
+                "prog": {"activity": "ball", "reception": "cup", "other": "spark"},
+                "letter": A.reid(MATCHA, "l"), "reply": _bow("mt-sbow"),
+                "band_art": lambda c, k: A.bubbles(18, 9) + (A.steam("sa-steam mt-steam") if k == "menu" else ""),
+                "tiles": [A.reid(MATCHA, "t"), A.reid(BALL, "t"), A.WHISK, _bow("mt-sbow"), "", A.bubbles(8, 4, "sa-bubbles sa-bubbles--tile")]}
+    if design == "ribbon":
+        return {"p": "rb", "bands": {"countdown": "tint", "rsvp": "deep"},
+                "kickers": {"countdown": "Until we say I do" if ctx["group"] == "weddings" else "Until the day"},
+                "letter": _bow("rb-sbow"), "reply": A.pearl_wreath(mono),
+                "band_art": lambda c, k: A.ribbons(),
+                "art": {"dress_code": lambda c: A.pearls(cls="sa-pearls rb-dress__pearls")},
+                "tiles": [_bow("rb-sbow"), A.pearl_wreath(mono), A.pearls(), A.ribbons(), "", ""]}
+    if design == "weave":
+        return {"p": "wv", "bands": {"countdown": "deep", "menu": "tint", "rsvp": "deep"},
+                "letter": seal(mono, "wv-seal-l"), "reply": seal(mono, "wv-seal-r"),
+                "band_art": lambda c, k: f'<div class="wv-bandcloth">{cloth_fill()}</div>'
+                                         + (A.tassel("sa-tassel wv-tassel wv-tassel--l") + A.tassel("sa-tassel wv-tassel wv-tassel--r") if k == "countdown" else ""),
+                "art": {"dress_code": lambda c: A.tassel("sa-tassel wv-dress__tassel")},
+                "tiles": [f'<div class="wv-tilecloth">{cloth_fill()}</div>', A.tassel(), A.SPOOL, seal(mono, "wv-seal-g"), "", ""]}
+    if design == "teddy":
+        return {"p": "tb", "bands": {"countdown": "deep", "rsvp": "tint"},
+                "kickers": {"countdown": "Counting the sleeps" if ctx["group"] == "baby" else "Until the party", "menu": "Nibbles and treats"},
+                "prog": {"other": "balloon", "activity": "star", "reception": "cup", "entertainment": "music"},
+                "letter": A.BEAR, "reply": A.BUNCH,
+                "band_art": lambda c, k: (A.stars(22, 5) + A.MOON.replace('class="sa sa-moon"', 'class="sa sa-moon tb-moon"', 1)) if k == "countdown"
+                else clouds(4, 83) + A.balloon("st-gs", "sa-balloon tb-float tb-float--1") + A.balloon("st-gs2", "sa-balloon tb-float tb-float--2"),
+                "tiles": [A.balloon("st-gs"), A.BEAR, f'<div class="tb-tilecloud">{CLOUD}</div>', A.STAR, A.MOON, A.RAINBOW]}
+    if design == "reveal":
+        return {"p": "rv", "bands": {"countdown": "deep", "rsvp": "tint"},
+                "kickers": {"countdown": "Until we find out", "dress_code": "Pink or blue?"},
+                "prog": {"other": "balloon", "activity": "star", "entertainment": "spark"},
+                "letter": A.reid(QBALLOON, "l"), "reply": A.BOW_TIE,
+                "band_art": lambda c, k: A.confetti_fall(28, 13 if k == "countdown" else 31),
+                "tiles": [A.balloon("st-gs"), A.balloon("st-gs2"), A.reid(QBALLOON, "t"), A.BOW_TIE, A.confetti_fall(10, 7, "sa-confetti sa-confetti--tile"), ""]}
+    if design == "glitter":
+        return {"p": "gl", "bands": {"countdown": "deep", "rsvp": "deep"},
+                "kickers": {"countdown": "Until the party", "dress_code": "Dress to shine", "menu": "Food and drinks"},
+                "prog": {"entertainment": "disco", "reception": "glass", "speech": "mic", "other": "spark"},
+                "letter": A.reid(DISCO, "l"), "reply": A.CHROME_STAR,
+                "band_art": lambda c, k: A.light_spots(28, 17 if k == "countdown" else 29) + scatter("gl-sparks gl-bandsparks", 10, 11 if k == "countdown" else 19, SPARK),
+                "tiles": [A.reid(DISCO, "t"), A.CHROME_STAR, A.SPARKLE, "", "", A.light_spots(10, 3)]}
+    if design == "cheers":
+        return {"p": "cs", "bands": {"countdown": "deep", "rsvp": "deep"},
+                "kickers": {"countdown": "Until midnight" if (ctx["date"] and ctx["date"].month == 12 and ctx["date"].day == 31) else "Until we raise a glass",
+                            "programme": "The night", "menu": "Dinner"},
+                "prog": {"speech": "glass", "entertainment": "music", "reception": "cloche", "other": "spark"},
+                "letter": A.COUPES, "reply": A.ticket(mono),
+                "band_art": lambda c, k: (A.fireworks() if k == "countdown" else "") + A.bubbles(16, 5 if k == "countdown" else 21, "sa-bubbles cs-fizz"),
+                "tiles": [A.COUPES, A.reid(BOTTLE, "t"), A.fireworks(7, tile=True), A.bubbles(10, 3, "sa-bubbles cs-fizz sa-bubbles--tile"), A.ticket(mono), ""]}
+    if design == "memorial":
+        return {"p": "mm", "bands": {"programme": "tint", "rsvp": "deep"},
+                "titles": MEMORIAL_TITLES, "letter_heading": True,
+                "kickers": {"venue": "Where we gather", "programme": "The service", "rsvp": "Kindly let us know", "gallery": "Remembering",
+                            "registry": "With gratitude", "contact": "The family", "menu": "Afterwards",
+                            "dress_code": "Dress"},
+                "badges": {"programme": "book", "menu": "cup", "registry": "lily", "venue": "pin"},
+                "prog": {"ceremony": "candle", "speech": "book", "other": "lily", "reception": "cup", "entertainment": "music"},
+                "funcs": [(r"funeral|memorial|vigil|service", "candle"), (r"burial|cemetery|graveside", "lily"),
+                          (r"refreshment|tea|lunch|meal|reception", "cup")],
+                "letter": A.laurel(), "reply": A.LILY,
+                "band_art": lambda c, k: '<span class="mm-rays"></span>' + A.stars(14, 3, "sa-stars mm-motes"),
+                "tiles": [A.reid(CANDLE, "t"), A.LILY, A.laurel(), A.DOVE, "", ""]}
+    raise KeyError(design)
+
 
 
 LAYOUTS = {"nguni": nguni, "terracotta": terracotta, "ribbon": ribbon, "weave": weave, "glitter": glitter,
@@ -6126,7 +6407,7 @@ LAYOUTS["heritage"] = _heritage
 
 ### `app/eventsite/render.py`
 
-<!-- FILE: app/eventsite/render.py sha256=034582eb6ac54bc036a21301087d76e370d95c035a714e9907c9c84257bcb8f1 nl=1 -->
+<!-- FILE: app/eventsite/render.py sha256=d95d386b6bc4a186e5159b0db19183629d955a85e17d3856525cd0fd94cae75f nl=1 -->
 ```python
 """Turn an event (from the database or a demo dict) into a complete event website.
 
@@ -6516,7 +6797,9 @@ def document(ctx, body: str) -> str:
     if focus:
         style += f"--ev-photo-pos:{focus};"
     classes = (f"ev d-{ctx['design']} bg-{t['background']} grp-{ctx['group']}" + (" has-hero" if ctx["hero"] else "")
-               + (" has-bg-photo" if t["background"] == "image" and bg_img else ""))
+               + (" has-bg-photo" if t["background"] == "image" and bg_img else "")
+               + (" ev-dark" if luminance(t["colors"]["bg"]) < .2 else "")
+               + (f" pal-{re.sub(r'[^a-z0-9-]', '', str(t.get('palette') or ''))}" if t.get("palette") else ""))
     cult = themes.culture(ctx["design"], t.get("palette", ""))
     if cult:
         classes += f" cult-{cult}"
@@ -6527,6 +6810,10 @@ def document(ctx, body: str) -> str:
     from .invites import LAYOUTS as INVITES
     invite = ctx["design"] in INVITES
     invite_css = f'<link rel="stylesheet" href="{asset("css/invites.css")}">' if invite else ""
+    from .invites import SUITE
+    if ctx["design"] in SUITE:          # the page below the opening (suite.py) and the design's own skin
+        invite_css += (f'<link rel="stylesheet" href="{asset("css/suite.css")}">'
+                       f'<link rel="stylesheet" href="{asset("css/skins/" + ctx["design"] + ".css")}">')
     # The invitation collection shares a finish on top of each design (invites.css "Signature"): a soft light
     # that drifts behind the page, a reading-progress line, a closing signature and an RSVP shortcut.
     sig_top = sig_foot = ""
@@ -6561,6 +6848,782 @@ def document(ctx, body: str) -> str:
 <footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>{sig_foot}
 <p class="ev-made"><a href="/" target="_blank" rel="noopener">Made with {esc(config.BRAND_NAME)}</a></p></footer>
 <script src="{asset("js/eventsite.js")}" defer></script></body></html>"""
+```
+
+### `app/eventsite/suite.py`
+
+<!-- FILE: app/eventsite/suite.py sha256=ab0f3030fa2778c229482cd499eff657c6423699c7e6b6e6c5859c0b018497db nl=1 -->
+```python
+"""The suite: the page below the opening of each invitation design (December 2026).
+
+Each design opens with its own animated invitation (invites.py, cultures.py). Below it the page carries
+on as an editorial suite instead of a stack of matching cards: open paper sections take turns with full-
+width bands that carry the design's own art, every part has its own setting (a letter, a countdown that
+rolls, the venue on an illustrated map, the programme on a thread, a printed menu card, a reply card, a
+place card, the gallery as a bento grid) and an illustrated icon of its own.
+
+The icons are drawn here as glossy, layered SVG: a soft backdrop, the shape in the design's own colours
+(gradients defined once per page, their stops set from the palette in CSS), a white highlight that makes
+it read as lacquered or glass, and an outline that draws itself in. Nothing is a stock line icon.
+
+A design passes a kit: a class prefix, the words above each title, which parts sit on a band, and the
+art for the letter, the bands, the reply card and the gallery tiles. The words themselves come from the
+shared sections (designs.py), so every design shows exactly the same information.
+"""
+from __future__ import annotations
+
+import re
+
+from ..web import esc
+from . import designs as D
+
+ORDER = ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp", "seating",
+         "gallery", "accommodation", "registry", "contact"]
+KICKERS = {"countdown": "Until the day", "venue": "Where to be", "programme": "On the day", "menu": "At the table",
+           "dress_code": "What to wear", "rsvp": "Kindly reply", "seating": "Your place", "gallery": "Moments",
+           "accommodation": "Staying over", "registry": "With thanks", "contact": "Get in touch"}
+INFO = ("accommodation", "registry", "contact")          # shown side by side on wide screens
+BADGES = {"countdown": "cal", "venue": "pin", "programme": "clock", "menu": "cloche", "dress_code": "dress",
+          "rsvp": "mail", "seating": "seat", "gallery": "camera", "accommodation": "key", "registry": "gift",
+          "contact": "chat"}
+PROG = {"ceremony": "rings", "reception": "cloche", "speech": "mic", "entertainment": "music",
+        "activity": "star", "other": "spark"}
+FUNCS = [(r"funeral|memorial|vigil|service", "candle"), (r"burial|cemetery|graveside", "lily"),
+         (r"refreshment|tea|brunch|breakfast", "cup"), (r"wedding|ceremony|vows|umembeso|lobola|church|nuptial|umabo|umtshato",
+                                                         "rings"),
+         (r"reception|dinner|lunch|party|celebration|drinks|cocktail|feast", "glass"), (r"danc|after", "music")]
+FUNC_FALLBACK = ["rings", "glass", "music", "star"]
+
+# --- illustrated icons ---------------------------------------------------------------------------------
+# 48 x 48. Classes: i-bg backdrop, i-a accent, i-b second colour, i-m metal (gold, silver or rose, from
+# the design), i-w paper, i-d detail ink, i-hi highlight, i-ln outline that draws itself, i-sp sparkle.
+_SP = '<path class="i-sp" d="M40 5.5c.4 2.4 1.6 3.6 4 4-2.4.4-3.6 1.6-4 4-.4-2.4-1.6-3.6-4-4 2.4-.4 3.6-1.6 4-4Z"/>'
+_BG = '<circle class="i-bg" cx="24" cy="25.5" r="21.5"/>'
+_HEART = "c-1.3-1.5-4.2-1.2-4.2 1.3 0 2 2.7 3.6 4.2 4.9 1.5-1.3 4.2-2.9 4.2-4.9 0-2.5-2.9-2.8-4.2-1.3Z"
+_HEART_S = "c-.9-1-2.8-.8-2.8.9 0 1.3 1.8 2.4 2.8 3.3 1-.9 2.8-2 2.8-3.3 0-1.7-1.9-1.9-2.8-.9Z"
+
+ICON = {
+    # a calendar page with a heart on the day
+    "cal": (_BG + '<rect class="i-w" x="8.5" y="12" width="31" height="27.5" rx="6"/>'
+            '<path class="i-a" d="M8.5 18a6 6 0 0 1 6-6h19a6 6 0 0 1 6 6v3.5h-31Z"/>'
+            '<rect class="i-m" x="14.6" y="8" width="3.6" height="8.6" rx="1.8"/><rect class="i-m" x="29.8" y="8" width="3.6" height="8.6" rx="1.8"/>'
+            + "".join(f'<circle class="i-d" cx="{x}" cy="{y}" r="1.5"/>' for y in (27, 33) for x in (15, 21, 27) if (x, y) != (27, 33))
+            + f'<path class="i-a" d="M33 30.4{_HEART}"/>'
+            '<path class="i-hi" d="M12 17.6c.6-2 2-3 4-3.2h5.4" fill="none" stroke-width="1.8" stroke-linecap="round"/>'
+            '<rect class="i-ln" x="8.5" y="12" width="31" height="27.5" rx="6" pathLength="1"/>' + _SP),
+    # a round clock face with a gold crown
+    "clock": (_BG + '<rect class="i-m" x="21.6" y="5.5" width="4.8" height="4.4" rx="1.4"/>'
+              '<circle class="i-a" cx="24" cy="26" r="15.5"/><circle class="i-w" cx="24" cy="26" r="11.6"/>'
+              + "".join(f'<circle class="i-d" cx="{24 + 9 * c:.1f}" cy="{26 + 9 * s:.1f}" r="1.1"/>'
+                        for c, s in ((0, -1), (1, 0), (0, 1), (-1, 0)))
+              + '<path class="i-dl" d="M24 26v-7.4M24 26l5 3" fill="none" stroke-width="2.2" stroke-linecap="round"/>'
+              '<circle class="i-m" cx="24" cy="26" r="1.9"/>'
+              '<path class="i-hi" d="M12.8 21.5a12.4 12.4 0 0 1 7.4-7.2" fill="none" stroke-width="2" stroke-linecap="round"/>'
+              '<circle class="i-ln" cx="24" cy="26" r="15.5" pathLength="1"/>' + _SP),
+    # a lacquered map pin
+    "pin": (_BG + '<ellipse class="i-sh" cx="24" cy="41.5" rx="8.5" ry="2.3"/>'
+            '<path class="i-a" d="M24 6.5c-7.6 0-13 5.6-13 12.6 0 8.6 10.4 18.2 11.8 19.4.7.6 1.7.6 2.4 0C26.6 37.3 37 27.7 37 19.1c0-7-5.4-12.6-13-12.6Z"/>'
+            '<circle class="i-w" cx="24" cy="19" r="5.6"/><circle class="i-b" cx="24" cy="19" r="2.6"/>'
+            '<path class="i-hi" d="M15.6 16.4c.9-3.8 4.2-6.6 8.4-6.8" fill="none" stroke-width="2" stroke-linecap="round"/>'
+            '<path class="i-ln" pathLength="1" d="M24 6.5c-7.6 0-13 5.6-13 12.6 0 8.6 10.4 18.2 11.8 19.4.7.6 1.7.6 2.4 0C26.6 37.3 37 27.7 37 19.1c0-7-5.4-12.6-13-12.6Z"/>' + _SP),
+    # two gold rings, a stone on one
+    "rings": (_BG + '<circle class="i-ring" cx="18.5" cy="29" r="9.2" fill="none" stroke-width="4.2"/>'
+              '<circle class="i-ring" cx="29.5" cy="29" r="9.2" fill="none" stroke-width="4.2"/>'
+              '<path class="i-ring" d="M27.4 20.1a9.2 9.2 0 0 1 2.1-.3" fill="none" stroke-width="4.2"/>'
+              '<path class="i-gem" d="M29.5 10.5 34 14.4 29.5 20 25 14.4Z"/><path class="i-gem2" d="M25 14.4h9l-4.5 5.6Z"/>'
+              '<path class="i-hi" d="M11.6 25.4a8 8 0 0 1 4-4.6M22.8 24a8 8 0 0 1 4-3.2" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
+              '<circle class="i-ln" cx="18.5" cy="29" r="11.3" pathLength="1"/>' + _SP),
+    # two coupes clinking, with bubbles
+    "glass": (_BG + '<g transform="rotate(-14 16 26)"><path class="i-gl" d="M7.5 15h17c0 5.4-3.8 9-8.5 9s-8.5-3.6-8.5-9Z"/>'
+              '<path class="i-m" d="M8.4 17.6h15.2c-.9 3.6-3.9 5.8-7.6 5.8s-6.7-2.2-7.6-5.8Z"/>'
+              '<path class="i-st" d="M16 24v10.5M11.5 35.2h9" fill="none" stroke-width="1.9" stroke-linecap="round"/></g>'
+              '<g transform="rotate(14 32 26)"><path class="i-gl" d="M23.5 15h17c0 5.4-3.8 9-8.5 9s-8.5-3.6-8.5-9Z"/>'
+              '<path class="i-m" d="M24.4 17.6h15.2c-.9 3.6-3.9 5.8-7.6 5.8s-6.7-2.2-7.6-5.8Z"/>'
+              '<path class="i-st" d="M32 24v10.5M27.5 35.2h9" fill="none" stroke-width="1.9" stroke-linecap="round"/></g>'
+              '<circle class="i-bub" cx="19" cy="10" r="1.3"/><circle class="i-bub" cx="27.5" cy="8.4" r="1.1"/><circle class="i-bub" cx="23.4" cy="5.6" r=".9"/>'
+              '<path class="i-ln" pathLength="1" d="M8 15.5h32"/>' + _SP),
+    # a silver cloche over a plate
+    "cloche": (_BG + '<path class="i-m" d="M8.5 33c0-8.6 6.9-15.5 15.5-15.5S39.5 24.4 39.5 33Z"/>'
+               '<circle class="i-m" cx="24" cy="15.4" r="2.6"/><rect class="i-a" x="5.5" y="33" width="37" height="4" rx="2"/>'
+               '<path class="i-hi" d="M13.6 29c.4-4 3.2-7.4 7.2-8.6" fill="none" stroke-width="2.2" stroke-linecap="round"/>'
+               '<path class="i-ln" pathLength="1" d="M8.5 33c0-8.6 6.9-15.5 15.5-15.5S39.5 24.4 39.5 33"/>' + _SP),
+    # a gown on a gold hanger
+    "dress": (_BG + '<path class="i-st" d="M24 11.6a2.6 2.6 0 1 1 2.6-2.6M24 11.6v2.2M24 13.8 11 20.4h26Z" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>'
+              '<path class="i-a" d="M19.2 17.4h9.6l1.4 6.2-2.6 2 7.4 14.4H13l7.4-14.4-2.6-2Z"/>'
+              '<path class="i-b" d="M17.8 23.6h12.4l-1 2.4H18.8Z"/>'
+              '<path class="i-hi" d="M21 28.4 17.2 36" fill="none" stroke-width="1.8" stroke-linecap="round"/>'
+              '<path class="i-ln" pathLength="1" d="M19.2 17.4h9.6l1.4 6.2-2.6 2 7.4 14.4H13l7.4-14.4-2.6-2Z"/>' + _SP),
+    # an envelope closed with a wax heart
+    "mail": (_BG + '<rect class="i-w" x="7" y="13.5" width="34" height="23.5" rx="3.4"/>'
+             '<path class="i-b" d="M7.6 15.2 24 27.4l16.4-12.2c-.4-1-1.3-1.7-2.4-1.7H10c-1.1 0-2 .7-2.4 1.7Z"/>'
+             f'<circle class="i-a" cx="24" cy="27" r="6"/><path class="i-w" d="M24 25.4{_HEART_S}"/>'
+             '<path class="i-hi" d="M10.4 33.4V18.6" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
+             '<rect class="i-ln" x="7" y="13.5" width="34" height="23.5" rx="3.4" pathLength="1"/>' + _SP),
+    # a folded place card
+    "seat": (_BG + '<ellipse class="i-sh" cx="24" cy="39.6" rx="16" ry="2.2"/><path class="i-b" d="M12.4 17.4h23.2l-3 4.4H15.4Z"/>'
+             '<path class="i-w" d="M9 38 15.4 17.4h17.2L39 38Z"/><path class="i-d" d="M17 32h14" stroke-width="1.6" stroke-linecap="round"/>'
+             f'<path class="i-a" d="M24 23.9{_HEART}"/>'
+             '<path class="i-ln" pathLength="1" d="M9 38 15.4 17.4h17.2L39 38Z"/>' + _SP),
+    # a camera with a glass lens
+    "camera": (_BG + '<path class="i-a" d="M17.4 14.4h13.2l2 3.6H38a3.5 3.5 0 0 1 3.5 3.5v13A3.5 3.5 0 0 1 38 38H10a3.5 3.5 0 0 1-3.5-3.5v-13A3.5 3.5 0 0 1 10 18h5.4Z"/>'
+               '<circle class="i-m" cx="24" cy="27.6" r="8"/><circle class="i-lens" cx="24" cy="27.6" r="5.6"/>'
+               '<circle class="i-w" cx="22" cy="25.6" r="1.6"/><rect class="i-w" x="33" y="20.8" width="4.6" height="2.6" rx="1.3"/>'
+               '<path class="i-hi" d="M10 34V22.4" fill="none" stroke-width="1.8" stroke-linecap="round"/>'
+               '<path class="i-ln" pathLength="1" d="M17.4 14.4h13.2l2 3.6H38a3.5 3.5 0 0 1 3.5 3.5v13A3.5 3.5 0 0 1 38 38H10a3.5 3.5 0 0 1-3.5-3.5v-13A3.5 3.5 0 0 1 10 18h5.4Z"/>' + _SP),
+    # a hotel key on its tag
+    "key": (_BG + '<path class="i-st" d="M15 12.5c3.4-2.6 7.6-1.6 9.4 1.6" fill="none" stroke-width="1.4" stroke-linecap="round"/>'
+            '<path class="i-a" d="M10.6 14.4 19 11.2a2 2 0 0 1 2.5 1.2l4.6 12.2a2 2 0 0 1-1.2 2.6l-8.4 3.2a2 2 0 0 1-2.6-1.2L9.4 17a2 2 0 0 1 1.2-2.6Z"/>'
+            '<circle class="i-w" cx="15.6" cy="16.4" r="1.6"/>'
+            '<circle class="i-ring" cx="30.5" cy="20" r="5" fill="none" stroke-width="3.4"/>'
+            '<path class="i-m" d="M28.8 24.6h3.4V39l-1.7 2-1.7-2v-2.4h-2.6v-2.6h2.6v-1.6h-2.6v-2.6h2.6Z"/>'
+            '<path class="i-ln" pathLength="1" d="M10.6 14.4 19 11.2a2 2 0 0 1 2.5 1.2l4.6 12.2a2 2 0 0 1-1.2 2.6l-8.4 3.2a2 2 0 0 1-2.6-1.2L9.4 17a2 2 0 0 1 1.2-2.6Z"/>' + _SP),
+    # a gift box tied with a metal ribbon
+    "gift": (_BG + '<rect class="i-a" x="10" y="22" width="28" height="17" rx="2.6"/><rect class="i-a2" x="8" y="16.6" width="32" height="7.4" rx="2.2"/>'
+             '<rect class="i-m" x="21.8" y="16.6" width="4.4" height="22.4"/>'
+             '<path class="i-m" d="M24 16.6c-2.6-5.4-9.6-6.4-9.4-2.4.2 2.8 5 3 9.4 2.4Zm0 0c2.6-5.4 9.6-6.4 9.4-2.4-.2 2.8-5 3-9.4 2.4Z"/>'
+             '<path class="i-hi" d="M12.4 36V26" fill="none" stroke-width="1.8" stroke-linecap="round"/>'
+             '<rect class="i-ln" x="10" y="22" width="28" height="17" rx="2.6" pathLength="1"/>' + _SP),
+    # a speech bubble with a heart
+    "chat": (_BG + '<path class="i-b" d="M23 9.5h15a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-1.6v4.4l-5-4.4H23a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4Z"/>'
+             '<path class="i-a" d="M10 16h18a4 4 0 0 1 4 4v10.6a4 4 0 0 1-4 4h-9.4l-6.2 5.4v-5.4H10a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z"/>'
+             f'<path class="i-w" d="M19 22.6{_HEART}"/>'
+             '<path class="i-hi" d="M9.2 28.6v-7" fill="none" stroke-width="1.8" stroke-linecap="round"/>'
+             '<path class="i-ln" pathLength="1" d="M10 16h18a4 4 0 0 1 4 4v10.6a4 4 0 0 1-4 4h-9.4l-6.2 5.4v-5.4H10a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z"/>' + _SP),
+    # two notes on a beam
+    "music": (_BG + '<path class="i-a" d="M17.6 12.6 36.4 8.4v5.4L17.6 18Z"/>'
+              '<path class="i-st" d="M18.4 15v19M35.6 11v19" fill="none" stroke-width="2.6" stroke-linecap="round"/>'
+              '<ellipse class="i-a" cx="14.6" cy="34.6" rx="5.2" ry="4.2" transform="rotate(-18 14.6 34.6)"/>'
+              '<ellipse class="i-a" cx="31.8" cy="30.6" rx="5.2" ry="4.2" transform="rotate(-18 31.8 30.6)"/>'
+              '<path class="i-hi" d="M11.6 33.4c.6-1.4 1.8-2.2 3.2-2.4M28.8 29.4c.6-1.4 1.8-2.2 3.2-2.4" fill="none" stroke-width="1.5" stroke-linecap="round"/>'
+              '<path class="i-ln" pathLength="1" d="M17.6 12.6 36.4 8.4v5.4L17.6 18Z"/>' + _SP),
+    # a microphone
+    "mic": (_BG + '<path class="i-st" d="M15.4 23.6a8.6 8.6 0 0 0 17.2 0M24 32.4v6M18.6 39.6h10.8" fill="none" stroke-width="2.2" stroke-linecap="round"/>'
+            '<rect class="i-a" x="18.4" y="8" width="11.2" height="21" rx="5.6"/>'
+            '<path class="i-m" d="M18.4 13.6a5.6 5.6 0 0 1 11.2 0v4H18.4Z"/>'
+            + "".join(f'<path class="i-d" d="M{x} 11.2v5" stroke-width="1" stroke-linecap="round"/>' for x in (21.4, 24, 26.6))
+            + '<path class="i-hi" d="M20.6 21.6v4.6" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
+            '<rect class="i-ln" x="18.4" y="8" width="11.2" height="21" rx="5.6" pathLength="1"/>' + _SP),
+    # a burst of stars
+    "star": (_BG + '<path class="i-m" d="M24 7.5c1.4 8.4 5.2 12.2 13.6 13.6C29.2 22.5 25.4 26.3 24 34.7c-1.4-8.4-5.2-12.2-13.6-13.6C18.8 19.7 22.6 15.9 24 7.5Z"/>'
+             '<path class="i-a" d="M35 29.4c.6 3.6 2.2 5.2 5.8 5.8-3.6.6-5.2 2.2-5.8 5.8-.6-3.6-2.2-5.2-5.8-5.8 3.6-.6 5.2-2.2 5.8-5.8Z"/>'
+             '<path class="i-b" d="M12.4 31.4c.4 2.4 1.4 3.4 3.8 3.8-2.4.4-3.4 1.4-3.8 3.8-.4-2.4-1.4-3.4-3.8-3.8 2.4-.4 3.4-1.4 3.8-3.8Z"/>'
+             '<path class="i-hi" d="M22.4 15.4c.4 1.8 1.2 3 2.4 3.8" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
+             '<path class="i-ln" pathLength="1" d="M24 7.5c1.4 8.4 5.2 12.2 13.6 13.6C29.2 22.5 25.4 26.3 24 34.7c-1.4-8.4-5.2-12.2-13.6-13.6C18.8 19.7 22.6 15.9 24 7.5Z"/>'),
+    # a glint: small and quiet, for "everything else"
+    "spark": (_BG + '<path class="i-a" d="M24 10c1.1 6.6 4.4 9.9 11 11-6.6 1.1-9.9 4.4-11 11-1.1-6.6-4.4-9.9-11-11 6.6-1.1 9.9-4.4 11-11Z"/>'
+              '<circle class="i-m" cx="35.5" cy="33.5" r="2.6"/><circle class="i-b" cx="13" cy="34" r="1.8"/>'
+              '<path class="i-hi" d="M22.2 17.4c.4 1.4 1 2.4 2 3.2" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
+              '<path class="i-ln" pathLength="1" d="M24 10c1.1 6.6 4.4 9.9 11 11-6.6 1.1-9.9 4.4-11 11-1.1-6.6-4.4-9.9-11-11 6.6-1.1 9.9-4.4 11-11Z"/>' + _SP),
+    # a candle and its light
+    "candle": ('<circle class="i-glow" cx="24" cy="13" r="12"/>' + _BG.replace('class="i-bg"', 'class="i-bg i-bg--soft"')
+               + '<path class="i-fl" d="M24 5.5c2.8 3.8 4 6 4 8a4 4 0 0 1-8 0c0-2 1.2-4.2 4-8Z"/><path class="i-fl2" d="M24 10c1.2 1.6 1.7 2.6 1.7 3.4a1.7 1.7 0 0 1-3.4 0c0-.8.5-1.8 1.7-3.4Z"/>'
+               '<rect class="i-w" x="17.4" y="19" width="13.2" height="21" rx="2.6"/>'
+               '<path class="i-w2" d="M17.4 21.6c2 1.4 4 .2 5.6 2.4.8 1 2.2 1 3-.2 1.2-1.8 2.8-.6 4.6-2.2V19H17.4Z"/>'
+               '<path class="i-d" d="M24 16.6V19" stroke-width="1.2" stroke-linecap="round"/>'
+               '<rect class="i-m" x="13.6" y="39" width="20.8" height="3.4" rx="1.7"/>'
+               '<path class="i-hi" d="M20.4 24.4v11.4" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
+               '<rect class="i-ln" x="17.4" y="19" width="13.2" height="21" rx="2.6" pathLength="1"/>'),
+    # a white lily
+    "lily": (_BG + '<path class="i-st" d="M24 40V26M24 34c-3-3.4-7.4-4-10-2.6 2.6 3 6.6 3.8 10 2.6Z" fill="none" stroke-width="1.8" stroke-linecap="round"/>'
+             '<path class="i-lf" d="M24 34c-3-3.4-7.4-4-10-2.6 2.6 3 6.6 3.8 10 2.6Z"/>'
+             '<path class="i-w" d="M24 26c-5-1-9.4-5.6-10-12 4.4 1.4 8.2 4.4 10 9.4Z"/><path class="i-w" d="M24 26c5-1 9.4-5.6 10-12-4.4 1.4-8.2 4.4-10 9.4Z"/>'
+             '<path class="i-w2" d="M24 25.4c-2.6-3.4-3-9.2 0-15 3 5.8 2.6 11.6 0 15Z"/>'
+             '<path class="i-m2" d="M22 14.6l-.6-3M26 14.6l.6-3M24 13.4v-3.4" fill="none" stroke-width="1.1" stroke-linecap="round"/>'
+             '<path class="i-ln" pathLength="1" d="M24 25.4c-2.6-3.4-3-9.2 0-15 3 5.8 2.6 11.6 0 15Z"/>' + _SP),
+    # a cup and saucer, steaming
+    "cup": (_BG + '<path class="i-steam" d="M19.6 13.4c-1.6-1.8 1.6-3.2 0-5M24.6 13.4c-1.6-1.8 1.6-3.2 0-5M29.6 13.4c-1.6-1.8 1.6-3.2 0-5" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
+            '<ellipse class="i-m" cx="24" cy="36.6" rx="15" ry="3.4"/>'
+            '<path class="i-st" d="M34.6 21.4a4.6 4.6 0 1 1 0 9.2" fill="none" stroke-width="2.6"/>'
+            '<path class="i-w" d="M12.6 17.6h22.8c0 9.2-4.4 17-11.4 17s-11.4-7.8-11.4-17Z"/>'
+            '<path class="i-a" d="M13.6 22.6h20.8c-.8 2.8-2 5.4-3.6 7.6H17.2c-1.6-2.2-2.8-4.8-3.6-7.6Z"/>'
+            '<path class="i-hi" d="M16.4 20.6c.2 3.6 1.2 6.6 2.8 9" fill="none" stroke-width="1.6" stroke-linecap="round"/>'
+            '<path class="i-ln" pathLength="1" d="M12.6 17.6h22.8c0 9.2-4.4 17-11.4 17s-11.4-7.8-11.4-17Z"/>' + _SP),
+    # an open book with a ribbon marker
+    "book": (_BG + '<path class="i-a" d="M5.5 15.6c6.4-2 12.6-1.4 18.5 2 5.9-3.4 12.1-4 18.5-2v22c-6.4-2-12.6-1.4-18.5 2-5.9-3.4-12.1-4-18.5-2Z"/>'
+             '<path class="i-w" d="M8 14.4c5.6-1.6 10.8-.8 16 2.6v20.4c-5.2-3.2-10.4-4-16-2.6Z"/><path class="i-w2" d="M40 14.4c-5.6-1.6-10.8-.8-16 2.6v20.4c5.2-3.2 10.4-4 16-2.6Z"/>'
+             + "".join(f'<path class="i-d" d="M{a} {y}c{b}" stroke-width="1" fill="none" stroke-linecap="round"/>'
+                       for a, y, b in (("11", 20, "3-.6 6-.2 9 1.4"), ("11", 25, "3-.6 6-.2 9 1.4"), ("27.6", 21.2, "3-1.6 6-2 9-1.4"), ("27.6", 26.2, "3-1.6 6-2 9-1.4")))
+             + '<path class="i-b" d="M30 14.6h3.6v9.6l-1.8-1.6-1.8 1.6Z"/>'
+             '<path class="i-ln" pathLength="1" d="M5.5 15.6c6.4-2 12.6-1.4 18.5 2 5.9-3.4 12.1-4 18.5-2v22c-6.4-2-12.6-1.4-18.5 2-5.9-3.4-12.1-4-18.5-2Z"/>'),
+    # a balloon on a curling string
+    "balloon": (_BG + '<path class="i-st" d="M24 33.6c-1.8 2.2 2 3.4.4 5.6-.8 1.1-.6 2.2.4 3" fill="none" stroke-width="1.2" stroke-linecap="round"/>'
+                '<path class="i-a" d="M24 6.6c6.6 0 11 5 11 11.2 0 7.4-6.4 13.4-9.6 14.8h-2.8C19.4 31.2 13 25.2 13 17.8 13 11.6 17.4 6.6 24 6.6Z"/>'
+                '<path class="i-a2" d="M21.6 32.6h4.8l1 2.2h-6.8Z"/>'
+                '<path class="i-hi" d="M17.4 15.6c.6-3 2.6-5 5.4-5.6" fill="none" stroke-width="2.4" stroke-linecap="round"/>'
+                '<path class="i-ln" pathLength="1" d="M24 6.6c6.6 0 11 5 11 11.2 0 7.4-6.4 13.4-9.6 14.8h-2.8C19.4 31.2 13 25.2 13 17.8 13 11.6 17.4 6.6 24 6.6Z"/>' + _SP),
+    # a mirror ball
+    "disco": (_BG + '<path class="i-st" d="M24 5v6" stroke-width="1.4"/>'
+              '<circle class="i-ball" cx="24" cy="25" r="14"/>'
+              + "".join(f'<path class="i-tile" d="M{10 + c} {11 + r * 4.6}h{28 - 2 * c}" stroke-width=".7"/>'
+                        for r, c in ((1, 4.6), (2, 1.6), (3, .3), (4, 0), (5, .3), (6, 1.6)))
+              + "".join(f'<path class="i-tile" d="M{x} 11.4c{(x - 24) * .55:.1f} 4 {(x - 24) * .55:.1f} 23.2 0 27.2" fill="none" stroke-width=".7"/>'
+                        for x in (17, 24, 31))
+              + '<path class="i-hi" d="M15.4 19.4c1-2.6 3-4.6 5.6-5.6" fill="none" stroke-width="2.4" stroke-linecap="round"/>'
+              '<circle class="i-w" cx="30" cy="30" r="1.2"/><circle class="i-ln" cx="24" cy="25" r="14" pathLength="1"/>' + _SP),
+    # a pilates ball
+    "ball": (_BG + '<ellipse class="i-sh" cx="24" cy="40.6" rx="12" ry="2.2"/><circle class="i-a" cx="24" cy="25" r="14.5"/>'
+             '<path class="i-a2" d="M10.4 21c6 3.6 21.2 3.6 27.2 0" fill="none" stroke-width="1.4"/>'
+             '<path class="i-hi" d="M14.4 20.6c1-3.6 3.8-6.4 7.4-7.4" fill="none" stroke-width="2.6" stroke-linecap="round"/>'
+             '<circle class="i-ln" cx="24" cy="25" r="14.5" pathLength="1"/>' + _SP),
+    # parking: a small car
+    "car": (_BG + '<path class="i-a" d="M9 28.4 12.6 19a4 4 0 0 1 3.8-2.6h15.2a4 4 0 0 1 3.8 2.6l3.6 9.4v6.4a1.6 1.6 0 0 1-1.6 1.6H10.6A1.6 1.6 0 0 1 9 34.8Z"/>'
+            '<path class="i-gl" d="M14.6 26.4 16.8 20h14.4l2.2 6.4Z"/><circle class="i-m" cx="15" cy="36.4" r="3.4"/><circle class="i-m" cx="33" cy="36.4" r="3.4"/>'
+            '<rect class="i-w" x="11.4" y="29.6" width="4.6" height="2.4" rx="1.2"/><rect class="i-w" x="32" y="29.6" width="4.6" height="2.4" rx="1.2"/>'
+            '<path class="i-ln" pathLength="1" d="M9 28.4 12.6 19a4 4 0 0 1 3.8-2.6h15.2a4 4 0 0 1 3.8 2.6l3.6 9.4v6.4a1.6 1.6 0 0 1-1.6 1.6H10.6A1.6 1.6 0 0 1 9 34.8Z"/>'),
+    # directions: a winding route to a flag
+    "route": (_BG + '<path class="i-rt" d="M11 37c6.4 0 6.4-8 13-8s6.6-8 13-8" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4.4"/>'
+              '<circle class="i-b" cx="11" cy="37" r="3.4"/><path class="i-st" d="M35.6 22V8.6" stroke-width="1.8" stroke-linecap="round"/>'
+              '<path class="i-a" d="M35.6 8.6h7.6l-2.4 3.2 2.4 3.2h-7.6Z"/>'
+              '<path class="i-ln" pathLength="1" d="M11 37c6.4 0 6.4-8 13-8s6.6-8 13-8"/>'),
+}
+
+
+def icon(name: str, cls: str = "") -> str:
+    return (f'<svg class="st-i st-i--{name} {cls}" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+            f'{ICON.get(name, ICON["spark"])}</svg>')
+
+
+def defs() -> str:
+    """The gradients every icon and piece of art share, once per page (their colours come from the palette)."""
+    def lin(gid, a, b, c, x2="0", y2="1"):
+        return (f'<linearGradient id="{gid}" x1="0" y1="0" x2="{x2}" y2="{y2}">'
+                f'<stop offset="0" style="stop-color:var({a})"/><stop offset=".55" style="stop-color:var({b})"/>'
+                f'<stop offset="1" style="stop-color:var({c})"/></linearGradient>')
+    return ('<svg class="iv-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+            + lin("st-ga", "--st-a-hi", "--st-a", "--st-a-lo") + lin("st-gb", "--st-b-hi", "--st-b", "--st-b-lo")
+            + lin("st-gm", "--st-m-hi", "--st-m", "--st-m-lo", "1", "1")
+            + '<radialGradient id="st-gs" cx=".34" cy=".3" r=".8"><stop offset="0" style="stop-color:var(--st-a-hi)"/>'
+              '<stop offset=".5" style="stop-color:var(--st-a)"/><stop offset="1" style="stop-color:var(--st-a-lo)"/></radialGradient>'
+            '<radialGradient id="st-gs2" cx=".34" cy=".3" r=".8"><stop offset="0" style="stop-color:var(--st-b-hi)"/>'
+            '<stop offset=".5" style="stop-color:var(--st-b)"/><stop offset="1" style="stop-color:var(--st-b-lo)"/></radialGradient>'
+            '<radialGradient id="st-gsm" cx=".34" cy=".3" r=".8"><stop offset="0" style="stop-color:var(--st-m-hi)"/>'
+            '<stop offset=".5" style="stop-color:var(--st-m)"/><stop offset="1" style="stop-color:var(--st-m-lo)"/></radialGradient>'
+            '<linearGradient id="st-gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/>'
+            '<stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>'
+            '<radialGradient id="st-gp" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FBF4EC"/>'
+            '<stop offset=".8" stop-color="#E2D3C6"/><stop offset="1" stop-color="#C9B6A8"/></radialGradient>'
+            '<radialGradient id="st-gf" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".45" stop-color="#FFC94D"/>'
+            '<stop offset="1" stop-color="#F0782A"/></radialGradient>'
+            '</defs></svg>')
+
+
+# --- the venue on a little illustrated map -----------------------------------------------------------------
+MAP = ('<svg class="st-map" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
+       '<rect class="mp-land" width="400" height="150"/>'
+       '<path class="mp-park" d="M18 104c10-22 46-26 62-10 14 14 2 40-24 42-22 2-46-12-38-32Z"/>'
+       '<path class="mp-park" d="M300 18c18-10 52-6 64 12 10 16-6 32-30 30-26-2-50-28-34-42Z"/>'
+       '<path class="mp-water" d="M-10 40c60 8 90 40 150 34s90-50 150-40 80 40 130 32" fill="none" stroke-width="14" stroke-linecap="round"/>'
+       '<g class="mp-road" fill="none" stroke-linecap="round">'
+       '<path d="M-10 120C80 110 140 128 210 96s120-40 200-24" stroke-width="9"/><path d="M120 -10c10 50 40 90 90 106s70 40 80 70" stroke-width="7"/>'
+       '<path d="M260 -10c-10 40-20 70-50 106" stroke-width="5"/><path d="M-10 70c50 0 80 6 130 0" stroke-width="5"/>'
+       '<path d="M330 160c-10-30-6-60 20-80s40-30 60-30" stroke-width="5"/></g>'
+       '<path class="mp-lane" d="M-10 120C80 110 140 128 210 96s120-40 200-24" fill="none" stroke-dasharray="6 7"/>'
+       '<path class="mp-route" pathLength="1" d="M40 132c40-10 70-6 100-10s40-14 60-28" fill="none" stroke-width="4" stroke-linecap="round"/>'
+       '<g class="mp-blocks">'
+       + "".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2"/>'
+                 for x, y, w, h in ((150, 20, 26, 18), (182, 26, 18, 14), (230, 112, 30, 16), (268, 104, 20, 22),
+                                    (60, 18, 30, 14), (96, 84, 18, 14), (352, 96, 24, 16), (20, 30, 22, 16)))
+       + '</g>'
+       '<g class="mp-pulse"><ellipse cx="200" cy="96" rx="22" ry="7"/><ellipse cx="200" cy="96" rx="22" ry="7"/></g>'
+       '<g class="mp-pin"><g transform="translate(176 57)">' + ICON["pin"].replace(_BG, "").replace(_SP, "") + '</g></g>'
+       '</svg>')
+
+
+# --- composing the page -----------------------------------------------------------------------------------
+def _inject(sec: str, before: str = "", inside: str = "") -> str:
+    """Art behind the content (`before`, under a band) or at the top of it (`inside`). The drift-in is on the
+    content, never on a full-width band, so a band of colour never slides about."""
+    return sec.replace('<div class="ev-sec__in">', f'{before}<div class="ev-sec__in rv">{inside}', 1)
+
+
+def _title(sec: str, key: str) -> str:
+    """Wrap the title so it can rise into view and catch the light once."""
+    return re.sub(rf'(<h2 id="{key}-h"(?: class="[^"]*")?>)(.*?)(</h2>)', r'\1<span class="st-tt">\2</span>\3', sec, count=1)
+
+
+def _badge(name: str) -> str:
+    return f'<span class="st-badge" aria-hidden="true">{icon(name)}</span>'
+
+
+def func_icon(name: str, n: int, kit: dict) -> str:
+    low = (name or "").lower()
+    for pat, ic in kit.get("funcs", FUNCS):
+        if re.search(pat, low):
+            return ic
+    return FUNC_FALLBACK[n % len(FUNC_FALLBACK)]
+
+
+def _venue(ctx, html: str, kit: dict) -> str:
+    if '<div class="ev-venue">' in html:
+        html = html.replace('<div class="ev-venue">', f'<div class="ev-venue st-card">{MAP}', 1)
+    n = 0
+
+    def stop(m):
+        nonlocal n
+        name = re.sub(r"<[^>]+>", "", m.group(1))
+        out = f'<li class="ev-func st-stop"><span class="st-stop__i">{icon(func_icon(name, n, kit))}</span><h3>{m.group(1)}</h3>'
+        n += 1
+        return out
+    html = re.sub(r'<li class="ev-func"><h3>(.*?)</h3>', stop, html)
+    for word, ic in (("Parking", "car"), ("Directions", "route")):
+        html = html.replace(f'<div class="ev-note"><h4>{word}</h4>', f'<div class="ev-note st-card"><h4>{icon(ic, "st-ni")}{word}</h4>', 1)
+    return html
+
+
+def _programme(html: str, kit: dict) -> str:
+    prog = dict(PROG, **kit.get("prog", {}))
+
+    def node(m):
+        kind = m.group(1)
+        return f'{m.group(0)}<span class="st-node">{icon(prog.get(kind, "spark"))}</span>'
+    return re.sub(r'<li class="ev-prog__item ev-kind-([a-z_-]+)">', node, html)
+
+
+def _tiles(html: str, kit: dict) -> str:
+    art = kit.get("tiles") or []
+    for k, a in enumerate(art[:D.ART_TILES]):
+        html = html.replace(f'ev-art-{k}" aria-hidden="true">', f'ev-art-{k}" aria-hidden="true"><span class="st-tile">{a}</span>', 1)
+    return html
+
+
+def _call(v, ctx, *a):
+    return v(ctx, *a) if callable(v) else (v or "")
+
+
+def compose(ctx, secs, kit: dict) -> str:
+    """The suite for one design. `kit`: p (class prefix), kickers, titles, bands {key: "deep"|"tint"},
+    band_art(ctx, key), letter(ctx), reply(ctx), tiles [6 svg], prog {kind: icon}, funcs [(regex, icon)],
+    badges {key: icon}, art {key: fn(ctx) -> html at the top of that part}."""
+    from .render import luminance
+    p = kit["p"]
+    kick = dict(KICKERS, **kit.get("kickers", {}))
+    titles = kit.get("titles", {})
+    bands = kit.get("bands", {"countdown": "deep", "rsvp": "deep"})
+    badges = dict(BADGES, **kit.get("badges", {}))
+    extra = kit.get("art", {})
+    dark = luminance(ctx["theme"]["colors"]["bg"]) < .2
+    out, info = [], []
+    for k, html in secs:
+        cls = f"iv-sec st-sec st-{k.replace('_', '-')}"
+        band = bands.get(k)
+        if band:
+            cls += f" st-band st-band--{band}"
+        title = titles.get(k, "")
+        if k == "venue" and len(ctx["functions"]) > 1 and not title:
+            title = "The ceremonies" if ctx["group"] in ("weddings", "other") else "Where and when"
+        before = (f'<div class="st-band__bg" aria-hidden="true"><span class="st-aurora"><i></i><i></i><i></i></span>'
+                  f'{_call(kit.get("band_art"), ctx, k)}</div>') if band else ""
+        inside = _call(extra.get(k), ctx)
+        if k == "invitation":        # a letter under the design's emblem
+            head = bool(kit.get("letter_heading"))
+            sec = D.section(k, html + '<span class="st-rule" aria-hidden="true"><i></i></span>', title=title, cls=cls, heading=head)
+            sec = _inject(_title(sec, k) if head else sec, inside=f'<div class="st-emblem" aria-hidden="true">{_call(kit.get("letter"), ctx)}</div>{inside}')
+            out.append(sec)
+            continue
+        if k == "countdown":
+            when = " · ".join(x for x in (ctx["date_text"], ctx["venue"].get("name") or "") if x)
+            html += f'<p class="st-when">{esc(when)}</p>' if when else ""
+        elif k == "venue":
+            html = _venue(ctx, html, kit)
+        elif k == "programme":
+            html = _programme(html, kit)
+        elif k == "menu":
+            html = html.replace('<div class="ev-menu">', '<div class="ev-menu st-card"><span class="st-menu__orn" aria-hidden="true"><i></i></span>')
+        elif k == "dress_code":
+            html += '<span class="st-swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
+        elif k == "rsvp":
+            reply = _call(kit.get("reply"), ctx)
+            if reply:
+                inside = f'<div class="st-reply__emblem" aria-hidden="true">{reply}</div>' + inside
+        elif k == "seating":
+            html = html.replace('<div class="ev-table">', '<div class="ev-table st-card">', 1)
+        elif k == "gallery":
+            html = _tiles(html, kit)
+        sec = D.section(k, html, title=title, kicker=kick.get(k, ""), cls=cls)
+        sec = sec.replace('<header class="ev-h">', f'<header class="ev-h">{_badge(badges.get(k, "spark"))}', 1)
+        sec = _inject(_title(sec, k), before=before, inside=inside)
+        if k in INFO:
+            info.append(sec)
+            continue
+        if info:
+            out.append(f'<div class="st-info st-info--{len(info)}">{"".join(info)}</div>')
+            info = []
+        out.append(sec)
+    if info:
+        out.append(f'<div class="st-info st-info--{len(info)}">{"".join(info)}</div>')
+    return f'<div class="st-body {p}-suite{" st-dark" if dark else ""}">{defs()}{"".join(out)}</div>'
+
+
+def photo(ctx, p: str) -> str:
+    """The client's own photo, edge to edge between the opening and the suite."""
+    if not ctx["hero"]:
+        return ""
+    return f'<div class="iv-photo st-photo {p}-photo rv" id="ev-photo">{D.hero_image(ctx)}</div>'
+```
+
+### `app/eventsite/suite_art.py`
+
+<!-- FILE: app/eventsite/suite_art.py sha256=83b4b3137afaa784fb853801ae26646dfcea4d3a2b120999c154f6ea5a546f26 nl=1 -->
+```python
+"""Art for the suite (suite.py): the emblems, band scenes and gallery tiles each design brings below its opening.
+
+Everything is drawn as layered SVG in the design's own colours: lacquered spheres (baubles, pearls,
+balloons, bubbles) share the gradients suite.defs puts on the page once, so they follow the palette;
+fixed materials (pearl, glass, bamboo) have their own gradients there too. Pieces that can appear twice on
+a page carry no ids of their own; `reid` renames the ids of the older pieces when they are reused.
+"""
+from __future__ import annotations
+
+import math
+import re
+
+from ..web import esc
+
+
+def _rng(seed: int):
+    x = seed * 2654435761 % 4294967296
+
+    def r() -> float:
+        nonlocal x
+        x = (1103515245 * x + 12345) % 2147483648
+        return x / 2147483648
+    return r
+
+
+def reid(svg: str, sfx: str) -> str:
+    """The same drawing with every id it defines renamed, so it can appear twice on a page."""
+    for i in set(re.findall(r'id="([^"]+)"', svg)):
+        svg = svg.replace(f'id="{i}"', f'id="{i}-{sfx}"').replace(f"#{i})", f"#{i}-{sfx})").replace(f'#{i}"', f'#{i}-{sfx}"')
+    return svg
+
+
+def _svg(cls: str, box: str, inner: str) -> str:
+    return f'<svg class="sa {cls}" viewBox="{box}" aria-hidden="true" focusable="false">{inner}</svg>'
+
+
+def sphere(cx: float, cy: float, r: float, grad: str = "st-gs", cls: str = "sa-sph") -> str:
+    """A lacquered sphere: the body, a soft highlight up and to the left, and a glint low on the right."""
+    hx, hy = cx - r * .34, cy - r * .36
+    return (f'<circle class="{cls}" cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="url(#{grad})"/>'
+            f'<ellipse class="sa-hi" cx="{hx:.1f}" cy="{hy:.1f}" rx="{r * .36:.1f}" ry="{r * .2:.1f}" transform="rotate(-36 {hx:.1f} {hy:.1f})"/>'
+            f'<circle class="sa-gl" cx="{cx + r * .4:.1f}" cy="{cy + r * .38:.1f}" r="{max(r * .07, .8):.1f}"/>')
+
+
+def _star5(cx, cy, r, inner=.45):
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        rr = r if k % 2 == 0 else r * inner
+        pts.append(f"{cx + rr * math.cos(a):.1f} {cy + rr * math.sin(a):.1f}")
+    return "M" + "L".join(pts) + "Z"
+
+
+def _spark4(cx, cy, r):
+    return (f"M{cx} {cy - r}c{r * .1:.1f} {r * .6:.1f} {r * .4:.1f} {r * .9:.1f} {r} {r}"
+            f"c{-r * .6:.1f} {r * .1:.1f} {-r * .9:.1f} {r * .4:.1f} {-r} {r}"
+            f"c{-r * .1:.1f} {-r * .6:.1f} {-r * .4:.1f} {-r * .9:.1f} {-r} {-r}"
+            f"c{r * .6:.1f} {-r * .1:.1f} {r * .9:.1f} {-r * .4:.1f} {r} {-r}Z")
+
+
+SPARKLE = _svg("sa-sparkle", "0 0 100 100", f'<path class="sa-m" d="{_spark4(50, 50, 40)}"/><path class="sa-hi2" d="{_spark4(46, 44, 10)}"/>')
+
+
+# --- festive -----------------------------------------------------------------------------------------------
+def bauble(mono: str = "", grad: str = "st-gs", cls: str = "sa-bauble") -> str:
+    mono = esc("".join(c for c in mono if c.strip())[:3])
+    dots = "".join(f'<circle class="sa-dot" cx="{60 + 47 * math.cos(a):.1f}" cy="{90 + 9 * math.sin(a):.1f}" r="1.6"/>'
+                   for a in (math.pi * (k / 9) for k in range(1, 9)))
+    return _svg(cls, "0 0 120 150",
+                '<path class="sa-str" d="M60 0v20"/><circle class="sa-ringm" cx="60" cy="18" r="4.4"/>'
+                '<rect class="sa-m" x="50" y="21" width="20" height="13" rx="2.4"/>'
+                '<path class="sa-ridge" d="M54 23v9M58 23v9M62 23v9M66 23v9"/>'
+                + sphere(60, 90, 52, grad)
+                + '<path class="sa-band" d="M8 90c0 7 23 12 52 12s52-5 52-12" fill="none"/>' + dots
+                + (f'<text class="sa-mono" x="60" y="{86 if len(mono) < 3 else 84}" text-anchor="middle">{mono}</text>' if mono else
+                   f'<path class="sa-m" d="{_star5(60, 72, 14)}"/>'))
+
+
+def baubles(seed: int = 3) -> str:
+    """A row of baubles hanging from the top of a band at different lengths; each swings on its hook."""
+    rnd = _rng(seed)
+    out = []
+    for k, x in enumerate((70, 190, 330, 470, 610, 750, 890, 1030, 1150)):
+        length = 30 + rnd() * 90
+        r = 22 + rnd() * 16
+        grad = ("st-gs", "st-gsm", "st-gs2")[k % 3]
+        out.append(f'<g transform="translate({x} 0)"><g class="sa-swing" style="--d:{4 + rnd() * 3:.1f}s;--w:{-rnd() * 4:.1f}s">'
+                   f'<path class="sa-str" d="M0 0v{length:.0f}"/><rect class="sa-m" x="-6" y="{length - 2:.0f}" width="12" height="8" rx="1.6"/>'
+                   + sphere(0, length + 6 + r, r, grad) + '</g></g>')
+    return _svg("sa-baubles", "0 0 1220 260", "".join(out)).replace('viewBox="0 0 1220 260"', 'viewBox="0 0 1220 260" preserveAspectRatio="xMidYMin slice"')
+
+
+def lights(n: int = 22) -> str:
+    """Fairy lights strung across the top of a band, glowing one after another."""
+    wire = "M-10 20" + "".join(f"Q{60 + k * 110} {70 if k % 2 == 0 else 46} {110 + k * 110} 24" for k in range(12))
+    bulbs = []
+    for k in range(n):
+        t = (k + .5) / n
+        x = -10 + t * 1330
+        seg = (x - 0) / 110
+        y = 24 + 34 * math.sin(math.pi * (seg % 1)) * (1 if int(seg) % 2 == 0 else .62)
+        bulbs.append(f'<g class="sa-bulb sa-bulb--{k % 3}" style="--i:{k}" transform="translate({x:.0f} {y + 4:.0f}) rotate({(k % 5 - 2) * 9})">'
+                     f'<rect x="-3" y="-2" width="6" height="6" rx="1.4" class="sa-m"/><ellipse cy="12" rx="6" ry="9.5"/></g>')
+    return _svg("sa-lights", "0 0 1320 90", f'<path class="sa-wire" d="{wire}"/>' + "".join(bulbs)).replace(
+        'viewBox="0 0 1320 90"', 'viewBox="0 0 1320 90" preserveAspectRatio="xMidYMin slice"')
+
+
+GIFT = _svg("sa-gift", "0 0 120 120",
+            '<ellipse class="sa-shadow" cx="60" cy="112" rx="44" ry="5"/>'
+            '<rect class="sa-a" x="18" y="52" width="84" height="58" rx="6"/><rect class="sa-a2" x="12" y="38" width="96" height="20" rx="5"/>'
+            '<rect class="sa-m" x="52" y="38" width="16" height="72"/><rect class="sa-shade" x="18" y="58" width="84" height="5"/>'
+            '<path class="sa-m" d="M60 38C52 20 30 14 28 26c-2 10 16 14 32 12Zm0 0c8-18 30-24 32-12 2 10-16 14-32 12Z"/>'
+            '<path class="sa-shade2" d="M60 38c-6-10-18-16-24-14 8 2 16 8 24 14Zm0 0c6-10 18-16 24-14-8 2-16 8-24 14Z"/>'
+            '<circle class="sa-m" cx="60" cy="38" r="6"/>'
+            '<rect class="sa-hi" x="24" y="64" width="6" height="38" rx="3"/><rect class="sa-hi" x="18" y="41" width="40" height="4" rx="2"/>')
+
+HOLLY = _svg("sa-holly", "0 0 120 90",
+             '<path class="sa-leaf" d="M58 52C48 40 30 36 12 40c4 4 2 8 6 10-4 2-2 6 2 8-2 3 2 6 6 6 2 4 8 4 10 2 10 2 18-4 22-14Z"/>'
+             '<path class="sa-leaf" d="M62 52c10-12 28-16 46-12-4 4-2 8-6 10 4 2 2 6-2 8 2 3-2 6-6 6-2 4-8 4-10 2-10 2-18-4-22-14Z"/>'
+             '<path class="sa-vein" d="M58 52C44 48 30 46 16 44M62 52c14-4 28-6 42-8" fill="none"/>'
+             + sphere(52, 56, 9) + sphere(68, 56, 9) + sphere(60, 44, 9))
+
+STAR = _svg("sa-star", "0 0 100 100",
+            f'<path class="sa-m" d="{_star5(50, 52, 44)}"/>'
+            + "".join(f'<path class="sa-facet" d="M50 52L{50 + 44 * math.cos(-math.pi / 2 + k * 2 * math.pi / 5):.1f} '
+                      f'{52 + 44 * math.sin(-math.pi / 2 + k * 2 * math.pi / 5):.1f}L{50 + 19.8 * math.cos(-math.pi / 2 + (k + .5) * 2 * math.pi / 5):.1f} '
+                      f'{52 + 19.8 * math.sin(-math.pi / 2 + (k + .5) * 2 * math.pi / 5):.1f}Z"/>' for k in range(5))
+            + '<path class="sa-hi2" d="M36 34 46 30" stroke-width="3" stroke-linecap="round"/>')
+
+
+# --- matcha ------------------------------------------------------------------------------------------------
+WHISK = _svg("sa-whisk", "0 0 80 150",
+             '<rect class="sa-bamboo" x="31" y="4" width="18" height="62" rx="7"/><path class="sa-node" d="M31 24h18M31 46h18"/>'
+             + "".join(f'<path class="sa-tine" d="M{36 + k * .6:.1f} 64C{40 - (k - 4.5) * 7:.1f} 92 {40 - (k - 4.5) * 9.2:.1f} 122 {40 - (k - 4.5) * 4.6:.1f} 144"/>'
+                       for k in range(10))
+             + '<ellipse class="sa-band2" cx="40" cy="66" rx="10" ry="3.4"/><rect class="sa-hi" x="35" y="9" width="3.2" height="52" rx="1.6"/>')
+
+
+def bubbles(count: int = 16, seed: int = 9, cls: str = "sa-bubbles") -> str:
+    """Glassy bubbles that drift up through a band."""
+    rnd = _rng(seed)
+    out = []
+    for k in range(count):
+        r = 5 + rnd() * 24
+        out.append(f'<i style="--x:{rnd() * 100:.0f}%;--y:{rnd() * 100:.0f}%;--s:{r * 2:.0f}px;--d:{9 + rnd() * 10:.1f}s;--w:{-rnd() * 18:.1f}s;--o:{.35 + rnd() * .5:.2f}"></i>')
+    return f'<div class="{cls}" aria-hidden="true">{"".join(out)}</div>'
+
+
+def steam(cls: str = "sa-steam") -> str:
+    return _svg(cls, "0 0 60 80", "".join(f'<path style="--i:{k}" d="M{14 + k * 16} 76c-10-12 10-22 0-36s10-22 0-36" fill="none"/>' for k in range(3)))
+
+
+# --- ribbon ------------------------------------------------------------------------------------------------
+def ribbons() -> str:
+    """Satin ribbons that flow across a band, lit along one edge."""
+    paths = ["M-40 60C160 10 260 150 460 90S760 -10 960 60 1180 160 1300 90",
+             "M-40 190C200 140 300 250 520 200S820 110 1000 170 1220 240 1300 210",
+             "M-40 120C140 170 330 60 560 120S880 230 1080 120 1260 70 1300 80"]
+    out = "".join(f'<g class="sa-rib sa-rib--{k}"><path class="sa-rib__b" d="{d}"/><path class="sa-rib__h" d="{d}"/></g>' for k, d in enumerate(paths))
+    return _svg("sa-ribbons", "0 0 1260 260", out).replace('viewBox="0 0 1260 260"', 'viewBox="0 0 1260 260" preserveAspectRatio="xMidYMid slice"')
+
+
+def pearls(n: int = 19, cls: str = "sa-pearls") -> str:
+    """A strand of pearls on a gentle curve."""
+    out = ['<path class="sa-thread" d="M6 14Q150 96 294 14" fill="none"/>']
+    for k in range(n):
+        t = k / (n - 1)
+        x = 6 + 288 * t
+        y = 14 + 82 * 2 * t * (1 - t)
+        r = 7.4 - 2.6 * abs(t - .5)
+        out.append(sphere(x, y, r, "st-gp", "sa-pearl"))
+    return _svg(cls, "0 0 300 70", "".join(out))
+
+
+def pearl_wreath(mono: str = "", cls: str = "sa-wreath") -> str:
+    mono = esc("".join(c for c in mono if c.strip())[:3])
+    out = ['<circle class="sa-plate" cx="60" cy="60" r="44"/><circle class="sa-plate2" cx="60" cy="60" r="38"/>']
+    for k in range(30):
+        a = 2 * math.pi * k / 30
+        out.append(sphere(60 + 51 * math.cos(a), 60 + 51 * math.sin(a), 5.6 if k % 2 else 4.6, "st-gp", "sa-pearl"))
+    if mono:
+        out.append(f'<text class="sa-mono" x="60" y="{70 if len(mono) < 3 else 68}" text-anchor="middle">{mono}</text>')
+    return _svg(cls, "0 0 120 120", "".join(out))
+
+
+# --- weave -------------------------------------------------------------------------------------------------
+def tassel(cls: str = "sa-tassel") -> str:
+    fringe = "".join(f'<path class="sa-fr sa-fr--{k % 3}" d="M{30 + (k - 9.5) * .9:.1f} 70Q{30 + (k - 9.5) * 1.6:.1f} 110 {30 + (k - 9.5) * 1.9:.1f} 152"/>'
+                     for k in range(20))
+    return _svg(cls, "0 0 60 160",
+                '<path class="sa-cord" d="M30 0v40" fill="none"/>' + fringe
+                + sphere(30, 46, 9, "st-gsm", "sa-knot")
+                + '<rect class="sa-wrap" x="21" y="60" width="18" height="12" rx="3"/><path class="sa-wrap2" d="M21 64h18M21 68h18"/>')
+
+
+SPOOL = _svg("sa-spool", "0 0 100 120",
+             '<rect class="sa-wood" x="14" y="6" width="72" height="14" rx="5"/><rect class="sa-wood" x="14" y="100" width="72" height="14" rx="5"/>'
+             '<rect class="sa-a" x="22" y="20" width="56" height="80"/>'
+             + "".join(f'<path class="sa-thr" d="M22 {24 + k * 6}l56 4"/>' for k in range(13))
+             + '<path class="sa-thr2" d="M78 64c10 6 14 18 8 30" fill="none"/><rect class="sa-hi" x="27" y="22" width="5" height="76" rx="2.5"/>')
+
+
+# --- teddy -------------------------------------------------------------------------------------------------
+BEAR = _svg("sa-bear", "0 0 140 128",
+            '<circle class="sa-fur" cx="30" cy="34" r="22"/><circle class="sa-fur" cx="110" cy="34" r="22"/>'
+            '<circle class="sa-furin" cx="30" cy="34" r="12"/><circle class="sa-furin" cx="110" cy="34" r="12"/>'
+            '<circle class="sa-fur" cx="70" cy="70" r="52"/>'
+            '<ellipse class="sa-hi" cx="48" cy="40" rx="16" ry="9" transform="rotate(-30 48 40)"/>'
+            '<ellipse class="sa-muzzle" cx="70" cy="88" rx="25" ry="19"/>'
+            '<ellipse class="sa-nose" cx="70" cy="78" rx="9.6" ry="6.6"/><ellipse class="sa-noseglint" cx="67" cy="76" rx="3.4" ry="1.8"/>'
+            '<path class="sa-mouth" d="M70 85v6M61 95q9 7 18 0" fill="none"/>'
+            '<circle class="sa-eye" cx="50" cy="62" r="5.6"/><circle class="sa-eye" cx="90" cy="62" r="5.6"/>'
+            '<circle class="sa-eyeglint" cx="52" cy="60" r="1.8"/><circle class="sa-eyeglint" cx="92" cy="60" r="1.8"/>'
+            '<circle class="sa-cheek" cx="40" cy="82" r="8"/><circle class="sa-cheek" cx="100" cy="82" r="8"/>'
+            '<path class="sa-a" d="M70 118c-8-8-22-12-26-6s4 14 12 12c6-1 10-4 14-6Zm0 0c8-8 22-12 26-6s-4 14-12 12c-6-1-10-4-14-6Z"/>'
+            '<circle class="sa-a2" cx="70" cy="118" r="5"/>')
+
+
+def balloon(grad: str = "st-gs", cls: str = "sa-balloon") -> str:
+    return _svg(cls, "0 0 80 150",
+                '<path class="sa-str" d="M40 92c-6 10 6 16 0 26s6 16 0 30" fill="none"/>'
+                f'<path class="sa-bl" d="M40 6c19 0 32 14 32 32 0 22-18 40-28 46h-8C26 78 8 60 8 38 8 20 21 6 40 6Z" fill="url(#{grad})"/>'
+                '<path class="sa-knotb" d="M35 84h10l2 6H33Z"/>'
+                '<ellipse class="sa-hi" cx="26" cy="28" rx="9" ry="14" transform="rotate(24 26 28)"/><circle class="sa-gl" cx="54" cy="54" r="2.4"/>')
+
+
+BUNCH = _svg("sa-bunch", "0 0 140 150",
+             '<path class="sa-str" d="M70 118 38 70M70 118l4-62M70 118l32-52" fill="none"/>'
+             + "".join(f'<g transform="translate({x} {y}) rotate({r}) scale(.62)"><path class="sa-bl" d="M0-44c19 0 32 14 32 32 0 22-18 40-28 46h-8C-14 28-32 10-32-12c0-18 13-32 32-32Z" fill="url(#{g})"/>'
+                       f'<ellipse class="sa-hi" cx="-14" cy="-22" rx="9" ry="14" transform="rotate(24 -14 -22)"/></g>'
+                       for x, y, r, g in ((38, 48, -14, "st-gs2"), (102, 46, 14, "st-gsm"), (72, 32, 0, "st-gs")))
+             + '<path class="sa-a" d="M70 120c-6-6-16-9-19-4s3 10 9 9c4-1 7-3 10-5Zm0 0c6-6 16-9 19-4s-3 10-9 9c-4-1-7-3-10-5Z"/>')
+
+MOON = _svg("sa-moon", "0 0 100 100",
+            '<path class="sa-m" d="M62 10a40 40 0 1 0 28 58A34 34 0 1 1 62 10Z"/><path class="sa-hi2" d="M30 34c2-8 8-14 16-17" stroke-width="3" stroke-linecap="round" fill="none"/>'
+            f'<path class="sa-a" d="{_spark4(78, 26, 7)}"/><path class="sa-b" d="{_spark4(86, 46, 4)}"/>')
+
+RAINBOW = _svg("sa-rainbow", "0 0 140 90",
+               "".join(f'<path class="sa-arc sa-arc--{k}" d="M{14 + k * 12} 80a{56 - k * 12} {56 - k * 12} 0 0 1 {112 - k * 24} 0" fill="none"/>' for k in range(4))
+               + '<path class="sa-cloud" d="M6 84h34a10 10 0 0 0 0-20 13 13 0 0 0-24-3 9 9 0 0 0-10 9 7 7 0 0 0 0 14Z"/>'
+               '<path class="sa-cloud" d="M100 84h34a10 10 0 0 0 0-20 13 13 0 0 0-24-3 9 9 0 0 0-10 9 7 7 0 0 0 0 14Z"/>')
+
+
+def stars(count: int = 18, seed: int = 5, cls: str = "sa-stars") -> str:
+    rnd = _rng(seed)
+    out = "".join(f'<i style="--x:{rnd() * 100:.0f}%;--y:{rnd() * 100:.0f}%;--s:{6 + rnd() * 14:.0f}px;--d:{2 + rnd() * 3:.1f}s;--w:{-rnd() * 4:.1f}s"></i>'
+                  for _ in range(count))
+    return f'<div class="{cls}" aria-hidden="true">{out}</div>'
+
+
+# --- reveal ------------------------------------------------------------------------------------------------
+BOW_TIE = _svg("sa-bowtie", "0 0 200 90",
+               '<g class="sa-pinkbow"><path d="M50 44C38 30 18 20 10 28s0 26 14 26c10 0 20-4 26-10Zm0 0c12-14 32-24 40-16s0 26-14 26c-10 0-20-4-26-10Z" fill="url(#st-gs)"/>'
+               '<path d="M46 48 34 76l10-3 4 9 6-34ZM54 48l12 28-10-3-4 9-6-34Z" fill="url(#st-gs)" class="sa-tails"/><circle cx="50" cy="44" r="6" class="sa-knotp"/>'
+               '<ellipse class="sa-hi" cx="24" cy="34" rx="7" ry="4" transform="rotate(-24 24 34)"/></g>'
+               '<text class="sa-or" x="100" y="52" text-anchor="middle">or</text>'
+               '<g class="sa-bluetie"><path d="M150 44 118 26c-6-3-12 1-12 8v20c0 7 6 11 12 8Zm0 0 32-18c6-3 12 1 12 8v20c0 7-6 11-12 8Z" fill="url(#st-gs2)"/>'
+               '<rect x="142" y="36" width="16" height="16" rx="4" class="sa-knott"/><ellipse class="sa-hi" cx="118" cy="34" rx="6" ry="3.4" transform="rotate(-20 118 34)"/></g>')
+
+
+def confetti_fall(count: int = 26, seed: int = 13, cls: str = "sa-confetti") -> str:
+    rnd = _rng(seed)
+    out = "".join(f'<i class="sa-c{k % 4}" style="--x:{rnd() * 100:.0f}%;--y:{rnd() * 100:.0f}%;--r:{rnd() * 360:.0f}deg;--d:{6 + rnd() * 7:.1f}s;--w:{-rnd() * 12:.1f}s;--s:{.6 + rnd() * .8:.2f}"></i>'
+                  for k in range(count))
+    return f'<div class="{cls}" aria-hidden="true">{out}</div>'
+
+
+# --- glitter -----------------------------------------------------------------------------------------------
+CHROME_STAR = _svg("sa-cstar", "0 0 120 120",
+                   f'<path class="sa-m" d="{_spark4(60, 60, 54)}"/>'
+                   '<path class="sa-facet" d="M60 6c1.6 12 4 22 9 32L60 60Z"/><path class="sa-facet" d="M114 60c-12 1.6-22 4-32 9L60 60Z"/>'
+                   '<path class="sa-facet2" d="M60 114c-1.6-12-4-22-9-32L60 60Z"/><path class="sa-facet2" d="M6 60c12-1.6 22-4 32-9L60 60Z"/>'
+                   f'<path class="sa-hi2" d="{_spark4(54, 52, 8)}"/>')
+
+
+def light_spots(count: int = 26, seed: int = 17) -> str:
+    """The mirror ball's reflections, sweeping slowly across a band."""
+    rnd = _rng(seed)
+    out = "".join(f'<i style="--x:{rnd() * 100:.0f}%;--y:{rnd() * 100:.0f}%;--s:{4 + rnd() * 10:.0f}px;--o:{.4 + rnd() * .6:.2f}"></i>' for _ in range(count))
+    return f'<div class="sa-spots" aria-hidden="true"><div class="sa-spots__ring">{out}</div></div>'
+
+
+# --- cheers ------------------------------------------------------------------------------------------------
+def _coupe(x: float, rot: float) -> str:
+    side = "l" if rot < 0 else "r"                      # each glass tips toward the other from its foot, for the clink
+    return (f'<g class="sa-cp sa-cp--{side}" style="transform-origin:{x}px 102px"><g transform="translate({x} 0) rotate({rot} 0 70)">'
+            '<path class="sa-glass" d="M-36 20h72c0 20-16 34-36 34S-36 40-36 20Z"/>'
+            '<path class="sa-fizz" d="M-33 28h66c-3 14-16 23-33 23S-30 42-33 28Z"/>'
+            '<path class="sa-stem" d="M0 54v44M-18 102c4-3 32-3 36 0" fill="none"/>'
+            '<path class="sa-rim" d="M-36 20h72" fill="none"/>'
+            '<path class="sa-hi2" d="M-28 26c2 8 8 14 14 17" fill="none" stroke-width="3" stroke-linecap="round"/>'
+            '<circle class="sa-bub" cx="-8" cy="38" r="1.8"/><circle class="sa-bub" cx="6" cy="34" r="1.4"/><circle class="sa-bub" cx="14" cy="42" r="1.2"/></g></g>')
+
+
+COUPES = _svg("sa-coupes", "0 0 180 130",
+              _coupe(56, -16) + _coupe(124, 16)
+              + '<g class="sa-splash">' + "".join(f'<circle class="sa-drop" cx="{90 + 22 * math.cos(a):.1f}" cy="{14 + 16 * math.sin(a):.1f}" r="{2.6 - k * .3:.1f}"/>'
+                                               for k, a in enumerate((-2.6, -2.1, -1.6, -1.05, -.55)))
+              + f'<path class="sa-m" d="{_spark4(90, 6, 6)}"/></g>')
+
+
+def fireworks(seed: int = 23, tile: bool = False) -> str:
+    """Firework bursts that open and fade in turn: a wide strip for a band or the sky, or a square for a tile."""
+    rnd = _rng(seed)
+    bursts = (((70, 74, 46), (150, 150, 34), (162, 58, 26)) if tile else
+              ((180, 70, 60), (560, 50, 80), (920, 90, 56), (1140, 40, 44), (380, 140, 40)))
+    out = []
+    for k, (x, y, r) in enumerate(bursts):
+        rays = "".join(f'<path d="M{x + r * .28 * math.cos(a):.1f} {y + r * .28 * math.sin(a):.1f}L{x + r * math.cos(a):.1f} {y + r * math.sin(a):.1f}"/>'
+                       f'<circle cx="{x + r * 1.1 * math.cos(a):.1f}" cy="{y + r * 1.1 * math.sin(a):.1f}" r="2"/>'
+                       for a in (2 * math.pi * j / 16 for j in range(16)))
+        out.append(f'<g class="sa-fw sa-fw--{k % 3}" style="--d:{3.6 + rnd() * 1.6:.1f}s;--w:{-rnd() * 4:.1f}s;transform-origin:{x}px {y}px">{rays}</g>')
+    box = "0 0 220 220" if tile else "0 0 1260 220"
+    return _svg("sa-fireworks" + (" sa-fireworks--tile" if tile else ""), box, "".join(out)).replace(
+        f'viewBox="{box}"', f'viewBox="{box}" preserveAspectRatio="xMidYMin {"meet" if tile else "slice"}"')
+
+
+def ticket(mono: str = "", cls: str = "sa-ticket") -> str:
+    mono = esc("".join(c for c in mono if c.strip())[:3])
+    return _svg(cls, "0 0 160 96",
+                '<path class="sa-m" d="M8 8h144v26a12 12 0 0 0 0 24v30H8V58a12 12 0 0 0 0-24Z"/>'
+                '<path class="sa-perf" d="M112 12v72" fill="none"/>'
+                '<rect class="sa-tline" x="16" y="16" width="128" height="64" rx="3" fill="none"/>'
+                '<text class="sa-admit" x="62" y="40" text-anchor="middle">ADMIT ONE</text>'
+                + (f'<text class="sa-mono" x="62" y="70" text-anchor="middle">{mono}</text>' if mono else "")
+                + f'<path class="sa-a" d="{_spark4(132, 48, 9)}"/>'
+                '<path class="sa-hi2" d="M14 14h60" stroke-width="2.4" stroke-linecap="round"/>')
+
+
+# --- memorial ----------------------------------------------------------------------------------------------
+def laurel(cls: str = "sa-laurel") -> str:
+    """Two olive branches meeting in a wreath, drawn as fine line art that draws itself in."""
+    leaves = []
+    for side in (-1, 1):
+        for k in range(8):
+            t = .1 + k * .11
+            a = math.pi * (.55 + .4 * t) if side < 0 else math.pi * (.45 - .4 * t)
+            x, y = 70 + 56 * math.cos(a), 30 + 56 * math.sin(a)
+            ang = math.degrees(a) + (90 if side < 0 else -90) + side * 30
+            leaves.append(f'<path class="sa-olive" pathLength="1" transform="translate({x:.1f} {y:.1f}) rotate({ang:.0f})" d="M0 0c4-6 12-8 18-6-3 6-11 9-18 6Z"/>')
+    return _svg(cls, "0 0 140 100",
+                '<path class="sa-branch" pathLength="1" d="M22 50a56 56 0 0 0 48 36M118 50a56 56 0 0 1-48 36" fill="none"/>' + "".join(leaves)
+                + '<circle class="sa-berry" cx="70" cy="88" r="3"/>')
+
+
+LILY = _svg("sa-lily", "0 0 100 140",
+            '<path class="sa-stemm" pathLength="1" d="M50 136V74" fill="none"/>'
+            '<path class="sa-leafm" pathLength="1" d="M50 118c-10-12-24-14-32-8 8 10 22 12 32 8Zm0-16c10-12 24-14 32-8-8 10-22 12-32 8Z"/>'
+            '<path class="sa-pet" pathLength="1" d="M50 74C34 70 18 52 16 28c14 6 26 18 34 34Z"/><path class="sa-pet" pathLength="1" d="M50 74c16-4 32-22 34-46-14 6-26 18-34 34Z"/>'
+            '<path class="sa-pet2" pathLength="1" d="M50 72c-10-14-12-36 0-58 12 22 10 44 0 58Z"/>'
+            '<path class="sa-stam" d="M46 40l-3-10M54 40l3-10M50 38V26" fill="none"/>')
+
+DOVE = _svg("sa-dove", "0 0 140 100",
+            '<path class="sa-wing2" d="M80 47C78 30 72 15 62 3c-4 13-3 27 4 43Z"/>'
+            '<path class="sa-body" d="M16 58l-12-9 4 11-6 7 13-3c13 8 30 12 48 11 22-1 38-7 48-15 6-4 10-8 10-13 0-6-5-10-11-9-6 1-10 6-14 8-14 6-30 6-46 6-14 0-24 2-34 6Z"/>'
+            '<path class="sa-wing" d="M72 50C67 34 50 17 14 7q8 10 14 15-4 0-8 1 9 5 16 9-4 1-7 3 10 3 17 8-3 1-5 3 10 2 17 7Z"/>'
+            '<circle class="sa-eye2" cx="117" cy="44" r="1.6"/><path class="sa-beak" d="M124 44l8 2.6-8 2.6Z"/>'
+            '<path class="sa-twig" d="M127 46.6c3 6 5 12 5 19" fill="none"/>'
+            '<path class="sa-olive2" d="M130 55c4-2 8-1 9 2-4 1-8 1-9-2Zm1 7c-4-1-7 1-8 4 4 0 7-1 8-4Z"/>')
 ```
 
 ### `app/eventsite/themes.py`
@@ -23986,7 +25049,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `static/css/invites.css`
 
-<!-- FILE: static/css/invites.css sha256=8d6cd4e8f19c695893c3ef2c8c1e4be08a05ce91c9b89f8d675eb323ffc911c6 nl=1 -->
+<!-- FILE: static/css/invites.css sha256=06de2aa70912087c20c33d70c1c6d6aebe8b7105b2807bad74daa3f68929f7fd nl=1 -->
 ```css
 /* Aurelia invitation collection (app/eventsite/invites.py), loaded after eventsite.css.
    Each design opens like a real invitation. The finished invitation is the base style: every
@@ -24128,7 +25191,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 .nv-card .ev-greet { font-family: var(--ev-extra); font-style: normal; font-size: 1.5rem; }
 .nv-card .iv-families { margin-bottom: 12px !important; }
 .nv-kicker { font-family: var(--ev-extra); font-size: clamp(1.35rem, 6.6cqw, 1.95rem); line-height: 1.3; color: var(--ev-ink-s); }
-.ev .nv-names { display: grid; justify-items: center; margin: 14px 0 0; font-weight: 400; font-size: clamp(2rem, 11.4cqw, 3.3rem); line-height: 1.02; letter-spacing: .14em; text-transform: uppercase; overflow-wrap: anywhere; }
+.ev .nv-names { display: grid; justify-items: center; margin: 14px 0 0; font-weight: 400; font-size: calc(clamp(2rem, 11.4cqw, 3.3rem) * var(--nv-fit, 1)); line-height: 1.02; letter-spacing: .14em; text-transform: uppercase; overflow-wrap: anywhere; }
 .nv-names .ev-name { padding-left: .14em; }
 .nv-names .ev-amp { font-family: var(--ev-extra); font-size: .6em; letter-spacing: 0; text-transform: none; color: var(--ev-ink-s); line-height: 1.2; }
 .nv-rule { display: flex; align-items: center; gap: 10px; width: 64%; margin: 20px auto; }
@@ -24167,16 +25230,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes pm-sway { from { rotate: -2.6deg; } to { rotate: 2.6deg; } }
 @keyframes nv-baskets { from { opacity: 0; rotate: 40deg; translate: -20% 0; } }
 @keyframes nudge { 50% { translate: 0 2px; } }
-.nv-body { padding: 4px 0 24px; }
-.nv-sec .ev-sec__in { position: relative; max-width: 760px; border-radius: 3px; box-shadow: 0 0 0 1px rgb(110 80 35 / .12), 0 22px 44px -34px rgb(40 24 8 / .5); }
-.nv-sec .ev-sec__in::before { content: ""; position: absolute; inset: 10px; border: 1px solid color-mix(in srgb, var(--ev-accent) 38%, transparent); pointer-events: none; }
-.nv-sec .ev-h h2 { text-transform: uppercase; letter-spacing: .16em; font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.2rem); }
-.nv-sec .ev-h::before { content: ""; display: block; width: 9px; height: 9px; margin: 0 auto 16px; rotate: 45deg; background: var(--ev-accent); }
-.nv-sec .ev-lead { font-style: italic; }
-.d-nguni .ev-count__cell { border-radius: 3px; }
-.nv-strip { position: relative; width: min(56%, 340px); height: 18px; margin: 0 auto; border-radius: 999px; overflow: hidden;
-  box-shadow: 0 0 0 1.5px var(--ev-accent), 0 0 0 4px var(--ev-bg), 0 0 0 5px color-mix(in srgb, var(--ev-accent) 45%, transparent); }
-.nv-photo .ev-photo { border-radius: 3px; box-shadow: 0 0 0 10px var(--ev-surface), 0 0 0 11px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 30px 50px -30px rgb(40 24 8 / .5); }
+/* the page below the envelope: see "Traditional wedding (Nguni): the page below the envelope" at the end */
 @media (max-width: 599px) {
   .nv-pampas { width: 54%; top: -24%; }
   .nv-pampas--l { left: -30%; } .nv-pampas--r { right: -30%; }
@@ -24316,12 +25370,6 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   .rb-bows i { animation: float-bow var(--d) ease-in-out var(--dl) infinite alternate; }
 }
 @keyframes float-bow { from { translate: 0 -6px; rotate: calc(var(--r, 0deg) - 6deg); } to { translate: 0 6px; rotate: calc(var(--r, 0deg) + 6deg); } }
-.rb-body { padding: 8px 0 24px; }
-.rb-sec .ev-sec__in { max-width: 740px; border-radius: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 22%, transparent), 0 26px 50px -40px rgb(40 30 20 / .4); }
-.rb-sec .ev-h h2 { font-style: italic; font-size: clamp(2.1rem, 1.6rem + 2vw, 3.1rem); color: var(--ev-ink); }
-.rb-div { display: grid; place-items: center; }
-.rb-div .bow { width: 74px; }
-.rb-photo .ev-photo { border-radius: 4px; outline: 5px solid var(--ev-accent); outline-offset: 8px; }
 
 /* =========================================================================================== */
 /* WEAVE: a woven chevron envelope and a soft pink card                                         */
@@ -24348,11 +25396,6 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @media (prefers-reduced-motion: no-preference) {
   .wv-card .wv-mono { animation: iv-fade .8s ease 2.5s both; }
 }
-.wv-body { padding: 8px 0 24px; }
-.wv-sec .ev-sec__in { max-width: 760px; border-radius: 24px; box-shadow: 0 26px 50px -40px rgb(80 20 30 / .45); }
-.wv-sec .ev-h h2 { font-style: italic; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); color: var(--ev-ink-s); }
-.wv-strip { position: relative; width: min(64%, 420px); height: 18px; margin: 0 auto; border-radius: 4px; overflow: hidden; }
-.wv-photo .ev-photo { border-radius: 24px; }
 
 /* =========================================================================================== */
 /* GLITTER: chrome balloons, a turning disco ball, sequins                                      */
@@ -24417,11 +25460,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes gl-up { from { opacity: 0; translate: 0 40vh; } }
 @keyframes bob { from { translate: 0 -5px; rotate: -2deg; } to { translate: 0 5px; rotate: 2deg; } }
 @keyframes chrome-glint { 0% { background-position: 220% 0, 0 0; } 35%, 100% { background-position: -120% 0, 0 0; } }
-.gl-body { padding: 8px 0 24px; }
-.gl-sec .ev-sec__in { max-width: 780px; border-radius: 26px; background: color-mix(in srgb, var(--ev-surface) 88%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 26%, transparent), 0 30px 60px -40px rgb(0 0 0 / .6); }
-.gl-sec .ev-h h2 { font-style: italic; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .d-glitter.bg-pattern { background-image: radial-gradient(circle, color-mix(in srgb, var(--ev-accent) 18%, transparent) 0 .8px, transparent 1.3px); background-size: 14px 14px; }
-.gl-photo .ev-photo { border-radius: 26px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 30px 60px -30px rgb(0 0 0 / .6); }
 
 /* =========================================================================================== */
 /* MATCHA: pink cabana stripes, an olive bow, a matcha latte and a pilates ball                 */
@@ -24467,13 +25506,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes mt-wave { from { transform: translateX(0); } to { transform: translateX(60px); } }
 @keyframes pb-bounce { from { translate: 0 -12px; scale: 1; } 85% { scale: 1; } to { translate: 0 0; scale: 1.05 .95; } }
 @keyframes pb-shadow { from { scale: .7; opacity: .6; } to { scale: 1; opacity: 1; } }
-.mt-body { padding: 8px 0 24px; }
-.mt-sec .ev-sec__in { max-width: 740px; border-radius: 28px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ev-accent) 22%, transparent); }
-.mt-sec .ev-h h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); color: var(--ev-text); }
-.mt-div { display: grid; place-items: center; }
-.mt-div i { display: block; width: min(40%, 220px); height: 14px; border-radius: 999px; background: repeating-linear-gradient(90deg, var(--ev-accent) 0 14px, var(--ev-surface) 14px 28px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 50%, transparent); }
 .d-matcha .ev-btn { letter-spacing: .06em; }
-.mt-photo .ev-photo { border-radius: 30px; }
 
 /* =========================================================================================== */
 /* FESTIVE: candy stripes, an arched card tied in red ribbon, a tree with bows, snow            */
@@ -24519,11 +25552,6 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes lights { from { opacity: .3; } to { opacity: 1; } }
 @keyframes star { 0%, 100% { scale: 1; rotate: 0deg; } 50% { scale: 1.15; rotate: 8deg; } }
 @keyframes stripes { to { background-position: 92px 0; } }
-.fs-body { padding: 8px 0 24px; }
-.fs-sec .ev-sec__in { position: relative; max-width: 740px; border-radius: 22px; box-shadow: 0 0 0 6px var(--ev-surface), 0 0 0 8px var(--ev-accent), 0 30px 50px -40px rgb(40 0 0 / .45); }
-.fs-sec .ev-h h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); color: var(--ev-ink-s); }
-.fs-div { width: min(56%, 360px); height: 12px; margin: 10px auto; border-radius: 999px; background: repeating-linear-gradient(-45deg, var(--ev-accent) 0 9px, var(--ev-surface) 9px 18px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 50%, transparent); }
-.fs-photo .ev-photo { border-radius: 999px 999px 22px 22px; aspect-ratio: 4 / 3; box-shadow: 0 0 0 8px var(--ev-surface), 0 0 0 10px var(--ev-accent); }
 
 /* =========================================================================================== */
 /* CHEERS: a champagne bottle pops, bubbles fizz and gold confetti falls round a golden ticket   */
@@ -24591,14 +25619,6 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes cs-ticket { from { opacity: 0; translate: 0 40px; rotate: -4deg; scale: .94; } }
 @keyframes cs-shine { 0% { background-position: 200% 0; } 35%, 100% { background-position: -60% 0; } }
 @media (min-width: 900px) { .cs-bottlewrap { --tilt: -26deg; } }
-.cs-body { padding: 8px 0 24px; }
-.cs-sec .ev-sec__in { max-width: 760px; border-radius: 20px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 35%, transparent), 0 30px 60px -40px rgb(0 0 0 / .55); }
-.cs-sec .ev-h h2 { font-style: italic; font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.cs-light .cs-sec .ev-h h2 { background: none; color: var(--ev-ink); }
-.cs-div { display: flex; justify-content: center; gap: 10px; }
-.cs-div i { width: 8px; height: 8px; rotate: 45deg; background: var(--ev-accent); }
-.cs-div i:nth-child(2) { width: 12px; height: 12px; background: var(--ev-accent2); }
-.cs-photo .ev-photo { border-radius: 20px; box-shadow: 0 0 0 6px var(--ev-surface), 0 0 0 8px var(--ev-accent); }
 
 /* =========================================================================================== */
 /* TEDDY: a bear peeks over the card holding balloons, clouds drift by                          */
@@ -24643,13 +25663,6 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes tb-sway { from { rotate: -3deg; } to { rotate: 3deg; } }
 @keyframes tb-bob { from { translate: 0 -3px; } to { translate: 0 4px; } }
 @keyframes blink { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 .1; } }
-.tb-body { padding: 8px 0 24px; }
-.tb-sec .ev-sec__in { max-width: 740px; border-radius: 28px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--ev-accent) 14%, transparent); }
-.tb-sec .ev-h h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem); color: var(--ev-text); }
-.tb-div { display: flex; justify-content: center; gap: 8px; }
-.tb-div i { width: 14px; height: 17px; border-radius: 50%; background: var(--tb1); }
-.tb-div i:nth-child(2) { background: var(--tb2); } .tb-div i:nth-child(3) { background: var(--tb3); }
-.tb-photo .ev-photo { border-radius: 30px; }
 
 /* =========================================================================================== */
 /* REVEAL: a question balloon pops into pink and blue confetti                                  */
@@ -24672,7 +25685,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 .rv-names .ev-amp { font-size: .6em; color: var(--ev-muted); }
 .rv-teams { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 4px 0 18px !important; font-weight: 700; font-size: .8125rem; letter-spacing: .06em; }
 .rv-team { padding: 6px 14px; border-radius: 999px; color: #fff; }
-.rv-team--pink { background: color-mix(in srgb, var(--pink) 80%, #8a1d4a); } .rv-team--blue { background: color-mix(in srgb, var(--blue) 70%, #12345a); }
+.rv-team--pink { background: color-mix(in srgb, var(--pink) 45%, #7A1240); } .rv-team--blue { background: color-mix(in srgb, var(--blue) 45%, #0F2E57); }
 .rv-or { color: var(--ev-muted); font-weight: 600; }
 .rv-card .iv-actions { margin-top: 22px; }
 .pb { display: none; width: 96px; height: auto; }
@@ -24697,12 +25710,6 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes rv-card { from { opacity: 0; scale: .9; translate: 0 20px; } }
 @keyframes pb-in { from { opacity: 0; translate: 0 60px; } }
 @keyframes pb-bob { from { translate: 0 -6px; rotate: -3deg; } to { translate: 0 6px; rotate: 3deg; } }
-.rv-body { padding: 8px 0 24px; }
-.rv-sec .ev-sec__in { max-width: 740px; border-radius: 28px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--pink) 25%, transparent), 0 0 0 8px color-mix(in srgb, var(--blue) 18%, transparent); }
-.rv-sec .ev-h h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem); }
-.rv-div { display: flex; justify-content: center; gap: 6px; }
-.rv-div i { width: 34px; height: 6px; border-radius: 999px; background: var(--pink); } .rv-div i + i { background: var(--blue); }
-.rv-photo .ev-photo { border-radius: 30px; }
 
 /* =========================================================================================== */
 /* MEMORIAL: calm and respectful, a candle that gently flickers and white lilies                */
@@ -24745,10 +25752,6 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 }
 @keyframes flicker { 0%, 100% { scale: 1 1; rotate: 0deg; } 20% { scale: .96 1.04; rotate: -2deg; } 45% { scale: 1.02 .97; rotate: 1.5deg; } 70% { scale: .98 1.03; rotate: -1deg; } }
 @keyframes glow { 0%, 100% { opacity: .85; scale: 1; } 50% { opacity: 1; scale: 1.06; } }
-.mm-body { padding: 8px 0 24px; }
-.mm-sec .ev-sec__in { max-width: 720px; border-radius: 6px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 25%, transparent); }
-.mm-sec .ev-h h2 { font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem); }
-.mm-sec .ev-lead { font-style: italic; }
 @media (max-width: 599px) {
   .mm-frame { width: 200px; } .mm-portrait { width: 160px; }
   .lilies { width: 116px; } .lilies--l { left: -52px; } .lilies--r { right: -52px; }
@@ -24838,15 +25841,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 @keyframes xibelani { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }
 @keyframes tassel { from { rotate: -6deg; } to { rotate: 6deg; } }
 @keyframes hat { from { rotate: -2deg; } to { rotate: 2deg; } }
-.cu-body { padding: 8px 0 24px; }
-.cu-sec .ev-sec__in { --py: clamp(30px, 6vw, 56px); --px: clamp(20px, 5vw, 56px); position: relative; overflow: hidden; max-width: 760px; padding: var(--py) var(--px);
-  border-radius: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-text) 9%, transparent), 0 26px 50px -40px rgb(30 20 10 / .45); }
-.cu-band--sec { margin: calc(-1 * var(--py)) calc(-1 * var(--px)) 28px; }
-.cu-band--sec svg { height: 34px; }
-.cu-sec .ev-h h2 { font-family: var(--ev-display); text-transform: uppercase; letter-spacing: .1em; font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.1rem); color: var(--ev-ink); }
-.cu-sec .ev-lead { font-family: var(--ev-body); font-style: italic; }
 .cu-nav { background: color-mix(in srgb, var(--ev-bg) 90%, transparent); }
-.cu-photo .ev-photo { border-radius: 4px; box-shadow: 0 0 0 8px var(--ev-surface), 0 0 0 11px var(--m1), 0 0 0 14px var(--m3); }
 @media (max-width: 599px) {
   .cu-hero { padding-inline: 22px; }
   .cu-in { padding-top: 54px; }
@@ -25037,6 +26032,1287 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
   .ev-motion .ev-sig .rv.is-in { filter: none; scale: 1; }
 }
 @keyframes sig-ang { to { --sig-ang: 360deg; } }
+
+/* =========================================================================================== */
+/* Traditional wedding (Nguni): the page below the envelope (December 2026)
+   The invitation suite carries on down the page instead of a stack of matching cards. Paper, night and
+   cowhide take turns: the photo edge to edge with the seal pressed onto it, a letter, the countdown at night
+   in gold foil, the ceremonies as a journey, the programme on a gold thread that draws itself, a printed
+   menu card resting on cowhide, the dress code between pampas over a string of beads, a reply card sealed
+   like the envelope, a place card for the table, and the practical notes side by side. Placed after the
+   shared finish ("Signature") on purpose: where both style the same thing, this wins. */
+.d-nguni { --nv-cream: #F7F1E7; --nv-gold: #E4C27A;
+  --nv-night: color-mix(in srgb, var(--ev-accent2) 30%, #120B07);
+  --nv-foil: linear-gradient(100deg, #9A7128 0%, #D3AC57 22%, #F8E7B6 42%, #E4BE63 56%, #B98D31 78%, #9A7128 100%);
+  --nv-rule: color-mix(in srgb, var(--ev-accent) 28%, transparent); }
+
+/* every part: open on the paper, a gold kicker over a large title */
+.d-nguni .nv-body { padding: 0; }
+.d-nguni .nv-sec { padding: clamp(64px, 10vw, 128px) var(--ev-pad); }
+.d-nguni .nv-sec .ev-sec__in { position: relative; max-width: 760px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.d-nguni .nv-sec .ev-sec__in::before, .d-nguni .nv-sec .ev-sec__in::after { content: none; }
+.d-nguni .nv-sec .ev-h { margin-bottom: clamp(30px, 5vw, 50px); }
+.d-nguni .nv-sec .ev-kicker { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 16px !important;
+  font-size: .6875rem; letter-spacing: .34em; color: var(--ev-ink); }
+.d-nguni .nv-sec .ev-kicker::before, .d-nguni .nv-sec .ev-kicker::after { content: ""; width: 32px; height: 1px; background: currentColor; opacity: .5; }
+.d-nguni .nv-sec .ev-h h2 { font-weight: 400; font-size: clamp(2.4rem, 1.55rem + 3.4vw, 4rem); line-height: 1.02; letter-spacing: 0; text-transform: none; }
+.d-nguni .nv-sec .ev-h h2::after { width: 132px; height: 9px; margin: 22px auto 0;
+  background: radial-gradient(circle, var(--ev-accent) 0 2.6px, transparent 3.2px) 50% 50% / 9px 9px no-repeat,
+              linear-gradient(90deg, transparent, var(--ev-accent) 38%, transparent 44% 56%, var(--ev-accent) 62%, transparent) 50% 50% / 100% 1px no-repeat; }
+
+/* the photo, edge to edge, framed in a hairline and melting into the paper */
+.d-nguni .nv-photo { position: relative; max-width: none; margin: 0; padding: 0; }
+.d-nguni .nv-photo .ev-photo { width: 100%; aspect-ratio: 4 / 5; max-height: 88vh; border-radius: 0; box-shadow: none; }
+.d-nguni .nv-photo .ev-photo img { width: 100%; height: 100%; object-fit: cover; }
+.d-nguni .nv-photo .ev-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-bg) 50%, transparent), transparent 14%, transparent 64%, var(--ev-bg)); }
+.d-nguni .nv-photo::after { content: ""; position: absolute; z-index: 1; inset: clamp(14px, 2.4vw, 24px) clamp(14px, 2.4vw, 24px) 18%; pointer-events: none;
+  border: 1px solid rgb(255 248 230 / .6); border-bottom: 0; }
+@media (min-width: 720px) { .d-nguni .nv-photo .ev-photo { aspect-ratio: 21 / 10; } }
+
+/* the letter: sealed in gold (the seal presses onto the photo when it follows it) */
+.d-nguni .nv-invitation .ev-sec__in { max-width: 720px; }
+.nv-letter__seal { width: clamp(88px, 22vw, 112px); margin: 0 auto clamp(26px, 4vw, 38px); filter: drop-shadow(0 12px 14px rgb(70 45 10 / .32)); }
+.d-nguni .nv-photo + .nv-body > .nv-invitation:first-child { padding-top: 0; }
+.d-nguni .nv-photo + .nv-body > .nv-invitation:first-child .nv-letter__seal { position: relative; z-index: 2; margin-top: calc(clamp(88px, 22vw, 112px) / -2); }
+.d-nguni .nv-invitation .ev-lead { max-width: 23ch; margin: 0 auto; font-weight: 400; font-style: italic; font-size: clamp(1.75rem, 1.15rem + 2.7vw, 3.1rem); line-height: 1.22; }
+.d-nguni .nv-invitation .ev-text { max-width: 44ch; margin: 28px auto 0; font-size: 1.0625rem; color: var(--ev-muted); }
+.nv-letter__rule { display: flex; align-items: center; gap: 12px; width: min(220px, 60%); margin: clamp(30px, 5vw, 44px) auto 0; }
+.nv-letter__rule::before, .nv-letter__rule::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--ev-accent) 60%, transparent); }
+.nv-letter__rule i { width: 8px; height: 8px; rotate: 45deg; background: var(--ev-accent); }
+
+/* bands: full width, with their own art behind the content */
+.d-nguni .nv-band { position: relative; isolation: isolate; overflow: hidden; }
+.nv-band__bg { position: absolute; inset: -8% 0; z-index: -1; pointer-events: none; }
+.d-nguni .nv-band--night { color: var(--nv-cream);
+  background: radial-gradient(90% 70% at 50% -12%, color-mix(in srgb, var(--ev-accent) 32%, transparent), transparent 70%),
+              radial-gradient(60% 50% at 50% 118%, color-mix(in srgb, var(--ev-accent) 20%, transparent), transparent 70%), var(--nv-night); }
+.d-nguni .nv-band--night .nv-band__bg { opacity: .06; mix-blend-mode: screen; }
+.d-nguni .nv-band--night::before, .d-nguni .nv-band--night::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; opacity: .55;
+  background: linear-gradient(90deg, transparent, var(--nv-gold), transparent); }
+.d-nguni .nv-band--night::before { top: 10px; } .d-nguni .nv-band--night::after { bottom: 10px; }
+.d-nguni .nv-band--night .ev-kicker { color: var(--nv-gold); }
+.d-nguni .nv-band--night .ev-h h2 { color: var(--nv-cream); }
+.d-nguni .nv-band--hide { background: var(--hide-base); }
+.d-nguni .nv-band--hide .nv-band__bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 50%, rgb(20 12 6 / .06), rgb(20 12 6 / .34)); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .d-nguni .nv-band__bg { animation: nv-drift linear both; animation-timeline: view(); }
+  }
+}
+@keyframes nv-drift { from { translate: 0 -6%; } to { translate: 0 6%; } }
+
+/* countdown at night: the numbers in gold foil */
+.d-nguni .nv-countdown .ev-count { max-width: 760px; gap: 0; }
+.d-nguni .nv-countdown .ev-count__cell { padding: 4px 2px; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.d-nguni .nv-countdown .ev-count__cell::before { content: none; }
+.d-nguni .nv-countdown .ev-count__cell + .ev-count__cell { border-left: 1px solid rgb(228 194 122 / .28); }
+.d-nguni .nv-countdown .ev-count__cell b { font-variant-numeric: lining-nums tabular-nums; font-weight: 300; font-size: clamp(2.7rem, 1.2rem + 7.6vw, 6.6rem); line-height: .95; color: var(--nv-gold);
+  background: var(--nv-foil); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.d-nguni .nv-countdown .ev-count__cell span { margin-top: 12px; font-size: .625rem; letter-spacing: .3em; color: rgb(247 241 231 / .74); }
+.d-nguni .nv-countdown .ev-count__done { color: var(--nv-cream); }
+.nv-count__when { margin-top: clamp(30px, 4vw, 42px) !important; font-size: .75rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: rgb(247 241 231 / .8); }
+@media (prefers-reduced-motion: no-preference) {
+  .d-nguni .nv-countdown .ev-count__cell b { animation: nv-foil 7s ease-in-out infinite; }
+  .d-nguni .nv-countdown .ev-count__cell b.is-tick { animation: nv-foil 7s ease-in-out infinite, sig-tick .5s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes nv-foil { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+
+/* where to be: the ceremonies as a journey on a gold thread, then the venue card, then the notes */
+.d-nguni .nv-venue .ev-sec__body { display: flex; flex-direction: column; align-items: center; }
+.d-nguni .nv-venue .ev-funcs { order: 1; width: 100%; max-width: 560px; margin: 0 auto clamp(40px, 6vw, 64px); gap: 0; text-align: left; }
+.d-nguni .nv-venue .ev-venue { order: 2; }
+.d-nguni .nv-venue .ev-notes { order: 3; }
+.d-nguni .nv-venue .ev-func { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 0 0 38px 50px;
+  border: 0; border-radius: 0; background: none; }
+.d-nguni .nv-venue .ev-func > :not(.ev-btn) { flex: 0 0 100%; }
+.d-nguni .nv-venue .ev-func::before { content: ""; position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--nv-foil);
+  box-shadow: 0 0 0 5px var(--ev-bg), 0 0 0 6px color-mix(in srgb, var(--ev-accent) 45%, transparent), 0 8px 16px -6px rgb(70 45 10 / .55); }
+.d-nguni .nv-venue .ev-func::after { content: ""; position: absolute; left: 11.5px; top: 36px; bottom: 6px; width: 1px;
+  background: linear-gradient(var(--ev-accent), color-mix(in srgb, var(--ev-accent) 15%, transparent)); }
+.d-nguni .nv-venue .ev-func:last-child { padding-bottom: 0; }
+.d-nguni .nv-venue .ev-func:last-child::after { content: none; }
+.d-nguni .nv-venue .ev-func h3 { font-weight: 400; font-size: clamp(1.65rem, 1.3rem + 1.3vw, 2.2rem); }
+.d-nguni .nv-venue .ev-func__when { order: -1; font-variant-numeric: lining-nums; font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ev-ink); }
+.d-nguni .nv-venue .ev-func__venue { color: var(--ev-muted); }
+.d-nguni .nv-venue .ev-func .ev-btn { margin-top: 10px; justify-self: auto; }
+@media (min-width: 760px) {
+  .d-nguni .nv-venue .ev-funcs { max-width: 1000px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 28px; text-align: center; }
+  .d-nguni .nv-venue .ev-func { justify-content: center; align-content: start; padding: 52px 0 0; }
+  .d-nguni .nv-venue .ev-func::before { left: 50%; translate: -50% 0; }
+  .d-nguni .nv-venue .ev-func::after { content: ""; left: calc(50% + 24px); right: calc(-50% - 4px); top: 11.5px; bottom: auto; width: auto; height: 1px;
+    background: linear-gradient(90deg, var(--ev-accent), color-mix(in srgb, var(--ev-accent) 35%, transparent)); }
+  .d-nguni .nv-venue .ev-func:last-child::after { content: none; }
+}
+.d-nguni .nv-venue .ev-venue { position: relative; width: 100%; max-width: 600px; overflow: hidden; padding: 62px clamp(22px, 6vw, 52px) clamp(32px, 5vw, 46px);
+  border-radius: 3px; background: var(--ev-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 32%, transparent), 0 36px 64px -42px rgb(40 24 8 / .65); }
+.nv-venue__cap { position: absolute; inset: 0 0 auto; height: 14px; }
+.nv-venue__pin { display: grid; place-items: center; width: 54px; height: 54px; margin: 0 auto 18px; border-radius: 50%; background: var(--nv-foil);
+  box-shadow: 0 0 0 4px var(--ev-surface), 0 0 0 5px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 12px 20px -10px rgb(70 45 10 / .55); }
+.nv-venue__pin svg { width: 24px; height: 24px; fill: none; stroke: #4A3210; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.d-nguni .nv-venue .ev-venue__name { font-weight: 400; font-size: clamp(1.85rem, 1.4rem + 1.7vw, 2.6rem); }
+.d-nguni .nv-venue .ev-venue__time { font-variant-numeric: lining-nums; margin-top: 14px !important; font-size: .75rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-ink); }
+.d-nguni .nv-venue .ev-venue .ev-actions { margin-top: 26px; }
+.d-nguni .nv-venue .ev-notes { display: flex; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 760px; margin-top: 22px; gap: 0 28px; text-align: center; }
+.d-nguni .nv-venue .ev-note { flex: 1 1 240px; max-width: 420px; }
+.d-nguni .nv-venue .ev-note { padding: 16px 4px; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--nv-rule); }
+.d-nguni .nv-sec .ev-note h4 { margin-bottom: 4px; font-size: .6875rem; letter-spacing: .26em; text-transform: uppercase; color: var(--ev-ink); }
+
+/* programme: a timeline on a gold thread that draws itself; alternating sides on wide screens */
+.d-nguni .nv-programme .ev-sec__in { max-width: 860px; }
+.d-nguni .nv-programme .ev-prog { position: relative; max-width: 520px; }
+.d-nguni .nv-programme .ev-prog::before { content: ""; position: absolute; left: calc(78px + 14px + 10px); top: 22px; bottom: 22px; width: 1px; translate: -.5px 0;
+  transform-origin: 50% 0; background: linear-gradient(180deg, transparent, var(--ev-accent) 6%, var(--ev-accent) 94%, transparent); }
+.d-nguni .nv-programme .ev-prog__item { grid-template-columns: 78px 20px minmax(0, 1fr); gap: 0 14px; padding: 16px 0; background: none; }
+.d-nguni .nv-programme .ev-prog__item > time { font-variant-numeric: lining-nums; font-family: var(--ev-display); font-size: 1.45rem; font-weight: 500; line-height: 1.15; letter-spacing: .02em; color: var(--ev-ink); }
+.d-nguni .nv-programme .ev-prog__item::before { position: relative; z-index: 1; width: 15px; height: 15px; margin-top: .35em; border: 0; background: var(--nv-foil);
+  box-shadow: 0 0 0 4px var(--ev-bg), 0 0 0 5px color-mix(in srgb, var(--ev-accent) 45%, transparent), 0 0 16px color-mix(in srgb, var(--ev-accent) 60%, transparent); }
+.d-nguni .nv-programme .ev-prog__item h4 { font-size: clamp(1.35rem, 1.2rem + .6vw, 1.6rem); font-weight: 500; }
+.d-nguni .nv-programme .ev-prog__item .ev-small { margin-top: 4px; color: var(--ev-muted); }
+.d-nguni .nv-programme .ev-prog__group { margin: 44px 0 18px; text-align: center; font-weight: 400; font-style: italic; font-size: clamp(1.5rem, 1.25rem + 1vw, 1.9rem); }
+.d-nguni .nv-programme .ev-prog__group:first-child { margin-top: 0; }
+.d-nguni .nv-programme .ev-prog__group small { display: block; margin-top: 6px; font: 600 .6875rem/1.4 var(--ev-body); font-style: normal; letter-spacing: .26em; text-transform: uppercase; color: var(--ev-ink); }
+@media (min-width: 900px) {
+  .d-nguni .nv-programme .ev-prog { max-width: 820px; }
+  .d-nguni .nv-programme .ev-prog::before { left: 50%; }
+  .d-nguni .nv-programme .ev-prog__item { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 0 30px; }
+  .d-nguni .nv-programme .ev-prog__item > time { grid-column: 1; text-align: right; }
+  .d-nguni .nv-programme .ev-prog__item > :not(time) { grid-column: 3; text-align: left; }
+  .d-nguni .nv-programme .ev-prog__item:nth-child(even) > time { grid-column: 3; text-align: left; }
+  .d-nguni .nv-programme .ev-prog__item:nth-child(even) > :not(time) { grid-column: 1; text-align: right; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ev-motion .d-nguni .nv-programme .ev-prog::before { scale: 1 0; transition: scale 1.9s cubic-bezier(.65, 0, .35, 1) .25s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog::before { scale: 1 1; }
+  .ev-motion .d-nguni .nv-programme .ev-prog__item { opacity: 0; translate: 0 14px; transition: opacity .8s ease, translate .8s cubic-bezier(.16, 1, .3, 1); }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item { opacity: 1; translate: 0 0; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(2) { transition-delay: .3s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(3) { transition-delay: .55s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(4) { transition-delay: .8s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(5) { transition-delay: 1.05s; }
+  .ev-motion .d-nguni .nv-programme.is-in .ev-prog__item:nth-child(n+6) { transition-delay: 1.3s; }
+}
+
+/* the menu, printed on a card with a double gold rule, resting on cowhide */
+.d-nguni .nv-menu .ev-sec__in { max-width: 580px; padding: clamp(54px, 9vw, 82px) clamp(28px, 7vw, 66px) clamp(46px, 8vw, 70px); border-radius: 2px;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, -30%), color-mix(in srgb, var(--ev-accent) 9%, transparent), transparent 60%),
+              radial-gradient(120% 50% at 50% 0%, #fff, transparent 70%), var(--ev-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 56px 90px -44px rgb(30 18 8 / .8), 0 18px 32px -18px rgb(30 18 8 / .5); }
+.d-nguni .nv-menu .ev-sec__in::before, .d-nguni .nv-menu .ev-sec__in::after { content: ""; position: absolute; pointer-events: none; padding: 0; background: none;
+  -webkit-mask: none; mask: none; border-radius: 0; }
+@media (prefers-reduced-motion: no-preference) { .d-nguni .nv-menu .ev-sec__in::after { animation: none; } }   /* no turning foil edge on the printed card */
+.d-nguni .nv-menu .ev-sec__in::before { inset: 12px; border: 1px solid color-mix(in srgb, var(--ev-accent) 60%, transparent); }
+.d-nguni .nv-menu .ev-sec__in::after { inset: 17px; border: 1px solid color-mix(in srgb, var(--ev-accent) 24%, transparent); }
+.d-nguni .nv-menu .ev-h h2 { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem); }
+.d-nguni .nv-menu .ev-menu__name { margin-bottom: 4px; font-family: var(--ev-extra, var(--ev-display)); font-weight: 400; font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.5rem); line-height: 1.2; color: var(--ev-ink-s); }
+.d-nguni .nv-menu .ev-menu__course { display: flex; align-items: center; gap: 14px; margin: 32px 0 16px; font-size: .6875rem; letter-spacing: .32em; }
+.d-nguni .nv-menu .ev-menu__course::before { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ev-accent) 70%, transparent)); }
+.d-nguni .nv-menu .ev-menu__course::after { content: ""; flex: 1; height: 1px; background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--ev-accent) 70%, transparent)); }
+.d-nguni .nv-menu .ev-menu__items { gap: 18px; }
+.d-nguni .nv-menu .ev-menu__dish { display: block; font-size: clamp(1.3rem, 1.15rem + .6vw, 1.6rem); line-height: 1.25; }
+.d-nguni .nv-menu .ev-menu__items .ev-small { margin-top: 2px; font-style: italic; color: var(--ev-muted); }
+.d-nguni .nv-menu .ev-tag { background: transparent; border: 1px solid color-mix(in srgb, var(--ev-accent) 50%, transparent); font-size: .6875rem; letter-spacing: .08em; }
+.d-nguni .nv-menu .ev-note { margin-top: 32px; padding: 24px 0 0; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--nv-rule); }
+
+/* dress code: large, between two sprays of pampas, over a string of beads */
+.d-nguni .nv-dress-code { overflow: clip; }
+.d-nguni .nv-dress-code .ev-sec__in { max-width: 700px; isolation: isolate; }
+.d-nguni .nv-dress-code .ev-dress { margin-bottom: 18px !important; font-weight: 400; font-style: italic; font-size: clamp(2.5rem, 1.4rem + 4.8vw, 4.6rem); line-height: 1.02; }
+.d-nguni .nv-dress-code .ev-text { margin-inline: auto; color: var(--ev-muted); }
+.nv-dress__pm { position: absolute; z-index: -1; top: 50%; width: clamp(120px, 20vw, 210px); height: auto; translate: 0 -50%; opacity: .95; }
+.nv-dress__pm--l { left: clamp(-80px, -7vw, -24px); rotate: -12deg; }
+.nv-dress__pm--r { right: clamp(-80px, -7vw, -24px); rotate: 12deg; scale: -1 1; }
+.nv-beads { display: block; width: 176px; height: 10px; margin: 30px auto 0;
+  background:
+    radial-gradient(circle, #C99A44 3.1px, transparent 3.7px) 0 0 / 55px 10px repeat-x,
+    radial-gradient(circle, var(--ev-accent2) 3.1px, transparent 3.7px) 11px 0 / 55px 10px repeat-x,
+    radial-gradient(circle, #FFF8EA 2.6px, rgb(120 90 40 / .55) 3.1px, transparent 3.7px) 22px 0 / 55px 10px repeat-x,
+    radial-gradient(circle, #2A1F18 3.1px, transparent 3.7px) 33px 0 / 55px 10px repeat-x,
+    radial-gradient(circle, #A4512D 3.1px, transparent 3.7px) 44px 0 / 55px 10px repeat-x; }
+@media (max-width: 599px) {
+  .nv-dress__pm { width: 104px; opacity: .5; }
+  .nv-dress__pm--l { left: -46px; } .nv-dress__pm--r { right: -46px; }
+}
+
+/* the reply card, sealed like the envelope, on a night band */
+.d-nguni .nv-rsvp .ev-sec__in { max-width: 660px; padding: 82px clamp(22px, 6vw, 58px) clamp(38px, 6vw, 58px); border-radius: 3px; color: var(--ev-text);
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, -30%), color-mix(in srgb, var(--ev-accent) 9%, transparent), transparent 60%),
+              radial-gradient(120% 50% at 50% 0%, #fff, transparent 70%), var(--ev-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 42%, transparent), 0 60px 110px -50px rgb(0 0 0 / .9), 0 20px 40px -24px rgb(0 0 0 / .6); }
+.d-nguni .nv-rsvp .ev-sec__in::before { content: ""; position: absolute; inset: 12px; border: 1px solid color-mix(in srgb, var(--ev-accent) 50%, transparent); pointer-events: none; }
+.nv-reply__seal { position: absolute; z-index: 3; top: 0; left: 50%; width: 98px; translate: -50% -48%; filter: drop-shadow(0 12px 14px rgb(0 0 0 / .45)); }
+.d-nguni .nv-rsvp .ev-sec__in .ev-kicker { color: var(--ev-ink); }
+.d-nguni .nv-rsvp .ev-sec__in .ev-h h2 { color: var(--ev-text); }
+.d-nguni .nv-rsvp .ev-rsvp { text-align: left; }
+.d-nguni .nv-rsvp .ev-rsvp__note { text-align: center; font-family: var(--ev-display); font-style: italic; font-size: 1.3rem; line-height: 1.4; color: var(--ev-text); }
+.d-nguni .nv-rsvp .ev-choice { justify-content: flex-start; }
+.d-nguni .nv-rsvp .ev-input { border-radius: 3px; background: color-mix(in srgb, var(--ev-bg) 38%, var(--ev-surface)); border-color: color-mix(in srgb, var(--ev-accent) 34%, var(--ev-line)); }
+.d-nguni .nv-rsvp .ev-input:focus { border-color: var(--ev-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ev-accent) 20%, transparent); }
+.d-nguni .nv-rsvp .ev-radio span, .d-nguni .nv-rsvp .ev-check span { background: transparent; border-color: color-mix(in srgb, var(--ev-accent) 48%, transparent); }
+.d-nguni .nv-rsvp .ev-radio input:checked + span, .d-nguni .nv-rsvp .ev-check input:checked + span { background: var(--ev-btn); border-color: transparent; }
+.d-nguni .nv-rsvp .ev-attending { border-style: solid; border-color: var(--nv-rule); border-radius: 3px; background: color-mix(in srgb, var(--ev-bg) 35%, transparent); }
+.d-nguni .nv-rsvp .ev-btn--wide { position: relative; overflow: hidden; min-height: 56px; }
+.d-nguni .nv-rsvp .ev-btn--wide::after { content: ""; position: absolute; inset: 0; translate: -120% 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .38) 50%, transparent 70%); }
+.d-nguni .nv-rsvp .ev-thanks { margin-inline: auto; padding: 0; border: 0; background: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .d-nguni .nv-rsvp .ev-btn--wide::after { animation: nv-sheen 5s ease-in-out 1.5s infinite; }
+  .ev-motion .d-nguni .nv-reply__seal, .ev-motion .d-nguni .nv-letter__seal { opacity: 0; scale: 1.7; transition: opacity .45s ease .45s, scale .8s cubic-bezier(.3, 1.45, .5, 1) .45s; }
+  .ev-motion .d-nguni .is-in > .nv-reply__seal, .ev-motion .d-nguni .is-in .nv-letter__seal { opacity: 1; scale: 1; }
+}
+@keyframes nv-sheen { 0%, 70% { translate: -120% 0; } 100% { translate: 120% 0; } }
+
+/* your table: a place card with a fold */
+.d-nguni .nv-seating .ev-table { position: relative; max-width: 520px; margin: 0 auto; padding: clamp(46px, 7vw, 60px) 28px clamp(32px, 5vw, 42px); gap: 8px;
+  border: 0; border-radius: 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-accent2) 9%, var(--ev-surface)) 0 28px, var(--ev-surface) 28px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 36%, transparent), 0 34px 54px -32px rgb(40 24 8 / .6); }
+.d-nguni .nv-seating .ev-table::before { content: ""; position: absolute; left: 0; right: 0; top: 28px; height: 1px; background: color-mix(in srgb, var(--ev-accent) 45%, transparent); }
+.d-nguni .nv-seating .ev-table::after { content: ""; position: absolute; left: 50%; top: 28px; width: 9px; height: 9px; translate: -50% -50%; rotate: 45deg;
+  background: var(--ev-accent); box-shadow: 0 0 0 5px var(--ev-surface); }
+.d-nguni .nv-seating .ev-table__label { font-size: .75rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-muted); }
+.d-nguni .nv-seating .ev-table__name { font-weight: 400; font-style: italic; font-size: clamp(2.4rem, 1.7rem + 3vw, 3.6rem); color: var(--ev-ink-s); }
+
+/* moments: the gallery wide, close-set */
+.d-nguni .nv-gallery { padding-inline: clamp(8px, 1.6vw, 18px); }
+.d-nguni .nv-gallery .ev-sec__in { max-width: 1200px; }
+.d-nguni .nv-gallery .ev-gal { gap: clamp(6px, 1vw, 12px); grid-auto-flow: row dense; text-align: left; }
+.d-nguni .nv-gallery .ev-gal__item { grid-row: auto; aspect-ratio: 4 / 5; }
+@media (max-width: 719px) {   /* a wide picture, then two side by side; a last pair's second picture goes wide */
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(3n+1), .d-nguni .nv-gallery .ev-gal__item:nth-child(3n+2):last-child { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+}
+@media (min-width: 720px) {   /* a large picture beside two, then three in a row; the large one changes sides */
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(12n+7) { grid-column: 2 / span 2; }
+  /* whatever is left over at the end still fills its row */
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1):last-child,
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+4):last-child { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 21 / 9; }
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1):nth-last-child(2) { grid-row: auto; }   /* a last pair: wide beside tall */
+  .d-nguni .nv-gallery .ev-gal__item:nth-child(6n+5):last-child { grid-column: span 2; aspect-ratio: auto; }
+}
+.d-nguni .nv-gallery .ev-gal__item { border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 20%, transparent); }
+.d-nguni .nv-gallery .ev-gal__art { background: var(--ev-surface); }
+.nv-tile { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.nv-tile--baskets { background: radial-gradient(80% 70% at 50% 45%, #F3E7D2, #E2CFAE); }
+.nv-tile--baskets .baskets { width: 92%; height: auto; translate: 6% 0; }
+.nv-tile--gold { background: var(--nv-foil); }
+.nv-tile__pm { width: 78%; height: auto; translate: 0 12%; }
+.nv-tile--gold .pm-s { stroke: #8A6420; } .nv-tile--gold .pm-f { stroke: #FFF6DC; } .nv-tile--gold .pm-glow { stroke: #FFF4D6; }
+.nv-tile--beads { background:
+  radial-gradient(circle, #C99A44 4px, transparent 4.6px) 0 0 / 22px 22px,
+  radial-gradient(circle, var(--ev-accent2) 4px, transparent 4.6px) 11px 11px / 22px 22px,
+  var(--nv-cream); }
+.nv-tile--seal { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--ev-accent) 30%, transparent), transparent 70%), var(--nv-night); }
+.nv-tile--seal .seal { width: 48%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .5)); }
+
+/* the practical notes, side by side on wide screens */
+.d-nguni .nv-info { max-width: 1240px; margin: 0 auto; padding: clamp(8px, 2vw, 24px) 0 clamp(24px, 4vw, 56px); }
+.d-nguni .nv-info .nv-sec { padding-block: clamp(52px, 7vw, 76px); }
+.d-nguni .nv-info .nv-sec + .nv-sec { border-top: 1px solid var(--nv-rule); }
+.d-nguni .nv-info .ev-sec__in { max-width: 520px; }
+.d-nguni .nv-info .ev-h h2 { font-size: clamp(2.1rem, 1.5rem + 2vw, 2.8rem); }
+.d-nguni .nv-info .ev-list, .d-nguni .nv-info .ev-contacts { gap: 0; margin-top: 10px; text-align: center; grid-template-columns: none; }
+.d-nguni .nv-info .ev-list li, .d-nguni .nv-info .ev-contacts li { padding: 20px 0; justify-items: center; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--nv-rule); }
+.d-nguni .nv-info .ev-list h4, .d-nguni .nv-info .ev-contacts h4 { font-family: var(--ev-display); font-weight: 500; font-size: 1.4rem; line-height: 1.2; }
+.d-nguni .nv-info .ev-list li .ev-btn { justify-self: center; }
+.d-nguni .nv-info .ev-contacts .ev-actions { justify-content: center; }
+.d-nguni .nv-info .ev-note { padding: 0 0 12px; border: 0; background: none; }
+@media (min-width: 900px) {
+  .d-nguni .nv-info--2, .d-nguni .nv-info--3 { display: grid; padding-inline: var(--ev-pad); }
+  .d-nguni .nv-info--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .d-nguni .nv-info--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .d-nguni .nv-info .nv-sec { padding-inline: clamp(20px, 2.6vw, 40px); }
+  .d-nguni .nv-info .nv-sec + .nv-sec { border-top: 0; border-left: 1px solid var(--nv-rule); }
+}
+
+/* the journey's stops light up one after another */
+@media (prefers-reduced-motion: no-preference) {
+  .ev-motion .d-nguni .nv-venue .ev-func::before { scale: 0; transition: scale .7s cubic-bezier(.3, 1.5, .5, 1) .3s; }
+  .ev-motion .d-nguni .nv-venue.is-in .ev-func::before { scale: 1; }
+  .ev-motion .d-nguni .nv-venue.is-in .ev-func:nth-child(2)::before { transition-delay: .65s; }
+  .ev-motion .d-nguni .nv-venue.is-in .ev-func:nth-child(n+3)::before { transition-delay: 1s; }
+}
+@media print {
+  .nv-band__bg, .nv-dress__pm { display: none !important; }
+  .d-nguni .nv-band--night { background: none; color: inherit; }
+}
+```
+
+### `static/css/skins/cheers.css`
+
+<!-- FILE: static/css/skins/cheers.css sha256=da4290a9fa6d3745bc6cdaa63d0c86dbec74c666028174b38a05bb7d1c449c9e nl=1 -->
+```css
+/* Cheers skin (suite.css carries the structure). Champagne and midnight: fireworks open over the night,
+   gold bubbles rise through the bands, titles are set in gold foil, two coupes clink over the letter and the
+   reply card carries a golden ticket. On the light champagne palette the gold turns to ink. */
+.ev-sig.d-cheers { --st-m-hi: #FFF0C4; --st-m: #DDB660; --st-m-lo: #8F6519; --st-radius: 20px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 7%, #03050C); --st-ic-bg: color-mix(in srgb, var(--ev-accent) 15%, transparent); --st-num: #FFE9B0; }
+.ev-sig.d-cheers.pal-burgundy { --st-deep: color-mix(in srgb, var(--ev-accent) 6%, #120208); }
+.ev-sig.d-cheers.pal-emerald { --st-deep: color-mix(in srgb, var(--ev-accent) 6%, #01100A); }
+.ev-sig.d-cheers.pal-champagne { --st-deep: color-mix(in srgb, var(--ev-accent) 12%, #17110A); --st-ic-paper: #FFFDF6; }
+
+/* ---------- the opening: fireworks and a soft bokeh behind the ticket; the ticket catches the light ---------- */
+.cs-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.cs-sky .sa-fireworks { inset: 0 0 auto; height: clamp(240px, 34vw, 420px); opacity: .9; }
+.cs-bokeh { position: absolute; inset: 0; opacity: .55;
+  background: radial-gradient(circle at 12% 70%, rgb(255 222 150 / .35) 0 22px, transparent 23px), radial-gradient(circle at 86% 64%, rgb(255 222 150 / .25) 0 34px, transparent 35px),
+              radial-gradient(circle at 74% 86%, rgb(255 240 200 / .2) 0 14px, transparent 15px), radial-gradient(circle at 24% 92%, rgb(255 230 170 / .22) 0 40px, transparent 41px),
+              radial-gradient(circle at 92% 20%, rgb(255 240 200 / .16) 0 18px, transparent 19px); filter: blur(2px); }
+.cs-ticket { box-shadow: 0 50px 90px -40px rgb(0 0 0 / .75), 0 0 0 1px rgb(255 240 200 / .5), 0 0 80px -10px color-mix(in srgb, var(--ev-accent) 45%, transparent),
+  inset 0 0 0 1px rgb(255 255 255 / .5), inset 0 0 0 7px rgb(255 255 255 / .12); }
+.cs-ticket::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .55) 46%, transparent 60%) -200% 0 / 220% 100% no-repeat; mix-blend-mode: soft-light; }
+.d-cheers:not(.ev-dark) .cs-sky .sa-fw--2 { stroke: var(--st-m); fill: var(--st-m); }
+
+/* ---------- the suite: gold foil titles on the night; on the light palette, ink ---------- */
+.ev-dark .cs-suite .st-sec:not(.st-rsvp) .ev-h h2 .st-tt { color: transparent; background: var(--st-foil); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; }
+.cs-suite .st-invitation .st-emblem { width: clamp(150px, 40vw, 200px); }
+.cs-suite .sa-coupes { filter: drop-shadow(0 16px 20px rgb(0 0 0 / .35)) drop-shadow(0 0 24px rgb(255 220 140 / .28)); }
+.d-cheers:not(.ev-dark) .sa-coupes .sa-glass { fill: rgb(255 255 255 / .5); stroke: var(--st-m-lo); }
+.d-cheers:not(.ev-dark) .sa-coupes .sa-stem { stroke: var(--st-m-lo); } .d-cheers:not(.ev-dark) .sa-coupes .sa-rim { stroke: var(--st-m-lo); }
+.cs-suite .st-band--deep { background: radial-gradient(80% 60% at 50% 110%, color-mix(in srgb, var(--ev-accent) 22%, transparent), transparent 70%), var(--st-deep); }
+.cs-suite .st-countdown.st-band { padding-top: clamp(150px, 20vw, 230px); }
+.cs-suite .st-countdown.st-band .st-badge { display: none; }
+.cs-fizz.sa-bubbles i { background: radial-gradient(circle at 32% 28%, #fff 0 10%, rgb(255 236 180 / .5) 26%, transparent 60%);
+  box-shadow: inset 0 0 0 1px rgb(255 236 180 / .7), 0 0 10px rgb(255 220 140 / .35); }
+.cs-suite .st-countdown .ev-count__cell b { border-color: rgb(255 230 170 / .3);
+  background: linear-gradient(180deg, rgb(255 236 190 / .16), rgb(255 236 190 / .05) 49.6%, rgb(0 0 0 / .28) 50%, rgb(255 236 190 / .06)); }
+.cs-suite .st-reply__emblem { width: clamp(140px, 36vw, 176px); translate: -50% -58%; }
+.cs-suite .st-reply__emblem .sa-ticket { filter: drop-shadow(0 14px 18px rgb(0 0 0 / .45)); }
+.cs-suite .st-rsvp .ev-sec__in { padding-top: 96px; }
+.cs-suite .st-card { border-color: color-mix(in srgb, var(--st-m) 30%, transparent); }
+/* moments */
+.cs-suite .st-gallery .ev-gal__art { background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--ev-accent) 16%, var(--st-deep)), var(--st-deep)); }
+.cs-suite .st-gallery .ev-art-4 { background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--ev-accent) 34%, var(--st-deep)), var(--st-deep)); }
+.cs-suite .st-gallery .ev-art-5 { background: var(--st-foil); }
+.cs-suite .st-tile > .sa-coupes { width: 76%; } .cs-suite .st-tile > .bottle { width: 26%; rotate: -14deg; } .cs-suite .st-tile > .sa-ticket { width: 74%; }
+@media (prefers-reduced-motion: no-preference) {
+  .sa-coupes .sa-cp { animation: cs-clink-l 3.2s cubic-bezier(.4, 0, .2, 1) infinite; } .sa-coupes .sa-cp--r { animation-name: cs-clink-r; }
+  .sa-coupes .sa-splash { transform-origin: 90px 20px; animation: cs-splash 3.2s ease-out infinite; }
+  .cs-ticket::after { animation: cs-glint 6s ease-in-out 2.6s infinite; }
+  .ev-dark .cs-suite .st-sec .ev-h h2 .st-tt { animation: cs-foil 8s ease-in-out infinite; }
+}
+@keyframes cs-clink-l { 0%, 30%, 100% { rotate: 0deg; } 40% { rotate: 7deg; } 46% { rotate: 4deg; } 52% { rotate: 6deg; } 64% { rotate: 0deg; } }
+@keyframes cs-clink-r { 0%, 30%, 100% { rotate: 0deg; } 40% { rotate: -7deg; } 46% { rotate: -4deg; } 52% { rotate: -6deg; } 64% { rotate: 0deg; } }
+@keyframes cs-splash { 0%, 38% { opacity: 0; scale: .4; } 46% { opacity: 1; scale: 1.05; } 70%, 100% { opacity: 0; scale: 1.25; translate: 0 -6px; } }
+@keyframes cs-glint { 0%, 60% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes cs-foil { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+```
+
+### `static/css/skins/festive.css`
+
+<!-- FILE: static/css/skins/festive.css sha256=4c88312fd0d1e8b6fe5c478cb456fb4918a6e8cd3159f0d7834a04d4873cd335 nl=1 -->
+```css
+/* Festive skin (suite.css carries the structure). A nostalgic Christmas in lacquer and satin: glass baubles
+   that swing on their strings, fairy lights that glow one after another, candy stripes with a satin sheen,
+   gifts tied in gold and snow over the night bands. Gold metal, or silver for the frosted palette. */
+.ev-sig.d-festive { --st-m-hi: #FFF1C6; --st-m: #D7AC4C; --st-m-lo: #8E6416; --st-radius: 22px;
+  --st-deep: color-mix(in srgb, var(--ev-accent2) 50%, #03100A); --st-ic-bg: color-mix(in srgb, var(--ev-accent) 13%, transparent);
+  --fs-stripe: color-mix(in srgb, var(--ev-accent) 92%, #fff); }
+.ev-sig.d-festive.pal-evergreen { --st-deep: color-mix(in srgb, var(--ev-accent2) 36%, #12050A); --fs-stripe: var(--ev-accent2); }
+.ev-sig.d-festive.pal-frost { --st-m-hi: #FFFFFF; --st-m: #C9D4E0; --st-m-lo: #7A8BA1; --st-deep: color-mix(in srgb, var(--ev-accent) 44%, #030914); }
+
+/* ---------- the opening: satin stripes with a sheen, baubles and fairy lights along the top ---------- */
+.d-festive.bg-pattern .fs-hero { background:
+  linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .28) 30%, rgb(255 255 255 / 0) 52%, rgb(0 0 0 / .07) 100%) 0 0 / 46px 100%,
+  repeating-linear-gradient(90deg, var(--fs-stripe) 0 46px, color-mix(in srgb, var(--ev-surface) 94%, var(--ev-accent)) 46px 92px); }
+.fs-hero::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(70% 55% at 50% 42%, transparent 40%, rgb(30 0 6 / .28)); }
+.fs-hang { position: absolute; z-index: 1; inset: 0 0 auto; height: clamp(170px, 24vw, 280px); pointer-events: none; }
+.fs-hang .sa-baubles { height: 100%; }
+.fs-hang .sa-lights { z-index: 1; }
+@media (max-width: 719px) { .fs-hang .sa-baubles { opacity: .9; } }
+.fs-arch { box-shadow: 0 0 0 10px var(--ev-surface), 0 0 0 13px var(--ev-accent), 0 0 0 14px color-mix(in srgb, var(--st-m) 80%, transparent),
+  0 50px 80px -40px rgb(40 0 0 / .6), 0 0 120px -20px rgb(255 230 160 / .35); }
+.fs-arch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(125deg, rgb(255 255 255 / .55), transparent 28%, transparent 72%, rgb(255 255 255 / .2)); mix-blend-mode: soft-light; }
+.fs-names { text-shadow: 0 1px 0 rgb(255 255 255 / .8); }
+.fs-tree .tree { filter: drop-shadow(0 16px 16px rgb(0 0 0 / .25)) drop-shadow(0 0 18px rgb(255 228 150 / .35)); }
+
+/* ---------- the suite ---------- */
+.fs-suite .sa-bauble.fs-emblem { width: 120px; filter: drop-shadow(0 18px 18px rgb(80 0 10 / .28)); }
+.fs-suite .st-invitation .st-emblem { width: clamp(108px, 26vw, 130px); }
+/* the night bands: baubles hang from the top, lights string across, snow falls */
+.fs-suite .st-countdown.st-band { padding-top: clamp(196px, 26vw, 290px); }
+.fs-suite .st-countdown.st-band .st-badge { display: none; }
+.fs-suite .st-band .sa-baubles { opacity: .95; }
+.fs-suite .st-rsvp.st-band { padding-top: clamp(120px, 14vw, 170px); }
+.fs-suite .st-band .snow { z-index: 0; }
+/* the festive table: a menu card between two candy-stripe ribbons */
+.ev-sig .fs-suite .st-menu.st-band--tint { background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, #fff 70%, var(--ev-surface)), transparent 70%),
+  color-mix(in srgb, var(--ev-accent) 5%, var(--ev-bg)); }
+.fs-suite .st-menu.st-band--tint::before, .fs-suite .st-menu.st-band--tint::after { content: ""; position: absolute; left: 0; right: 0; z-index: 0; height: 18px; opacity: 1;
+  filter: none; background: linear-gradient(180deg, rgb(255 255 255 / .45), transparent 45%, rgb(0 0 0 / .12)),
+  repeating-linear-gradient(-45deg, var(--fs-stripe) 0 12px, var(--ev-surface) 12px 24px); box-shadow: 0 6px 14px -8px rgb(60 0 10 / .35); }
+.fs-suite .st-menu.st-band--tint::before { top: 0; } .fs-suite .st-menu.st-band--tint::after { top: auto; bottom: 0; }
+/* dress code: a sprig of holly over the title */
+.fs-dress__holly { width: clamp(100px, 24vw, 128px); margin: 0 auto 6px; filter: drop-shadow(0 10px 10px rgb(0 40 20 / .22)); }
+.fs-suite .st-dress-code .st-badge { display: none; }
+/* the reply card, with a gift pressed on top */
+.fs-suite .st-reply__emblem { width: clamp(100px, 24vw, 124px); translate: -50% -56%; }
+.fs-suite .st-rsvp .ev-sec__in { box-shadow: 0 0 0 1px color-mix(in srgb, var(--st-m) 60%, transparent), 0 0 0 7px color-mix(in srgb, var(--ev-surface) 18%, transparent),
+  0 0 0 8px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 70px 120px -50px rgb(0 0 0 / .85); }
+/* moments: tiles in lacquer, gift wrap and candy stripes */
+.fs-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--ev-accent) 18%, var(--ev-surface)), var(--ev-surface)); }
+.fs-suite .st-gallery .ev-art-1 { background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, #fff 50%, var(--ev-surface)), color-mix(in srgb, var(--st-m) 28%, var(--ev-surface))); }
+.fs-suite .st-gallery .ev-art-2 { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--ev-accent2) 30%, #0B1E14), #06140D); }
+.fs-suite .st-gallery .ev-art-3 { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--ev-accent) 70%, #300008), color-mix(in srgb, var(--ev-accent) 60%, #000)); }
+.fs-suite .st-gallery .ev-art-4 { background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .3) 30%, rgb(255 255 255 / 0) 52%, rgb(0 0 0 / .08)) 0 0 / 34px 100%,
+  repeating-linear-gradient(90deg, var(--fs-stripe) 0 34px, var(--ev-surface) 34px 68px); }
+.fs-suite .st-gallery .ev-art-5 { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 12%, var(--ev-surface)), var(--ev-surface)); }
+.fs-suite .st-tile > .sa-gift, .fs-suite .st-tile > .sa-star { width: 52%; }
+.fs-suite .st-tile > .sa-holly { width: 66%; }
+.fs-suite .st-tile > .sa-star { filter: drop-shadow(0 0 22px rgb(255 220 140 / .55)); }
+.fs-suite .st-tile > .tree { width: 54%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .d-festive.bg-pattern .fs-hero { animation: fs-satin 14s linear infinite; }
+}
+@keyframes fs-satin { to { background-position: 92px 0, 92px 0; } }
+```
+
+### `static/css/skins/glitter.css`
+
+<!-- FILE: static/css/skins/glitter.css sha256=746a64fe72dbd20cd5f7985a74462236424ca63c7e6f66f0dbe4f51eb367e516 nl=1 -->
+```css
+/* Glitter skin (suite.css carries the structure). A mirror-ball night: light spots sweep across the black
+   bands, sequins sparkle, titles are set in chrome, a disco ball opens the letter and a chrome star sits on
+   the reply card. Silver chrome by default, gold on the gold palette. */
+.ev-sig.d-glitter { --st-m-hi: #FFFFFF; --st-m: #C7CBD6; --st-m-lo: #5C6170; --st-radius: 22px; --st-deep: #07070C;
+  --st-foil: linear-gradient(115deg, #8D92A2 0%, #FFFFFF 26%, #B7BCCB 44%, #F6F7FB 62%, #7D8292 100%); --st-num: #fff; }
+.ev-sig.d-glitter.pal-gold { --st-m-hi: #FFF4D2; --st-m: #E1C078; --st-m-lo: #8C6822; --st-deep: #0A0805; --st-num: #FFF1C9;
+  --st-foil: linear-gradient(115deg, #B8873A 0%, #FFF3CF 26%, #D9B261 44%, #FCEFC8 62%, #A47A2E 100%); }
+.ev-sig.d-glitter.pal-pink { --st-deep: color-mix(in srgb, var(--ev-accent) 30%, #10030B); }
+
+/* ---------- the opening ---------- */
+.gl-hero > .sa-spots { z-index: 0; }
+.gl-hero > .sa-spots i { box-shadow: 0 0 16px 4px color-mix(in srgb, var(--ev-accent2) 30%, rgb(255 255 255 / .5)); }
+
+/* ---------- the suite: chrome titles on the night ---------- */
+.ev-dark .gl-suite .st-sec:not(.st-rsvp) .ev-h h2 .st-tt { color: transparent; background: var(--st-foil); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; }
+.gl-suite .st-band--deep { background: radial-gradient(70% 50% at 50% 0%, color-mix(in srgb, var(--ev-accent2) 26%, transparent), transparent 70%), var(--st-deep); }
+.gl-suite .st-band .sa-spots i { box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ev-accent2) 40%, rgb(255 255 255 / .4)); }
+.gl-bandsparks { z-index: 0; }
+.gl-suite .st-invitation .st-emblem { width: clamp(96px, 24vw, 124px); }
+.gl-suite .st-emblem svg { filter: drop-shadow(0 18px 20px rgb(0 0 0 / .45)); }
+.gl-suite .st-reply__emblem { width: clamp(92px, 24vw, 116px); }
+.gl-suite .st-countdown .ev-count__cell b { border-radius: 16px; }
+.gl-suite .st-card { border-color: color-mix(in srgb, var(--st-m) 30%, transparent); }
+/* the moments: sequins, chrome and mirror light */
+.gl-suite .st-gallery .ev-gal__art { background: radial-gradient(circle, rgb(255 255 255 / .16) 1px, transparent 1.6px) 0 0 / 9px 9px,
+  radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 24%, #15151E), #07070C); }
+.gl-suite .st-gallery .ev-art-3 { background: var(--st-foil); }
+.gl-suite .st-gallery .ev-art-4 { background: radial-gradient(circle, rgb(255 255 255 / .5) 1px, transparent 1.7px) 0 0 / 8px 8px,
+  linear-gradient(135deg, var(--ev-accent2), color-mix(in srgb, var(--ev-accent2) 40%, #000)); }
+.gl-suite .st-tile > svg { width: 54%; }
+.gl-suite .st-tile > .sa-cstar { filter: drop-shadow(0 0 24px rgb(255 255 255 / .35)); }
+@media (prefers-reduced-motion: no-preference) {
+  .ev-dark .gl-suite .st-sec .ev-h h2 .st-tt { animation: gl-chrome 7s ease-in-out infinite; }
+  .gl-suite .st-gallery .ev-art-3 { background-size: 220% 100%; animation: gl-chrome 7s ease-in-out infinite; }
+}
+@keyframes gl-chrome { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+```
+
+### `static/css/skins/heritage.css`
+
+<!-- FILE: static/css/skins/heritage.css sha256=e8380ba0db37370a36155d5789dc99cadd811786eafdcd8682666b39c658560f nl=1 -->
+```css
+/* Heritage skin (suite.css carries the structure). Ceremony and beadwork: the deep bands are the culture's
+   jewel colour with its panel pattern woven through and beaded borders above and below, the culture's emblem
+   opens the letter and the beaded medallion crowns the reply card. */
+.ev-sig.d-heritage { --st-m-hi: #FFF0C8; --st-m: #D4A44A; --st-m-lo: #85601B; --st-radius: 20px;
+  --st-deep: color-mix(in srgb, var(--ev-accent2) 74%, #05060C); --st-tint: color-mix(in srgb, var(--ev-accent) 9%, var(--ev-bg)); }
+
+/* ---------- the opening: a slow glow behind the gate ---------- */
+.cu-hero { isolation: isolate; }
+.cu-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.cu-glow i { position: absolute; width: 70vmax; aspect-ratio: 1; border-radius: 50%; opacity: .5;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ev-accent) 30%, transparent), transparent 62%); }
+.cu-glow i:nth-child(1) { left: -30vmax; top: -24vmax; }
+.cu-glow i:nth-child(2) { right: -34vmax; bottom: -30vmax; background: radial-gradient(circle, color-mix(in srgb, var(--ev-accent2) 26%, transparent), transparent 62%); }
+
+/* ---------- the suite ---------- */
+.cu-bandfill { position: absolute; inset: 0; opacity: .14; }
+.st-band--tint .cu-bandfill { opacity: .035; }
+.cu-band--edge { position: absolute; left: 0; right: 0; z-index: 1; }
+.cu-band--t { top: 0; } .cu-band--b { bottom: 0; }
+.cu-band--edge svg { width: 100%; }
+.cu-suite .st-band { padding-block: clamp(100px, 13vw, 160px); }
+.cu-band--dress { width: min(100%, 300px); margin: 0 auto 18px; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 18px -10px rgb(0 0 0 / .4); }
+.cu-suite .st-dress-code .st-badge { display: none; }
+.cu-suite .st-invitation .st-emblem { width: clamp(110px, 30vw, 150px); }
+.cu-suite .st-emblem .cu-emblem { width: 100%; margin: 0; }
+.cu-suite .cu-medal { position: static; width: 100%; translate: none; }
+.cu-suite .st-reply__emblem { width: clamp(96px, 24vw, 118px); }
+/* the moments: the panel, the emblem, the medallion and a beaded band */
+.cu-suite .st-gallery .ev-art-0 { background: none; }
+.cu-tilefill { position: absolute; inset: 0; }
+.cu-tilefill--band { display: grid; align-content: center; background: var(--st-deep); }
+.cu-tilefill--band .cu-band svg { width: 100%; height: 56px; }
+.cu-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 40%, var(--ev-surface), color-mix(in srgb, var(--ev-accent) 18%, var(--ev-surface))); }
+.cu-suite .st-gallery .ev-art-2 { background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 60%, #fff 6%), var(--st-deep)); }
+.cu-suite .st-gallery .ev-art-4 { background: radial-gradient(70% 60% at 50% 40%, var(--ev-accent), color-mix(in srgb, var(--ev-accent) 60%, #000)); }
+.cu-suite .st-gallery .ev-art-5 { background: linear-gradient(125deg, var(--st-m-lo), var(--st-m-hi) 40%, var(--st-m) 62%, var(--st-m-lo)); }
+.cu-suite .st-tile > .cu-emblem { width: 56%; margin: 0; } .cu-suite .st-tile > .cu-medal { width: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cu-glow i { animation: st-drift 30s ease-in-out infinite alternate; } .cu-glow i:nth-child(2) { animation-duration: 38s; animation-direction: alternate-reverse; }
+}
+```
+
+### `static/css/skins/matcha.css`
+
+<!-- FILE: static/css/skins/matcha.css sha256=8b8ad88472ee0f042bad5f7192fd9fc56a4ffff80703fc78a150d80495cda199 nl=1 -->
+```css
+/* Matcha skin (suite.css carries the structure). Liquid glass and soft morning light: frosted cards with a
+   bright rim, glassy bubbles drifting up the pastel bands, a deep matcha band for the menu, and the latte,
+   the pilates ball and the whisk set out like a still life. */
+.ev-sig.d-matcha { --st-m-hi: #FFF8EC; --st-m: #E2C79A; --st-m-lo: #A4845A; --st-radius: 28px;
+  --st-deep: color-mix(in srgb, var(--ev-accent2) 76%, #141A08); --st-ic-bg: color-mix(in srgb, var(--ev-accent) 15%, #fff);
+  --st-tint: color-mix(in srgb, var(--ev-accent) 9%, var(--ev-bg)); }
+
+/* ---------- the opening: bubbles behind a liquid-glass card ---------- */
+.mt-hero { isolation: isolate; }
+.mt-hbubbles { z-index: 0; }
+.mt-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 0 0 1px rgb(255 255 255 / .7), 0 0 0 1px color-mix(in srgb, var(--ev-accent) 24%, transparent),
+  0 50px 90px -46px color-mix(in srgb, var(--ev-accent) 70%, #3A0A1A), 0 0 90px -30px color-mix(in srgb, var(--ev-accent) 40%, transparent); }
+.mt-card::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(150deg, rgb(255 255 255 / .7), transparent 30%), linear-gradient(330deg, color-mix(in srgb, var(--ev-accent) 12%, transparent), transparent 40%); }
+.mt-card > * { position: relative; z-index: 1; }
+.mt-still { filter: drop-shadow(0 22px 22px rgb(60 20 30 / .2)); }
+
+/* ---------- the suite ---------- */
+.mt-suite .st-invitation .st-emblem { width: clamp(70px, 18vw, 92px); }
+.mt-suite .st-emblem .matcha { filter: drop-shadow(0 16px 16px rgb(60 40 20 / .22)); }
+.mt-suite .st-reply__emblem { width: clamp(130px, 34vw, 160px); translate: -50% -58%; }
+.mt-suite .st-band--tint { background: radial-gradient(80% 60% at 50% 0%, rgb(255 255 255 / .9), transparent 70%),
+  linear-gradient(180deg, color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)), color-mix(in srgb, var(--ev-accent2) 10%, var(--ev-bg))); }
+.mt-suite .st-band--deep { background: radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--ev-accent2) 60%, #fff 6%), transparent 70%), var(--st-deep); }
+.mt-suite .sa-steam { position: absolute; top: 18px; left: 50%; width: 54px; translate: -50% 0; opacity: .55; }
+.mt-suite .st-card { border-radius: 30px; }
+.mt-suite .st-countdown .ev-count__cell b { border-radius: 22px; }
+/* the moments: a still life in pink, sage and cream */
+.mt-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 38%, #fff, color-mix(in srgb, var(--ev-accent) 26%, var(--ev-surface))); }
+.mt-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 18%, #fff), color-mix(in srgb, var(--ev-accent2) 42%, var(--ev-surface))); }
+.mt-suite .st-gallery .ev-art-2 { background: radial-gradient(70% 60% at 50% 40%, #FFFDF6, color-mix(in srgb, var(--st-m) 34%, var(--ev-surface))); }
+.mt-suite .st-gallery .ev-art-3 { background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .35) 30%, rgb(255 255 255 / 0) 52%) 0 0 / 40px 100%,
+  repeating-linear-gradient(90deg, color-mix(in srgb, var(--ev-accent) 70%, #fff) 0 40px, #fff 40px 80px); }
+.mt-suite .st-gallery .ev-art-4 { background: radial-gradient(60% 50% at 35% 30%, rgb(255 255 255 / .35), transparent 60%), var(--st-deep); }
+.mt-suite .st-gallery .ev-art-5 { background: linear-gradient(160deg, color-mix(in srgb, var(--ev-accent) 20%, #fff), color-mix(in srgb, var(--ev-accent2) 18%, #fff)); }
+.mt-suite .st-tile > .matcha { width: 30%; } .mt-suite .st-tile > .pball { width: 50%; } .mt-suite .st-tile > .sa-whisk { width: 24%; }
+.mt-suite .st-tile > .st-bow { width: 64%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .18)); }
+```
+
+### `static/css/skins/memorial.css`
+
+<!-- FILE: static/css/skins/memorial.css sha256=51fe1c24999f399caf3a99dc659e86ca4d396c2b9be47a3d5b6e856e72e49519 nl=1 -->
+```css
+/* Memorial skin (suite.css carries the structure). Quiet and dignified: soft light falls in rays through the
+   deep band, motes of light drift slowly upward, a laurel crowns the letter and a lily rests on the reply card.
+   Motion here is slow and never bouncy. */
+.ev-sig.d-memorial { --st-m-hi: #F6EEDA; --st-m: #BDA373; --st-m-lo: #7A6642; --st-radius: 18px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 22%, #10131A); --st-tint: color-mix(in srgb, var(--st-m) 11%, var(--ev-bg)); }
+.st-band--tint .mm-rays { background: conic-gradient(from 166deg at 50% -8%, transparent 0deg, color-mix(in srgb, var(--st-m) 18%, transparent) 5deg, transparent 10deg,
+  transparent 13deg, color-mix(in srgb, var(--st-m) 13%, transparent) 17deg, transparent 22deg, color-mix(in srgb, var(--st-m) 15%, transparent) 26deg, transparent 31deg, transparent 360deg); }
+.st-band--tint .mm-motes i { background: radial-gradient(circle, var(--st-m), transparent 70%); opacity: .35; }
+.ev-sig.d-memorial.pal-lavender { --st-m-hi: #F5F1FB; --st-m: #B7A8CE; --st-m-lo: #6A5689; }
+.ev-sig.d-memorial.pal-sage { --st-m-hi: #F1F4EC; --st-m: #AEB99E; --st-m-lo: #5E7052; }
+
+/* ---------- light: rays from above and drifting motes ---------- */
+.mm-rays { position: absolute; inset: 0; pointer-events: none;
+  background: conic-gradient(from 168deg at 50% -10%, transparent 0deg, rgb(255 246 222 / .1) 4deg, transparent 8deg, transparent 12deg, rgb(255 246 222 / .07) 15deg,
+    transparent 19deg, rgb(255 246 222 / .09) 24deg, transparent 28deg, transparent 360deg);
+  -webkit-mask: linear-gradient(180deg, #000 30%, transparent 95%); mask: linear-gradient(180deg, #000 30%, transparent 95%); }
+.mm-hrays { z-index: 0; opacity: 1; background: conic-gradient(from 166deg at 50% -8%, transparent 0deg, color-mix(in srgb, var(--st-m) 16%, transparent) 5deg, transparent 10deg,
+  transparent 13deg, color-mix(in srgb, var(--st-m) 12%, transparent) 17deg, transparent 22deg, color-mix(in srgb, var(--st-m) 14%, transparent) 26deg, transparent 31deg, transparent 360deg); }
+.mm-motes i { clip-path: none; border-radius: 50%; background: radial-gradient(circle, var(--st-m-hi), transparent 70%); opacity: .55; }
+.mm-hero .mm-motes { z-index: 0; } .mm-hero .mm-motes i { background: radial-gradient(circle, var(--st-m), transparent 70%); opacity: .35; }
+.mm-stage { position: relative; z-index: 1; }
+
+/* ---------- the suite ---------- */
+.mm-suite .st-invitation .st-emblem { width: clamp(130px, 34vw, 170px); }
+.mm-suite .st-reply__emblem { width: clamp(66px, 17vw, 84px); translate: -50% -62%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .25)); }
+.mm-suite .st-reply__emblem .sa-pet, .mm-suite .st-tile > .sa-lily .sa-pet { fill: #FFFDF8; }
+.mm-suite .st-rsvp .ev-sec__in { padding-top: 84px; }
+/* the moments: a candle, a lily, a laurel and a dove, in quiet light */
+.mm-suite .st-gallery .ev-gal__art { background: radial-gradient(70% 60% at 50% 40%, var(--ev-surface), color-mix(in srgb, var(--ev-accent2) 40%, var(--ev-surface))); }
+.mm-suite .st-gallery .ev-art-0 { background: radial-gradient(50% 45% at 50% 40%, rgb(255 226 160 / .35), transparent 70%), var(--st-deep); }
+.mm-suite .st-gallery .ev-art-4 { background: linear-gradient(180deg, var(--ev-surface), color-mix(in srgb, var(--st-m) 24%, var(--ev-surface))); }
+.mm-suite .st-gallery .ev-art-5 { background: var(--st-deep); }
+.mm-suite .st-tile > .candle { width: 22%; } .mm-suite .st-tile > .sa-lily { width: 34%; } .mm-suite .st-tile > .sa-laurel { width: 62%; } .mm-suite .st-tile > .sa-dove { width: 60%; }
+/* calm: settle without overshoot */
+@media (prefers-reduced-motion: no-preference) {
+  .ev-motion .mm-suite :is(.st-emblem, .st-reply__emblem, .st-badge, .st-swatches i, .st-node) { transition-timing-function: ease; }
+  .mm-motes i { animation: mm-mote var(--d) ease-in-out var(--w) infinite; }
+  .mm-rays { animation: mm-rays 16s ease-in-out infinite alternate; }
+}
+@keyframes mm-mote { 0% { translate: 0 30px; opacity: 0; } 30%, 70% { opacity: .6; } 100% { translate: 12px -60px; opacity: 0; } }
+@keyframes mm-rays { from { opacity: .6; } to { opacity: 1; } }
+```
+
+### `static/css/skins/reveal.css`
+
+<!-- FILE: static/css/skins/reveal.css sha256=ee16f2900e18afc189ec03e6c917f820684d054bb7dc47d6404abca64849fa7d nl=1 -->
+```css
+/* Reveal skin (suite.css carries the structure). Pink meets blue: the bands are a duotone that drifts between
+   the two, confetti in both colours falls through them, a question balloon opens the letter and a bow and a
+   bow tie wait on the reply card. */
+.ev-sig.d-reveal { --st-m-hi: #FFFFFF; --st-m: #E6D6C6; --st-m-lo: #A08672; --st-radius: 28px;
+  --st-ic-bg: color-mix(in srgb, color-mix(in srgb, var(--ev-accent) 50%, var(--ev-accent2)) 16%, #fff); }
+
+/* ---------- the opening ---------- */
+.rv-hconfetti { z-index: 0; }
+.rv-card { box-shadow: 0 0 0 1px rgb(255 255 255 / .8), -18px 30px 70px -40px var(--ev-accent), 18px 30px 70px -40px var(--ev-accent2), 0 40px 80px -50px rgb(0 0 0 / .4); }
+
+/* ---------- the suite ---------- */
+.rv-suite .st-band--deep { background: linear-gradient(115deg, color-mix(in srgb, var(--ev-accent) 62%, #2A0718), color-mix(in srgb, var(--ev-accent) 30%, #120A24) 48%, color-mix(in srgb, var(--ev-accent2) 60%, #06142A));
+  background-size: 200% 100%; }
+.rv-suite .st-band--tint { background: linear-gradient(115deg, color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)), var(--ev-bg) 50%, color-mix(in srgb, var(--ev-accent2) 13%, var(--ev-bg))); }
+.rv-suite .st-invitation .st-emblem { width: clamp(86px, 22vw, 112px); }
+.rv-suite .st-emblem .qballoon { filter: drop-shadow(0 16px 18px rgb(40 20 60 / .25)); }
+.rv-suite .st-reply__emblem { width: clamp(170px, 44vw, 220px); translate: -50% -56%; }
+.rv-suite .st-dress-code .ev-dress { background: linear-gradient(90deg, color-mix(in srgb, var(--ev-accent) 72%, #000), color-mix(in srgb, var(--ev-accent2) 72%, #000));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* the moments */
+.rv-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 35%, #fff, color-mix(in srgb, var(--ev-accent) 28%, var(--ev-surface))); }
+.rv-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 35%, #fff, color-mix(in srgb, var(--ev-accent2) 28%, var(--ev-surface))); }
+.rv-suite .st-gallery .ev-art-2 { background: linear-gradient(135deg, color-mix(in srgb, var(--ev-accent) 30%, #fff), color-mix(in srgb, var(--ev-accent2) 30%, #fff)); }
+.rv-suite .st-gallery .ev-art-3 { background: radial-gradient(70% 60% at 50% 45%, var(--ev-surface), color-mix(in srgb, var(--st-m) 30%, var(--ev-surface))); }
+.rv-suite .st-gallery .ev-art-4 { background: linear-gradient(115deg, color-mix(in srgb, var(--ev-accent) 62%, #2A0718), color-mix(in srgb, var(--ev-accent2) 60%, #06142A)); }
+.rv-suite .st-gallery .ev-art-5 { background: linear-gradient(90deg, var(--ev-accent) 0 50%, var(--ev-accent2) 50%); }
+.rv-suite .st-tile > .sa-balloon { width: 32%; } .rv-suite .st-tile > .qballoon { width: 34%; } .rv-suite .st-tile > .sa-bowtie { width: 76%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rv-suite .st-band--deep { animation: rv-duo 14s ease-in-out infinite alternate; }
+  .rv-suite .qballoon { transform-origin: 50% 90%; animation: rv-bob 4.5s ease-in-out infinite alternate; }
+}
+@keyframes rv-bob { from { translate: 0 0; rotate: -3deg; } to { translate: 0 -10px; rotate: 3deg; } }
+@keyframes rv-duo { from { background-position: 0 0; } to { background-position: 100% 0; } }
+```
+
+### `static/css/skins/ribbon.css`
+
+<!-- FILE: static/css/skins/ribbon.css sha256=3f564ac0ebe3ae74ec46dd0288646c990f88492d66e640eccd8ea3094058012c nl=1 -->
+```css
+/* Ribbon skin (suite.css carries the structure). Satin and pearls: wide satin ribbons drift across the bands
+   and behind the card, a bow ties the letter, a pearl wreath crowns the reply card, and the metal is champagne
+   gold (rose gold on blush and burgundy, silver on powder blue). */
+.ev-sig.d-ribbon { --st-m-hi: #FFF6E2; --st-m: #D6B473; --st-m-lo: #8F6E36; --st-radius: 26px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 64%, #0C0A07); --st-tint: color-mix(in srgb, var(--ev-accent2) 30%, var(--ev-bg)); }
+.ev-sig.d-ribbon:is(.pal-blush, .pal-burgundy) { --st-m-hi: #FFF1EA; --st-m: #DDA690; --st-m-lo: #985B47; }
+.ev-sig.d-ribbon.pal-powder { --st-m-hi: #FFFFFF; --st-m: #C8D2DE; --st-m-lo: #74839A; --st-deep: color-mix(in srgb, var(--ev-accent) 60%, #060B14); }
+
+/* ---------- the opening: satin ribbons drift behind the framed card ---------- */
+.rb-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rb-sky .sa-ribbons { inset: 14% 0 auto; height: clamp(260px, 30vw, 380px); }
+.rb-sky .sa-rib__b { opacity: .22; }
+.rb-card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--st-m) 30%, transparent), 0 50px 90px -48px color-mix(in srgb, var(--ev-accent) 60%, #000),
+  0 0 0 12px color-mix(in srgb, var(--ev-surface) 55%, transparent); }
+
+/* ---------- the suite ---------- */
+.rb-suite .st-invitation .st-emblem { width: clamp(150px, 40vw, 200px); }
+.rb-suite .st-emblem .st-bow, .rb-suite .st-tile > .st-bow { filter: drop-shadow(0 14px 14px color-mix(in srgb, var(--ev-accent) 30%, transparent)); }
+.rb-suite .st-reply__emblem { width: clamp(112px, 28vw, 138px); }
+.rb-suite .st-reply__emblem .sa-mono { fill: var(--ev-ink-s); }
+.rb-suite .st-band .sa-ribbons { inset: 50% 0 auto; height: clamp(300px, 40vw, 460px); translate: 0 -50%; }
+.rb-suite .st-band--deep .sa-rib__b { opacity: .5; } .rb-suite .st-band--deep .sa-rib--2 .sa-rib__b { opacity: .3; }
+.rb-dress__pearls { width: min(80%, 280px); margin: 0 auto 10px; filter: drop-shadow(0 8px 8px rgb(80 50 30 / .16)); }
+.rb-suite .st-dress-code .st-badge { display: none; }
+/* the moments: satin, pearls and a bow */
+.rb-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 40%, #fff, color-mix(in srgb, var(--ev-accent2) 45%, var(--ev-surface))); }
+.rb-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 45%, var(--ev-surface), color-mix(in srgb, var(--st-m) 22%, var(--ev-surface))); }
+.rb-suite .st-gallery .ev-art-2 { background: radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, var(--ev-accent) 70%, #fff 10%), var(--st-deep)); }
+.rb-suite .st-gallery .ev-art-3 { background: color-mix(in srgb, var(--ev-accent2) 26%, var(--ev-surface)); }
+.rb-suite .st-gallery .ev-art-4 { background: linear-gradient(125deg, color-mix(in srgb, var(--ev-accent) 80%, #000) 0%, var(--ev-accent) 32%, color-mix(in srgb, var(--ev-accent) 50%, #fff) 48%, var(--ev-accent) 64%, color-mix(in srgb, var(--ev-accent) 75%, #000) 100%); }
+.rb-suite .st-gallery .ev-art-5 { background: linear-gradient(125deg, var(--st-m-lo), var(--st-m-hi) 40%, var(--st-m) 60%, var(--st-m-lo)); }
+.rb-suite .st-tile > .st-bow { width: 66%; } .rb-suite .st-tile > .sa-wreath { width: 50%; } .rb-suite .st-tile > .sa-pearls { width: 80%; }
+.rb-suite .st-tile > .sa-ribbons { position: absolute; inset: 0; height: 100%; }
+.rb-suite .st-tile > .sa-ribbons .sa-rib__b { opacity: .55; }
+```
+
+### `static/css/skins/teddy.css`
+
+<!-- FILE: static/css/skins/teddy.css sha256=3787b6dadafa11bcee345463285946b3943be8ca7ac38ef18d249ff6d3535fe7 nl=1 -->
+```css
+/* Teddy skin (suite.css carries the structure). A storybook sky: the countdown is a night with a glowing moon
+   and twinkling stars, clouds drift through the reply band with glossy balloons floating up, and the bear,
+   the balloons and the rainbow are soft and lacquered. */
+.ev-sig.d-teddy { --st-m-hi: #FFF3CF; --st-m: #E7C47A; --st-m-lo: #A27E33; --st-radius: 30px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 12%, #101C3C); --st-tint: color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)); }
+
+/* ---------- the opening ---------- */
+.tb-hstars { z-index: 0; }
+.tb-hstars i { background: var(--st-m); opacity: .7; }
+.tb-card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 22%, transparent), 0 44px 80px -44px color-mix(in srgb, var(--ev-accent) 70%, #1A2410); }
+
+/* ---------- the suite ---------- */
+.tb-suite .st-invitation .st-emblem { width: clamp(130px, 34vw, 168px); }
+.tb-suite .st-emblem .sa-bear { filter: drop-shadow(0 16px 16px rgb(70 40 20 / .22)); }
+.tb-suite .st-reply__emblem { width: clamp(110px, 28vw, 140px); translate: -50% -70%; }
+.tb-suite .st-band--deep { background: radial-gradient(60% 40% at 80% 0%, color-mix(in srgb, var(--st-m) 22%, transparent), transparent 70%),
+  linear-gradient(180deg, color-mix(in srgb, var(--st-deep) 80%, #000), var(--st-deep) 60%, color-mix(in srgb, var(--st-deep) 70%, var(--ev-accent))); }
+.tb-moon { position: absolute; top: clamp(26px, 5vw, 56px); right: max(7%, calc(50% - 420px)); width: clamp(64px, 11vw, 110px);
+  filter: drop-shadow(0 0 30px rgb(255 236 180 / .55)); }
+.tb-suite .st-band .sa-stars i { opacity: .9; }
+.tb-suite .st-band .tb-clouds { z-index: 0; } .tb-suite .st-band .tb-clouds i { opacity: .8; }
+.tb-float { position: absolute; bottom: 8%; width: clamp(44px, 7vw, 70px); filter: drop-shadow(0 14px 14px rgb(0 0 0 / .16)); }
+.tb-float--1 { left: max(4%, calc(50% - 470px)); } .tb-float--2 { right: max(4%, calc(50% - 470px)); bottom: 22%; }
+@media (max-width: 719px) { .tb-float { display: none; } }
+.tb-suite .st-rsvp .ev-sec__in { padding-top: 70px; }
+/* the moments: a nursery of soft shapes */
+.tb-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 35%, #fff, color-mix(in srgb, var(--ev-accent2) 50%, var(--ev-surface))); }
+.tb-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 45%, var(--ev-surface), color-mix(in srgb, var(--ev-accent) 26%, var(--ev-surface))); }
+.tb-suite .st-gallery .ev-art-2 { background: linear-gradient(180deg, color-mix(in srgb, var(--ev-accent) 40%, #fff), color-mix(in srgb, var(--ev-accent) 14%, #fff)); }
+.tb-suite .st-gallery .ev-art-3 { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--st-m) 26%, #fff), color-mix(in srgb, var(--st-m) 40%, var(--ev-surface))); }
+.tb-suite .st-gallery .ev-art-4 { background: radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--st-deep) 70%, #5A6A9A), var(--st-deep)); }
+.tb-suite .st-gallery .ev-art-5 { background: linear-gradient(180deg, color-mix(in srgb, var(--ev-accent2) 26%, #fff), #fff); }
+.tb-suite .st-tile > .sa-balloon { width: 30%; } .tb-suite .st-tile > .sa-bear { width: 64%; } .tb-suite .st-tile > .sa-star { width: 46%; }
+.tb-suite .st-tile > .sa-moon { width: 42%; filter: drop-shadow(0 0 26px rgb(255 236 180 / .55)); } .tb-suite .st-tile > .sa-rainbow { width: 74%; }
+.tb-tilecloud { width: 64%; } .tb-tilecloud svg { display: block; width: 100%; height: auto; fill: #fff; filter: drop-shadow(0 10px 14px rgb(0 0 0 / .08)); }
+@media (prefers-reduced-motion: no-preference) {
+  .tb-float { animation: tb-float 7s ease-in-out infinite alternate; } .tb-float--2 { animation-duration: 9s; animation-delay: -3s; }
+  .tb-moon { animation: tb-glow 6s ease-in-out infinite alternate; }
+}
+@keyframes tb-float { from { translate: 0 0; rotate: -4deg; } to { translate: 0 -26px; rotate: 4deg; } }
+@keyframes tb-glow { from { filter: drop-shadow(0 0 18px rgb(255 236 180 / .35)); } to { filter: drop-shadow(0 0 40px rgb(255 236 180 / .7)); } }
+```
+
+### `static/css/skins/weave.css`
+
+<!-- FILE: static/css/skins/weave.css sha256=a6a6813ca9840f3bdfa2166cf9a1d50ad98aa987820f457c9e27860b0f79b14b nl=1 -->
+```css
+/* Weave skin (suite.css carries the structure). Woven cloth and tassels: the night bands are woven, tassels
+   sway from the opening and the countdown, wax seals stamp the letter and the reply, and the metal is copper
+   (silver on indigo). */
+.ev-sig.d-weave { --st-m-hi: #FFEAD0; --st-m: #D79858; --st-m-lo: #8A5221; --st-radius: 22px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 48%, #15070A); --st-tint: color-mix(in srgb, var(--ev-accent2) 22%, var(--ev-bg)); }
+.ev-sig.d-weave.pal-indigo { --st-m-hi: #F4F7FF; --st-m: #C3CDE2; --st-m-lo: #69779A; --st-deep: color-mix(in srgb, var(--ev-accent) 62%, #03081A); }
+
+/* ---------- the opening: two tassels sway either side of the envelope ---------- */
+.wv-hero { isolation: isolate; }
+.wv-hang { position: absolute; inset: 0 0 auto; z-index: 0; height: 0; pointer-events: none; }
+.wv-htassel { position: absolute; top: 0; width: clamp(34px, 5.4vw, 56px); transform-origin: 50% 0; filter: drop-shadow(0 12px 10px rgb(60 20 10 / .25)); }
+.wv-htassel--l { left: max(5%, calc(50% - 330px)); } .wv-htassel--r { right: max(5%, calc(50% - 330px)); }
+.wv-htassel--r .sa-cord { stroke-dasharray: none; }
+@media (max-width: 519px) { .wv-htassel { width: 28px; } .wv-htassel--l { left: 3%; } .wv-htassel--r { right: 3%; } }
+
+/* ---------- the suite ---------- */
+.wv-suite .st-invitation .st-emblem, .wv-suite .st-reply__emblem { width: clamp(100px, 26vw, 128px); }
+.wv-suite .st-emblem .seal { filter: drop-shadow(0 14px 14px rgb(60 20 10 / .28)); }
+.wv-bandcloth { position: absolute; inset: 0; opacity: .2; mix-blend-mode: luminosity; }
+.st-band--tint .wv-bandcloth { opacity: .09; mix-blend-mode: multiply; }
+.wv-tassel { position: absolute; top: 0; width: clamp(36px, 5vw, 52px); transform-origin: 50% 0; filter: drop-shadow(0 12px 10px rgb(0 0 0 / .35)); }
+.wv-tassel--l { left: max(6%, calc(50% - 380px)); } .wv-tassel--r { right: max(6%, calc(50% - 380px)); }
+@media (max-width: 519px) { .wv-tassel { width: 26px; } .wv-tassel--l { left: 4%; } .wv-tassel--r { right: 4%; } }
+.wv-dress__tassel { width: 40px; margin: -12px auto 6px; }
+.wv-suite .st-dress-code .st-badge { display: none; }
+/* the moments: cloth, a tassel, a spool of thread and a seal */
+.wv-suite .st-gallery .ev-art-0 { background: none; }
+.wv-tilecloth { position: absolute; inset: 0; }
+.wv-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 30%, var(--ev-surface), color-mix(in srgb, var(--ev-accent2) 30%, var(--ev-surface))); }
+.wv-suite .st-gallery .ev-art-2 { background: radial-gradient(70% 60% at 50% 40%, var(--ev-surface), color-mix(in srgb, var(--st-m) 26%, var(--ev-surface))); }
+.wv-suite .st-gallery .ev-art-3 { background: radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, var(--ev-accent) 60%, #fff 6%), var(--st-deep)); }
+.wv-suite .st-gallery .ev-art-4 { background: repeating-linear-gradient(135deg, var(--ev-accent) 0 14px, color-mix(in srgb, var(--ev-accent2) 80%, #fff) 14px 28px, var(--ev-surface) 28px 34px); }
+.wv-suite .st-gallery .ev-art-5 { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 34%, var(--ev-surface)), var(--ev-surface)); }
+.wv-suite .st-tile > .sa-tassel { width: 20%; } .wv-suite .st-tile > .sa-spool { width: 40%; } .wv-suite .st-tile > .seal { width: 52%; }
+@media (prefers-reduced-motion: no-preference) {
+  .wv-htassel, .wv-tassel { animation: wv-sway 4.2s ease-in-out infinite alternate; }
+  .wv-htassel--r, .wv-tassel--r { animation-duration: 5s; animation-delay: -1.6s; }
+}
+@keyframes wv-sway { from { rotate: -6deg; } to { rotate: 6deg; } }
+```
+
+### `static/css/suite.css`
+
+<!-- FILE: static/css/suite.css sha256=333f4c414413810bedb28ad802e1c0e04bcc9743640e0cc19527f741d885a06f nl=1 -->
+```css
+/* The suite: the page below each invitation's opening (app/eventsite/suite.py), December 2026.
+   Shared structure only; each design's skin (static/css/skins/<design>.css) sets the variables below and
+   adds its own art. Open paper sections take turns with full-width bands. Every part has its own setting
+   and an illustrated icon; cards are glass with a lacquered edge. The finished page is the base style:
+   all motion sits inside prefers-reduced-motion: no-preference, so nothing has to move to be read. */
+
+.ev-sig {
+  /* the design's colours, for the icons and art (gradient stops in suite.defs read these) */
+  --st-a-hi: color-mix(in srgb, var(--ev-accent) 52%, #fff); --st-a: var(--ev-accent); --st-a-lo: color-mix(in srgb, var(--ev-accent) 68%, #000);
+  --st-b-hi: color-mix(in srgb, var(--ev-accent2) 45%, #fff); --st-b: var(--ev-accent2); --st-b-lo: color-mix(in srgb, var(--ev-accent2) 70%, #000);
+  --st-m-hi: #FFF4D2; --st-m: #D7AE57; --st-m-lo: #94681E;              /* the metal: gold unless the design says otherwise */
+  --st-ic-bg: color-mix(in srgb, var(--ev-accent2) 26%, transparent);
+  --st-ic-line: color-mix(in srgb, var(--ev-accent) 55%, #000);
+  --st-ic-paper: #FFFDF8;
+  /* the page */
+  --st-ink: var(--ev-text);
+  --st-kick: var(--ev-ink);
+  --st-line: color-mix(in srgb, var(--ev-accent) 26%, transparent);
+  --st-tint: color-mix(in srgb, var(--ev-accent2) 16%, var(--ev-bg));
+  --st-deep: color-mix(in srgb, var(--ev-accent2) 30%, #0D0A10);
+  --st-on-deep: #FBF6EE;
+  --st-deep-kick: color-mix(in srgb, var(--st-m-hi) 70%, var(--ev-accent));
+  --st-num: var(--st-m-hi);
+  --st-radius: 24px;
+  --st-shadow: color-mix(in srgb, var(--ev-accent2) 45%, #1A1014);
+  --st-foil: linear-gradient(100deg, var(--st-m-lo), var(--st-m) 22%, var(--st-m-hi) 42%, var(--st-m) 58%, var(--st-m-lo));
+}
+.ev-dark.ev-sig { --st-deep: color-mix(in srgb, var(--ev-accent) 10%, color-mix(in srgb, var(--ev-surface) 70%, #000));
+  --st-tint: color-mix(in srgb, var(--ev-surface) 70%, var(--ev-bg)); --st-ic-bg: color-mix(in srgb, var(--ev-accent) 16%, transparent);
+  --st-ic-line: color-mix(in srgb, var(--ev-accent) 40%, #000); --st-shadow: #000; --st-line: color-mix(in srgb, var(--ev-accent) 30%, transparent); }
+
+/* ---------- icons ---------- */
+.st-i { display: block; width: 100%; height: auto; overflow: visible; }
+:is(.st-i, .st-map) .i-bg { fill: var(--st-ic-bg); }
+:is(.st-i, .st-map) .i-bg--soft { fill: color-mix(in srgb, var(--st-ic-bg) 70%, transparent); }
+:is(.st-i, .st-map) .i-a { fill: url(#st-ga); } :is(.st-i, .st-map) .i-a2 { fill: var(--st-a-lo); }
+:is(.st-i, .st-map) .i-b { fill: url(#st-gb); } :is(.st-i, .st-map) .i-lf { fill: url(#st-gb); }
+:is(.st-i, .st-map) .i-m { fill: url(#st-gm); } :is(.st-i, .st-map) .i-m2 { stroke: var(--st-m-lo); }
+:is(.st-i, .st-map) .i-w { fill: var(--st-ic-paper); } :is(.st-i, .st-map) .i-w2 { fill: color-mix(in srgb, var(--st-ic-paper) 84%, var(--ev-accent2)); }
+.st-i circle.i-d { fill: var(--st-a); opacity: .45; } .st-i path.i-d { fill: none; stroke: var(--st-a); opacity: .55; }
+:is(.st-i, .st-map) .i-dl { stroke: var(--st-a-lo); }
+:is(.st-i, .st-map) .i-st { stroke: var(--st-m-lo); }
+:is(.st-i, .st-map) .i-hi { stroke: #fff; opacity: .8; }
+:is(.st-i, .st-map) .i-sh { fill: rgb(0 0 0 / .14); }
+:is(.st-i, .st-map) .i-ln { fill: none; stroke: var(--st-ic-line); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; opacity: .5; }
+:is(.st-i, .st-map) .i-sp { fill: var(--st-m-hi); stroke: var(--st-m); stroke-width: .5; transform-box: fill-box; transform-origin: center; }
+:is(.st-i, .st-map) .i-ring { stroke: url(#st-gm); }
+:is(.st-i, .st-map) .i-gem { fill: #fff; stroke: var(--st-b-lo); stroke-width: .6; } :is(.st-i, .st-map) .i-gem2 { fill: var(--st-b-hi); opacity: .85; }
+:is(.st-i, .st-map) .i-gl { fill: rgb(255 255 255 / .6); stroke: var(--st-ic-line); stroke-width: .8; }
+:is(.st-i, .st-map) .i-bub { fill: var(--st-m-hi); stroke: var(--st-m); stroke-width: .4; }
+:is(.st-i, .st-map) .i-lens { fill: url(#st-gs2); }
+:is(.st-i, .st-map) .i-ball { fill: url(#st-gsm); } :is(.st-i, .st-map) .i-tile { stroke: rgb(255 255 255 / .6); }
+:is(.st-i, .st-map) .i-glow { fill: url(#st-gf); opacity: .28; }
+:is(.st-i, .st-map) .i-fl { fill: url(#st-gf); transform-box: fill-box; transform-origin: 50% 100%; } :is(.st-i, .st-map) .i-fl2 { fill: #FFF8E1; }
+:is(.st-i, .st-map) .i-steam { stroke: var(--st-a); opacity: .45; }
+:is(.st-i, .st-map) .i-rt { stroke: var(--st-a); }
+.ev-dark :is(.st-i, .st-map) .i-w, .st-band :is(.st-i, .st-map) .i-w { fill: color-mix(in srgb, var(--st-ic-paper) 94%, var(--ev-accent2)); }
+
+/* ---------- every part: open on the page, an illustrated badge over a kicker and a large title ---------- */
+.st-body { position: relative; padding: 0; }
+.ev-sig .st-sec { position: relative; padding: clamp(76px, 11vw, 140px) var(--ev-pad); background: none; }
+.ev-sig .st-sec .ev-sec__in { position: relative; max-width: 760px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ev-sig .st-sec .ev-sec__in::before, .ev-sig .st-sec .ev-sec__in::after { content: none; }
+.ev-sig .st-sec .ev-h { display: grid; justify-items: center; margin-bottom: clamp(34px, 5vw, 56px); }
+.st-badge { display: block; width: clamp(64px, 14vw, 80px); margin-bottom: 18px; filter: drop-shadow(0 12px 14px color-mix(in srgb, var(--st-shadow) 30%, transparent)); }
+.ev-sig .st-sec .ev-kicker { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 16px;
+  font-family: var(--ev-body); font-size: .6875rem; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; color: var(--st-kick); }
+.ev-sig .st-sec .ev-kicker::before, .ev-sig .st-sec .ev-kicker::after { content: ""; width: 30px; height: 1px; background: currentColor; opacity: .45; }
+.ev-sig .st-sec .ev-h h2 { margin: 0; font-weight: 400; font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.3rem); line-height: 1.04; letter-spacing: -.012em;
+  text-transform: none; text-wrap: balance; color: var(--st-ink); }
+.ev-sig .st-sec .ev-h h2::after { content: ""; display: block; width: 120px; height: 9px; margin: 22px auto 0; border: 0; opacity: 1;
+  background: radial-gradient(circle, var(--st-m) 0 2.4px, transparent 3px) 50% 50% / 9px 9px no-repeat,
+              linear-gradient(90deg, transparent, var(--st-m) 36%, transparent 44% 56%, var(--st-m) 64%, transparent) 50% 50% / 100% 1px no-repeat; }
+.st-tt { display: inline-block; }
+.st-sec .ev-lead, .st-sec .ev-text { margin-inline: auto; }
+.st-sec .ev-text, .st-sec .ev-small { color: var(--ev-muted); }
+/* between two parts on the page, a quiet mark */
+.st-sec:not(.st-band) + .st-sec:not(.st-band)::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: clamp(40px, 6vw, 70px);
+  translate: -50% -50%; background: linear-gradient(180deg, transparent, var(--st-m), transparent); opacity: .7; }
+
+/* ---------- glass cards with a lacquered edge ---------- */
+.st-card { position: relative; isolation: isolate; border-radius: var(--st-radius);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--ev-surface) 96%, transparent), color-mix(in srgb, var(--ev-surface) 74%, transparent));
+  border: 1px solid color-mix(in srgb, var(--ev-accent) 16%, rgb(255 255 255 / .7));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 2px rgb(0 0 0 / .04), 0 40px 70px -44px var(--st-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+.st-card::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(118deg, rgb(255 255 255 / .5), transparent 26%, transparent 70%, rgb(255 255 255 / .16)); mix-blend-mode: soft-light; }
+.ev-dark .st-card, .st-band .st-card { border-color: rgb(255 255 255 / .14);
+  background: linear-gradient(165deg, rgb(255 255 255 / .1), rgb(255 255 255 / .03));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 44px 80px -40px rgb(0 0 0 / .9); }
+.ev-dark .st-card::after, .st-band .st-card::after { background: linear-gradient(118deg, rgb(255 255 255 / .14), transparent 30%); mix-blend-mode: normal; }
+
+/* ---------- bands: full width, with the design's own art behind ---------- */
+.ev-sig .st-band { overflow: hidden; isolation: isolate; color: var(--st-on-deep); }
+.ev-sig .st-band--deep { background: var(--st-deep); }
+.ev-sig .st-band--tint { color: var(--ev-text); background: var(--st-tint); }
+.st-band__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.st-band::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .07;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.st-band--tint::after { opacity: .18; filter: invert(1); }
+.st-aurora { position: absolute; inset: 0; }
+.st-aurora i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; opacity: .5;
+  background: radial-gradient(closest-side, var(--c), transparent); }
+.st-aurora i:nth-child(1) { --c: color-mix(in srgb, var(--st-a) 70%, transparent); left: -48vmax; top: -50vmax; }
+.st-aurora i:nth-child(2) { --c: color-mix(in srgb, var(--st-b) 60%, transparent); right: -50vmax; top: -10vmax; opacity: .38; }
+.st-aurora i:nth-child(3) { --c: color-mix(in srgb, var(--st-m) 55%, transparent); left: 10%; bottom: -70vmax; opacity: .3; }
+.st-band--tint .st-aurora i { opacity: .28; }
+.st-band::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 1px; opacity: .5; background: linear-gradient(90deg, transparent, var(--st-m), transparent); }
+.ev-sig .st-band--deep .ev-h h2 { color: var(--st-on-deep); }
+.ev-sig .st-band--deep .ev-kicker { color: var(--st-deep-kick); }
+.ev-sig .st-band--deep .ev-text, .ev-sig .st-band--deep .ev-small, .ev-sig .st-band--deep .ev-lead { color: color-mix(in srgb, var(--st-on-deep) 84%, transparent); }
+.st-band--deep { --st-ic-bg: rgb(255 255 255 / .1); }
+
+/* ---------- the letter, under the design's emblem ---------- */
+.ev-sig .st-invitation { padding-bottom: clamp(60px, 9vw, 110px); }
+.ev-sig .st-invitation .ev-sec__in { max-width: 720px; }
+.st-emblem { display: grid; place-items: center; width: clamp(110px, 28vw, 150px); margin: 0 auto clamp(26px, 4vw, 40px); }
+.st-emblem > * { max-width: 100%; height: auto; }
+.st-invitation .ev-lead { max-width: 22ch; margin: 0 auto; font-family: var(--ev-display); font-weight: 400; font-style: italic;
+  font-size: clamp(1.8rem, 1.15rem + 2.8vw, 3.2rem); line-height: 1.22; color: var(--st-ink); text-wrap: balance; }
+.st-invitation .ev-text { max-width: 46ch; margin-top: 28px; font-size: 1.0625rem; line-height: 1.75; }
+.st-rule { display: flex; align-items: center; gap: 12px; width: min(220px, 60%); margin: clamp(30px, 5vw, 46px) auto 0; }
+.st-rule::before, .st-rule::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--st-m) 70%, transparent); }
+.st-rule i { width: 8px; height: 8px; rotate: 45deg; background: var(--st-foil); }
+
+/* ---------- the countdown: glass tiles, each number rolls in as it changes ---------- */
+.st-countdown .ev-count { display: flex; justify-content: center; gap: clamp(8px, 2.4vw, 22px); max-width: 640px; margin-inline: auto; }
+.ev-sig .st-countdown .ev-count__cell { flex: 1 1 0; display: grid; justify-items: center; gap: 14px; min-width: 0; padding: 0; overflow: visible;
+  border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ev-sig .st-countdown .ev-count__cell::before { content: none; }
+.ev-sig .st-countdown .ev-count__cell b { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; overflow: hidden;
+  border-radius: clamp(12px, 2.6vw, 20px); font-family: var(--ev-display); font-weight: 400; font-size: clamp(2.1rem, 1rem + 5vw, 4.6rem);
+  line-height: 1; font-variant-numeric: lining-nums tabular-nums; color: var(--st-num); text-shadow: 0 0 22px color-mix(in srgb, var(--st-num) 45%, transparent);
+  background: linear-gradient(180deg, rgb(255 255 255 / .17), rgb(255 255 255 / .05) 49.6%, rgb(0 0 0 / .2) 50%, rgb(255 255 255 / .06));
+  border: 1px solid rgb(255 255 255 / .18);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -10px 24px -16px rgb(0 0 0 / .6), 0 28px 44px -24px rgb(0 0 0 / .8);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); isolation: isolate; }
+.ev-sig .st-countdown .ev-count__cell b::before { content: attr(data-was); position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
+.ev-sig .st-countdown .ev-count__cell b::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; z-index: -1; height: 1px; background: rgb(0 0 0 / .35); box-shadow: 0 1px 0 rgb(255 255 255 / .14); }
+.ev-sig .st-countdown .ev-count__cell span { font-size: .625rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: color-mix(in srgb, var(--st-on-deep) 76%, transparent); }
+.ev-sig .st-countdown:not(.st-band--deep) .ev-count__cell b { --st-num: var(--ev-ink); text-shadow: none; color: var(--ev-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-surface) 96%, transparent), color-mix(in srgb, var(--ev-surface) 70%, transparent) 49.6%, color-mix(in srgb, var(--ev-accent2) 14%, var(--ev-surface)) 50%);
+  border-color: color-mix(in srgb, var(--ev-accent) 18%, rgb(255 255 255 / .8)); box-shadow: inset 0 1px 0 #fff, 0 28px 44px -28px var(--st-shadow); }
+.ev-sig .st-countdown:not(.st-band--deep) .ev-count__cell b::after { background: color-mix(in srgb, var(--ev-ink) 12%, transparent); box-shadow: 0 1px 0 rgb(255 255 255 / .75); }
+.ev-sig .st-countdown:not(.st-band--deep) .ev-count__cell span { color: var(--ev-muted); }
+.st-countdown .ev-count__done { font-family: var(--ev-display); font-style: italic; font-size: 1.6rem; }
+.st-when { margin-top: clamp(30px, 4vw, 44px) !important; font-size: .75rem; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; opacity: .85; }
+
+/* ---------- where to be: the stops of the day, then the venue on its map, then the notes ---------- */
+.st-venue .ev-sec__body { display: flex; flex-direction: column; align-items: center; gap: clamp(36px, 5vw, 56px); }
+.st-venue .ev-funcs { order: 1; position: relative; display: grid; gap: 0; width: 100%; max-width: 560px; margin: 0 auto; padding: 0; list-style: none; text-align: left; }
+.st-venue .ev-venue { order: 2; } .st-venue .ev-notes { order: 3; }
+.st-venue .ev-funcs::before { content: ""; position: absolute; left: 31px; top: 34px; bottom: 34px; width: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--st-m), color-mix(in srgb, var(--st-m) 30%, transparent)); }
+.ev-sig .st-venue .ev-func { position: relative; display: grid; grid-template-columns: 64px 1fr; column-gap: 20px; align-items: start; padding: 0 0 28px;
+  border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ev-sig .st-venue .ev-func::before { content: none; }
+.st-stop__i { grid-row: span 6; display: block; width: 64px; filter: drop-shadow(0 10px 12px color-mix(in srgb, var(--st-shadow) 30%, transparent)); }
+.st-venue .ev-func > :not(.st-stop__i) { grid-column: 2; margin: 0; }
+.st-venue .ev-func h3 { padding-top: 10px; font-family: var(--ev-display); font-weight: 400; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); line-height: 1.15; }
+.st-venue .ev-func__when { margin-top: 6px !important; font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--st-kick); }
+.st-venue .ev-func__venue { margin-top: 6px !important; color: var(--ev-muted); }
+.st-venue .ev-func .ev-btn { justify-self: start; margin-top: 12px; }
+@media (min-width: 820px) {   /* the stops in a row on wide screens */
+  .st-venue .ev-funcs { max-width: 1000px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); text-align: center; }
+  .st-venue .ev-funcs::before { left: 14%; right: 14%; top: 36px; bottom: auto; width: auto; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--st-m) 12% 88%, transparent); }
+  .ev-sig .st-venue .ev-func { grid-template-columns: 1fr; justify-items: center; padding: 0 14px; }
+  .st-stop__i { grid-row: auto; width: 72px; margin-bottom: 8px; }
+  .st-venue .ev-func > :not(.st-stop__i) { grid-column: 1; }
+  .st-venue .ev-func .ev-btn { justify-self: center; }
+}
+.st-venue .ev-venue { position: relative; overflow: hidden; width: 100%; max-width: 620px; margin: 0 auto; padding: 0 0 clamp(26px, 4vw, 36px); text-align: center; }
+.st-map { display: block; width: 100%; height: clamp(150px, 30vw, 210px); border-bottom: 1px solid var(--st-line); }
+.st-map .mp-land { fill: color-mix(in srgb, var(--ev-accent2) 20%, var(--ev-surface)); }
+.st-map .mp-park { fill: color-mix(in srgb, var(--ev-accent2) 34%, var(--ev-surface)); }
+.st-map .mp-water { stroke: color-mix(in srgb, var(--ev-accent) 22%, #E6F0F6); }
+.st-map .mp-road { stroke: color-mix(in srgb, #fff 90%, var(--ev-accent2)); }
+.st-map .mp-lane { stroke: color-mix(in srgb, var(--ev-accent2) 40%, #fff); stroke-width: 1.4; }
+.st-map .mp-blocks { fill: color-mix(in srgb, #fff 55%, transparent); }
+.st-map .mp-route { stroke: var(--ev-accent); stroke-dasharray: .012 .02; opacity: .8; }
+.st-map .mp-pulse ellipse { fill: none; stroke: var(--ev-accent); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ev-dark .st-map .mp-land, .st-band .st-map .mp-land { fill: color-mix(in srgb, var(--ev-accent) 8%, color-mix(in srgb, var(--ev-surface) 80%, #000)); }
+.ev-dark .st-map .mp-park, .st-band .st-map .mp-park { fill: color-mix(in srgb, var(--ev-accent2) 18%, var(--ev-surface)); }
+.ev-dark .st-map .mp-road, .st-band .st-map .mp-road { stroke: rgb(255 255 255 / .16); }
+.ev-dark .st-map .mp-water, .st-band .st-map .mp-water { stroke: color-mix(in srgb, var(--ev-accent) 24%, #22324A); }
+.ev-dark .st-map .mp-blocks, .st-band .st-map .mp-blocks { fill: rgb(255 255 255 / .08); }
+.ev-dark .st-map .mp-lane { stroke: rgb(255 255 255 / .12); }
+.st-venue .ev-venue__name { margin: clamp(22px, 4vw, 30px) 22px 6px; font-family: var(--ev-display); font-weight: 400; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem); line-height: 1.15; }
+.st-venue .ev-venue__addr { margin: 0 22px !important; color: var(--ev-muted); }
+.st-venue .ev-venue__time { margin: 14px 22px 0 !important; font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--st-kick); }
+.st-venue .ev-venue .ev-actions { justify-content: center; margin: 22px 18px 0; }
+.st-venue .ev-notes { display: grid; gap: 14px; width: 100%; max-width: 760px; text-align: left; }
+@media (min-width: 640px) { .st-venue .ev-notes { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+.ev-sig .st-venue .ev-note { padding: 20px 22px; border-radius: calc(var(--st-radius) - 6px); }
+.st-venue .ev-note h4 { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; font-family: var(--ev-display); font-weight: 400; font-size: 1.3rem; }
+.st-ni { width: 42px; flex: none; }
+
+/* ---------- the programme: on a thread, an illustrated stop for each moment ---------- */
+.st-programme .ev-prog__group { margin: 0 0 22px; font-family: var(--ev-display); font-weight: 400; font-size: 1.6rem; }
+.st-programme .ev-prog__group small { display: block; margin-top: 4px; font-family: var(--ev-body); font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--st-kick); }
+.st-programme .ev-prog { position: relative; display: grid; gap: clamp(18px, 3vw, 28px); max-width: 600px; margin: 0 auto clamp(30px, 5vw, 48px); padding: 0; list-style: none; text-align: left; }
+.st-programme .ev-prog::before { content: ""; position: absolute; left: 27px; top: 28px; bottom: 28px; width: 2px; border-radius: 2px; transform-origin: top;
+  background: linear-gradient(180deg, var(--st-m), color-mix(in srgb, var(--st-m) 25%, transparent)); }
+.ev-sig .st-programme .ev-prog__item { position: relative; display: grid; grid-template-columns: 56px 1fr; column-gap: 20px; align-items: center; padding: 0;
+  border: 0; background: none; box-shadow: none; }
+.ev-sig .st-programme .ev-prog__item::before, .ev-sig .st-programme .ev-prog__item::after { content: none; }
+.ev-sig .st-programme .ev-prog__item > .st-node { grid-row: 1 / span 2; grid-column: 1; width: 56px; filter: drop-shadow(0 8px 10px color-mix(in srgb, var(--st-shadow) 28%, transparent)); }
+.ev-sig .st-programme .ev-prog__item > time { grid-column: 2; grid-row: 1; text-align: left; font-family: var(--ev-display); font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem); line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; color: var(--st-kick); }
+.ev-sig .st-programme .ev-prog__item > div { grid-column: 2; grid-row: 2; }
+.st-programme .ev-prog__item h4 { margin: 4px 0 0; font-family: var(--ev-body); font-weight: 600; font-size: 1.0625rem; }
+.st-programme .ev-prog__item .ev-small { margin-top: 2px !important; }
+@media (min-width: 900px) {   /* alternating sides of a centred thread */
+  .st-programme .ev-prog { max-width: 860px; gap: 8px; }
+  .st-programme .ev-prog::before { left: 50%; translate: -50% 0; }
+  .ev-sig .st-programme .ev-prog__item { grid-template-columns: 1fr 72px 1fr; column-gap: 28px; min-height: 92px; }
+  .ev-sig .st-programme .ev-prog__item > .st-node { grid-column: 2; grid-row: 1 / span 2; width: 72px; }
+  .ev-sig .st-programme .ev-prog__item > time { grid-column: 1; grid-row: 1 / span 2; justify-self: end; text-align: right; font-size: 2.2rem; }
+  .ev-sig .st-programme .ev-prog__item > div { grid-column: 3; grid-row: 1 / span 2; }
+  .ev-sig .st-programme .ev-prog__item:nth-child(even) > time { grid-column: 3; justify-self: start; text-align: left; }
+  .ev-sig .st-programme .ev-prog__item:nth-child(even) > div { grid-column: 1; text-align: right; }
+}
+
+/* ---------- the menu: a printed card with a double rule ---------- */
+.st-menu .ev-menu { max-width: 560px; margin: 0 auto 22px; padding: clamp(40px, 7vw, 60px) clamp(24px, 6vw, 56px); text-align: center; }
+.st-menu .ev-menu > * { position: relative; z-index: 3; }
+.st-menu .ev-menu::before { content: ""; position: absolute; z-index: 1; inset: 12px; border: 1px solid color-mix(in srgb, var(--st-m) 60%, transparent);
+  border-radius: calc(var(--st-radius) - 10px); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--ev-surface) 90%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--st-m) 36%, transparent); pointer-events: none; }
+.st-menu__orn { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
+.st-menu__orn::before, .st-menu__orn::after { content: ""; width: 44px; height: 1px; background: var(--st-m); }
+.st-menu__orn i { width: 7px; height: 7px; rotate: 45deg; background: var(--st-foil); }
+.st-menu .ev-menu__name { font-family: var(--ev-display); font-weight: 400; font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem); line-height: 1.1; }
+.st-menu .ev-menu__course { margin: 30px 0 12px; font-family: var(--ev-body); font-size: .6875rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--st-kick); }
+.st-menu .ev-menu__items { display: grid; gap: 14px; padding: 0; list-style: none; }
+.st-menu .ev-menu__items li { display: grid; justify-items: center; gap: 2px; padding: 0; border: 0; background: none; }
+.st-menu .ev-menu__dish { font-family: var(--ev-display); font-size: 1.3rem; line-height: 1.25; }
+.st-menu .ev-tags { justify-content: center; }
+.st-menu .ev-note { max-width: 560px; margin: 0 auto 14px; padding: 18px 22px; text-align: center; border: 0; border-top: 1px solid var(--st-line); border-radius: 0; background: none; }
+.st-menu .ev-note h4 { font-family: var(--ev-display); font-weight: 400; font-size: 1.25rem; }
+
+/* ---------- dress code: large, with the colours as fabric chips ---------- */
+.st-dress-code .ev-dress { max-width: 18ch; margin: 0 auto; font-family: var(--ev-display); font-style: italic; font-weight: 400;
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.4rem); line-height: 1.12; color: var(--st-ink); text-wrap: balance; }
+.st-dress-code .ev-text { margin-top: 18px; }
+.st-swatches { display: flex; justify-content: center; gap: clamp(10px, 2vw, 16px); margin-top: clamp(26px, 4vw, 38px); }
+.st-swatches i { width: clamp(40px, 9vw, 54px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / .75), transparent 32%), radial-gradient(circle at 70% 80%, rgb(0 0 0 / .22), transparent 50%), var(--c);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35), 0 12px 18px -10px color-mix(in srgb, var(--st-shadow) 70%, transparent); }
+.st-swatches i:nth-child(1) { --c: var(--ev-accent); } .st-swatches i:nth-child(2) { --c: var(--ev-accent2); }
+.st-swatches i:nth-child(3) { --c: linear-gradient(135deg, var(--st-m-lo), var(--st-m-hi), var(--st-m)); } .st-swatches i:nth-child(4) { --c: var(--ev-text); }
+
+/* ---------- the reply card, with the design's emblem pressed onto it, on a band ---------- */
+.ev-sig .st-rsvp .ev-sec__in { max-width: 660px; padding: 84px clamp(20px, 6vw, 58px) clamp(36px, 6vw, 56px); border-radius: calc(var(--st-radius) + 4px);
+  color: var(--ev-text); background: radial-gradient(120% 50% at 50% 0%, color-mix(in srgb, #fff 55%, var(--ev-surface)), transparent 72%), var(--ev-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--st-m) 50%, transparent), 0 0 0 7px color-mix(in srgb, var(--ev-surface) 22%, transparent),
+              0 70px 120px -50px rgb(0 0 0 / .85), 0 24px 44px -26px rgb(0 0 0 / .55); }
+.ev-dark .st-rsvp .ev-sec__in { background: radial-gradient(120% 50% at 50% 0%, color-mix(in srgb, var(--ev-accent) 12%, var(--ev-surface)), transparent 72%), var(--ev-surface); }
+.st-reply__emblem { position: absolute; z-index: 3; top: 0; left: 50%; width: clamp(96px, 24vw, 118px); translate: -50% -50%; filter: drop-shadow(0 14px 16px rgb(0 0 0 / .4)); }
+.st-reply__emblem > * { display: block; width: 100%; height: auto; }
+.ev-sig .st-rsvp .ev-sec__in .ev-kicker { color: var(--ev-ink-s); }
+.ev-sig .st-rsvp .ev-sec__in .ev-h h2 { color: var(--ev-text); }
+.st-rsvp .ev-sec__in .ev-text, .st-rsvp .ev-sec__in .ev-small { color: var(--ev-muted); }
+.st-rsvp .st-badge { display: none; }
+.st-rsvp .ev-rsvp { text-align: left; }
+.st-rsvp .ev-rsvp__note { text-align: center; font-family: var(--ev-display); font-style: italic; font-size: 1.3rem; line-height: 1.4; }
+.st-rsvp .ev-choice { justify-content: flex-start; }
+.st-rsvp .ev-input { border-radius: 14px; background: color-mix(in srgb, var(--ev-bg) 40%, var(--ev-surface)); border-color: color-mix(in srgb, var(--ev-accent) 26%, var(--ev-line)); }
+.st-rsvp .ev-input:focus { border-color: var(--ev-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ev-accent) 18%, transparent); }
+.st-rsvp .ev-radio span, .st-rsvp .ev-check span { border-radius: 999px; background: transparent; border-color: color-mix(in srgb, var(--ev-accent) 40%, transparent); }
+.st-rsvp .ev-radio input:checked + span, .st-rsvp .ev-check input:checked + span { color: var(--ev-btn-text); border-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-btn) 78%, #fff), var(--ev-btn) 55%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 8px 16px -8px var(--ev-btn); }
+.st-rsvp .ev-attending { border-style: solid; border-color: var(--st-line); border-radius: 18px; background: color-mix(in srgb, var(--ev-bg) 35%, transparent); }
+.st-rsvp .ev-btn--wide { position: relative; overflow: hidden; min-height: 58px; border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-btn) 80%, #fff), var(--ev-btn) 50%, color-mix(in srgb, var(--ev-btn) 86%, #000));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 18px 30px -16px var(--ev-btn); }
+.st-rsvp .ev-btn--wide::after { content: ""; position: absolute; inset: 0; translate: -120% 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .42) 50%, transparent 70%); }
+.st-rsvp .ev-thanks { margin-inline: auto; padding: 0; border: 0; background: none; }
+
+/* ---------- your place: a folded place card ---------- */
+.ev-sig .st-seating .ev-table { position: relative; max-width: 520px; margin: 0 auto; padding: clamp(48px, 7vw, 62px) 28px clamp(32px, 5vw, 42px); gap: 8px; }
+.st-seating .ev-table::before { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 1px; z-index: 3; background: var(--st-line); }
+.st-seating .ev-table__label { position: relative; z-index: 3; font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--ev-muted); }
+.st-seating .ev-table__name { position: relative; z-index: 3; font-family: var(--ev-display); font-weight: 400; font-style: italic; font-size: clamp(2.4rem, 1.7rem + 3vw, 3.6rem); color: var(--ev-ink-s); }
+.st-seating .ev-table .ev-small { position: relative; z-index: 3; }
+
+/* ---------- moments: a bento grid with no gaps, whatever the number of photos ---------- */
+.ev-sig .st-gallery { padding-inline: clamp(8px, 1.6vw, 18px); }
+.ev-sig .st-gallery .ev-sec__in { max-width: 1200px; }
+.st-gallery .ev-gal { gap: clamp(6px, 1vw, 12px); grid-auto-flow: row dense; text-align: left; }
+.st-gallery .ev-gal__item { grid-row: auto; aspect-ratio: 4 / 5; overflow: hidden; border-radius: calc(var(--st-radius) - 8px); isolation: isolate;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 16%, transparent), 0 24px 40px -30px var(--st-shadow); }
+.st-gallery .ev-gal__item img { transition: scale 1.2s cubic-bezier(.2, .8, .2, 1); }
+.st-gallery .ev-gal__item:hover img { scale: 1.05; }
+@media (max-width: 719px) {
+  .st-gallery .ev-gal__item:nth-child(3n+1), .st-gallery .ev-gal__item:nth-child(3n+2):last-child { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+}
+@media (min-width: 720px) {
+  .st-gallery .ev-gal__item:nth-child(6n+1) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  .st-gallery .ev-gal__item:nth-child(12n+7) { grid-column: 2 / span 2; }
+  .st-gallery .ev-gal__item:nth-child(6n+1):last-child, .st-gallery .ev-gal__item:nth-child(6n+4):last-child { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 21 / 9; }
+  .st-gallery .ev-gal__item:nth-child(6n+1):nth-last-child(2) { grid-row: auto; }
+  .st-gallery .ev-gal__item:nth-child(6n+5):last-child { grid-column: span 2; aspect-ratio: auto; }
+}
+.st-gallery .ev-gal__art { background: var(--ev-surface); }
+.st-tile { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.st-tile > svg { width: 62%; height: auto; max-height: 80%; }
+
+/* ---------- the practical notes, side by side on wide screens ---------- */
+.st-info { max-width: 1240px; margin: 0 auto; padding: clamp(8px, 2vw, 24px) 0 clamp(24px, 4vw, 56px); }
+.ev-sig .st-info .st-sec { padding-block: clamp(54px, 7vw, 80px); }
+.st-info .st-sec + .st-sec { border-top: 1px solid var(--st-line); }
+.st-info .st-sec + .st-sec::before { content: none; }
+.ev-sig .st-info .ev-sec__in { max-width: 520px; }
+.ev-sig .st-info .ev-h h2 { font-size: clamp(2.1rem, 1.5rem + 2vw, 2.9rem); }
+.st-info .st-badge { width: 64px; }
+.st-info .ev-list, .st-info .ev-contacts { display: grid; gap: 12px; margin-top: 10px; padding: 0; list-style: none; text-align: center; grid-template-columns: none; }
+.ev-sig .st-info .ev-list li, .ev-sig .st-info .ev-contacts li { display: grid; justify-items: center; gap: 4px; padding: 20px 18px; border-radius: calc(var(--st-radius) - 8px);
+  border: 1px solid var(--st-line); background: color-mix(in srgb, var(--ev-surface) 60%, transparent); }
+.st-info .ev-list h4, .st-info .ev-contacts h4 { font-family: var(--ev-display); font-weight: 400; font-size: 1.4rem; line-height: 1.2; }
+.st-info .ev-list li .ev-btn { justify-self: center; margin-top: 8px; }
+.st-info .ev-contacts .ev-actions { justify-content: center; margin-top: 8px; }
+.st-info .ev-note { padding: 0 0 12px; border: 0; background: none; }
+@media (min-width: 900px) {
+  .st-info--2, .st-info--3 { display: grid; padding-inline: var(--ev-pad); }
+  .st-info--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-info--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ev-sig .st-info .st-sec { padding-inline: clamp(18px, 2.4vw, 36px); }
+  .st-info .st-sec + .st-sec { border-top: 0; border-left: 1px solid var(--st-line); }
+}
+
+/* ---------- the photo, edge to edge, melting into the page ---------- */
+.ev-sig .st-photo { position: relative; max-width: none; margin: 0; padding: 0; overflow: hidden; }
+.ev-sig .st-photo .ev-photo { width: 100%; aspect-ratio: 4 / 5; max-height: 88vh; border-radius: 0; box-shadow: none; outline: 0; }
+.ev-sig .st-photo .ev-photo img { width: 100%; height: 100%; object-fit: cover; }
+.st-photo .ev-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-bg) 55%, transparent), transparent 16%, transparent 62%, var(--ev-bg)); }
+.st-photo::after { content: ""; position: absolute; z-index: 1; inset: clamp(14px, 2.4vw, 26px) clamp(14px, 2.4vw, 26px) 18%; pointer-events: none;
+  border: 1px solid rgb(255 255 255 / .6); border-bottom: 0; border-radius: calc(var(--st-radius) + 6px) calc(var(--st-radius) + 6px) 0 0; }
+@media (min-width: 720px) { .ev-sig .st-photo .ev-photo { aspect-ratio: 21 / 10; } }
+
+/* ---------- art (suite_art.py): lacquered spheres, satin, glass and metal in the design's colours ---------- */
+.sa { display: block; width: 100%; height: auto; overflow: visible; }
+.sa .sa-a { fill: url(#st-ga); } .sa .sa-a2 { fill: var(--st-a-lo); } .sa .sa-b { fill: url(#st-gb); } .sa .sa-m { fill: url(#st-gm); }
+.sa .sa-hi { fill: #fff; opacity: .55; } .sa .sa-gl { fill: #fff; opacity: .65; } .sa .sa-hi2 { fill: #fff; stroke: #fff; opacity: .75; }
+.sa .sa-str { fill: none; stroke: color-mix(in srgb, var(--st-m-lo) 75%, transparent); stroke-width: 1.4; }
+.sa .sa-ringm { fill: none; stroke: url(#st-gm); stroke-width: 2.4; } .sa .sa-ridge { stroke: rgb(0 0 0 / .22); stroke-width: 1; }
+.sa .sa-band { stroke: url(#st-gm); stroke-width: 3; } .sa .sa-dot { fill: var(--st-m-hi); }
+.sa .sa-mono { font-family: var(--ev-display); font-size: 30px; letter-spacing: .04em; fill: var(--st-m-hi); }
+.sa .sa-shadow { fill: rgb(0 0 0 / .16); } .sa .sa-shade { fill: rgb(0 0 0 / .14); } .sa .sa-shade2 { fill: rgb(0 0 0 / .2); }
+.sa .sa-facet { fill: rgb(255 255 255 / .3); } .sa .sa-facet2 { fill: rgb(0 0 0 / .16); }
+.sa .sa-leaf { fill: #2F6B45; stroke: #1D4630; stroke-width: 1; } .sa .sa-vein { stroke: #79B08A; stroke-width: 1.2; }
+.sa .sa-bamboo { fill: #DCC48E; } .sa .sa-node { stroke: #B39556; stroke-width: 1.6; } .sa .sa-band2 { fill: #B39556; }
+.sa .sa-tine { fill: none; stroke: #CFB37A; stroke-width: 1.6; stroke-linecap: round; }
+.sa-steam path { stroke: rgb(255 255 255 / .7); stroke-width: 3; stroke-linecap: round; }
+.sa .sa-thread { stroke: color-mix(in srgb, var(--st-m) 60%, transparent); stroke-width: 1; }
+.sa .sa-pearl { stroke: rgb(120 90 70 / .12); stroke-width: .5; }
+.sa .sa-plate { fill: var(--ev-surface); } .sa .sa-plate2 { fill: none; stroke: color-mix(in srgb, var(--st-m) 65%, transparent); stroke-width: 1; }
+.sa-wreath .sa-mono { fill: var(--ev-ink-s); }
+.sa .sa-cord { stroke: url(#st-gm); stroke-width: 3; }
+.sa .sa-fr { fill: none; stroke-width: 1.7; stroke-linecap: round; } .sa .sa-fr--0 { stroke: var(--st-a); } .sa .sa-fr--1 { stroke: var(--st-a-lo); } .sa .sa-fr--2 { stroke: var(--st-a-hi); }
+.sa .sa-wrap { fill: url(#st-gm); } .sa .sa-wrap2 { stroke: var(--st-m-lo); stroke-width: 1; }
+.sa .sa-wood { fill: #C99C63; } .sa .sa-thr { stroke: var(--st-a-lo); stroke-width: 1; opacity: .45; } .sa .sa-thr2 { stroke: var(--st-a); stroke-width: 2; }
+.sa .sa-fur { fill: #C99A6B; } .sa .sa-furin { fill: #F1C6B4; } .sa .sa-muzzle { fill: #F2DDC2; } .sa .sa-nose { fill: #3B2719; }
+.sa .sa-noseglint { fill: #fff; opacity: .7; } .sa .sa-mouth { stroke: #3B2719; stroke-width: 2.2; stroke-linecap: round; }
+.sa .sa-eye { fill: #2A1B12; } .sa .sa-eyeglint { fill: #fff; } .sa .sa-cheek { fill: #F29CA8; opacity: .55; }
+.sa .sa-knotb { fill: var(--st-a-lo); }
+.sa .sa-arc { stroke-width: 9; stroke-linecap: round; } .sa .sa-arc--0 { stroke: var(--st-a); } .sa .sa-arc--1 { stroke: var(--st-m); }
+.sa .sa-arc--2 { stroke: var(--st-b); } .sa .sa-arc--3 { stroke: var(--st-a-hi); } .sa .sa-cloud { fill: #fff; }
+.sa-bowtie .sa-or { font-family: var(--ev-display); font-style: italic; font-size: 22px; fill: var(--ev-muted); }
+.sa .sa-knotp { fill: var(--st-a-lo); } .sa .sa-knott { fill: var(--st-b-lo); }
+.sa .sa-glass { fill: rgb(255 255 255 / .14); stroke: color-mix(in srgb, var(--st-m-hi) 80%, #fff); stroke-width: 1.4; }
+.sa .sa-fizz { fill: url(#st-gm); opacity: .92; } .sa .sa-stem { stroke: color-mix(in srgb, var(--st-m-hi) 70%, #fff); stroke-width: 2.4; stroke-linecap: round; }
+.sa .sa-rim { stroke: #fff; stroke-width: 1.6; } .sa .sa-bub { fill: #fff; opacity: .8; } .sa .sa-drop { fill: var(--st-m-hi); }
+.sa .sa-perf { stroke: rgb(0 0 0 / .3); stroke-width: 1.4; stroke-dasharray: 3 4; } .sa .sa-tline { stroke: rgb(0 0 0 / .22); stroke-width: 1; }
+.sa .sa-admit { font-family: var(--ev-body); font-size: 9px; font-weight: 700; letter-spacing: .3em; fill: rgb(40 25 5 / .6); }
+.sa-ticket .sa-mono { fill: rgb(40 25 5 / .78); font-size: 24px; }
+.sa .sa-branch { stroke: var(--st-m); stroke-width: 1.6; stroke-linecap: round; }
+.sa .sa-olive { fill: color-mix(in srgb, var(--st-m) 28%, transparent); stroke: var(--st-m); stroke-width: 1; } .sa .sa-berry { fill: var(--st-m); }
+.sa .sa-stemm { stroke: var(--st-m); stroke-width: 1.4; } .sa .sa-leafm { fill: color-mix(in srgb, var(--st-m) 16%, transparent); stroke: var(--st-m); stroke-width: 1.3; }
+.sa .sa-pet { fill: var(--st-ic-paper); stroke: var(--st-m); stroke-width: 1.3; } .sa .sa-pet2 { fill: color-mix(in srgb, var(--st-ic-paper) 88%, var(--st-m)); stroke: var(--st-m); stroke-width: 1.3; }
+.sa .sa-stam { stroke: var(--st-m-lo); stroke-width: 1.2; stroke-linecap: round; }
+.sa .sa-body, .sa .sa-wing { fill: var(--st-ic-paper); stroke: var(--st-m); stroke-width: 1.2; } .sa .sa-wing2 { fill: color-mix(in srgb, var(--st-ic-paper) 85%, var(--st-m)); stroke: var(--st-m); stroke-width: 1; }
+.sa .sa-eye2 { fill: var(--st-m-lo); } .sa .sa-beak { fill: var(--st-m); } .sa .sa-twig { stroke: var(--st-m-lo); stroke-width: 1.2; } .sa .sa-olive2 { fill: color-mix(in srgb, var(--st-m) 55%, transparent); }
+.st-bow .bw-a, .st-bow .bw-k { fill: url(#st-ga); } .st-bow .bw-b { fill: var(--st-a-lo); opacity: .5; }
+.st-bow .bw-line { fill: none; stroke: var(--st-a-lo); opacity: .45; } .st-bow .bw-hi { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: .6; }
+/* scenes behind a band */
+.sa-baubles { position: absolute; top: 0; left: 0; width: 100%; height: clamp(170px, 24vw, 280px); }
+.sa-lights { position: absolute; top: 4px; left: 0; width: 100%; height: clamp(54px, 8vw, 90px); }
+.sa-lights .sa-wire { fill: none; stroke: color-mix(in srgb, var(--st-m-lo) 80%, #000); stroke-width: 1.6; }
+.sa-bulb ellipse { fill: #FFE7A3; } .sa-bulb--1 ellipse { fill: var(--st-a-hi); } .sa-bulb--2 ellipse { fill: var(--st-b-hi); }
+.sa-bulb { filter: drop-shadow(0 0 6px rgb(255 232 170 / .8)); }
+.sa-ribbons { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sa-rib__b { fill: none; stroke: url(#st-ga); stroke-width: 26; stroke-linecap: round; opacity: .32; }
+.sa-rib__h { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: .5; translate: 0 -8px; }
+.sa-rib--1 .sa-rib__b { stroke: url(#st-gb); opacity: .4; } .sa-rib--2 .sa-rib__b { stroke: url(#st-gm); opacity: .22; stroke-width: 14; }
+.sa-bubbles, .sa-confetti, .sa-stars, .sa-spots { position: absolute; inset: 0; overflow: hidden; }
+.sa-bubbles i { position: absolute; top: var(--y); left: var(--x); width: var(--s); aspect-ratio: 1; border-radius: 50%; opacity: var(--o);
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / .95) 0 9%, rgb(255 255 255 / .22) 24%, transparent 58%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), inset -4px -6px 10px rgb(255 255 255 / .18); }
+.ev-sig:not(.ev-dark) :is(.st-band--tint, .st-tile, header) .sa-bubbles:not(.cs-fizz) i { background: radial-gradient(circle at 32% 28%, #fff 0 10%, color-mix(in srgb, var(--st-a) 22%, transparent) 30%, transparent 62%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-a) 42%, transparent), inset -4px -6px 10px rgb(255 255 255 / .5); }
+.sa-confetti i { position: absolute; top: var(--y); left: var(--x); width: calc(9px * var(--s)); height: calc(15px * var(--s)); border-radius: 2px; rotate: var(--r);
+  background: linear-gradient(135deg, rgb(255 255 255 / .55), transparent 50%), var(--c); opacity: .9; }
+.sa-c0 { --c: var(--st-a); } .sa-c1 { --c: var(--st-b); } .sa-c2 { --c: var(--st-m); } .sa-c3 { --c: var(--st-a-hi); }
+.sa-stars i { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; background: var(--st-m-hi); opacity: .85;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.sa-spots__ring { position: absolute; inset: -40%; }
+.sa-spots i { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; border-radius: 50%; background: #fff; opacity: var(--o);
+  box-shadow: 0 0 14px 3px rgb(255 255 255 / .55); }
+.sa-fireworks { position: absolute; inset: 8px 0 auto; width: 100%; height: clamp(130px, 17vw, 210px); }
+.st-tile > .sa-fireworks--tile { position: static; width: 84%; height: auto; }
+.sa-fw path { stroke-width: 2; stroke-linecap: round; }
+.sa-fw--0 { stroke: var(--st-m-hi); fill: var(--st-m-hi); } .sa-fw--1 { stroke: var(--st-a-hi); fill: var(--st-a-hi); } .sa-fw--2 { stroke: #fff; fill: #fff; }
+.st-tile .sa-bubbles i, .st-tile .sa-confetti i { --o: .9; }
+.st-tile { --rise: 420px; }
+.st-tile > .sa-bubbles, .st-tile > .sa-confetti, .st-tile > .sa-spots { position: absolute; inset: 0; }
+
+/* ---------- motion, for visitors who welcome it ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.st-i, .st-map) .i-sp { animation: st-twinkle 3.2s ease-in-out infinite; }
+  :is(.st-i, .st-map) .i-fl { animation: st-flicker 2.6s ease-in-out infinite; }
+  .st-aurora i { animation: st-drift 26s ease-in-out infinite alternate; }
+  .st-aurora i:nth-child(2) { animation-duration: 32s; animation-direction: alternate-reverse; }
+  .st-aurora i:nth-child(3) { animation-duration: 38s; }
+  .ev-sig .st-countdown .ev-count__cell b.is-tick { animation: st-roll-in .55s cubic-bezier(.2, .8, .2, 1); }
+  .ev-sig .st-countdown .ev-count__cell b.is-tick::before { animation: st-roll-out .55s cubic-bezier(.2, .8, .2, 1); }
+  .st-rsvp .ev-btn--wide::after { animation: st-sheen 5.5s ease-in-out 1.5s infinite; }
+  .st-map .mp-pulse ellipse { animation: st-pulse 2.6s ease-out 1.4s infinite; }
+  .st-map .mp-pulse ellipse + ellipse { animation-delay: 2.7s; }
+  /* parts settle into view: the badge pops, its outline draws, the title rises */
+  .ev-motion .st-sec .st-badge { opacity: 0; scale: .5; rotate: -12deg; transition: opacity .5s ease .1s, scale .9s cubic-bezier(.3, 1.5, .5, 1) .1s, rotate .9s cubic-bezier(.3, 1.5, .5, 1) .1s; }
+  .ev-motion .st-sec .is-in .st-badge { opacity: 1; scale: 1; rotate: 0deg; }
+  .ev-motion .st-sec :is(.st-i, .st-map) .i-ln { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease .4s; }
+  .ev-motion .st-sec .is-in :is(.st-i, .st-map) .i-ln { stroke-dashoffset: 0; }
+  .ev-motion .st-sec .st-tt { clip-path: inset(0 -.2em 100% -.2em); translate: 0 .4em; transition: clip-path 1.1s cubic-bezier(.2, .9, .2, 1) .2s, translate 1.1s cubic-bezier(.2, .9, .2, 1) .2s; }
+  .ev-motion .st-sec .is-in .st-tt { clip-path: inset(-.3em -.2em -.35em -.2em); translate: 0 0; }
+  .ev-motion .st-emblem, .ev-motion .st-reply__emblem { opacity: 0; scale: 1.6; transition: opacity .45s ease .4s, scale .8s cubic-bezier(.3, 1.45, .5, 1) .4s; }
+  .ev-motion .is-in .st-emblem, .ev-motion .is-in > .st-reply__emblem { opacity: 1; scale: 1; }
+  .ev-motion .st-map .mp-pin { opacity: 0; translate: 0 -70px; transition: opacity .3s ease .5s, translate .9s cubic-bezier(.3, 1.6, .5, 1) .5s; }
+  .ev-motion .is-in .st-map .mp-pin { opacity: 1; translate: 0 0; }
+  .ev-motion .st-map .mp-route { stroke-dasharray: .012 .02; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s ease .8s; }
+  .ev-motion .is-in .st-map .mp-route { stroke-dashoffset: 0; }
+  .ev-motion .st-programme .ev-prog::before, .ev-motion .st-venue .ev-funcs::before { scale: 1 0; transition: scale 1.8s cubic-bezier(.4, 0, .2, 1) .3s; }
+  .ev-motion .is-in .ev-prog::before, .ev-motion .is-in .ev-funcs::before { scale: 1 1; }
+  .ev-motion .st-node, .ev-motion .st-stop__i { opacity: 0; scale: .4; transition: opacity .4s ease, scale .7s cubic-bezier(.3, 1.5, .5, 1); }
+  .ev-motion .is-in .st-node, .ev-motion .is-in .st-stop__i { opacity: 1; scale: 1; }
+  .ev-motion .is-in .ev-prog__item:nth-child(1) .st-node, .ev-motion .is-in .ev-func:nth-child(1) .st-stop__i { transition-delay: .5s; }
+  .ev-motion .is-in .ev-prog__item:nth-child(2) .st-node, .ev-motion .is-in .ev-func:nth-child(2) .st-stop__i { transition-delay: .75s; }
+  .ev-motion .is-in .ev-prog__item:nth-child(3) .st-node, .ev-motion .is-in .ev-func:nth-child(3) .st-stop__i { transition-delay: 1s; }
+  .ev-motion .is-in .ev-prog__item:nth-child(4) .st-node, .ev-motion .is-in .ev-func:nth-child(n+4) .st-stop__i { transition-delay: 1.25s; }
+  .ev-motion .is-in .ev-prog__item:nth-child(n+5) .st-node { transition-delay: 1.5s; }
+  .ev-motion .st-swatches i { opacity: 0; scale: .3; transition: opacity .4s ease, scale .8s cubic-bezier(.3, 1.6, .5, 1); }
+  .ev-motion .is-in .st-swatches i { opacity: 1; scale: 1; }
+  .ev-motion .is-in .st-swatches i:nth-child(2) { transition-delay: .12s; } .ev-motion .is-in .st-swatches i:nth-child(3) { transition-delay: .24s; }
+  .ev-motion .is-in .st-swatches i:nth-child(4) { transition-delay: .36s; }
+  @supports (animation-timeline: view()) {
+    .st-aurora { animation: st-par linear both; animation-timeline: view(); animation-range: cover; }
+    .st-photo .ev-photo img { animation: st-zoom linear both; animation-timeline: view(); animation-range: entry 0% exit 60%; }
+  }
+}
+@keyframes sa-swing { from { rotate: -5deg; } to { rotate: 5deg; } }
+@keyframes sa-glow { from { opacity: .45; } to { opacity: 1; } }
+@keyframes sa-rise { 0% { translate: 0 0; opacity: 0; } 12%, 85% { opacity: var(--o); } 100% { translate: 0 calc(-1 * var(--rise, 125vh)); opacity: 0; } }
+@keyframes sa-fall { from { translate: 0 0; rotate: var(--r); } to { translate: 40px var(--rise, 125vh); rotate: calc(var(--r) + 540deg); } }
+@keyframes sa-turn { to { rotate: 360deg; } }
+@keyframes sa-burst { 0% { scale: .2; opacity: 0; } 12% { opacity: 1; } 45% { scale: 1; opacity: .9; } 70%, 100% { scale: 1.08; opacity: 0; } }
+@keyframes sa-flow { from { translate: -40px 0; } to { translate: 40px 12px; } }
+@keyframes sa-steam { 0% { opacity: 0; translate: 0 10px; } 40% { opacity: .9; } 100% { opacity: 0; translate: 0 -16px; } }
+@keyframes st-twinkle { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .45; opacity: .5; } }
+@keyframes st-flicker { 0%, 100% { scale: 1 1; } 30% { scale: .94 1.06; } 60% { scale: 1.04 .95; } }
+@keyframes st-drift { from { translate: 0 0; scale: 1; } to { translate: 8vmax 6vmax; scale: 1.15; } }
+@keyframes st-roll-in { from { color: transparent; text-shadow: 0 -1.1em 0 var(--st-num); } to { text-shadow: 0 0 0 var(--st-num); } }
+@keyframes st-roll-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 .9em; } }
+@keyframes st-sheen { 0%, 72% { translate: -120% 0; } 100% { translate: 120% 0; } }
+@keyframes st-pulse { from { opacity: .7; scale: .3; } to { opacity: 0; scale: 1.8; } }
+@keyframes st-par { from { translate: 0 -7%; } to { translate: 0 7%; } }
+@keyframes st-zoom { from { scale: 1.12; } to { scale: 1; } }
+
+@media print {
+  .st-band__bg, .st-badge, .st-swatches, .st-map { display: none !important; }
+  .ev-sig .st-band { background: none; color: inherit; }
+}
 ```
 
 ### `static/img/favicon.svg`
@@ -25865,7 +28141,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
 
 ### `static/js/eventsite.js`
 
-<!-- FILE: static/js/eventsite.js sha256=b218249cbd977ecde68d906dd096bf306dd2febea5d2671f109689d05f14a872 nl=1 -->
+<!-- FILE: static/js/eventsite.js sha256=4ea0dfce3c95905a29f9af22d6cd9c520f91d456b0118d7e06e78191a38e3d27 nl=1 -->
 ```javascript
 /* Event website behaviour: live countdown, show/hide attending details, focus the thank-you. */
 (function () {
@@ -25883,6 +28159,7 @@ select.ev-input { appearance: none; background-image: linear-gradient(45deg, tra
     var tickFx = document.body.classList.contains("ev-sig") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function set(cell, v) {
       if (cell.textContent === v) return;
+      cell.setAttribute("data-was", cell.textContent);   // the number that rolls away (suite.css)
       cell.textContent = v;
       if (tickFx) { cell.classList.remove("is-tick"); void cell.offsetWidth; cell.classList.add("is-tick"); }
     }
@@ -27350,7 +29627,7 @@ class OwnDomainTest(unittest.TestCase):
 
 ### `tests/test_december.py`
 
-<!-- FILE: tests/test_december.py sha256=01ecd0abee996a852af589261ef736a4e5ed8c9ef2baf0e7f7a24ecda6c3c46d nl=1 -->
+<!-- FILE: tests/test_december.py sha256=a322d4d5e8a5cda596e28a3cab4ebf0987094c94ba00a03c4e65b838ccf7a667 nl=1 -->
 ```python
 """The December 2026 changes: the signed-in profile, uploads that show in the preview, the design step,
 testimonials, calendar links and the other customer-facing improvements."""
@@ -27836,6 +30113,203 @@ class SignatureFinishTest(unittest.TestCase):
         self.assertNotIn('class="ev-banner', thumb)
         self.assertIn('class="ev-watermark"', thumb)
         self.assertIn('class="ev-banner ev-banner--draft"', self.c.get(f"/dashboard/events/{uid}/preview").text)
+
+
+class TraditionalWeddingRedesignTest(unittest.TestCase):
+    """The Traditional wedding template, redesigned below the envelope: each part of the day has its own
+    setting instead of a stack of matching cards, and the cowhide, gold seal, pampas and beads carry on down."""
+
+    def setUp(self):
+        self.app = fresh_app("nguni-redesign")
+        self.c = Client(self.app)
+        self.text = self.c.get("/templates/nguni/preview").text
+
+    def section(self, key):
+        m = re.search(rf'<section class="ev-sec ev-sec--{key} ([^"]*)"', self.text)
+        self.assertIsNotNone(m, key)
+        return m.group(1).split()
+
+    def test_each_part_of_the_day_has_its_own_setting(self):
+        self.assertIn("nv-band--night", self.section("countdown"))          # the countdown at night
+        self.assertIn("nv-band--hide", self.section("menu"))                # the menu card rests on cowhide
+        self.assertIn("nv-band--night", self.section("rsvp"))
+        self.assertIn('class="nv-reply__seal"', self.text)                  # the reply card is sealed like the envelope
+        self.assertIn('class="nv-letter__seal"', self.text)                 # and so is the letter
+        self.assertIn('class="nv-count__when"', self.text)                  # the day and the place under the countdown
+        self.assertIn('class="nv-venue__pin"', self.text)
+        self.assertIn('class="nv-beads"', self.text)                        # the dress code over a string of beads
+        self.assertEqual(self.text.count("nv-dress__pm "), 2)                # between two sprays of pampas
+        self.assertIn('class="nv-tile nv-tile--baskets"', self.text)         # a sample gallery shows the suite's materials
+        self.assertNotIn("nv-strip", self.text)                              # no more pill dividers between cards
+        for kicker in ("Until the day", "Where to be", "On the day", "At the table", "Kindly reply", "Get in touch"):
+            self.assertIn(f'<p class="ev-kicker">{kicker}</p>', self.text, kicker)
+        # the envelope opening the page is unchanged
+        for mark in ("env-flap", "nv-hide", "nv-card__seal"):
+            self.assertIn(mark, self.text, mark)
+
+    def test_the_page_follows_the_order_of_the_day(self):
+        order = re.findall(r'<section class="ev-sec ev-sec--(\w+)', self.text)
+        self.assertEqual(order, ["invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp",
+                                 "seating", "gallery", "accommodation", "registry", "contact"])
+        nav = re.search(r'<nav class="ev-nav iv-nav nv-nav".*?</nav>', self.text, re.S).group(0)
+        links = re.findall(r'href="#(\w+)"', nav)
+        self.assertEqual(links, [k for k in order if k != "countdown"])     # the menu at the top agrees
+        # the practical notes sit side by side on wide screens
+        info = re.search(r'<div class="nv-info nv-info--3">(.*?)</div></section></div>', self.text, re.S)
+        self.assertIsNotNone(info)
+        self.assertEqual(re.findall(r'ev-sec--(\w+)', info.group(1)), ["accommodation", "registry", "contact"])
+
+    def test_no_id_is_used_twice(self):
+        """Each gold seal draws with its own gradients: a repeated id would paint one seal with another's."""
+        ids = re.findall(r'\sid="([^"]+)"', self.text)
+        self.assertEqual(sorted(k for k in set(ids) if ids.count(k) > 1), [])
+
+    def test_sections_with_nothing_to_show_are_left_out(self):
+        from app.eventsite import demo, render as R
+        ev = demo.demo_event("nguni", "weddings")
+        ev["_functions"] = ev["_functions"][:1]
+        ev["_schedule"], ev["_menus"], ev["_gallery"], ev["_hero"] = [], [], [], ""
+        ev["info"].update(registry=[], accommodation=[], gift_note="", dress_code="", dress_code_notes="", drinks="")
+        text = R.render(ev, "demo", None, None)
+        self.assertEqual(re.findall(r'<section class="ev-sec ev-sec--(\w+)', text),
+                         ["invitation", "countdown", "venue", "rsvp", "seating", "contact"])
+        self.assertIn('<div class="nv-info nv-info--1">', text)
+        self.assertNotIn('class="iv-photo', text)                             # no photo: the letter's seal stands alone
+        self.assertIn('class="nv-letter__seal"', text)
+
+    def test_long_names_are_set_smaller_not_broken_mid_word(self):
+        from app.eventsite.invites import name_fit
+        self.assertEqual(name_fit({"names": ["Lerato", "Sipho"]}), "")
+        self.assertEqual(name_fit({"names": ["Nomvuselelo Thandeka", "Sipho"]}), ' style="--nv-fit:0.82"')
+        self.assertEqual(name_fit({"names": ["Ntokozo-Nomaswazi"]}), "")     # a hyphen is a place to break
+        self.assertEqual(name_fit({"names": []}), "")
+        from pathlib import Path
+        css = (Path(__file__).resolve().parent.parent / "static/css/invites.css").read_text()
+        self.assertIn("font-size: calc(clamp(2rem, 11.4cqw, 3.3rem) * var(--nv-fit, 1));", css)
+
+    def test_the_layout_stays_inside_the_screen_and_the_gallery_has_no_holes(self):
+        """Checked in a browser for 1 to 13 pictures on a phone and a laptop; these rules are what make it so."""
+        from pathlib import Path
+        css = (Path(__file__).resolve().parent.parent / "static/css/invites.css").read_text()
+        self.assertIn(".d-nguni .nv-dress-code { overflow: clip; }", css)    # the pampas never widen the page
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(3n+2):last-child { grid-column: 1 / -1;", css)
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1):nth-last-child(2) { grid-row: auto; }", css)
+        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(6n+5):last-child { grid-column: span 2;", css)
+
+
+class TemplateSuiteTest(unittest.TestCase):
+    """The ten invitation templates below their openings: one suite of sections (a letter, a countdown on a
+    night band, a journey to the venue, a programme thread, a menu card, a reply card and a bento gallery)
+    dressed by each design's own skin and illustrations."""
+    DESIGNS = {"festive": "fs", "matcha": "mt", "heritage": "cu", "ribbon": "rb", "weave": "wv",
+               "teddy": "tb", "reveal": "rv", "glitter": "gl", "cheers": "cs", "memorial": "mm"}
+    ART = {"festive": ("sa-baubles", "sa-lights", "sa-gift", "sa-holly", "fs-hang"),
+           "matcha": ("sa-bubbles", "sa-whisk", "sa-steam", "mt-hbubbles"),
+           "heritage": ("cu-bandfill", "cu-medal", "cu-band--dress", "cu-glow"),
+           "ribbon": ("sa-ribbons", "sa-wreath", "rb-dress__pearls", "rb-sky"),
+           "weave": ("wv-bandcloth", "wv-tassel--l", "wv-dress__tassel", "sa-spool", "wv-htassel"),
+           "teddy": ("tb-moon", "sa-bear", "sa-bunch", "sa-rainbow", "tb-hstars"),
+           "reveal": ("sa-confetti", "sa-bowtie", "rv-hconfetti"),
+           "glitter": ("sa-spots", "sa-cstar", "gl-bandsparks"),
+           "cheers": ("sa-fireworks", "sa-coupes", "sa-ticket", "cs-fizz", "cs-sky"),
+           "memorial": ("mm-rays", "sa-laurel", "sa-lily", "sa-dove", "mm-motes")}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = fresh_app("template-suite")
+        cls.c = Client(cls.app)
+        cls.pages = {d: cls.c.get(f"/templates/{d}/preview").text for d in cls.DESIGNS}
+
+    def test_every_design_follows_the_order_of_the_day(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        for d, p in self.DESIGNS.items():
+            text = self.pages[d]
+            self.assertIn(f'<div class="st-body {p}-suite', text, d)
+            self.assertIn(f"css/skins/{d}.css", text, d)                                   # its own skin
+            self.assertTrue((root / f"static/css/skins/{d}.css").stat().st_size > 2000, d)
+            order = re.findall(r'<section class="ev-sec ev-sec--(\w+) iv-sec st-sec', text)
+            want = [k for k in ("invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp",
+                                "seating", "gallery", "accommodation", "registry", "contact") if k in order]
+            self.assertEqual(order, want, d)
+            self.assertGreaterEqual(len(order), 9, d)
+            self.assertEqual("countdown" in order, d != "memorial", d)                    # no countdown to a funeral
+            self.assertIn('class="st-map"', text, d)                                       # the illustrated map
+            self.assertIn('class="st-reply__emblem"', text, d)
+            self.assertNotIn(f"{p}-sec", text, d)                                          # the old card styling is gone
+
+    def test_each_design_brings_its_own_art(self):
+        for d, marks in self.ART.items():
+            for mark in marks:
+                self.assertIn(mark, self.pages[d], (d, mark))
+        self.assertIn("Order of service", self.pages["memorial"])
+        self.assertIn("Counting the sleeps", self.c.get("/templates/teddy/preview?group=baby").text)
+
+    def test_the_icons_and_illustrations_are_well_formed(self):
+        import xml.etree.ElementTree as ET
+        from app.eventsite import suite as S, suite_art as A
+        for name in S.ICON:
+            ET.fromstring(S.icon(name))
+        for art in (A.GIFT, A.HOLLY, A.STAR, A.WHISK, A.SPOOL, A.BEAR, A.BUNCH, A.MOON, A.RAINBOW, A.BOW_TIE,
+                    A.CHROME_STAR, A.COUPES, A.LILY, A.DOVE, A.laurel(), A.ticket("AB"), A.pearl_wreath("AB"),
+                    A.baubles(), A.lights(), A.ribbons(), A.fireworks(), A.fireworks(tile=True), A.tassel(), S.MAP, S.defs()):
+            ET.fromstring(art)
+
+    def test_no_id_is_used_twice_in_any_palette(self):
+        """Seals, balloons and bottles draw with their own gradients: a repeated id would paint one with another's."""
+        from app.eventsite import themes
+        for d in self.DESIGNS:
+            for pal in themes.palettes(d):
+                text = self.c.get(f"/templates/{d}/preview?palette={pal[0]}").text
+                ids = re.findall(r'\sid="([^"]+)"', text)
+                self.assertEqual(sorted(k for k in set(ids) if ids.count(k) > 1), [], (d, pal[0]))
+
+    def test_dark_palettes_and_the_palette_are_marked_on_the_page(self):
+        body = lambda text: re.search(r'<body class="([^"]+)"', text).group(1).split()
+        self.assertIn("ev-dark", body(self.pages["glitter"]))
+        self.assertIn("pal-silver", body(self.pages["glitter"]))
+        self.assertNotIn("ev-dark", body(self.pages["festive"]))
+        self.assertIn("ev-dark", body(self.c.get("/templates/festive/preview?palette=evergreen").text))
+        self.assertIn("st-dark", self.pages["cheers"])
+
+    def test_sections_with_nothing_to_show_are_left_out(self):
+        from app.eventsite import demo, render as R
+        ev = demo.demo_event("cheers", "parties")
+        ev["_functions"] = ev["_functions"][:1]
+        ev["_schedule"], ev["_menus"], ev["_gallery"], ev["_hero"] = [], [], [], ""
+        ev["info"].update(registry=[], accommodation=[], gift_note="", dress_code="", dress_code_notes="", drinks="")
+        text = R.render(ev, "demo", None, None)
+        self.assertEqual(re.findall(r'<section class="ev-sec ev-sec--(\w+)', text),
+                         ["invitation", "countdown", "venue", "rsvp", "seating", "contact"])
+        self.assertIn('<div class="st-info st-info--1">', text)
+        self.assertNotIn('class="iv-photo', text)
+
+    def test_motion_waits_for_visitors_who_welcome_it(self):
+        """The suite and every skin keep their animations inside the no-preference block, like invites.css."""
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent / "static/css"
+        for f in [root / "suite.css", *sorted((root / "skins").glob("*.css"))]:
+            css, stack, outside = f.read_text(), [], []
+            for i, ch in enumerate(css):
+                if ch == "{":
+                    start = max(css.rfind("}", 0, i), css.rfind("{", 0, i), css.rfind("*/", 0, i))
+                    stack.append(css[start + 1:i].strip())
+                elif ch == "}":
+                    stack.pop()
+                elif css.startswith("animation:", i) or css.startswith("animation-name:", i):
+                    if not any("prefers-reduced-motion: no-preference" in sel for sel in stack):
+                        outside.append(css[max(0, i - 60):i + 40])
+            self.assertEqual(stack, [], f.name)                                            # every block closes
+            self.assertEqual(outside, [], f.name)
+
+    def test_unedited_descriptions_take_the_new_wording(self):
+        from app import catalog
+        old = catalog._REFRESH_TEXT["festive"][0]
+        db.run("UPDATE templates SET description = ? WHERE slug = 'festive'", (old,))
+        db.run("UPDATE templates SET description = 'Our own words.' WHERE slug = 'cheers'")
+        catalog.ensure_catalog()
+        self.assertIn("glass baubles", catalog.template("festive")["description"])
+        self.assertEqual(catalog.template("cheers")["description"], "Our own words.")      # an admin's wording stays
 
 
 class TestimonialsTest(unittest.TestCase):

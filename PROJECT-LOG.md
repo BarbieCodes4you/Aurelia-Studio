@@ -3,6 +3,83 @@
 Decisions, changes and open items, newest first. The baseline is `AURELIA-COMPLETE.md` as shared on
 2026-11-16 (67 files, 70 tests passing).
 
+## 2026-12-30: the other 10 templates redesigned, each in its own art direction (for your approval)
+
+**Decisions (from you)**
+- Redesign all 10 (Festive, Pilates and matcha, Heritage, Ribbon, Weave, Teddy, Reveal, Glitter, Cheers,
+  Memorial) from the research: animated, glossy, colour-matched and illustrated, so the preview sells the
+  template. The old Champagne template stays retired.
+- Same branch as the Traditional wedding redesign (`claude/kind-euler-k3fl60-redesign`), so nothing goes live
+  until you approve it.
+
+**Changes**
+- One shared suite below every opening (`app/eventsite/suite.py`, `static/css/suite.css`): the photo edge to
+  edge; the invitation as a letter under an emblem; a countdown on a night band in glass tiles whose numbers roll
+  over; the venue as a journey with an illustrated map and a dropping pin; the programme on a thread with an
+  illustrated stop for each kind of moment; a menu card; dress-code swatches; a reply card with the design's
+  emblem pressed on top; a place card; a bento gallery with no holes for 1 to 13 photos; and the notes side by side.
+- 26 illustrated section icons in each template's own colours (glossy discs, metal rims, a sparkle), and a set
+  of drawn pieces in `app/eventsite/suite_art.py`: glass baubles, fairy lights, a gift, holly, a gold star, a
+  matcha whisk, satin ribbons, pearls, a tassel, a spool, a teddy, balloons, a moon, a rainbow, a bow tie, a
+  chrome star, mirror-ball light, fireworks, champagne coupes that clink, a golden ticket, a laurel, a lily and
+  a dove.
+- A skin per template (`static/css/skins/<template>.css`) with its own metal and night colours for each palette:
+  Festive (baubles swing, lights glow, candy-stripe satin), Matcha (liquid glass, rising bubbles, a deep matcha
+  menu), Heritage (the culture's pattern and beadwork on jewel bands), Ribbon (satin ribbons and pearls; rose gold
+  on blush and burgundy, silver on powder), Weave (woven bands, swaying tassels, wax seals), Teddy (a starry night
+  with a glowing moon, floating balloons), Reveal (pink-to-blue bands and confetti), Glitter (chrome titles,
+  sweeping mirror-ball light), Cheers (fireworks, gold bubbles, foil titles) and Memorial (soft rays and slow motes
+  of light, nothing bouncy).
+- Each opening gained moving art: baubles and lights over Festive, fireworks behind the Cheers ticket, satin
+  ribbons behind Ribbon, tassels either side of the Weave envelope, mirror-ball light in Glitter, bubbles in
+  Matcha, stars over Teddy, confetti in Reveal, light rays in Memorial and a slow glow behind the Heritage gate.
+- The page carries `pal-<palette>` and, on a dark palette, `ev-dark`, so each skin can tune every palette.
+- The old per-template card styling these pages no longer use is removed from `static/css/invites.css`.
+- Reveal's "Team pink" and "Team blue" chips are darker, so the white words pass the contrast standard.
+- The template descriptions on the templates page describe the new pages. A live description that was never
+  reworded in the admin takes the new wording once (`catalog._REFRESH_TEXT`); reworded ones stay.
+
+**Checked**
+- 215 tests pass, 8 of them new for the suite (order, art per template, well-formed icons, no repeated id in any
+  of the 43 palettes, dark palettes, empty sections left out, motion only for visitors who welcome it, and the
+  description refresh).
+- In a browser, every palette of all 10 on a phone: no text below the contrast standard (axe), no repeated ids,
+  no script errors, no sideways scrolling. Phone and laptop screenshots of all 10, with animations on and off.
+
+**Open**
+- Your approval of the look. Then merge this branch after the 18 changes in pull request 1.
+
+## 2026-12-30: Traditional wedding redesigned below the envelope (for your approval)
+
+**Decisions (from you)**
+- Redo the templates properly, starting with Traditional wedding so you can approve the look before the other 10.
+- Kept apart from the 18 changes: this work is on the branch `claude/kind-euler-k3fl60-redesign`, so it goes live
+  only once you approve it.
+
+**Changes**
+- Below the cowhide envelope, each part of the day now has its own setting instead of a stack of matching cards:
+  the couple's photo edge to edge, with the gold seal pressed onto it; the invitation as a sealed letter; the
+  countdown at night in large gold numbers; the ceremonies as a journey on a gold thread, then the venue card; the
+  programme on a gold thread that draws itself as you scroll; the menu printed on a card resting on cowhide; the
+  dress code between pampas over a string of beads; a reply card sealed like the envelope; a place card for the
+  table; a gallery in a close-set pattern; and the stay, gifts and contacts side by side on wide screens.
+- The order follows the day: the menu comes before the dress code and the reply, and the gallery before the notes.
+- With no photos yet, the sample gallery shows cowhide, baskets, gold pampas, beads and the seal instead of plain
+  colour tiles. The gallery fills every row whatever the number of photos (checked for 1 to 13).
+- Long names on the envelope's card (for example Nomvuselelo) are set smaller instead of breaking mid-word.
+- The words are unchanged: only the setting changed (`invites.nv_body`, and the Traditional wedding block at
+  the end of `static/css/invites.css`).
+
+**Checked**
+- 207 tests pass, 6 of them new for this layout.
+- Phone and laptop screenshots of the sample, of a version with very long names, one ceremony, ten programme
+  items, seven real photos and no main photo, and of a version with only the essentials, across the brown, black
+  and golden cowhide colours: no sideways scrolling, no text below the contrast standard, every part visible with
+  animations switched off, and the reply form's "declines" still hides the questions for guests who are coming.
+
+**Open**
+- Your approval of the look. Then the same depth for the other 10 templates, each in its own style.
+
 ## 2026-12-21: your 18 changes (prices, no refunds, set-up, premium templates, reviews, door check-in)
 
 **Decisions (from you)**

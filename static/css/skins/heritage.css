@@ -1,0 +1,40 @@
+/* Heritage skin (suite.css carries the structure). Ceremony and beadwork: the deep bands are the culture's
+   jewel colour with its panel pattern woven through and beaded borders above and below, the culture's emblem
+   opens the letter and the beaded medallion crowns the reply card. */
+.ev-sig.d-heritage { --st-m-hi: #FFF0C8; --st-m: #D4A44A; --st-m-lo: #85601B; --st-radius: 20px;
+  --st-deep: color-mix(in srgb, var(--ev-accent2) 74%, #05060C); --st-tint: color-mix(in srgb, var(--ev-accent) 9%, var(--ev-bg)); }
+
+/* ---------- the opening: a slow glow behind the gate ---------- */
+.cu-hero { isolation: isolate; }
+.cu-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.cu-glow i { position: absolute; width: 70vmax; aspect-ratio: 1; border-radius: 50%; opacity: .5;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ev-accent) 30%, transparent), transparent 62%); }
+.cu-glow i:nth-child(1) { left: -30vmax; top: -24vmax; }
+.cu-glow i:nth-child(2) { right: -34vmax; bottom: -30vmax; background: radial-gradient(circle, color-mix(in srgb, var(--ev-accent2) 26%, transparent), transparent 62%); }
+
+/* ---------- the suite ---------- */
+.cu-bandfill { position: absolute; inset: 0; opacity: .14; }
+.st-band--tint .cu-bandfill { opacity: .035; }
+.cu-band--edge { position: absolute; left: 0; right: 0; z-index: 1; }
+.cu-band--t { top: 0; } .cu-band--b { bottom: 0; }
+.cu-band--edge svg { width: 100%; }
+.cu-suite .st-band { padding-block: clamp(100px, 13vw, 160px); }
+.cu-band--dress { width: min(100%, 300px); margin: 0 auto 18px; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 18px -10px rgb(0 0 0 / .4); }
+.cu-suite .st-dress-code .st-badge { display: none; }
+.cu-suite .st-invitation .st-emblem { width: clamp(110px, 30vw, 150px); }
+.cu-suite .st-emblem .cu-emblem { width: 100%; margin: 0; }
+.cu-suite .cu-medal { position: static; width: 100%; translate: none; }
+.cu-suite .st-reply__emblem { width: clamp(96px, 24vw, 118px); }
+/* the moments: the panel, the emblem, the medallion and a beaded band */
+.cu-suite .st-gallery .ev-art-0 { background: none; }
+.cu-tilefill { position: absolute; inset: 0; }
+.cu-tilefill--band { display: grid; align-content: center; background: var(--st-deep); }
+.cu-tilefill--band .cu-band svg { width: 100%; height: 56px; }
+.cu-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 40%, var(--ev-surface), color-mix(in srgb, var(--ev-accent) 18%, var(--ev-surface))); }
+.cu-suite .st-gallery .ev-art-2 { background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 60%, #fff 6%), var(--st-deep)); }
+.cu-suite .st-gallery .ev-art-4 { background: radial-gradient(70% 60% at 50% 40%, var(--ev-accent), color-mix(in srgb, var(--ev-accent) 60%, #000)); }
+.cu-suite .st-gallery .ev-art-5 { background: linear-gradient(125deg, var(--st-m-lo), var(--st-m-hi) 40%, var(--st-m) 62%, var(--st-m-lo)); }
+.cu-suite .st-tile > .cu-emblem { width: 56%; margin: 0; } .cu-suite .st-tile > .cu-medal { width: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cu-glow i { animation: st-drift 30s ease-in-out infinite alternate; } .cu-glow i:nth-child(2) { animation-duration: 38s; animation-direction: alternate-reverse; }
+}

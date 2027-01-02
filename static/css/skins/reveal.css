@@ -1,0 +1,33 @@
+/* Reveal skin (suite.css carries the structure). Pink meets blue: the bands are a duotone that drifts between
+   the two, confetti in both colours falls through them, a question balloon opens the letter and a bow and a
+   bow tie wait on the reply card. */
+.ev-sig.d-reveal { --st-m-hi: #FFFFFF; --st-m: #E6D6C6; --st-m-lo: #A08672; --st-radius: 28px;
+  --st-ic-bg: color-mix(in srgb, color-mix(in srgb, var(--ev-accent) 50%, var(--ev-accent2)) 16%, #fff); }
+
+/* ---------- the opening ---------- */
+.rv-hconfetti { z-index: 0; }
+.rv-card { box-shadow: 0 0 0 1px rgb(255 255 255 / .8), -18px 30px 70px -40px var(--ev-accent), 18px 30px 70px -40px var(--ev-accent2), 0 40px 80px -50px rgb(0 0 0 / .4); }
+
+/* ---------- the suite ---------- */
+.rv-suite .st-band--deep { background: linear-gradient(115deg, color-mix(in srgb, var(--ev-accent) 62%, #2A0718), color-mix(in srgb, var(--ev-accent) 30%, #120A24) 48%, color-mix(in srgb, var(--ev-accent2) 60%, #06142A));
+  background-size: 200% 100%; }
+.rv-suite .st-band--tint { background: linear-gradient(115deg, color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)), var(--ev-bg) 50%, color-mix(in srgb, var(--ev-accent2) 13%, var(--ev-bg))); }
+.rv-suite .st-invitation .st-emblem { width: clamp(86px, 22vw, 112px); }
+.rv-suite .st-emblem .qballoon { filter: drop-shadow(0 16px 18px rgb(40 20 60 / .25)); }
+.rv-suite .st-reply__emblem { width: clamp(170px, 44vw, 220px); translate: -50% -56%; }
+.rv-suite .st-dress-code .ev-dress { background: linear-gradient(90deg, color-mix(in srgb, var(--ev-accent) 72%, #000), color-mix(in srgb, var(--ev-accent2) 72%, #000));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* the moments */
+.rv-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 35%, #fff, color-mix(in srgb, var(--ev-accent) 28%, var(--ev-surface))); }
+.rv-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 35%, #fff, color-mix(in srgb, var(--ev-accent2) 28%, var(--ev-surface))); }
+.rv-suite .st-gallery .ev-art-2 { background: linear-gradient(135deg, color-mix(in srgb, var(--ev-accent) 30%, #fff), color-mix(in srgb, var(--ev-accent2) 30%, #fff)); }
+.rv-suite .st-gallery .ev-art-3 { background: radial-gradient(70% 60% at 50% 45%, var(--ev-surface), color-mix(in srgb, var(--st-m) 30%, var(--ev-surface))); }
+.rv-suite .st-gallery .ev-art-4 { background: linear-gradient(115deg, color-mix(in srgb, var(--ev-accent) 62%, #2A0718), color-mix(in srgb, var(--ev-accent2) 60%, #06142A)); }
+.rv-suite .st-gallery .ev-art-5 { background: linear-gradient(90deg, var(--ev-accent) 0 50%, var(--ev-accent2) 50%); }
+.rv-suite .st-tile > .sa-balloon { width: 32%; } .rv-suite .st-tile > .qballoon { width: 34%; } .rv-suite .st-tile > .sa-bowtie { width: 76%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rv-suite .st-band--deep { animation: rv-duo 14s ease-in-out infinite alternate; }
+  .rv-suite .qballoon { transform-origin: 50% 90%; animation: rv-bob 4.5s ease-in-out infinite alternate; }
+}
+@keyframes rv-bob { from { translate: 0 0; rotate: -3deg; } to { translate: 0 -10px; rotate: 3deg; } }
+@keyframes rv-duo { from { background-position: 0 0; } to { background-position: 100% 0; } }

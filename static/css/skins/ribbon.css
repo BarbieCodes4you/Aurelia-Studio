@@ -1,0 +1,34 @@
+/* Ribbon skin (suite.css carries the structure). Satin and pearls: wide satin ribbons drift across the bands
+   and behind the card, a bow ties the letter, a pearl wreath crowns the reply card, and the metal is champagne
+   gold (rose gold on blush and burgundy, silver on powder blue). */
+.ev-sig.d-ribbon { --st-m-hi: #FFF6E2; --st-m: #D6B473; --st-m-lo: #8F6E36; --st-radius: 26px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 64%, #0C0A07); --st-tint: color-mix(in srgb, var(--ev-accent2) 30%, var(--ev-bg)); }
+.ev-sig.d-ribbon:is(.pal-blush, .pal-burgundy) { --st-m-hi: #FFF1EA; --st-m: #DDA690; --st-m-lo: #985B47; }
+.ev-sig.d-ribbon.pal-powder { --st-m-hi: #FFFFFF; --st-m: #C8D2DE; --st-m-lo: #74839A; --st-deep: color-mix(in srgb, var(--ev-accent) 60%, #060B14); }
+
+/* ---------- the opening: satin ribbons drift behind the framed card ---------- */
+.rb-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rb-sky .sa-ribbons { inset: 14% 0 auto; height: clamp(260px, 30vw, 380px); }
+.rb-sky .sa-rib__b { opacity: .22; }
+.rb-card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--st-m) 30%, transparent), 0 50px 90px -48px color-mix(in srgb, var(--ev-accent) 60%, #000),
+  0 0 0 12px color-mix(in srgb, var(--ev-surface) 55%, transparent); }
+
+/* ---------- the suite ---------- */
+.rb-suite .st-invitation .st-emblem { width: clamp(150px, 40vw, 200px); }
+.rb-suite .st-emblem .st-bow, .rb-suite .st-tile > .st-bow { filter: drop-shadow(0 14px 14px color-mix(in srgb, var(--ev-accent) 30%, transparent)); }
+.rb-suite .st-reply__emblem { width: clamp(112px, 28vw, 138px); }
+.rb-suite .st-reply__emblem .sa-mono { fill: var(--ev-ink-s); }
+.rb-suite .st-band .sa-ribbons { inset: 50% 0 auto; height: clamp(300px, 40vw, 460px); translate: 0 -50%; }
+.rb-suite .st-band--deep .sa-rib__b { opacity: .5; } .rb-suite .st-band--deep .sa-rib--2 .sa-rib__b { opacity: .3; }
+.rb-dress__pearls { width: min(80%, 280px); margin: 0 auto 10px; filter: drop-shadow(0 8px 8px rgb(80 50 30 / .16)); }
+.rb-suite .st-dress-code .st-badge { display: none; }
+/* the moments: satin, pearls and a bow */
+.rb-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 40%, #fff, color-mix(in srgb, var(--ev-accent2) 45%, var(--ev-surface))); }
+.rb-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 45%, var(--ev-surface), color-mix(in srgb, var(--st-m) 22%, var(--ev-surface))); }
+.rb-suite .st-gallery .ev-art-2 { background: radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, var(--ev-accent) 70%, #fff 10%), var(--st-deep)); }
+.rb-suite .st-gallery .ev-art-3 { background: color-mix(in srgb, var(--ev-accent2) 26%, var(--ev-surface)); }
+.rb-suite .st-gallery .ev-art-4 { background: linear-gradient(125deg, color-mix(in srgb, var(--ev-accent) 80%, #000) 0%, var(--ev-accent) 32%, color-mix(in srgb, var(--ev-accent) 50%, #fff) 48%, var(--ev-accent) 64%, color-mix(in srgb, var(--ev-accent) 75%, #000) 100%); }
+.rb-suite .st-gallery .ev-art-5 { background: linear-gradient(125deg, var(--st-m-lo), var(--st-m-hi) 40%, var(--st-m) 60%, var(--st-m-lo)); }
+.rb-suite .st-tile > .st-bow { width: 66%; } .rb-suite .st-tile > .sa-wreath { width: 50%; } .rb-suite .st-tile > .sa-pearls { width: 80%; }
+.rb-suite .st-tile > .sa-ribbons { position: absolute; inset: 0; height: 100%; }
+.rb-suite .st-tile > .sa-ribbons .sa-rib__b { opacity: .55; }

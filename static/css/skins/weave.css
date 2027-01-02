@@ -1,0 +1,39 @@
+/* Weave skin (suite.css carries the structure). Woven cloth and tassels: the night bands are woven, tassels
+   sway from the opening and the countdown, wax seals stamp the letter and the reply, and the metal is copper
+   (silver on indigo). */
+.ev-sig.d-weave { --st-m-hi: #FFEAD0; --st-m: #D79858; --st-m-lo: #8A5221; --st-radius: 22px;
+  --st-deep: color-mix(in srgb, var(--ev-accent) 48%, #15070A); --st-tint: color-mix(in srgb, var(--ev-accent2) 22%, var(--ev-bg)); }
+.ev-sig.d-weave.pal-indigo { --st-m-hi: #F4F7FF; --st-m: #C3CDE2; --st-m-lo: #69779A; --st-deep: color-mix(in srgb, var(--ev-accent) 62%, #03081A); }
+
+/* ---------- the opening: two tassels sway either side of the envelope ---------- */
+.wv-hero { isolation: isolate; }
+.wv-hang { position: absolute; inset: 0 0 auto; z-index: 0; height: 0; pointer-events: none; }
+.wv-htassel { position: absolute; top: 0; width: clamp(34px, 5.4vw, 56px); transform-origin: 50% 0; filter: drop-shadow(0 12px 10px rgb(60 20 10 / .25)); }
+.wv-htassel--l { left: max(5%, calc(50% - 330px)); } .wv-htassel--r { right: max(5%, calc(50% - 330px)); }
+.wv-htassel--r .sa-cord { stroke-dasharray: none; }
+@media (max-width: 519px) { .wv-htassel { width: 28px; } .wv-htassel--l { left: 3%; } .wv-htassel--r { right: 3%; } }
+
+/* ---------- the suite ---------- */
+.wv-suite .st-invitation .st-emblem, .wv-suite .st-reply__emblem { width: clamp(100px, 26vw, 128px); }
+.wv-suite .st-emblem .seal { filter: drop-shadow(0 14px 14px rgb(60 20 10 / .28)); }
+.wv-bandcloth { position: absolute; inset: 0; opacity: .2; mix-blend-mode: luminosity; }
+.st-band--tint .wv-bandcloth { opacity: .09; mix-blend-mode: multiply; }
+.wv-tassel { position: absolute; top: 0; width: clamp(36px, 5vw, 52px); transform-origin: 50% 0; filter: drop-shadow(0 12px 10px rgb(0 0 0 / .35)); }
+.wv-tassel--l { left: max(6%, calc(50% - 380px)); } .wv-tassel--r { right: max(6%, calc(50% - 380px)); }
+@media (max-width: 519px) { .wv-tassel { width: 26px; } .wv-tassel--l { left: 4%; } .wv-tassel--r { right: 4%; } }
+.wv-dress__tassel { width: 40px; margin: -12px auto 6px; }
+.wv-suite .st-dress-code .st-badge { display: none; }
+/* the moments: cloth, a tassel, a spool of thread and a seal */
+.wv-suite .st-gallery .ev-art-0 { background: none; }
+.wv-tilecloth { position: absolute; inset: 0; }
+.wv-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 30%, var(--ev-surface), color-mix(in srgb, var(--ev-accent2) 30%, var(--ev-surface))); }
+.wv-suite .st-gallery .ev-art-2 { background: radial-gradient(70% 60% at 50% 40%, var(--ev-surface), color-mix(in srgb, var(--st-m) 26%, var(--ev-surface))); }
+.wv-suite .st-gallery .ev-art-3 { background: radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, var(--ev-accent) 60%, #fff 6%), var(--st-deep)); }
+.wv-suite .st-gallery .ev-art-4 { background: repeating-linear-gradient(135deg, var(--ev-accent) 0 14px, color-mix(in srgb, var(--ev-accent2) 80%, #fff) 14px 28px, var(--ev-surface) 28px 34px); }
+.wv-suite .st-gallery .ev-art-5 { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 34%, var(--ev-surface)), var(--ev-surface)); }
+.wv-suite .st-tile > .sa-tassel { width: 20%; } .wv-suite .st-tile > .sa-spool { width: 40%; } .wv-suite .st-tile > .seal { width: 52%; }
+@media (prefers-reduced-motion: no-preference) {
+  .wv-htassel, .wv-tassel { animation: wv-sway 4.2s ease-in-out infinite alternate; }
+  .wv-htassel--r, .wv-tassel--r { animation-duration: 5s; animation-delay: -1.6s; }
+}
+@keyframes wv-sway { from { rotate: -6deg; } to { rotate: 6deg; } }
