@@ -6,3 +6,6 @@ data/
 preview_build/
 dist/
 *.zip
+tools/studio3d/renders/
+tools/studio3d/venv/
+tools/studio3d/fonts/
