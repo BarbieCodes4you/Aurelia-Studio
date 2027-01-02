@@ -11,6 +11,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from . import config
+from .web import asset
+
 DIR = Path(__file__).resolve().parent.parent / "static" / "img" / "stock"
 
 SLOTS = {
@@ -62,6 +65,12 @@ def url(slot: str) -> str:
         if (DIR / f"{slot}.{ext}").is_file():
             return f"/static/img/stock/{slot}.{ext}"
     return ""
+
+
+def poster(slug: str, group: str) -> str:
+    """The picture of a template's opening for this occasion (`tools/posters.js` takes them), or ""."""
+    f = f"img/posters/{slug}-{group}.webp"
+    return asset(f) if (config.STATIC_DIR / f).is_file() else ""
 
 
 def gallery(slot: str) -> list[str]:

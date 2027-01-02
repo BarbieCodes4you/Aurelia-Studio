@@ -254,7 +254,8 @@ class DesignStepTest(unittest.TestCase):
         link = next(h for h in re.findall(r'<link rel="stylesheet" href="(https://fonts.googleapis.com/css2\?[^"]+)"', text) if "text=" in h)
         self.assertIn("family=Pinyon+Script", link)
         self.assertIn("&amp;text=", link)                           # only the letters shown are downloaded
-        self.assertEqual(text.count('name="font_pair"'), 16)
+        from app.eventsite import themes
+        self.assertEqual(text.count('name="font_pair"'), len(themes.FONT_PAIRS))      # every style is on offer
 
     def test_saving_keeps_the_palette_chosen_earlier(self):
         uid = self.new_event()
@@ -422,9 +423,12 @@ class HelpersTest(unittest.TestCase):
 
 
 class SignatureFinishTest(unittest.TestCase):
-    """Item 16: every invitation template gets the same premium finish (light, halo, glass sections, a
+    """Item 16: every invitation template gets the same premium finish (light, a living opening, glass sections, a
     signed footer, a reading line and an RSVP shortcut), and the review step shows the website on devices."""
     ACTIVE = ("festive", "matcha", "heritage", "nguni", "ribbon", "weave", "teddy", "reveal", "glitter", "cheers", "memorial")
+    # what drifts through each opening (None: its own art moves instead)
+    LIGHT = {"festive": "snow", "matcha": "bubbles", "nguni": "gold", "teddy": "gold", "reveal": "confetti", "glitter": "spots",
+             "cheers": "fizz", "memorial": "petals", "heritage": None, "ribbon": None, "weave": None}
 
     def setUp(self):
         self.app = fresh_app("signature")
@@ -438,18 +442,18 @@ class SignatureFinishTest(unittest.TestCase):
             self.assertIn("ev-sig", body.group(1).split(), slug)
             self.assertIn('class="sig-light"', text, slug)
             self.assertIn('class="sig-progress"', text, slug)
-            self.assertIn('class="sig-rail"', text, slug)
-            self.assertNotIn("data-n=", text, slug)        # no number behind section titles (it ran through them on phones)
+            self.assertRegex(text, rf'<header class="\w\w-hero" id="welcome" data-stage="{slug}"', slug)    # it opens on a stage
+            self.assertIn("/static/js/studio.js", text, slug)                                            # that answers the pointer
+            self.assertNotRegex(text, r'<(?:section|header|h2)[^>]* data-n=', slug)   # no number behind section titles (it ran through them on phones)
             self.assertIn('class="ev-foot__sign"', text, slug)                       # the names sign the footer
-            if slug not in ("glitter", "memorial"):                                   # no card to tilt; and not at a funeral
-                self.assertIn("data-tilt", text, slug)                               # the invitation tilts
-            self.assertIn('class="sig-halo"', text, slug)
 
-    def test_dust_only_where_the_design_has_none_of_its_own(self):
-        for slug in ("festive", "glitter", "cheers", "reveal"):                       # snow, sparks and confetti already
-            self.assertNotIn('class="sig-dust"', self.c.get(f"/templates/{slug}/preview").text, slug)
-        for slug in ("ribbon", "nguni", "matcha"):
-            self.assertIn('class="sig-dust"', self.c.get(f"/templates/{slug}/preview").text, slug)
+    def test_each_opening_has_its_own_light(self):
+        for slug, kind in self.LIGHT.items():
+            text = self.c.get(f"/templates/{slug}/preview").text
+            stage = text[text.index('id="welcome"'):text.index("</header>", text.index('id="welcome"'))]
+            layers = re.findall(r'<canvas class="sx-fx[^"]*" data-fx="(\w+)"[^>]*>', stage)
+            self.assertEqual(layers[:1], [kind] if kind else [], slug)
+            self.assertNotIn('class="sig-dust"', text, slug)                          # the plain dust is Terracotta's now
 
     def test_rsvp_shortcut_but_never_on_a_memorial(self):
         self.assertIn('class="sig-rsvp" href="#rsvp" data-sig-rsvp hidden', self.c.get("/templates/ribbon/preview").text)
@@ -485,8 +489,8 @@ class SignatureFinishTest(unittest.TestCase):
 
 
 class TraditionalWeddingRedesignTest(unittest.TestCase):
-    """The Traditional wedding template, redesigned below the envelope: each part of the day has its own
-    setting instead of a stack of matching cards, and the cowhide, gold seal, pampas and beads carry on down."""
+    """The Traditional wedding template: a cowhide envelope that opens on the invitation, and the same cowhide, gold
+    seals, pampas and baskets carried down the page, each part of the day in its own setting."""
 
     def setUp(self):
         self.app = fresh_app("nguni-redesign")
@@ -494,27 +498,36 @@ class TraditionalWeddingRedesignTest(unittest.TestCase):
         self.text = self.c.get("/templates/nguni/preview").text
 
     def section(self, key):
-        m = re.search(rf'<section class="ev-sec ev-sec--{key} ([^"]*)"', self.text)
+        m = re.search(rf'<section class="ev-sec ev-sec--{key} ([^"]*)".*?</section>', self.text, re.S)
         self.assertIsNotNone(m, key)
-        return m.group(1).split()
+        return m.group(1).split(), m.group(0)
+
+    def test_the_envelope_opens_on_the_invitation(self):
+        stage = self.text[self.text.index('data-stage="nguni"'):self.text.index("</header>", self.text.index('data-stage="nguni"'))]
+        for mark in ('class="nv-pocket"', 'class="nv-flap"', 'class="nv-flap__seal"', "/brown-hide/hide.webp", "/brown-hide/hide2.webp",
+                     "/brown-hide/seal.webp", "/brown-hide/pampas.webp", "/brown-hide/rings.webp", "/brown-hide/baskets.webp"):
+            self.assertIn(mark, stage, mark)
+        card = re.search(r'<article class="nv-card".*?</article>', stage, re.S).group(0)
+        for words in ("Lerato", "Sipho", "The Dlamini family", 'href="#rsvp"', 'href="#venue"'):
+            self.assertIn(words, card, words)
 
     def test_each_part_of_the_day_has_its_own_setting(self):
-        self.assertIn("nv-band--night", self.section("countdown"))          # the countdown at night
-        self.assertIn("nv-band--hide", self.section("menu"))                # the menu card rests on cowhide
-        self.assertIn("nv-band--night", self.section("rsvp"))
-        self.assertIn('class="nv-reply__seal"', self.text)                  # the reply card is sealed like the envelope
-        self.assertIn('class="nv-letter__seal"', self.text)                 # and so is the letter
-        self.assertIn('class="nv-count__when"', self.text)                  # the day and the place under the countdown
-        self.assertIn('class="nv-venue__pin"', self.text)
-        self.assertIn('class="nv-beads"', self.text)                        # the dress code over a string of beads
-        self.assertEqual(self.text.count("nv-dress__pm "), 2)                # between two sprays of pampas
-        self.assertIn('class="nv-tile nv-tile--baskets"', self.text)         # a sample gallery shows the suite's materials
-        self.assertNotIn("nv-strip", self.text)                              # no more pill dividers between cards
+        for key, band in (("countdown", "st-band--deep"), ("menu", "st-band--tint"), ("rsvp", "st-band--deep")):
+            self.assertIn(band, self.section(key)[0], key)
+        for key in ("countdown", "rsvp"):                                    # dark bands with a cowhide edge above and below
+            self.assertIn("nv-edge--t", self.section(key)[1], key)
+            self.assertIn("nv-edge--b", self.section(key)[1], key)
+        count = self.section("countdown")[1]
+        self.assertEqual(len(re.findall(r'<span class="st-slab" aria-hidden="true"><img src="[^"]*/seal(?:-s)?\.webp', count)), 4)   # each number on a gold seal
+        self.assertIn('class="st-when"', count)                              # the day and the place under the countdown
+        self.assertIn("/rings.webp", re.search(r'<div class="st-emblem".*?</div>', self.section("invitation")[1], re.S).group(0))
+        self.assertIn("/seal.webp", re.search(r'<div class="st-reply__emblem".*?</div>', self.section("rsvp")[1], re.S).group(0))
+        self.assertIn('class="st-map__pin"', self.section("venue")[1])
+        self.assertIn("/baskets.webp", self.section("dress_code")[1])
+        for art in ("hide", "baskets", "pampas", "seal", "rings"):           # a sample gallery shows the suite's materials
+            self.assertIn(f"/{art}.webp", self.section("gallery")[1], art)
         for kicker in ("Until the day", "Where to be", "On the day", "At the table", "Kindly reply", "Get in touch"):
             self.assertIn(f'<p class="ev-kicker">{kicker}</p>', self.text, kicker)
-        # the envelope opening the page is unchanged
-        for mark in ("env-flap", "nv-hide", "nv-card__seal"):
-            self.assertIn(mark, self.text, mark)
 
     def test_the_page_follows_the_order_of_the_day(self):
         order = re.findall(r'<section class="ev-sec ev-sec--(\w+)', self.text)
@@ -524,12 +537,11 @@ class TraditionalWeddingRedesignTest(unittest.TestCase):
         links = re.findall(r'href="#(\w+)"', nav)
         self.assertEqual(links, [k for k in order if k != "countdown"])     # the menu at the top agrees
         # the practical notes sit side by side on wide screens
-        info = re.search(r'<div class="nv-info nv-info--3">(.*?)</div></section></div>', self.text, re.S)
+        info = re.search(r'<div class="st-info st-info--3">(.*?)</div></section></div>', self.text, re.S)
         self.assertIsNotNone(info)
         self.assertEqual(re.findall(r'ev-sec--(\w+)', info.group(1)), ["accommodation", "registry", "contact"])
 
     def test_no_id_is_used_twice(self):
-        """Each gold seal draws with its own gradients: a repeated id would paint one seal with another's."""
         ids = re.findall(r'\sid="([^"]+)"', self.text)
         self.assertEqual(sorted(k for k in set(ids) if ids.count(k) > 1), [])
 
@@ -542,46 +554,72 @@ class TraditionalWeddingRedesignTest(unittest.TestCase):
         text = R.render(ev, "demo", None, None)
         self.assertEqual(re.findall(r'<section class="ev-sec ev-sec--(\w+)', text),
                          ["invitation", "countdown", "venue", "rsvp", "seating", "contact"])
-        self.assertIn('<div class="nv-info nv-info--1">', text)
-        self.assertNotIn('class="iv-photo', text)                             # no photo: the letter's seal stands alone
-        self.assertIn('class="nv-letter__seal"', text)
+        self.assertIn('<div class="st-info st-info--1">', text)
+        self.assertNotIn('class="iv-photo', text)                             # no photo: the letter stands alone
+        self.assertIn('class="st-emblem"', text)
 
     def test_long_names_are_set_smaller_not_broken_mid_word(self):
-        from app.eventsite.invites import name_fit
-        self.assertEqual(name_fit({"names": ["Lerato", "Sipho"]}), "")
-        self.assertEqual(name_fit({"names": ["Nomvuselelo Thandeka", "Sipho"]}), ' style="--nv-fit:0.82"')
-        self.assertEqual(name_fit({"names": ["Ntokozo-Nomaswazi"]}), "")     # a hyphen is a place to break
-        self.assertEqual(name_fit({"names": []}), "")
+        """The names are as large as their longest line allows (studio.fit), and a line never holds less than a whole word."""
+        from app.eventsite import studio
+        size = lambda *names: dict(x.split(":") for x in studio.fit({"names": list(names), "theme": {"display": "Cormorant Garamond"}}, (1.7, 1.35)).split(";"))
+        short, long_ = size("Lerato", "Sipho"), size("Nomvuselelo Thandeka", "Sipho")
+        for k in ("--len", "--mlen"):
+            self.assertGreater(float(long_[k]), float(short[k]), k)           # more letters to a line: smaller letters
+            self.assertGreaterEqual(float(long_[k]), round(studio.room("Nomvuselelo"), 2), k)
+        self.assertGreaterEqual(float(size("Ntokozo-Nomaswazi")["--len"]), round(studio.room("Ntokozo-Nomaswazi"), 2))
+        self.assertEqual(float(size()["--lines"]), 1)                         # no names yet: one line, no error
         from pathlib import Path
-        css = (Path(__file__).resolve().parent.parent / "static/css/invites.css").read_text()
-        self.assertIn("font-size: calc(clamp(2rem, 11.4cqw, 3.3rem) * var(--nv-fit, 1));", css)
+        css = (Path(__file__).resolve().parent.parent / "static/css/studio.css").read_text()
+        self.assertRegex(css, r"\.ev \.sx-names \{[^}]*font-size: min\(calc\(var\(--sx-wide, 88vw\) / var\(--len\) / var\(--gw\)\)")
 
     def test_the_layout_stays_inside_the_screen_and_the_gallery_has_no_holes(self):
-        """Checked in a browser for 1 to 13 pictures on a phone and a laptop; these rules are what make it so."""
+        """Checked in a browser on phones and laptops too; these rules are what make it so."""
         from pathlib import Path
-        css = (Path(__file__).resolve().parent.parent / "static/css/invites.css").read_text()
-        self.assertIn(".d-nguni .nv-dress-code { overflow: clip; }", css)    # the pampas never widen the page
-        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(3n+2):last-child { grid-column: 1 / -1;", css)
-        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(6n+1):nth-last-child(2) { grid-row: auto; }", css)
-        self.assertIn(".d-nguni .nv-gallery .ev-gal__item:nth-child(6n+5):last-child { grid-column: span 2;", css)
+        from app.eventsite.suite import spans
+        root = Path(__file__).resolve().parent.parent / "static/css"
+        self.assertRegex((root / "studio.css").read_text(), r"\[data-stage\] \{[^}]*overflow: clip")      # the art never widens the page
+        self.assertRegex((root / "suite.css").read_text(), r"\.st-sec \{[^}]*overflow-x: clip|\.st-body \{[^}]*overflow-x: clip|\.st-body \{[^}]*overflow: clip")
+        sizes = {"g-41": (4, 2), "g-21": (2, 1), "g-22": (2, 2), "g-12": (1, 2), "g-11": (1, 1)}              # suite.css, on a laptop
+        phone = {"g-41": (2, 1), "g-21": (2, 1), "g-22": (2, 2), "g-12": (1, 2), "g-11": (1, 1)}              # two columns
+        for n in range(1, 25):
+            tiles = spans(n)
+            self.assertEqual(len(tiles), n)
+            for columns, of in ((4, sizes), (2, phone)):
+                self.assertEqual(self.holes([of[t.split()[0]] for t in tiles], ["g-r" in t and columns == 4 for t in tiles], columns), 0, (n, columns, tiles))
+
+    @staticmethod
+    def holes(tiles, right, columns) -> int:
+        """Lay tiles out the way `grid-auto-flow: dense` does, and count the empty cells."""
+        taken = set()
+        for (w, h), r in zip(tiles, right):
+            y = 0
+            while True:
+                x = next((x for x in ([2] if r else range(columns - w + 1))
+                          if not any((x + i, y + j) in taken for i in range(w) for j in range(h))), None)
+                if x is not None:
+                    break
+                y += 1
+            taken |= {(x + i, y + j) for i in range(w) for j in range(h)}
+        return columns * (max(y for _, y in taken) + 1) - len(taken)
 
 
 class TemplateSuiteTest(unittest.TestCase):
-    """The ten invitation templates below their openings: one suite of sections (a letter, a countdown on a
-    night band, a journey to the venue, a programme thread, a menu card, a reply card and a bento gallery)
-    dressed by each design's own skin and illustrations."""
+    """The ten other invitation templates below their openings: one suite of sections (a letter, a countdown in a room
+    of its own, the venue on a little 3D town, the programme, the menu, a reply form and a bento gallery), each laid
+    out, coloured and furnished by its own design."""
     DESIGNS = {"festive": "fs", "matcha": "mt", "heritage": "cu", "ribbon": "rb", "weave": "wv",
                "teddy": "tb", "reveal": "rv", "glitter": "gl", "cheers": "cs", "memorial": "mm"}
-    ART = {"festive": ("sa-baubles", "sa-lights", "sa-gift", "sa-holly", "fs-hang"),
-           "matcha": ("sa-bubbles", "sa-whisk", "sa-steam", "mt-hbubbles"),
-           "heritage": ("cu-bandfill", "cu-medal", "cu-band--dress", "cu-glow"),
-           "ribbon": ("sa-ribbons", "sa-wreath", "rb-dress__pearls", "rb-sky"),
-           "weave": ("wv-bandcloth", "wv-tassel--l", "wv-dress__tassel", "sa-spool", "wv-htassel"),
-           "teddy": ("tb-moon", "sa-bear", "sa-bunch", "sa-rainbow", "tb-hstars"),
-           "reveal": ("sa-confetti", "sa-bowtie", "rv-hconfetti"),
-           "glitter": ("sa-spots", "sa-cstar", "gl-bandsparks"),
-           "cheers": ("sa-fireworks", "sa-coupes", "sa-ticket", "cs-fizz", "cs-sky"),
-           "memorial": ("mm-rays", "sa-laurel", "sa-lily", "sa-dove", "mm-motes")}
+    # every piece of 3D art a design brings (static/img/studio/<design>/<its first palette>/)
+    ART = {"festive": ("bauble1", "bauble2", "bauble3", "bauble4", "canes", "pine", "gift", "bow"),
+           "matcha": ("latte", "pball", "whisk", "berry", "bubble", "bow"),
+           "heritage": ("medal", "strand", "band", "panel", "emblem"),
+           "ribbon": ("bow", "wave", "curl", "pearls", "pearl"),
+           "weave": ("threads", "cloth", "tassel", "seal"),
+           "teddy": ("bear_body", "bear_arm", "bear_head", "bear_face", "bear_eyes", "bear_bow", "cloud", "moon", "balloon_a", "balloon_w"),
+           "reveal": ("qmark", "bunch_a", "bunch_b", "balloon_a", "balloon_b"),
+           "glitter": ("disco", "foilstar", "foil_2", "foil_1"),
+           "cheers": ("toast", "bottle", "coupe", "cork"),
+           "memorial": ("candles", "flame", "lilies", "sprig", "petal1")}
 
     @classmethod
     def setUpClass(cls):
@@ -597,35 +635,47 @@ class TemplateSuiteTest(unittest.TestCase):
             self.assertIn(f'<div class="st-body {p}-suite', text, d)
             self.assertIn(f"css/skins/{d}.css", text, d)                                   # its own skin
             self.assertTrue((root / f"static/css/skins/{d}.css").stat().st_size > 2000, d)
-            order = re.findall(r'<section class="ev-sec ev-sec--(\w+) iv-sec st-sec', text)
+            order = re.findall(r'<section class="ev-sec ev-sec--(\w+) st-sec', text)
+            self.assertEqual(len(order), text.count('<section class="ev-sec '), d)           # every section belongs to the suite
             want = [k for k in ("invitation", "countdown", "venue", "programme", "menu", "dress_code", "rsvp",
                                 "seating", "gallery", "accommodation", "registry", "contact") if k in order]
             self.assertEqual(order, want, d)
             self.assertGreaterEqual(len(order), 9, d)
             self.assertEqual("countdown" in order, d != "memorial", d)                    # no countdown to a funeral
-            self.assertIn('class="st-map"', text, d)                                       # the illustrated map
+            self.assertIn('class="st-map"', text, d)                                       # the 3D town
             self.assertIn('class="st-reply__emblem"', text, d)
-            self.assertNotIn(f"{p}-sec", text, d)                                          # the old card styling is gone
+
+    def test_no_two_designs_read_the_same_way(self):
+        """Each design chooses how its letter, headings, countdown, programme and menu are laid out."""
+        lays = {d: re.search(rf'<div class="st-body {p}-suite ([^"]*)"', self.pages[d]).group(1).replace(" st-dark", "") for d, p in self.DESIGNS.items()}
+        for d, lay in lays.items():
+            for part in ("lt-", "hd-", "pg-", "mn-", "rs-") + (() if d == "memorial" else ("ct-",)):
+                self.assertEqual(len([c for c in lay.split() if c.startswith(part)]), 1, (d, part, lay))
+        self.assertGreaterEqual(len(set(lays.values())), 7, lays)
 
     def test_each_design_brings_its_own_art(self):
-        for d, marks in self.ART.items():
-            for mark in marks:
-                self.assertIn(mark, self.pages[d], (d, mark))
+        from app.eventsite import themes
+        for d, names in self.ART.items():
+            first = themes.palettes(d)[0][0]
+            for name in names:
+                self.assertRegex(self.pages[d], rf"/static/img/studio/{d}/{first}/{name}(?:-s)?\.webp", (d, name))
+            others = set(re.findall(r"/static/img/studio/(\w+)/", self.pages[d])) - {d}
+            self.assertEqual(others, set(), d)                                             # and nobody else's
         self.assertIn("Order of service", self.pages["memorial"])
         self.assertIn("Counting the sleeps", self.c.get("/templates/teddy/preview?group=baby").text)
 
-    def test_the_icons_and_illustrations_are_well_formed(self):
-        import xml.etree.ElementTree as ET
-        from app.eventsite import suite as S, suite_art as A
-        for name in S.ICON:
-            ET.fromstring(S.icon(name))
-        for art in (A.GIFT, A.HOLLY, A.STAR, A.WHISK, A.SPOOL, A.BEAR, A.BUNCH, A.MOON, A.RAINBOW, A.BOW_TIE,
-                    A.CHROME_STAR, A.COUPES, A.LILY, A.DOVE, A.laurel(), A.ticket("AB"), A.pearl_wreath("AB"),
-                    A.baubles(), A.lights(), A.ribbons(), A.fireworks(), A.fireworks(tile=True), A.tassel(), S.MAP, S.defs()):
-            ET.fromstring(art)
+    def test_art_is_decoration_and_the_words_are_real(self):
+        """Pictures carry no meaning of their own (empty alt, hidden from screen readers) and the names are text."""
+        for d, text in self.pages.items():
+            for tag in re.findall(r'<img[^>]*src="/static/img/studio/[^>]*>', text):
+                self.assertIn('alt=""', tag, d)
+                self.assertRegex(tag, r'width="\d+" height="\d+"', d)                     # room is kept for it while it loads
+            self.assertEqual(len(re.findall(r"<h1[ >]", text)), 1, d)
+            heading = re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S).group(1)
+            self.assertTrue(re.sub(r"<[^>]+>|\s|&\w+;", "", heading), d)
 
     def test_no_id_is_used_twice_in_any_palette(self):
-        """Seals, balloons and bottles draw with their own gradients: a repeated id would paint one with another's."""
+        """In every palette, with art or without: a repeated id would send a link, or a label, to the wrong place."""
         from app.eventsite import themes
         for d in self.DESIGNS:
             for pal in themes.palettes(d):
@@ -654,10 +704,10 @@ class TemplateSuiteTest(unittest.TestCase):
         self.assertNotIn('class="iv-photo', text)
 
     def test_motion_waits_for_visitors_who_welcome_it(self):
-        """The suite and every skin keep their animations inside the no-preference block, like invites.css."""
+        """The openings, the suite and every skin keep their animations inside the no-preference block, like invites.css."""
         from pathlib import Path
         root = Path(__file__).resolve().parent.parent / "static/css"
-        for f in [root / "suite.css", *sorted((root / "skins").glob("*.css"))]:
+        for f in [root / "studio.css", root / "suite.css", *sorted((root / "skins").glob("*.css"))]:
             css, stack, outside = f.read_text(), [], []
             for i, ch in enumerate(css):
                 if ch == "{":
@@ -673,12 +723,18 @@ class TemplateSuiteTest(unittest.TestCase):
 
     def test_unedited_descriptions_take_the_new_wording(self):
         from app import catalog
-        old = catalog._REFRESH_TEXT["festive"][0]
-        db.run("UPDATE templates SET description = ? WHERE slug = 'festive'", (old,))
-        db.run("UPDATE templates SET description = 'Our own words.' WHERE slug = 'cheers'")
-        catalog.ensure_catalog()
+        now = {t[0]: t for t in catalog.TEMPLATES}
+        for slug, olds in catalog._REFRESH_TEXT.items():
+            for old in olds:                                                               # however long ago it was written
+                self.assertNotEqual(old, now[slug][5], slug)
+                db.run("UPDATE templates SET description = ?, direction = ? WHERE slug = ?", (old, catalog._REFRESH_DIRECTION.get(slug, now[slug][3]), slug))
+                catalog.ensure_catalog()
+                self.assertEqual((catalog.template(slug)["description"], catalog.template(slug)["direction"]), (now[slug][5], now[slug][3]), slug)
         self.assertIn("glass baubles", catalog.template("festive")["description"])
+        db.run("UPDATE templates SET description = 'Our own words.', direction = 'Our own line' WHERE slug = 'cheers'")
+        catalog.ensure_catalog()
         self.assertEqual(catalog.template("cheers")["description"], "Our own words.")      # an admin's wording stays
+        self.assertEqual(catalog.template("cheers")["direction"], "Our own line")
 
 
 class TestimonialsTest(unittest.TestCase):

@@ -100,29 +100,34 @@ class InvitationCollectionTests(unittest.TestCase):
         for slug in ("festive", "matcha", "heritage"):
             self.assertIn(f"/templates/{slug}/preview", home)
         self.assertNotIn("/templates/champagne/preview", home)
-        self.assertIn('class="phone-env"', home)                       # the phone's invitation arrives in an envelope
-        self.assertIn("cow-horn", home)                                # with the Nguni cow on its crest
+        self.assertIn('class="phone__screen reel"', home)              # the phone slides through finished websites
+        self.assertLess(home.index("/static/img/posters/nguni-phone.webp"), home.index("/static/img/posters/glitter-phone.webp"))   # the cowhide envelope first
         for key in ("ndebele", "zulu", "xhosa", "pedi", "venda", "tsonga", "swati"):
             self.assertIn(f'data-culture="{key}"', home)              # each cultural edition one tap away
 
     def test_each_design_opens_like_an_invitation(self):
         c = Client(self.app)
-        marks = {"nguni": ("env-flap", "nv-hide", "seal"), "weave": ("env-flap", "wv-cloth", "seal"),
-                 "ribbon": ("ribbon-frame", "rb-bow"),
-                 "glitter": ("gl-balloons", "disco"), "matcha": ("mt-awning", "matcha", "pball"),
-                 "festive": ("fs-arch", "snow", "tree"), "cheers": ("bottle", "cs-ticket", "cs-confetti", "Admit one"),
-                 "teddy": ("teddy", "tb-bunch", "tb-clouds"), "reveal": ("qballoon", "rv-burst", "Team pink"),
-                 "memorial": ("candle", "lilies", "mm-name"), "heritage": ("cu-door", "cu-medal", "cu-band")}
+        marks = {"nguni": ("nv-flap", "nv-hide", "nv-flap__seal"), "weave": ("wv-sun", "wv-hills", "/tassel.webp"),
+                 "ribbon": ("rb-wave", "rb-bigbow", "/pearls.webp"),
+                 "glitter": ("gl-balloons", "data-ball", "/foil_2.webp"), "matcha": ("mt-latte", "/pball.webp", "/whisk.webp"),
+                 "festive": ("fs-pine", "/bauble1.webp", 'data-fx="snow"'), "cheers": ("cs-bottle", "cs-ticket", "cs-confetti", "Admit one"),
+                 "teddy": ("tb-bear", "tb-arm", "tb-eyes", "/balloon_a.webp"), "reveal": ("rv-q", "/bunch_a.webp", "Team pink"),
+                 "memorial": ("mm-candles", "mm-flame", "/lilies.webp", "mm-name"), "heritage": ("cu-medal", "cu-emblem", "cu-band")}
         for slug, needles in marks.items():
             r = c.get(f"/templates/{slug}/preview")
             self.assertEqual(r.status, 200, slug)
             self.assertIn("/static/css/invites.css", r.text, slug)
+            opening = r.text[r.text.index('<header class="'):r.text.index("</header>", r.text.index('<header class="'))]
             for n in needles:
-                self.assertIn(n, r.text, (slug, n))
+                self.assertIn(n, opening, (slug, n))
+            # the same things, in the same order, whatever the art: who, then when and where, then what to do
+            at = [opening.index(x) for x in ("<h1 ", 'class="sx-date', 'href="#rsvp"')]
+            self.assertEqual(at, sorted(at), slug)
         self.assertNotIn("invites.css", render(make_event(self.owner, template="atelier", paid=""), "preview"))   # only where used
         kept = render(make_event(self.owner, template="terracotta", paid=""), "preview")     # retired, yet events using it still open
-        for n in ('class="crest"', "tc-beads"):
+        for n in ('class="crest"', "tc-beads", 'class="sig-halo"', 'class="sig-dust"', 'class="sig-rail"'):
             self.assertIn(n, kept)
+        self.assertNotIn("studio.js", kept)
 
     def test_glitter_balloons_spell_the_age(self):
         from app.eventsite import invites
@@ -375,8 +380,9 @@ class CulturalStyleTests(unittest.TestCase):
             ev["design"] = {"palette": key}
             html = render(ev, "demo")
             self.assertIn(f"cult-{key}", html)
-            self.assertIn(f"cu-emblem--{key}", html)                     # the culture's own emblem
-            self.assertIn('id="cu-band"', html)                          # and its own pattern
+            self.assertIn(f'data-culture="{key}"', html)
+            for art in ("emblem", "medal", "band", "panel", "strand"):   # the culture's own emblem, and its own beadwork
+                self.assertIn(f"/static/img/studio/heritage/{key}/{art}.webp", html, key)
             self.assertIn(f"--m1:{motif[0]}", html)
             self.assertIn(f"--ev-accent:{palette['accent']}", html)
             word, line = cultures.WORDS[key]
@@ -384,11 +390,14 @@ class CulturalStyleTests(unittest.TestCase):
             if word:
                 self.assertIn(f">{word}<", html)
         self.assertEqual(cultures.WORDS["ndebele"][0], "")               # no source confirmed the word, so none is shown
-        patterns = {cultures.MAKERS[k]()[0] for k in themes.CULTURES}
-        self.assertEqual(len(patterns), 7)                               # seven different patterns
+        from app import config
+        for art in ("band", "panel", "medal", "emblem"):                 # seven different patterns, and seven emblems
+            pictures = {(config.STATIC_DIR / f"img/studio/heritage/{k}/{art}.webp").read_bytes() for k in themes.CULTURES}
+            self.assertEqual(len(pictures), 7, art)
         classic = render(demo_event("heritage", "weddings"), "demo")
         self.assertNotIn("cult-", classic)
-        self.assertIn("cu-emblem--classic", classic)
+        self.assertIn('data-culture="classic"', classic)
+        self.assertIn("A traditional wedding", classic)
 
     def test_template_page_previews_a_culture_and_carries_it_to_create(self):
         c = Client(self.app)

@@ -359,19 +359,15 @@ def banner(ctx) -> str:
     return ""
 
 
-# A glow and two orbit rings behind the invitation, and gold dust rising, for the designs whose own art
-# leaves room for it (the festive, glitter, cheers and reveal designs bring their own snow, sparks and confetti).
+# A glow and two orbit rings behind the invitation, and gold dust rising, for an invitation design without a living
+# opening of its own (Terracotta; the others open on a stage, see studio.py).
 SIG_HERO = re.compile(r'<header class="[a-z]{2}-hero"[^>]*>')
-NO_DUST = {"festive", "glitter", "cheers", "reveal"}
 
 
-def sig_halo(design: str) -> str:
-    halo = '<div class="sig-halo" aria-hidden="true"><i></i></div>'
-    if design in NO_DUST:
-        return halo
+def sig_halo() -> str:
     dots = "".join(f'<i style="--x:{(k * 37 + 11) % 97}%;--d:{9 + (k * 7) % 8}s;--w:{-((k * 13) % 17)}s;--s:{2 + (k * 5) % 4}px"></i>'
                    for k in range(18))
-    return halo + f'<div class="sig-dust" aria-hidden="true">{dots}</div>'
+    return f'<div class="sig-halo" aria-hidden="true"><i></i></div><div class="sig-dust" aria-hidden="true">{dots}</div>'
 
 
 def document(ctx, body: str) -> str:
@@ -400,9 +396,13 @@ def document(ctx, body: str) -> str:
     invite = ctx["design"] in INVITES
     invite_css = f'<link rel="stylesheet" href="{asset("css/invites.css")}">' if invite else ""
     from .invites import SUITE
-    if ctx["design"] in SUITE:          # the page below the opening (suite.py) and the design's own skin
-        invite_css += (f'<link rel="stylesheet" href="{asset("css/suite.css")}">'
-                       f'<link rel="stylesheet" href="{asset("css/skins/" + ctx["design"] + ".css")}">')
+    studio_js = ""
+    if ctx["design"] in SUITE:          # the living opening (studio), the page below it (suite.py) and the design's own skin
+        invite_css += "".join(f'<link rel="stylesheet" href="{asset(f"css/{f}.css")}">' for f in ("studio", "suite", "skins/" + ctx["design"]))
+        studio_js = f'<script src="{asset("js/studio.js")}" defer></script>'
+        from .studio import card
+        if card(ctx):          # asleep until the templates page wakes it
+            classes += " sx-card"
     # The invitation collection shares a finish on top of each design (invites.css "Signature"): a soft light
     # that drifts behind the page, a reading-progress line, a closing signature and an RSVP shortcut.
     sig_top = sig_foot = ""
@@ -412,10 +412,15 @@ def document(ctx, body: str) -> str:
                    '<div class="sig-progress" aria-hidden="true"><i></i></div>')
         names = esc(" & ".join(ctx["names"])) if ctx["names"] else esc(ctx["hosts"])
         # wide screens: the names and date run up the left edge (the section dots on the right come from eventsite.js)
-        sig_top += (f'<div class="sig-rail" aria-hidden="true"><span>{names}</span>'
-                    + (f'<span>{esc(ctx["date"].strftime("%d.%m.%Y"))}</span>' if ctx["date"] else "") + '</div>')
-        body = SIG_HERO.sub(lambda m: m.group(0) + sig_halo(ctx["design"]), body, count=1)
-        sig_foot = (f'<p class="ev-foot__sign">{names}</p>'
+        if ctx["design"] not in SUITE:
+            sig_top += (f'<div class="sig-rail" aria-hidden="true"><span>{names}</span>'
+                        + (f'<span>{esc(ctx["date"].strftime("%d.%m.%Y"))}</span>' if ctx["date"] else "") + '</div>')
+            body = SIG_HERO.sub(lambda m: m.group(0) + sig_halo(), body, count=1)
+        size = ""
+        if ctx["design"] in SUITE:          # the signature is set as large as the names allow
+            from .studio import fit
+            size = f' style="{fit(ctx, (3.3, 1.15), run=True)}"'
+        sig_foot = (f'<p class="ev-foot__sign"{size}>{names}</p>'
                     + (f'<p class="ev-foot__date">{esc(ctx["date_text"])}</p>' if ctx["date"] else ""))
         if ctx.get("entry_pass"):          # said yes: the floating pill opens their entry pass instead
             sig_foot += (f'<a class="sig-rsvp" href="{esc(ctx["path"])}/i/{esc(ctx["guest"]["token"])}/pass" '
@@ -436,4 +441,4 @@ def document(ctx, body: str) -> str:
 <main id="ev-main">{body}</main>
 <footer class="ev-foot"><p>{esc(ctx['wording']['closing'])}</p>{sig_foot}
 <p class="ev-made"><a href="/" target="_blank" rel="noopener">Made with {esc(config.BRAND_NAME)}</a></p></footer>
-<script src="{asset("js/eventsite.js")}" defer></script></body></html>"""
+<script src="{asset("js/eventsite.js")}" defer></script>{studio_js}</body></html>"""

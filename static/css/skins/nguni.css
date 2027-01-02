@@ -1,0 +1,66 @@
+/* ---- opening: a cowhide envelope fills the screen, its seal gives, and the invitation rises ---- */
+.nv-hero { --nv-pk: 27svh; --sx-back: #EADFCF; --sx-1: #FFF8EA; --sx-2: #D9BE97; --sx-3: #F4E4C8; --sx-drop: rgb(50 28 10 / .42); --sx-wide: 460px; --sx-max: 7.2rem; --sx-tall: 30svh; --sx-mtall: 24svh; }
+.d-nguni.pal-black-hide .nv-hero { --sx-back: #E4DFD6; --sx-2: #C3B49E; --sx-3: #EFE7D8; }
+@media (min-width: 861px) and (max-height: 800px) { .nv-hero { --nv-pk: 21svh; --sx-tall: 23svh; } .ev .nv-hero .sx-copy { padding-top: 14px; } .nv-hero .nv-card { padding-top: 26px; } .nv-hero .nv-rule { margin: 0 0 6px; } }
+.nv-hero .sx-copy { align-content: end; padding: clamp(24px, 5svh, 52px) 18px 0; }
+.nv-card { --w: 640px; position: relative; display: grid; justify-items: center; width: min(100%, var(--w)); padding: clamp(28px, 4.6svh, 50px) clamp(20px, 4vw, 52px) calc(var(--nv-pk) * .62 + 34px); text-align: center; color: var(--ev-text); border-radius: 10px 10px 0 0;
+  background: radial-gradient(120% 60% at 50% 0, #FFFEFA, transparent), linear-gradient(180deg, #FFFCF5, #F8EEDD); box-shadow: 0 0 0 1px rgb(169 124 47 / .22), 0 40px 80px -30px rgb(60 34 12 / .55), 0 6px 18px -8px rgb(60 34 12 / .35); }
+.nv-card::before { content: ""; position: absolute; inset: 12px 12px 0; border: 1px solid #C79D50; border-bottom: 0; border-radius: 4px 4px 0 0; box-shadow: inset 0 0 0 3px #FFFCF5, inset 0 0 0 4px rgb(199 157 80 / .55); pointer-events: none; }
+.nv-card > * { position: relative; }
+.ev .nv-kick { margin: 8px 0 0; font-size: .9375rem; color: var(--ev-muted); max-width: 42ch; }
+.ev .nv-names { margin: clamp(4px, 1svh, 12px) 0; line-height: 1; letter-spacing: -.015em; font-weight: 500; color: #8A5F1B; }
+.nv-names .sx-ch, .nv-names .ev-name:not(:has(.sx-ch)) { padding: .06em .02em .2em; margin: -.06em -.02em -.2em; background: linear-gradient(176deg, #B98735 6%, #7D5416 44%, #C39345 58%, #7A5113 92%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ev .nv-names .ev-amp { font-family: var(--ev-extra, var(--ev-display)); font-style: normal; font-size: .5em; color: var(--ev-text); margin-block: -.1em; }
+.nv-rule { width: 190px; height: 14px; margin: 6px 0 12px; background: radial-gradient(circle at 50% 50%, #C79D50 0 3px, transparent 3.6px), linear-gradient(90deg, transparent, #C79D50 30%, transparent 46%, transparent 54%, #C79D50 70%, transparent) 50% 50% / 100% 1px no-repeat; }
+.nv-bar.sx-bar { grid-template-columns: 1fr; justify-items: center; gap: 12px; width: 100%; padding: 0; text-align: center; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.nv-bar.sx-bar::before { display: none; }
+.ev .nv-bar .sx-where { padding: 0; border: 0; justify-self: center; }
+.nv-bar .sx-where__addr { color: var(--ev-muted); }
+.nv-card .iv-families { letter-spacing: 0; text-transform: none; font-size: 1rem; font-weight: 500; color: var(--ev-text); }
+/* the envelope's pocket: real hide, folded to a point */
+.nv-hide, .nv-hide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nv-pocket { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% - var(--nv-pk)); height: 104svh; pointer-events: none; filter: drop-shadow(0 -10px 18px rgb(40 20 5 / .5)); }
+.nv-pocket .nv-hide { clip-path: polygon(0 0, 49% calc(var(--nv-pk) * .58), 50% calc(var(--nv-pk) * .6), 51% calc(var(--nv-pk) * .58), 100% 0, 100% 100%, 0 100%); }
+.nv-pocket::after { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 49% calc(var(--nv-pk) * .58), 50% calc(var(--nv-pk) * .6), 51% calc(var(--nv-pk) * .58), 100% 0, 100% 10px, 51% calc(var(--nv-pk) * .58 + 12px), 50% calc(var(--nv-pk) * .6 + 12px), 49% calc(var(--nv-pk) * .58 + 12px), 0 10px); background: linear-gradient(180deg, rgb(255 244 220 / .55), transparent); }
+/* the flap: covers the top at first, then lifts away (and stays away) */
+.nv-flap { position: absolute; z-index: 6; inset: 0 0 auto; height: 74svh; pointer-events: none; perspective: 1900px; visibility: hidden; }
+.nv-flap__in { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 53% 94%, 51.4% 97.6%, 50% 98.6%, 48.6% 97.6%, 47% 94%); }
+.nv-flap__seal { position: absolute; left: 50%; top: 92%; width: clamp(110px, 21svh, 190px); translate: -50% -50%; filter: drop-shadow(0 12px 14px rgb(30 14 2 / .55)); }
+.nv-flap__seal img { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .nv-flap { animation: nv-flap 2.1s linear both; filter: drop-shadow(0 18px 20px rgb(30 14 2 / .55)); }
+  .nv-flap__in { transform-origin: 50% 0; animation: nv-lift 1.15s cubic-bezier(.6, 0, .3, 1) .85s both; }
+  .nv-flap__seal { animation: nv-seal .9s cubic-bezier(.5, 0, .3, 1) .35s both; }
+  .nv-hero .nv-pocket { animation: nv-pocket 1.6s cubic-bezier(.6, 0, .2, 1) 1.35s both; }
+  .nv-hero .sx-copy > .nv-card { animation: nv-rise 1.9s cubic-bezier(.22, 1, .3, 1) 1.5s both; }
+  .nv-hero .sx-o { animation-delay: calc(1.9s + var(--i, 0) * 110ms); }
+  .ev-motion .nv-hero .sx-names .sx-ch { animation-delay: calc(2.1s + var(--n) * 38ms); }
+}
+@keyframes nv-flap { 0%, 99% { visibility: visible; } 100% { visibility: hidden; } }
+@keyframes nv-lift { from { transform: none; } to { transform: rotateX(178deg); } }
+@keyframes nv-seal { 0% { transform: none; opacity: 1; } 26% { transform: scale(.9); } 52% { transform: scale(1.1) rotate(-7deg); opacity: 1; } 100% { transform: translateY(34svh) rotate(26deg) scale(.8); opacity: 0; } }
+@keyframes nv-pocket { from { transform: translate3d(0, calc(var(--nv-pk) - 100svh), 0); } }
+@keyframes nv-rise { from { transform: translate3d(0, 62svh, 0); } }
+@media (max-width: 860px) { .nv-hero { --nv-pk: 21svh; --sx-mwide: 70vw; } .nv-hero .sx-copy { padding-top: 84px; } .nv-card { padding-inline: 20px; } }
+.ev-sig .nv-nav { margin-top: 16px; }
+
+/* ---- the page below: bands with a hide edge, ivory and gold, numbers pressed into wax ---- */
+.nv-suite { --r: 20px; --r-s: 12px; --hs: 1.2; --ls: 1.14; --gold: #B98735; --tint: linear-gradient(180deg, #EBDDC7, #F4EADA); --rim: #D9A94E; --card: linear-gradient(180deg, #FFFEFA, #FBF3E5); --lift: inset 0 0 0 9px #FFFDF8, inset 0 0 0 10px #D2AE6C, 0 50px 76px -50px rgb(60 34 12 / .6), 0 12px 26px -20px rgb(60 34 12 / .5); }
+.nv-suite .ev-h h2, .nv-suite :is(.ev-venue__name, .ev-lead, .ev-dress) { font-weight: 500; }
+.nv-suite .ev-kicker { font: 400 2.1rem/1.1 var(--ev-extra, var(--ev-display)); }
+.nv-suite .st-sec .ev-h .ev-kicker::before { display: none; }
+.nv-suite .st-info .st-sec .ev-kicker { font-size: 1.7rem; }
+.nv-suite .st-band--deep { padding-block: clamp(170px, 18vw, 280px); }
+.nv-edge { inset: auto 0; height: clamp(120px, 12vw, 190px); background-size: 100% auto; background-repeat: no-repeat; background-color: #3A1E0E; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .6)); }
+.nv-edge--t { top: -34px; -webkit-mask: var(--e-hide-d) 0 100% / 780px 70px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 69px) no-repeat; mask: var(--e-hide-d) 0 100% / 780px 70px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 69px) no-repeat; }
+.nv-edge--b { bottom: -34px; -webkit-mask: var(--e-hide) 120px 0 / 780px 70px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 69px) no-repeat; mask: var(--e-hide) 120px 0 / 780px 70px repeat-x, linear-gradient(#000 0 0) 0 100% / 100% calc(100% - 69px) no-repeat; }
+.nv-suite .st-slab img { scale: 1.06; filter: drop-shadow(0 20px 18px rgb(0 0 0 / .5)); }
+.ev-sig .nv-suite.ct-art .st-countdown .ev-count__cell b { --ns: .84; font-weight: 600; color: #3A2308; text-shadow: 0 1.5px 0 rgb(255 240 200 / .65), 0 -1px 0 rgb(80 44 0 / .35); }
+.nv-suite .st-countdown .ev-count__cell > span:last-child { color: #3A2308; opacity: 1; margin-top: -6px; }
+.nv-suite.pg-cards .ev-prog__item { padding-inline: 32px; padding-bottom: 34px; }
+@media (max-width: 620px) { .nv-suite.pg-cards .ev-prog__item { padding: 34px 126px 32px 30px; } }
+.nv-suite .st-venue__txt { padding: clamp(38px, 4.8vw, 76px); }
+.ev .nv-suite .st-menu .ev-menu__course { font: 400 2.1rem/1.1 var(--ev-extra, var(--ev-display)); color: var(--ev-ink-s); }
+.nv-suite .st-rsvp .ev-sec__body { border-radius: 20px; background: linear-gradient(180deg, #FFFEFA, #FBF3E5); box-shadow: inset 0 0 0 10px #FFFDF8, inset 0 0 0 11px #D2AE6C, 0 70px 110px -50px #000; }
+.nv-suite .st-info .ev-sec__in { padding-inline: clamp(30px, 3vw, 46px); }
+.nv-suite .st-rsvp .ev-radio > span { border-radius: 14px; }

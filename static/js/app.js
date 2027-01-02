@@ -601,6 +601,42 @@
     });
   });
 
+  // The address of a template's sample website in another colour or culture
+  function inLook(src, key) { return src.replace(/&palette=[a-z-]*/, "") + "&palette=" + key; }
+
+  // A template's own page: choosing a colour or a culture changes the preview in place, at the spot the visitor had
+  // reached, and carries the choice to "Use this template" (the links still work without JS)
+  doc.querySelectorAll(".look-pick").forEach(function (pick) {
+    var view = pick.closest("[data-view], main") || doc, picks = [].slice.call(pick.querySelectorAll("[data-look]")), box = view.querySelector("[data-preview]");
+    if (!picks.length || !box) return;
+    var stage = box.querySelector(".preview-frame__stage"), all = pick.querySelector("[data-look-all]"), note = pick.querySelector("[data-look-note]");
+    function put(a, name, key) { if (a.search) { var u = new URL(a.href); u.searchParams.set(name, key); a.href = u.pathname + u.search; } }
+    picks.forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        var key = a.getAttribute("data-look"), cult = !!pick.querySelector('.seg [data-look="' + key + '"]:not([data-look-all])');
+        picks.forEach(function (o) {
+          if (o === all ? !cult : o.getAttribute("data-look") === key) o.setAttribute("aria-current", "true"); else o.removeAttribute("aria-current");
+        });
+        if (note) note.textContent = a.getAttribute("data-note") || "";
+        view.querySelectorAll("[data-look-use]").forEach(function (o) { put(o, "palette", key); });
+        view.querySelectorAll("[data-look-keep]").forEach(function (o) { put(o, "style", key); });
+        if (history.replaceState) { var u = new URL(location.href); u.searchParams.set("style", key); history.replaceState(null, "", u.pathname + u.search); }
+        var old = [].slice.call(stage.querySelectorAll("iframe")), f = old[0].cloneNode(false), y = 0;
+        try { y = old[0].contentWindow.scrollY; } catch (x) { /* not ready yet */ }
+        old.slice(1).forEach(function (o) { o.remove(); });  // one chosen a moment ago that hasn't opened yet
+        f.className = "is-coming"; f.src = inLook(old[0].getAttribute("src"), key);
+        f.addEventListener("load", function () {
+          if (!f.isConnected) return;
+          if (y) f.contentWindow.scrollTo({ top: y, behavior: "instant" });
+          f.classList.remove("is-coming"); setTimeout(function () { old[0].remove(); }, 450);
+        });
+        stage.appendChild(f);
+      });
+    });
+  });
+
   // Cultural edition chips beside a sample switch that sample in place (the links still work without JS)
   doc.querySelectorAll("[data-culture-frame]").forEach(function (frame) {
     var fig = frame.closest("figure"); if (!fig) return;
@@ -608,7 +644,7 @@
       chip.addEventListener("click", function (e) {
         e.preventDefault();
         var key = chip.getAttribute("data-culture");
-        frame.src = frame.src.replace(/([?&]palette=)[a-z-]*/, "$1" + key);
+        frame.src = inLook(frame.getAttribute("src"), key);
         fig.querySelectorAll("[data-culture]").forEach(function (c) {
           if (c === chip) { c.setAttribute("aria-current", "true"); } else { c.removeAttribute("aria-current"); }
         });
@@ -629,6 +665,97 @@
   }
   fit();
   window.addEventListener("resize", fit);
+
+  // Template cards. Each shows a picture of its opening. Point at one (or, on a phone, bring it to the middle of the
+  // screen) and the real website wakes up in the picture's place: it answers to the pointer, and once the pointer rests
+  // it glides down the page. Pointing at a colour shows it in that colour. One runs at a time and a few are kept ready.
+  // With reduced motion or a data saver on, the pictures stay pictures.
+  (function () {
+    var net = navigator.connection || {}, cards = [].slice.call(doc.querySelectorAll(".tpl-card")).filter(function (c) { return c.querySelector("[data-live]"); });
+    if (!cards.length || reduce || net.saveData || !("IntersectionObserver" in window)) return;
+    var keep = finePointer ? 4 : 1, made = [], now = null, raf = 0, last = 0, rest = 0, y = 0, pace = 0;
+    function stageOf(c) { return c.querySelector("[data-live]"); }
+    function frameOf(c) { var f = stageOf(c).querySelectorAll("iframe"); return f[f.length - 1]; }      // the newest: a colour on its way in
+    function site(c) { var f = frameOf(c); try { return f && f.ready && f.contentWindow.sxRun ? f.contentWindow : null; } catch (e) { return null; } }
+    function marks(c) { c.querySelectorAll(".is-on").forEach(function (d) { d.classList.remove("is-on"); }); }
+    function close(c) { stageOf(c).querySelectorAll("iframe").forEach(function (f) { f.remove(); }); c.classList.remove("is-live"); marks(c); made = made.filter(function (m) { return m !== c; }); }
+    function open(c, src) {
+      var stage = stageOf(c), f = frameOf(c); src = src || (f ? f.getAttribute("src") : stage.getAttribute("data-live"));
+      if (!f || f.getAttribute("src") !== src) {
+        stage.querySelectorAll("iframe:not(.is-shown)").forEach(function (o) { o.remove(); });          // one that never got to open
+        f = doc.createElement("iframe"); f.width = 1280; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
+        f.addEventListener("load", function () { this.ready = true; if (now === c && frameOf(c) === this) wake(c); next(); });
+        f.src = src; stage.appendChild(f); fit();
+      }
+      made = [c].concat(made.filter(function (m) { return m !== c; }));
+      while (made.length > keep) close(made[made.length - 1]);
+    }
+    function wake(c) {
+      var w = site(c), f = frameOf(c); if (!w) return;       // still loading: its load event calls back
+      y = 0; pace = 0; rest = 2400; last = 0;
+      w.sxRun(true);
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (now !== c || frameOf(c) !== f) return;
+        f.classList.add("is-shown"); c.classList.add("is-live");
+        setTimeout(function () { stageOf(c).querySelectorAll("iframe").forEach(function (o) { if (o !== f && o.classList.contains("is-shown")) o.remove(); }); }, 420);
+      }); });
+      if (finePointer && !raf) raf = requestAnimationFrame(glide);
+    }
+    function play(c, src) { if (now && now !== c) stop(now); now = c; open(c, src); wake(c); }
+    function stop(c) {
+      if (now === c) now = null;
+      c.classList.remove("is-live", "is-tilt");
+      setTimeout(function () { var w = now !== c && site(c); if (w) { w.sxPoint(); w.sxRun(false); w.scrollTo({ top: 0, behavior: "instant" }); } }, 380);
+    }
+    function glide(t) {
+      raf = 0; var w = now && site(now); if (!w || doc.hidden) return;
+      var gone = last ? t - last : 0, dt = Math.min(50, gone), max = w.document.documentElement.scrollHeight - w.innerHeight; last = t;
+      if (rest > 0) { rest -= Math.min(400, gone); pace = 0; if (rest <= 0 && y >= max) { y = 0; rest = 2400; w.scrollTo({ top: 0, behavior: "smooth" }); } }
+      else { pace = Math.min(.34, pace + dt * .0004); y = Math.min(max, y + dt * pace); w.scrollTo({ top: y, behavior: "instant" }); if (y >= max) rest = 1600; }
+      raf = requestAnimationFrame(glide);
+    }
+    doc.addEventListener("visibilitychange", function () { last = 0; if (!doc.hidden && now && finePointer && !raf) raf = requestAnimationFrame(glide); });
+    cards.forEach(function (c) {
+      var tag = doc.createElement("span"); tag.className = "tpl-card__live"; tag.setAttribute("aria-hidden", "true"); tag.textContent = "Live preview"; stageOf(c).appendChild(tag);
+      if (!finePointer) return;
+      var colour = function (e) {
+        var d = e.target.closest("[data-palette], [data-culture]"); if (!d) return;
+        var key = d.getAttribute("data-palette") || d.getAttribute("data-culture");
+        marks(c); d.classList.add("is-on");
+        play(c, inLook(stageOf(c).getAttribute("data-live"), key));
+      };
+      c.addEventListener("pointerenter", function () { play(c); });
+      c.addEventListener("pointerleave", function () { stop(c); });
+      c.addEventListener("pointerover", colour);
+      c.addEventListener("focusin", function (e) { if (now !== c) play(c); colour(e); });
+      c.addEventListener("focusout", function (e) { if (!c.contains(e.relatedTarget) && !c.matches(":hover")) stop(c); });
+      c.addEventListener("pointermove", function (e) {
+        var b = c.getBoundingClientRect(), s = stageOf(c).getBoundingClientRect(), w = now === c && site(c);
+        c.classList.add("is-tilt");
+        c.style.setProperty("--ry", (((e.clientX - b.left) / b.width - .5) * 5).toFixed(2) + "deg"); c.style.setProperty("--rx", ((.5 - (e.clientY - b.top) / b.height) * 4).toFixed(2) + "deg");
+        if (w && y === 0) rest = 2000;
+        if (w && e.clientY < s.bottom) w.sxPoint((e.clientX - s.left) / s.width * w.innerWidth, (e.clientY - s.top) / s.height * w.innerHeight); else if (w) w.sxPoint();
+      }, { passive: true });
+    });
+    // ready the cards in view, one after another, so the first touch of the pointer is answered at once
+    var seen = [], warm = finePointer && !/2g|3g/.test(net.effectiveType || "");
+    function next() {
+      if (!warm || made.some(function (m) { var f = frameOf(m); return f && !f.ready; })) return;
+      var c = seen.filter(function (s) { return !frameOf(s); })[0];
+      if (c && made.length < keep) open(c);
+    }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var c = e.target.closest(".tpl-card");
+        seen = seen.filter(function (s) { return s !== c; }); if (e.isIntersecting) seen.push(c);
+        if (finePointer && !e.isIntersecting && c !== now && frameOf(c)) close(c);
+        if (!finePointer) { if (e.isIntersecting) setTimeout(function () { if (seen.indexOf(c) > -1 && now !== c) play(c); }, 300); else if (now === c) { stop(c); } }
+      });
+      if (finePointer) next();
+    }, finePointer ? { rootMargin: "120px 0px" } : { rootMargin: "-46% 0px -46% 0px" });
+    var start = function () { setTimeout(function () { cards.forEach(function (c) { io.observe(stageOf(c)); }); }, 500); };
+    if (doc.readyState === "complete") start(); else window.addEventListener("load", start);
+  })();
 
   // The review step's phone glides through the whole website, rests at the end, then returns to the top.
   // Only while it's on screen, and not at all for anyone who prefers less motion (they see the opening).

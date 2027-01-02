@@ -36,19 +36,26 @@ EMAIL = config.SUPPORT_EMAIL
 
 if os.path.isdir(OUT):
     shutil.rmtree(OUT)
-for d in ("static/css", "static/js", "static/img"):
+for d in ("static/js", "static/img"):
     os.makedirs(os.path.join(OUT, d))
-for f in ["css/app.css", "css/icons.css", "css/eventsite.css", "js/eventsite.js", "js/floorplan.js", "img/favicon.svg"]:
+for f in ["js/eventsite.js", "js/studio.js", "js/floorplan.js", "img/favicon.svg"]:
     shutil.copy(os.path.join(SRC, "static", f), os.path.join(OUT, "static", f))
-if os.path.isdir(os.path.join(SRC, "static", "img", "stock")):
-    shutil.copytree(os.path.join(SRC, "static", "img", "stock"), os.path.join(OUT, "static", "img", "stock"))
+shutil.copytree(os.path.join(SRC, "static", "css"), os.path.join(OUT, "static", "css"), ignore=shutil.ignore_patterns("admin.css", "skins"))
+for f in sorted(os.listdir(os.path.join(SRC, "static", "css", "skins"))):      # beside the others, so art named in a style is found from both
+    shutil.copy(os.path.join(SRC, "static", "css", "skins", f), os.path.join(OUT, "static", "css", "skin-" + f))
+for d in ("stock", "posters", "studio"):          # sample photos, the pictures on the template cards, the templates' 3D art
+    if os.path.isdir(os.path.join(SRC, "static", "img", d)):
+        shutil.copytree(os.path.join(SRC, "static", "img", d), os.path.join(OUT, "static", "img", d))
 for f in ("eventrender.js", "journey.js"):
     shutil.copy(os.path.join(SRC, "preview_site", f), os.path.join(OUT, "static/js", f))
 
 js = open(os.path.join(SRC, "static/js/app.js")).read()
 js = js.replace('doc.querySelectorAll("[data-groups]").forEach(function (card) {',
                 '(filterBar.closest("section") || doc).querySelectorAll("[data-groups]").forEach(function (card) {')
-js = re.sub(r'\s*if \(history\.replaceState\) history\.replaceState\([^;]*\);', "", js)
+js = re.sub(r'\s*if \(history\.replaceState\) (?:history\.replaceState\([^;]*\);|\{[^}]*\})', "", js)
+IN_LOOK = 'return src.replace(/&palette=[a-z-]*/, "") + "&palette=" + key;'
+assert IN_LOOK in js, "app.js: inLook() changed"
+js = js.replace(IN_LOOK, 'return src.replace(/^(pv-[a-z]+-[a-z]+)-[a-z-]+\\.html/, "$1-" + key + ".html");')          # a sample in another colour is another file
 open(os.path.join(OUT, "static/js/app.js"), "w").write(js)
 
 # --- data for the browser journey ----------------------------------------------------------------
@@ -149,10 +156,13 @@ def route_for(href: str) -> str:
 def rewrite(html: str) -> str:
     html = html.replace(config.BASE_URL + "/events/", "aureliastudios.co.za/events/").replace(config.BASE_URL, "")
 
-    def iframe(m):
-        previews.add((m.group(1), m.group(2)))
-        return f'src="pv-{m.group(1)}-{m.group(2)}.html"'
-    html = re.sub(r'src="/templates/([a-z0-9-]+)/preview\?group=([a-z]+)"', iframe, html)
+    def sample(m):          # each template, occasion and colour is a page of its own; on a card it sleeps until pointed at
+        q = dict(x.split("=", 1) for x in m.group(3).replace("&amp;", "&").split("&"))
+        palettes = [p[0] for p in themes.palettes(catalog.template(m.group(2))["design"])]
+        previews.update((m.group(2), q["group"], p) for p in palettes)
+        return (f'{m.group(1)}="pv-{m.group(2)}-{q["group"]}-{q.get("palette") or palettes[0]}.html'
+                + ("#card" if "card" in q else "#thumb" if "thumb" in q else "") + '"')
+    html = re.sub(r'(src|data-live)="/templates/([a-z0-9-]+)/preview\?([^"]+)"', sample, html)
     html = html.replace("<iframe ", '<iframe loading="lazy" ').replace('loading="lazy" loading="lazy"', 'loading="lazy"')
     html = re.sub(r'(src|href)="/static/', r'\1="static/', html)
     html = html.replace('href="/favicon.svg"', 'href="static/img/favicon.svg"')
@@ -245,12 +255,18 @@ if STANDALONE:
              + index[:head_end] + '</head><body class="site">' + index[head_end:] + "</body></html>\n")
 open(os.path.join(OUT, "index.html"), "w").write(index)
 
-for slug, g in sorted(previews):
-    html = c.get(f"/templates/{slug}/preview?group={g}").text
+AWAKE = ("<script>if(/^#(card|thumb)$/.test(location.hash)){if(location.hash==='#card')document.body.classList.add('sx-card');"
+         "addEventListener('DOMContentLoaded',function(){var r=document.querySelector('.ev-ribbon');if(r)r.remove();});}</script>")
+for slug, g, pal in sorted(previews):
+    html = c.get(f"/templates/{slug}/preview?group={g}&palette={pal}").text
+    html = re.sub(r"<body[^>]*>", lambda m: m.group(0) + AWAKE, html, count=1)
     html = re.sub(r'(src|href)="/static/', r'\1="static/', html)
     html = re.sub(r'href="/[^"]*"', 'href="#"', html)
     html = html.replace("</head>", "<script>document.addEventListener('submit',function(e){e.preventDefault();},true);</script></head>", 1)
-    open(os.path.join(OUT, f"pv-{slug}-{g}.html"), "w").write(html)
+    html = html.replace('"static/css/skins/', '"static/css/skin-').replace(", /static/", ", static/")       # (", ": the second picture of a srcset)
+    html = re.sub(r'(srcset|data-sprite)="/static/', r'\1="static/', html)
+    html = re.sub(r"(--[\w-]+: ?)url\(/static/", r"\1url(../", html)     # a picture in a custom property is looked up from the stylesheet that uses it
+    open(os.path.join(OUT, f"pv-{slug}-{g}-{pal}.html"), "w").write(html)
 
 leftover = re.findall(r'(?:href|src)="/[^"]*"', index)
 print(f"{OUT}: {len(views)} pages + journey, {len(previews)} template samples, leftover absolute links: {len(leftover)}")

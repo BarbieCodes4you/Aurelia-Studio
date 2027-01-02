@@ -1,37 +1,30 @@
-/* Matcha skin (suite.css carries the structure). Liquid glass and soft morning light: frosted cards with a
-   bright rim, glassy bubbles drifting up the pastel bands, a deep matcha band for the menu, and the latte,
-   the pilates ball and the whisk set out like a still life. */
-.ev-sig.d-matcha { --st-m-hi: #FFF8EC; --st-m: #E2C79A; --st-m-lo: #A4845A; --st-radius: 28px;
-  --st-deep: color-mix(in srgb, var(--ev-accent2) 76%, #141A08); --st-ic-bg: color-mix(in srgb, var(--ev-accent) 15%, #fff);
-  --st-tint: color-mix(in srgb, var(--ev-accent) 9%, var(--ev-bg)); }
+/* ---- opening: soft pink light, an iced matcha and bubbles ---- */
+.d-matcha { --mt-1: #FFC4D3; --mt-2: #FFE3DA; --mt-3: #D9E5AE; --mt-sky: #FFEFF1; }
+.d-matcha.pal-strawberry { --mt-1: #FFB0BC; --mt-2: #FFDCD3; --mt-3: #DDE7B4; --mt-sky: #FFEDEC; }
+.d-matcha.pal-butter { --mt-1: #FFE08A; --mt-2: #FFF0C9; --mt-3: #DCE7AE; --mt-sky: #FFF8E4; }
+.mt-hero { --sx-back: var(--mt-sky); --sx-1: var(--mt-1); --sx-2: var(--mt-2); --sx-3: var(--mt-3); --sx-drop: color-mix(in srgb, var(--ev-accent) 46%, rgb(90 40 40 / .3)); --sx-wide: min(52vw, 800px); --sx-max: 13rem; --sx-tall: 46svh; --sx-mtall: 30svh; }
+.mt-hero .sx-copy { justify-items: start; text-align: left; padding-left: clamp(24px, 7vw, 120px); max-width: 100%; }
+.ev .mt-names { letter-spacing: -.035em; line-height: .88; }
+.ev .mt-names .ev-amp { color: var(--ev-ink); margin-block: -.06em; }
+.mt-hero .sx-kick { margin-bottom: clamp(16px, 3svh, 30px); }
+.mt-hero .sx-bar { margin-top: clamp(24px, 4.6svh, 50px); width: fit-content; max-width: min(100%, 720px); }
+@media (max-width: 860px) { .mt-hero .sx-copy { justify-items: center; text-align: center; padding-inline: 20px; padding-bottom: calc(50 * var(--v) + 92px); align-content: start; padding-top: 92px; } }
 
-/* ---------- the opening: bubbles behind a liquid-glass card ---------- */
-.mt-hero { isolation: isolate; }
-.mt-hbubbles { z-index: 0; }
-.mt-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 0 0 1px rgb(255 255 255 / .7), 0 0 0 1px color-mix(in srgb, var(--ev-accent) 24%, transparent),
-  0 50px 90px -46px color-mix(in srgb, var(--ev-accent) 70%, #3A0A1A), 0 0 90px -30px color-mix(in srgb, var(--ev-accent) 40%, transparent); }
-.mt-card::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(150deg, rgb(255 255 255 / .7), transparent 30%), linear-gradient(330deg, color-mix(in srgb, var(--ev-accent) 12%, transparent), transparent 40%); }
-.mt-card > * { position: relative; z-index: 1; }
-.mt-still { filter: drop-shadow(0 22px 22px rgb(60 20 30 / .2)); }
-
-/* ---------- the suite ---------- */
-.mt-suite .st-invitation .st-emblem { width: clamp(70px, 18vw, 92px); }
-.mt-suite .st-emblem .matcha { filter: drop-shadow(0 16px 16px rgb(60 40 20 / .22)); }
-.mt-suite .st-reply__emblem { width: clamp(130px, 34vw, 160px); translate: -50% -58%; }
-.mt-suite .st-band--tint { background: radial-gradient(80% 60% at 50% 0%, rgb(255 255 255 / .9), transparent 70%),
-  linear-gradient(180deg, color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)), color-mix(in srgb, var(--ev-accent2) 10%, var(--ev-bg))); }
-.mt-suite .st-band--deep { background: radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--ev-accent2) 60%, #fff 6%), transparent 70%), var(--st-deep); }
-.mt-suite .sa-steam { position: absolute; top: 18px; left: 50%; width: 54px; translate: -50% 0; opacity: .55; }
-.mt-suite .st-card { border-radius: 30px; }
-.mt-suite .st-countdown .ev-count__cell b { border-radius: 22px; }
-/* the moments: a still life in pink, sage and cream */
-.mt-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 38%, #fff, color-mix(in srgb, var(--ev-accent) 26%, var(--ev-surface))); }
-.mt-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 18%, #fff), color-mix(in srgb, var(--ev-accent2) 42%, var(--ev-surface))); }
-.mt-suite .st-gallery .ev-art-2 { background: radial-gradient(70% 60% at 50% 40%, #FFFDF6, color-mix(in srgb, var(--st-m) 34%, var(--ev-surface))); }
-.mt-suite .st-gallery .ev-art-3 { background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .35) 30%, rgb(255 255 255 / 0) 52%) 0 0 / 40px 100%,
-  repeating-linear-gradient(90deg, color-mix(in srgb, var(--ev-accent) 70%, #fff) 0 40px, #fff 40px 80px); }
-.mt-suite .st-gallery .ev-art-4 { background: radial-gradient(60% 50% at 35% 30%, rgb(255 255 255 / .35), transparent 60%), var(--st-deep); }
-.mt-suite .st-gallery .ev-art-5 { background: linear-gradient(160deg, color-mix(in srgb, var(--ev-accent) 20%, #fff), color-mix(in srgb, var(--ev-accent2) 18%, #fff)); }
-.mt-suite .st-tile > .matcha { width: 30%; } .mt-suite .st-tile > .pball { width: 50%; } .mt-suite .st-tile > .sa-whisk { width: 24%; }
-.mt-suite .st-tile > .st-bow { width: 64%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .18)); }
+/* ---- the page below: blocks of colour that drip, round pastel cards, numbers in bubbles ---- */
+.mt-suite { --r: 46px; --r-s: 28px; --tint: color-mix(in srgb, var(--mt-1) 46%, #fff); --rim: var(--ev-accent); --e-wave: var(--e-snow); --edge-t: var(--e-snow); --edge-b: var(--e-drip); --edge-w: 660px; --edge-h: 110px; }
+.mt-suite .has-edge > .st-band__bg::before { --edge-h: 46px; --edge-w: 760px; }
+.mt-suite .st-menu { --edge-c: var(--tint); --edge-b: var(--e-snow-d); --edge-h: 54px; --edge-w: 900px; }
+.mt-suite .st-band--deep > .st-band__bg { background: radial-gradient(56% 60% at 50% 50%, var(--deep-2), transparent 76%), var(--deep); }
+.mt-suite .st-slab img { transform: scale(1.16); }
+.ct-art.mt-suite .ev-count__cell:hover .st-slab img { transform: scale(1.26) rotate(-10deg); }
+.mt-suite .pg-cards .ev-prog__item, .mt-suite .ev-prog__item { --card: color-mix(in srgb, var(--mt-1) 70%, #fff); }
+.mt-suite .ev-prog__item:nth-child(4n+2), .mt-suite .ev-func:nth-child(2n), .mt-suite .st-course:nth-child(2n) { --card: color-mix(in srgb, var(--mt-3) 74%, #fff); }
+.mt-suite .ev-prog__item:nth-child(4n+3) { --card: var(--mt-2); }
+.mt-suite .ev-prog__item:nth-child(4n+4) { --card: #fff; }
+.mt-suite .ev-prog__item time { color: var(--ev-text); }
+.mt-suite .ev-prog__item .ev-small { color: var(--ev-text); }
+.mt-suite .ev-kicker { padding: 9px 18px; border-radius: 999px; background: color-mix(in srgb, var(--mt-1) 60%, #fff); color: var(--ev-text); }
+.mt-suite .st-band--deep .ev-kicker { background: color-mix(in srgb, var(--deep-ink) 16%, transparent); color: var(--deep-ink); }
+.mt-suite .st-menu .ev-kicker { background: #fff; }
+.mt-suite .st-info .st-sec:nth-child(2n) .ev-sec__in { --card: color-mix(in srgb, var(--mt-3) 60%, #fff); } .mt-suite .st-info .st-sec:nth-child(2n+1) .ev-sec__in { --card: color-mix(in srgb, var(--mt-1) 50%, #fff); }
+.mt-suite .st-swatches i:nth-child(3) { --c: #FFF3DC; }

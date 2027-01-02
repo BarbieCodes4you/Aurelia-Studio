@@ -1,66 +1,46 @@
-/* Festive skin (suite.css carries the structure). A nostalgic Christmas in lacquer and satin: glass baubles
-   that swing on their strings, fairy lights that glow one after another, candy stripes with a satin sheen,
-   gifts tied in gold and snow over the night bands. Gold metal, or silver for the frosted palette. */
-.ev-sig.d-festive { --st-m-hi: #FFF1C6; --st-m: #D7AC4C; --st-m-lo: #8E6416; --st-radius: 22px;
-  --st-deep: color-mix(in srgb, var(--ev-accent2) 50%, #03100A); --st-ic-bg: color-mix(in srgb, var(--ev-accent) 13%, transparent);
-  --fs-stripe: color-mix(in srgb, var(--ev-accent) 92%, #fff); }
-.ev-sig.d-festive.pal-evergreen { --st-deep: color-mix(in srgb, var(--ev-accent2) 36%, #12050A); --fs-stripe: var(--ev-accent2); }
-.ev-sig.d-festive.pal-frost { --st-m-hi: #FFFFFF; --st-m: #C9D4E0; --st-m-lo: #7A8BA1; --st-deep: color-mix(in srgb, var(--ev-accent) 44%, #030914); }
+/* ---- opening: a red studio ---- */
+.d-festive { --fs-deep: #6B0513; --fs-mid: #C3112B; --fs-hot: #EE3B4E; --fs-cream: #FFF3E0; --fs-gold: #E9BD62; }
+.d-festive.pal-evergreen { --fs-deep: #04170F; --fs-mid: #14503A; --fs-hot: #2F8A63; }
+.d-festive.pal-frost { --fs-deep: #16385F; --fs-mid: #4F88C4; --fs-hot: #A9CDEE; --fs-cream: #FFFFFF; --fs-gold: #E3ECF6; }
+.fs-hero { --sx-ink: var(--fs-cream); --sx-back: var(--fs-mid); --sx-string: var(--fs-gold); --sx-drop: rgb(40 0 6 / .42); --sx-light: rgb(255 255 255 / .9); --sx-wide: min(74vw, 1200px); --sx-max: 13rem; --sx-tall: 44svh;
+  --sx-sat: 1; --sx-glass: color-mix(in srgb, var(--fs-deep) 40%, transparent); --sx-edge: rgb(255 255 255 / .3); --sx-hi: rgb(255 255 255 / .5); --sx-bar-ink: var(--fs-cream); --sx-rim: var(--fs-gold); --sx-shade: rgb(30 0 6 / .8); }
+.fs-hero .sx-bg { background: radial-gradient(60% 74% at 50% 42%, var(--fs-hot), transparent 72%), radial-gradient(120% 70% at 50% 118%, color-mix(in srgb, var(--fs-hot) 70%, transparent), transparent 62%), linear-gradient(180deg, var(--fs-deep), var(--fs-mid) 46%, var(--fs-mid) 74%, var(--fs-deep)); }
+.fs-spot { position: absolute; left: 50%; top: -12%; width: 92vmax; height: 110%; translate: -50% 0; background: conic-gradient(from 160deg at 50% 0, transparent, rgb(255 255 255 / .16) 20deg, transparent 40deg); filter: blur(24px); }
+.ev .fs-names { color: var(--fs-cream); font-weight: 500; text-shadow: 0 .03em .12em rgb(60 0 10 / .35); }
+.ev .fs-names .ev-amp { font-family: var(--ev-extra, var(--ev-display)); color: var(--fs-gold); font-size: .5em; margin-block: -.16em -.1em; font-style: normal; }
+.fs-hero .sx-kick { color: var(--fs-cream); margin-bottom: clamp(14px, 2.4svh, 26px); }
+.fs-hero .ev-greet { color: var(--fs-cream); }
+.fs-hero .sx-bar { margin-top: clamp(22px, 4svh, 44px); }
+.ev-sig .fs-hero .ev-btn:not(.ev-btn--ghost) { background: var(--fs-cream); color: #8E0A1E !important; }
+.d-festive.pal-evergreen .fs-hero .ev-btn:not(.ev-btn--ghost) { color: #0B3A28 !important; }
+.d-festive.pal-frost .fs-hero .ev-btn:not(.ev-btn--ghost) { color: #173A62 !important; }
+.ev-sig .fs-hero .ev-btn--ghost { background: rgb(255 255 255 / .12); color: var(--fs-cream) !important; border-color: rgb(255 255 255 / .5); }
+.fs-hero .iv-by, .fs-hero .sx-where__addr { color: var(--fs-cream); }
+@media (min-width: 861px) and (max-width: 1160px) { .fs-hero .fs-floor { --w: 11 !important; --y: 92 !important; } }
+@media (max-width: 860px) { .fs-hero .sx-copy { padding-top: 168px; padding-bottom: 236px; align-content: start; } }
 
-/* ---------- the opening: satin stripes with a sheen, baubles and fairy lights along the top ---------- */
-.d-festive.bg-pattern .fs-hero { background:
-  linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .28) 30%, rgb(255 255 255 / 0) 52%, rgb(0 0 0 / .07) 100%) 0 0 / 46px 100%,
-  repeating-linear-gradient(90deg, var(--fs-stripe) 0 46px, color-mix(in srgb, var(--ev-surface) 94%, var(--ev-accent)) 46px 92px); }
-.fs-hero::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(70% 55% at 50% 42%, transparent 40%, rgb(30 0 6 / .28)); }
-.fs-hang { position: absolute; z-index: 1; inset: 0 0 auto; height: clamp(170px, 24vw, 280px); pointer-events: none; }
-.fs-hang .sa-baubles { height: 100%; }
-.fs-hang .sa-lights { z-index: 1; }
-@media (max-width: 719px) { .fs-hang .sa-baubles { opacity: .9; } }
-.fs-arch { box-shadow: 0 0 0 10px var(--ev-surface), 0 0 0 13px var(--ev-accent), 0 0 0 14px color-mix(in srgb, var(--st-m) 80%, transparent),
-  0 50px 80px -40px rgb(40 0 0 / .6), 0 0 120px -20px rgb(255 230 160 / .35); }
-.fs-arch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(125deg, rgb(255 255 255 / .55), transparent 28%, transparent 72%, rgb(255 255 255 / .2)); mix-blend-mode: soft-light; }
-.fs-names { text-shadow: 0 1px 0 rgb(255 255 255 / .8); }
-.fs-tree .tree { filter: drop-shadow(0 16px 16px rgb(0 0 0 / .25)) drop-shadow(0 0 18px rgb(255 228 150 / .35)); }
-
-/* ---------- the suite ---------- */
-.fs-suite .sa-bauble.fs-emblem { width: 120px; filter: drop-shadow(0 18px 18px rgb(80 0 10 / .28)); }
-.fs-suite .st-invitation .st-emblem { width: clamp(108px, 26vw, 130px); }
-/* the night bands: baubles hang from the top, lights string across, snow falls */
-.fs-suite .st-countdown.st-band { padding-top: clamp(196px, 26vw, 290px); }
-.fs-suite .st-countdown.st-band .st-badge { display: none; }
-.fs-suite .st-band .sa-baubles { opacity: .95; }
-.fs-suite .st-rsvp.st-band { padding-top: clamp(120px, 14vw, 170px); }
-.fs-suite .st-band .snow { z-index: 0; }
-/* the festive table: a menu card between two candy-stripe ribbons */
-.ev-sig .fs-suite .st-menu.st-band--tint { background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, #fff 70%, var(--ev-surface)), transparent 70%),
-  color-mix(in srgb, var(--ev-accent) 5%, var(--ev-bg)); }
-.fs-suite .st-menu.st-band--tint::before, .fs-suite .st-menu.st-band--tint::after { content: ""; position: absolute; left: 0; right: 0; z-index: 0; height: 18px; opacity: 1;
-  filter: none; background: linear-gradient(180deg, rgb(255 255 255 / .45), transparent 45%, rgb(0 0 0 / .12)),
-  repeating-linear-gradient(-45deg, var(--fs-stripe) 0 12px, var(--ev-surface) 12px 24px); box-shadow: 0 6px 14px -8px rgb(60 0 10 / .35); }
-.fs-suite .st-menu.st-band--tint::before { top: 0; } .fs-suite .st-menu.st-band--tint::after { top: auto; bottom: 0; }
-/* dress code: a sprig of holly over the title */
-.fs-dress__holly { width: clamp(100px, 24vw, 128px); margin: 0 auto 6px; filter: drop-shadow(0 10px 10px rgb(0 40 20 / .22)); }
-.fs-suite .st-dress-code .st-badge { display: none; }
-/* the reply card, with a gift pressed on top */
-.fs-suite .st-reply__emblem { width: clamp(100px, 24vw, 124px); translate: -50% -56%; }
-.fs-suite .st-rsvp .ev-sec__in { box-shadow: 0 0 0 1px color-mix(in srgb, var(--st-m) 60%, transparent), 0 0 0 7px color-mix(in srgb, var(--ev-surface) 18%, transparent),
-  0 0 0 8px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 70px 120px -50px rgb(0 0 0 / .85); }
-/* moments: tiles in lacquer, gift wrap and candy stripes */
-.fs-suite .st-gallery .ev-art-0 { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--ev-accent) 18%, var(--ev-surface)), var(--ev-surface)); }
-.fs-suite .st-gallery .ev-art-1 { background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, #fff 50%, var(--ev-surface)), color-mix(in srgb, var(--st-m) 28%, var(--ev-surface))); }
-.fs-suite .st-gallery .ev-art-2 { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--ev-accent2) 30%, #0B1E14), #06140D); }
-.fs-suite .st-gallery .ev-art-3 { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--ev-accent) 70%, #300008), color-mix(in srgb, var(--ev-accent) 60%, #000)); }
-.fs-suite .st-gallery .ev-art-4 { background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .3) 30%, rgb(255 255 255 / 0) 52%, rgb(0 0 0 / .08)) 0 0 / 34px 100%,
-  repeating-linear-gradient(90deg, var(--fs-stripe) 0 34px, var(--ev-surface) 34px 68px); }
-.fs-suite .st-gallery .ev-art-5 { background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 12%, var(--ev-surface)), var(--ev-surface)); }
-.fs-suite .st-tile > .sa-gift, .fs-suite .st-tile > .sa-star { width: 52%; }
-.fs-suite .st-tile > .sa-holly { width: 66%; }
-.fs-suite .st-tile > .sa-star { filter: drop-shadow(0 0 22px rgb(255 220 140 / .55)); }
-.fs-suite .st-tile > .tree { width: 54%; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .d-festive.bg-pattern .fs-hero { animation: fs-satin 14s linear infinite; }
-}
-@keyframes fs-satin { to { background-position: 92px 0, 92px 0; } }
+/* ---- the page below: velvet rooms, snow along every edge, and the countdown hung as glass baubles ---- */
+.fs-suite { --rim: var(--fs-gold); --tint: #FFF1DF; --r: 32px; --edge-t: var(--e-snow); --edge-b: var(--e-snow-d); }
+.d-festive.pal-evergreen .fs-suite { --tint: #0B2018; } .d-festive.pal-frost .fs-suite { --tint: #E0EBF6; }
+.fs-suite .st-band--deep > .st-band__bg { background: radial-gradient(70% 62% at 50% 46%, var(--deep-2), transparent 74%), linear-gradient(180deg, var(--deep), color-mix(in srgb, var(--deep) 82%, #000) 50%, var(--deep)); }
+.fs-suite .sx-objs { --sx-string: var(--fs-gold); }
+.d-festive { --sign-w: 500; }
+/* four glass baubles */
+.fs-suite .st-countdown > .ev-sec__in { clip-path: inset(calc(-14px - clamp(76px, 10vw, 156px)) -100vw -300px); }
+.fs-suite .ev-count { gap: clamp(8px, 1.6vw, 26px); padding-top: clamp(50px, 6vw, 96px); }
+.ev-sig .fs-suite .st-countdown .ev-count__cell { aspect-ratio: 1; border-radius: 50%; background: none; box-shadow: none; transform-origin: 50% -110px; }
+.fs-suite .ev-count__cell:nth-child(even) { top: clamp(14px, 2.4vw, 36px); }
+.fs-suite .ev-count__cell.tl::before, .fs-suite .ev-count__cell.tl::after { display: none; }
+.fs-orb { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 24%, rgb(255 255 255 / .95), rgb(255 255 255 / .28) 9%, transparent 22%), radial-gradient(circle at 74% 82%, rgb(255 255 255 / .5), transparent 24%), radial-gradient(circle at 50% 44%, transparent 42%, rgb(255 255 255 / .16) 60%, rgb(255 255 255 / .46) 71%), linear-gradient(160deg, color-mix(in srgb, var(--deep-2) 70%, #fff 12%), color-mix(in srgb, var(--deep) 78%, #000));
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .5), inset 0 -24px 50px -20px rgb(0 0 0 / .4), 0 46px 50px -30px rgb(0 0 0 / .6); }
+.fs-orb::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 18px); width: 2px; height: 640px; translate: -50% 0; background: linear-gradient(90deg, color-mix(in srgb, var(--fs-gold) 70%, #000), var(--fs-gold), #fff); }
+.fs-orb::after { content: ""; position: absolute; left: 50%; bottom: calc(100% - 7px); width: 19%; height: 26px; translate: -50% 0; border-radius: 7px 7px 5px 5px; background: repeating-linear-gradient(90deg, rgb(0 0 0 / .16) 0 2px, transparent 2px 7px), linear-gradient(90deg, #9A6B22, #FBE6AE 36%, #D9A648 62%, #8A5D18); box-shadow: 0 2px 4px rgb(0 0 0 / .4); }
+.ev-sig .fs-suite .st-countdown .ev-count__cell b { --ns: .78; text-shadow: 0 4px 14px rgb(0 0 0 / .3); }
+@media (max-width: 700px) { .fs-suite .ev-count { row-gap: 54px; } .ev-sig .fs-suite .st-countdown .ev-count__cell { aspect-ratio: 1; } .fs-suite .ev-count__cell:nth-child(-n+2) .fs-orb::before { height: 400px; } .fs-suite .ev-count__cell:nth-child(n+3) .fs-orb::before { height: 36px; } }
+/* a candy-striped awning over the menu */
+.fs-suite .st-menu { --edge-h: 74px; --edge-w: 120px; padding-top: clamp(120px, 13vw, 200px); }
+.fs-suite .st-menu > .st-band__bg::before { bottom: auto; top: 0; background: repeating-linear-gradient(90deg, var(--ev-btn) 0 60px, #FFFDF8 60px 120px); -webkit-mask: radial-gradient(circle 30px at 30px 42px, #000 97%, #0000) 0 0 / 60px 100%, linear-gradient(#000 0 0) 0 0 / 100% 43px no-repeat; mask: radial-gradient(circle 30px at 30px 42px, #000 97%, #0000) 0 0 / 60px 100%, linear-gradient(#000 0 0) 0 0 / 100% 43px no-repeat; filter: drop-shadow(0 8px 8px rgb(0 0 0 / .2)); }
+.fs-suite .st-menu > .st-band__bg::after { display: none; }
+.fs-suite .st-rsvp .ev-sec__body { border-top: 10px solid var(--fs-gold); }
+@media (prefers-reduced-motion: no-preference) { .fs-suite .st-countdown .ev-count__cell { animation: fs-swing 4.6s ease-in-out infinite alternate; } .fs-suite .ev-count__cell:nth-child(2) { animation-duration: 5.3s; animation-delay: -2s; } .fs-suite .ev-count__cell:nth-child(3) { animation-duration: 4.9s; animation-delay: -3.4s; } .fs-suite .ev-count__cell:nth-child(4) { animation-duration: 5.7s; animation-delay: -1s; } .fs-suite .ev-count__cell:hover { animation-duration: 1.5s; } }
+@keyframes fs-swing { from { rotate: -2.6deg; } to { rotate: 2.6deg; } }

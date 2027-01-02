@@ -1,37 +1,54 @@
-/* Glitter skin (suite.css carries the structure). A mirror-ball night: light spots sweep across the black
-   bands, sequins sparkle, titles are set in chrome, a disco ball opens the letter and a chrome star sits on
-   the reply card. Silver chrome by default, gold on the gold palette. */
-.ev-sig.d-glitter { --st-m-hi: #FFFFFF; --st-m: #C7CBD6; --st-m-lo: #5C6170; --st-radius: 22px; --st-deep: #07070C;
-  --st-foil: linear-gradient(115deg, #8D92A2 0%, #FFFFFF 26%, #B7BCCB 44%, #F6F7FB 62%, #7D8292 100%); --st-num: #fff; }
-.ev-sig.d-glitter.pal-gold { --st-m-hi: #FFF4D2; --st-m: #E1C078; --st-m-lo: #8C6822; --st-deep: #0A0805; --st-num: #FFF1C9;
-  --st-foil: linear-gradient(115deg, #B8873A 0%, #FFF3CF 26%, #D9B261 44%, #FCEFC8 62%, #A47A2E 100%); }
-.ev-sig.d-glitter.pal-pink { --st-deep: color-mix(in srgb, var(--ev-accent) 30%, #10030B); }
+/* ---- opening: a dark room, a mirror ball, and the number in foil ---- */
+.d-glitter { --gl-1: #2A2A3D; --gl-2: #0B0B12; --gl-hot: #FF6FAE; }
+.d-glitter.pal-gold { --gl-1: #3A2C14; --gl-2: #0E0A05; --gl-hot: #F2C97A; }
+.d-glitter.pal-pink { --gl-1: #C92C77; --gl-2: #4A0B2C; --gl-hot: #FFB3D6; }
+.gl-hero { --sx-ink: #fff; --sx-back: var(--gl-2); --sx-string: #D9DDE8; --sx-drop: rgb(0 0 0 / .6); --sx-wide: min(72vw, 1080px); --sx-max: 9rem; --sx-tall: 16svh; --sx-mtall: 16svh;
+  --sx-glass: rgb(255 255 255 / .09); --sx-edge: rgb(255 255 255 / .26); --sx-hi: rgb(255 255 255 / .5); --sx-bar-ink: #fff; --sx-rim: var(--gl-hot); --sx-shade: #000; }
+.gl-room { position: absolute; inset: 0; background: radial-gradient(44% 46% at 50% 20%, color-mix(in srgb, var(--gl-1) 80%, #fff 14%), transparent 75%), radial-gradient(60% 50% at 8% 100%, color-mix(in srgb, var(--gl-hot) 46%, transparent), transparent 72%), radial-gradient(60% 50% at 96% 88%, color-mix(in srgb, #6C7BFF 34%, transparent), transparent 72%), linear-gradient(180deg, var(--gl-1), var(--gl-2) 62%); }
+.d-glitter.pal-gold .gl-room { background: radial-gradient(44% 46% at 50% 20%, color-mix(in srgb, var(--gl-1) 76%, #F8DFA8 24%), transparent 75%), radial-gradient(60% 50% at 8% 100%, rgb(200 140 40 / .42), transparent 72%), radial-gradient(60% 50% at 96% 88%, rgb(150 90 30 / .5), transparent 72%), linear-gradient(180deg, var(--gl-1), var(--gl-2) 62%); }
+.gl-hero .sx-copy { align-content: end; padding-top: clamp(24px, 4svh, 44px); }
+.ev .gl-balloons { --fh: min(40svh, calc(92vw / var(--n))); display: flex; justify-content: center; align-items: flex-end; margin: 0 0 calc(var(--fh) * -.09); }
+.ev .gl-foil { width: auto; margin-inline: calc(var(--fh) * -.02); }
+.gl-foil img { width: auto; height: var(--fh); filter: drop-shadow(0 3svh 2.6svh rgb(0 0 0 / .55)); }
+.gl-foil:nth-child(even) img { height: calc(var(--fh) * .94); }
+.gl-gap { width: calc(var(--fh) * .2); }
+.gl-live { position: absolute !important; left: 1.5%; bottom: .4%; width: 97% !important; height: auto; aspect-ratio: 1; opacity: 0; }
+.is-live .gl-live { opacity: 1; }
+.ev .gl-names { position: relative; z-index: 1; font-weight: 700; letter-spacing: -.035em; color: #fff; line-height: .92; }
+.gl-names .ev-name > [aria-hidden], .gl-names .ev-name:not(:has([aria-hidden])) { text-shadow: 0 .05em .18em rgb(0 0 0 / .55); }
+.gl-hero .sx-kick { order: -1; color: #fff; margin-bottom: clamp(8px, 1.6svh, 16px); }
+.gl-hero .sx-bar { margin-top: clamp(16px, 2.8svh, 30px); }
+.gl-hero .iv-by, .gl-hero .sx-where__addr, .gl-hero .ev-greet, .gl-hero .iv-families { color: inherit; }
+.ev-sig .gl-hero .ev-btn:not(.ev-btn--ghost) { background: linear-gradient(180deg, #fff, #CBD0E0 52%, #9BA3BC 54%, #E9ECF6); color: #14141C !important; }
+.d-glitter.pal-gold .gl-hero .ev-btn:not(.ev-btn--ghost) { background: linear-gradient(180deg, #FFF3CF, #EBC878 52%, #C89A45 54%, #F8E0A5); }
+.ev-sig .gl-hero .ev-btn--ghost { background: rgb(255 255 255 / .1); color: #fff !important; border-color: rgb(255 255 255 / .45); }
+@media (max-width: 860px) { .gl-hero .sx-copy { align-content: start; padding-top: 74px; padding-bottom: 130px; } .ev .gl-balloons { --fh: min(30svh, calc(118vw / var(--n))); } }
 
-/* ---------- the opening ---------- */
-.gl-hero > .sa-spots { z-index: 0; }
-.gl-hero > .sa-spots i { box-shadow: 0 0 16px 4px color-mix(in srgb, var(--ev-accent2) 30%, rgb(255 255 255 / .5)); }
-
-/* ---------- the suite: chrome titles on the night ---------- */
-.ev-dark .gl-suite .st-sec:not(.st-rsvp) .ev-h h2 .st-tt { color: transparent; background: var(--st-foil); background-size: 220% 100%;
-  -webkit-background-clip: text; background-clip: text; }
-.gl-suite .st-band--deep { background: radial-gradient(70% 50% at 50% 0%, color-mix(in srgb, var(--ev-accent2) 26%, transparent), transparent 70%), var(--st-deep); }
-.gl-suite .st-band .sa-spots i { box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ev-accent2) 40%, rgb(255 255 255 / .4)); }
-.gl-bandsparks { z-index: 0; }
-.gl-suite .st-invitation .st-emblem { width: clamp(96px, 24vw, 124px); }
-.gl-suite .st-emblem svg { filter: drop-shadow(0 18px 20px rgb(0 0 0 / .45)); }
-.gl-suite .st-reply__emblem { width: clamp(92px, 24vw, 116px); }
-.gl-suite .st-countdown .ev-count__cell b { border-radius: 16px; }
-.gl-suite .st-card { border-color: color-mix(in srgb, var(--st-m) 30%, transparent); }
-/* the moments: sequins, chrome and mirror light */
-.gl-suite .st-gallery .ev-gal__art { background: radial-gradient(circle, rgb(255 255 255 / .16) 1px, transparent 1.6px) 0 0 / 9px 9px,
-  radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 24%, #15151E), #07070C); }
-.gl-suite .st-gallery .ev-art-3 { background: var(--st-foil); }
-.gl-suite .st-gallery .ev-art-4 { background: radial-gradient(circle, rgb(255 255 255 / .5) 1px, transparent 1.7px) 0 0 / 8px 8px,
-  linear-gradient(135deg, var(--ev-accent2), color-mix(in srgb, var(--ev-accent2) 40%, #000)); }
-.gl-suite .st-tile > svg { width: 54%; }
-.gl-suite .st-tile > .sa-cstar { filter: drop-shadow(0 0 24px rgb(255 255 255 / .35)); }
-@media (prefers-reduced-motion: no-preference) {
-  .ev-dark .gl-suite .st-sec .ev-h h2 .st-tt { animation: gl-chrome 7s ease-in-out infinite; }
-  .gl-suite .st-gallery .ev-art-3 { background-size: 220% 100%; animation: gl-chrome 7s ease-in-out infinite; }
-}
-@keyframes gl-chrome { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+/* ---- the page below: chrome type, black glass with a rim of moving light, and backstage passes ---- */
+.d-glitter { --gl-chrome: linear-gradient(176deg, #fff 8%, #DDE1EE 30%, #9CA3BB 50%, #F6F8FF 58%, #B9C0D6 92%); }
+.d-glitter.pal-gold { --gl-chrome: linear-gradient(176deg, #FFF9E6 8%, #F3D898 30%, #BF8F39 50%, #FFEFC4 58%, #D9AE58 92%); }
+.d-glitter.pal-pink { --gl-chrome: linear-gradient(176deg, #E0428A 6%, #A31459 46%, #F06BA8 56%, #8C0E4B 94%); }
+.gl-suite { --ts: .6; --r: 34px; --r-s: 22px; --hs: .82; --ls: .84; --rim: var(--gl-hot); --card: linear-gradient(160deg, rgb(255 255 255 / .13), rgb(255 255 255 / .04) 55%, rgb(255 255 255 / .08)), var(--ev-surface); --lift: inset 0 1.5px 0 rgb(255 255 255 / .34), inset 0 0 0 1px rgb(255 255 255 / .1), 0 50px 80px -50px #000; --map-1: rgb(255 255 255 / .3); --map-2: color-mix(in srgb, var(--gl-hot) 40%, #16161F); --map-3: #20203A; }
+.d-glitter.pal-pink .gl-suite { --lift: inset 0 1.5px 0 #fff, 0 50px 80px -50px rgb(120 10 60 / .5); --map-2: #FFD3E6; --map-3: #F3E4F4; }
+.gl-suite :is(.ev-h h2, .ev-dress, .ev-venue__name, .ev-table__name, .ev-lead) { font-weight: 600; letter-spacing: -.045em; }
+.gl-suite :is(.ev-h h2 .st-tt > span, .ev-dress, .ev-table__name) { background: var(--gl-chrome); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .12em; margin-bottom: -.12em; }
+.d-glitter.pal-pink .gl-suite .st-band--deep :is(.ev-h h2 .st-tt > span) { background: linear-gradient(176deg, #fff, #FFC9E0 46%, #fff 58%, #FF9CC9); -webkit-background-clip: text; background-clip: text; }
+.gl-suite .st-band--deep { margin-inline: clamp(8px, 1.3vw, 22px); border-radius: clamp(34px, 4vw, 60px); overflow: clip; }
+.gl-suite .st-band--deep > .st-band__bg { background: radial-gradient(50% 60% at 50% 0%, color-mix(in srgb, var(--gl-hot) 34%, transparent), transparent 74%), radial-gradient(40% 60% at 100% 100%, color-mix(in srgb, #6C7BFF 30%, transparent), transparent 74%), linear-gradient(180deg, var(--deep-2), var(--deep) 60%); }
+.ev-sig .gl-suite .st-countdown .ev-count__cell { background: linear-gradient(160deg, rgb(255 255 255 / .2), rgb(255 255 255 / .03) 46%, rgb(255 255 255 / .1)), rgb(6 6 12 / .55); }
+.ev-sig .gl-suite .st-countdown .ev-count__cell b { --ns: .56; font-weight: 600; letter-spacing: -.06em; color: #fff; }
+.d-glitter .st-num b { background: linear-gradient(176deg, #fff 14%, #D5DAEA 40%, #98A0BA 54%, #fff 62%, #C2C9DE); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.d-glitter.pal-gold .st-num b { background-image: linear-gradient(176deg, #FFF9E6 14%, #F3D898 40%, #C08F38 54%, #FFF0C8 62%, #DDB25C); }
+.gl-rim { position: absolute; inset: -1.5px; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--sig-ang, 0deg), #8AF2FF, #C79BFF 20%, #FF8AC6 38%, #FFE49A 54%, #9BFFCF 70%, #8AF2FF); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.d-glitter.pal-gold .gl-rim { background: conic-gradient(from var(--sig-ang, 0deg), #FFF3CF, #C08F38 24%, #FFE9AE 48%, #8A5D18 72%, #FFF3CF); }
+.gl-suite .st-slab { z-index: 0; border-radius: inherit; }
+.d-glitter { --sign-w: 700; }
+.d-glitter .ev-foot .ev-foot__sign { background: var(--gl-chrome); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .1em; }
+.pg-tix.gl-suite .ev-prog__item { --card: linear-gradient(100deg, rgb(255 255 255 / .2), rgb(255 255 255 / .06) 40%, rgb(255 255 255 / .14)), var(--ev-surface); }
+.pg-tix.gl-suite .ev-prog__item time { background: var(--gl-chrome); color: #14141C; border: 0; font-weight: 600; font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); letter-spacing: -.05em; }
+.d-glitter.pal-pink .gl-suite .ev-prog__item time { color: #fff; }
+.ev-sig .gl-suite .ev-btn:not(.ev-btn--ghost) { background: var(--gl-chrome); color: #14141C !important; }
+.d-glitter.pal-pink .gl-suite .ev-btn:not(.ev-btn--ghost) { background: var(--ev-btn); color: #fff !important; }
+.gl-suite .gl-ball2 .gl-live { left: 1.5%; bottom: .4%; }
+.gl-suite .st-swatches i:nth-child(3) { --c: #6C7BFF; }
+@media (prefers-reduced-motion: no-preference) { .gl-rim { animation: sig-ang 7s linear infinite; } }

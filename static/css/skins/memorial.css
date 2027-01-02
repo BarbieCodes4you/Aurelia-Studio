@@ -1,41 +1,52 @@
-/* Memorial skin (suite.css carries the structure). Quiet and dignified: soft light falls in rays through the
-   deep band, motes of light drift slowly upward, a laurel crowns the letter and a lily rests on the reply card.
-   Motion here is slow and never bouncy. */
-.ev-sig.d-memorial { --st-m-hi: #F6EEDA; --st-m: #BDA373; --st-m-lo: #7A6642; --st-radius: 18px;
-  --st-deep: color-mix(in srgb, var(--ev-accent) 22%, #10131A); --st-tint: color-mix(in srgb, var(--st-m) 11%, var(--ev-bg)); }
-.st-band--tint .mm-rays { background: conic-gradient(from 166deg at 50% -8%, transparent 0deg, color-mix(in srgb, var(--st-m) 18%, transparent) 5deg, transparent 10deg,
-  transparent 13deg, color-mix(in srgb, var(--st-m) 13%, transparent) 17deg, transparent 22deg, color-mix(in srgb, var(--st-m) 15%, transparent) 26deg, transparent 31deg, transparent 360deg); }
-.st-band--tint .mm-motes i { background: radial-gradient(circle, var(--st-m), transparent 70%); opacity: .35; }
-.ev-sig.d-memorial.pal-lavender { --st-m-hi: #F5F1FB; --st-m: #B7A8CE; --st-m-lo: #6A5689; }
-.ev-sig.d-memorial.pal-sage { --st-m-hi: #F1F4EC; --st-m: #AEB99E; --st-m-lo: #5E7052; }
-
-/* ---------- light: rays from above and drifting motes ---------- */
-.mm-rays { position: absolute; inset: 0; pointer-events: none;
-  background: conic-gradient(from 168deg at 50% -10%, transparent 0deg, rgb(255 246 222 / .1) 4deg, transparent 8deg, transparent 12deg, rgb(255 246 222 / .07) 15deg,
-    transparent 19deg, rgb(255 246 222 / .09) 24deg, transparent 28deg, transparent 360deg);
-  -webkit-mask: linear-gradient(180deg, #000 30%, transparent 95%); mask: linear-gradient(180deg, #000 30%, transparent 95%); }
-.mm-hrays { z-index: 0; opacity: 1; background: conic-gradient(from 166deg at 50% -8%, transparent 0deg, color-mix(in srgb, var(--st-m) 16%, transparent) 5deg, transparent 10deg,
-  transparent 13deg, color-mix(in srgb, var(--st-m) 12%, transparent) 17deg, transparent 22deg, color-mix(in srgb, var(--st-m) 14%, transparent) 26deg, transparent 31deg, transparent 360deg); }
-.mm-motes i { clip-path: none; border-radius: 50%; background: radial-gradient(circle, var(--st-m-hi), transparent 70%); opacity: .55; }
-.mm-hero .mm-motes { z-index: 0; } .mm-hero .mm-motes i { background: radial-gradient(circle, var(--st-m), transparent 70%); opacity: .35; }
-.mm-stage { position: relative; z-index: 1; }
-
-/* ---------- the suite ---------- */
-.mm-suite .st-invitation .st-emblem { width: clamp(130px, 34vw, 170px); }
-.mm-suite .st-reply__emblem { width: clamp(66px, 17vw, 84px); translate: -50% -62%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .25)); }
-.mm-suite .st-reply__emblem .sa-pet, .mm-suite .st-tile > .sa-lily .sa-pet { fill: #FFFDF8; }
-.mm-suite .st-rsvp .ev-sec__in { padding-top: 84px; }
-/* the moments: a candle, a lily, a laurel and a dove, in quiet light */
-.mm-suite .st-gallery .ev-gal__art { background: radial-gradient(70% 60% at 50% 40%, var(--ev-surface), color-mix(in srgb, var(--ev-accent2) 40%, var(--ev-surface))); }
-.mm-suite .st-gallery .ev-art-0 { background: radial-gradient(50% 45% at 50% 40%, rgb(255 226 160 / .35), transparent 70%), var(--st-deep); }
-.mm-suite .st-gallery .ev-art-4 { background: linear-gradient(180deg, var(--ev-surface), color-mix(in srgb, var(--st-m) 24%, var(--ev-surface))); }
-.mm-suite .st-gallery .ev-art-5 { background: var(--st-deep); }
-.mm-suite .st-tile > .candle { width: 22%; } .mm-suite .st-tile > .sa-lily { width: 34%; } .mm-suite .st-tile > .sa-laurel { width: 62%; } .mm-suite .st-tile > .sa-dove { width: 60%; }
-/* calm: settle without overshoot */
+/* ---- opening: a portrait in an arch, lilies, and candles ---- */
+.mm-hero { --sx-back: var(--ev-bg); --sx-drop: color-mix(in srgb, var(--ev-text) 26%, transparent); --sx-wide: min(44vw, 660px); --sx-max: 7.4rem; --sx-tall: 34svh; --sx-mtall: 22svh; --sx-light: rgb(255 240 205 / .9); }
+.mm-hero .sx-bg { background: radial-gradient(56% 80% at 74% 34%, color-mix(in srgb, #FFF1D2 74%, var(--ev-bg)), transparent 72%), linear-gradient(180deg, color-mix(in srgb, var(--ev-accent2) 60%, var(--ev-bg)), var(--ev-bg) 60%); }
+.ev-dark .mm-hero .sx-bg { background: radial-gradient(52% 74% at 74% 40%, rgb(214 170 96 / .32), transparent 72%), linear-gradient(180deg, #1B2230, var(--ev-bg) 70%); }
+.mm-rays { position: absolute; left: 44%; top: -20%; width: 70%; height: 130%; background: conic-gradient(from 168deg at 50% 0, transparent, rgb(255 246 222 / .55) 6deg, transparent 12deg, transparent 15deg, rgb(255 246 222 / .4) 19deg, transparent 25deg); filter: blur(16px); opacity: .9; }
+.ev-dark .mm-rays { opacity: .16; }
+.mm-hero .sx-copy { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 90px); justify-items: stretch; align-items: center; text-align: left; padding-inline: clamp(24px, 7.4vw, 124px) clamp(24px, 6vw, 110px); }
+.mm-copy { grid-row: 1; grid-column: 1; display: grid; justify-items: start; min-width: 0; }
+.mm-copy .iv-crest { margin-inline: 0; }
+.ev .mm-kick { margin: 0 0 12px; font: italic 400 clamp(1.15rem, 1rem + .6vw, 1.55rem)/1.35 var(--ev-display); color: var(--ev-ink); }
+.ev .mm-name { font-weight: 500; line-height: .98; letter-spacing: -.03em; color: var(--ev-text); }
+.ev .mm-years { margin: 14px 0 0; font: 400 clamp(1.4rem, 1.1rem + 1vw, 2.1rem)/1.2 var(--ev-display); font-variant-numeric: lining-nums; color: var(--ev-muted); }
+.mm-hero .sx-bar { margin-top: clamp(22px, 4svh, 42px); width: fit-content; max-width: 100%; grid-template-columns: auto minmax(0, 1fr); gap: 18px clamp(18px, 2.4vw, 34px); padding: 22px 28px 20px; }
+@media (min-width: 861px) and (max-height: 780px) { .mm-hero { --sx-tall: 29svh; } .mm-hero .sx-copy { padding-top: 30px; } .ev .mm-hero .mm-years { margin-top: 8px; } .mm-hero .sx-bar { margin-top: 18px; padding-block: 16px 14px; } }
+.mm-hero .sx-act { grid-column: 1 / -1; }
+@media (min-width: 861px) { .mm-hero .sx-act { grid-auto-flow: column; justify-content: start; align-items: center; gap: 18px; } }
+.mm-side { position: relative; grid-row: 1; grid-column: 2; justify-self: center; width: min(100%, 52svh); aspect-ratio: 5 / 7; }
+.mm-side .sx-objs { inset: -4% -8%; }
+.mm-side .sx-o { width: calc(var(--w) * 3.1%); left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+.mm-arch { position: absolute; inset: 0; border-radius: 999px 999px 26px 26px; overflow: hidden; background: var(--ev-surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ev-accent) 50%, transparent), 0 0 0 10px color-mix(in srgb, var(--ev-surface) 70%, transparent), 0 0 0 11px color-mix(in srgb, var(--ev-accent) 40%, transparent), 0 50px 90px -40px var(--sx-shade); }
+.mm-arch .ev-photo, .mm-arch .ev-photo img, .mm-arch figure { width: 100%; height: 100%; margin: 0; object-fit: cover; border-radius: 0; aspect-ratio: auto; }
+.mm-dawn { position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 64%, #FFF3D0, transparent 70%), linear-gradient(180deg, #C9D6E6, #F3E6D6 56%, #F8EFDD); }
+.ev-dark .mm-dawn { background: radial-gradient(60% 40% at 50% 74%, rgb(255 205 120 / .55), transparent 70%), linear-gradient(180deg, #121722, #2C3040 60%, #4A3D34); }
+.d-memorial.pal-lavender .mm-dawn { background: radial-gradient(60% 40% at 50% 64%, #FFF3E2, transparent 70%), linear-gradient(180deg, #B9AED6, #E9DDF0 56%, #FBF2EA); }
+.d-memorial.pal-sage .mm-dawn { background: radial-gradient(60% 40% at 50% 64%, #FFF6DA, transparent 70%), linear-gradient(180deg, #B9C9B4, #E6EBDB 56%, #F8F4E4); }
+.mm-flame { position: absolute; left: var(--fx); top: var(--fy); width: var(--fs); translate: -50% -78%; }
+.mm-flame::before { content: ""; position: absolute; left: 50%; top: 56%; width: 900%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 214 130 / .6), rgb(255 200 110 / .16) 46%, transparent); }
+.mm-flame img { position: relative; display: block; width: 100%; height: auto; transform-origin: 50% 92%; }
 @media (prefers-reduced-motion: no-preference) {
-  .ev-motion .mm-suite :is(.st-emblem, .st-reply__emblem, .st-badge, .st-swatches i, .st-node) { transition-timing-function: ease; }
-  .mm-motes i { animation: mm-mote var(--d) ease-in-out var(--w) infinite; }
-  .mm-rays { animation: mm-rays 16s ease-in-out infinite alternate; }
+  .mm-flame img { animation: mm-flame 2.6s ease-in-out infinite alternate; } .mm-flame:nth-of-type(2) img { animation-duration: 3.1s; animation-delay: -1.2s; } .mm-flame:nth-of-type(3) img { animation-duration: 2.2s; animation-delay: -.6s; }
+  .mm-flame::before { animation: mm-glow 3.4s ease-in-out infinite alternate; }
 }
-@keyframes mm-mote { 0% { translate: 0 30px; opacity: 0; } 30%, 70% { opacity: .6; } 100% { translate: 12px -60px; opacity: 0; } }
-@keyframes mm-rays { from { opacity: .6; } to { opacity: 1; } }
+@keyframes mm-flame { 0% { transform: scale(1, .96) rotate(-1.6deg); } 38% { transform: scale(.95, 1.05) rotate(1.4deg); } 70% { transform: scale(1.03, .98) rotate(-.6deg); } 100% { transform: scale(.97, 1.03) rotate(1.8deg); } }
+@keyframes mm-glow { from { opacity: .72; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
+@media (max-width: 860px) {
+  .mm-hero .sx-copy { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 66px; align-content: start; padding: 52px 20px 110px; }
+  .mm-side { grid-row: auto; grid-column: 1; width: min(calc(58 * var(--v)), 33svh); } .mm-copy { grid-row: auto; grid-column: 1; justify-items: center; }
+}
+
+/* ---- the page below: quiet, like a printed order of service, with candlelight for the reply ---- */
+.mm-suite { --r: 20px; --r-s: 14px; --hs: .86; --ls: .92; --rsvp-hs: .8; --tint: color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)); --rim: color-mix(in srgb, var(--ev-accent) 70%, #fff); --lift: 0 0 0 1px var(--hair), 0 44px 70px -54px var(--sx-shade); }
+.ev-dark .mm-suite { --tint: #171C25; --map-1: rgb(255 236 200 / .2); }
+.mm-suite .ev-kicker { font: italic 400 1.375rem/1.25 var(--ev-display); }
+.mm-suite .st-sec .ev-h .ev-kicker::before { display: none; }
+.mm-suite .st-invitation .ev-h { justify-items: center; text-align: center; }
+.mm-suite .st-invitation .st-badge { display: none; }
+.mm-suite .st-invitation .ev-h { margin-bottom: 26px; } .mm-suite .st-invitation .ev-h h2 { --hs: .62; color: var(--ev-ink); }
+.mm-suite .st-emblem .sx-o--in { width: min(70vw, 420px); }
+.mm-suite .st-rsvp > .st-band__bg { background: radial-gradient(46% 70% at 24% 62%, rgb(255 206 120 / .3), transparent 72%), radial-gradient(60% 70% at 70% 20%, var(--deep-2), transparent 76%), var(--deep); }
+.mm-lit { width: min(70vw, 420px, 46vh) !important; margin-top: clamp(74px, 6.6vw, 100px); }
+.mm-suite .st-rsvp .ev-sec__body { border-radius: 24px; }
+.mm-suite .ev-prog__item time { font-size: clamp(1.6rem, 1.1rem + 1.5vw, 2.5rem); }

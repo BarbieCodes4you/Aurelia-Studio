@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import re
 
-from .. import auth, catalog, config, db, events, suggestions
+from .. import auth, catalog, config, db, events, stock, suggestions
 from ..eventsite import render as site_render, themes
 from ..icons import i
 from ..services import places, storage
@@ -65,6 +65,15 @@ var picked=grid.querySelector('input[name=template]:checked');if(auto&&first&&(!
 f.addEventListener('change',function(e){if(e.target.name==='category'){sync(true);var h=f.querySelector('[data-host-labels]');if(h){var g=e.target.getAttribute('data-group'),L=JSON.parse(h.getAttribute('data-host-labels'))[g];
 if(L){var lab=f.querySelector('label[for='+h.id+']');if(lab)lab.firstChild.textContent=L[0];h.placeholder=L[1];}}}});
 if(more)more.addEventListener('click',function(){all=true;sync(false);});sync(false);})();</script>"""
+
+
+def template_picture(t, group: str) -> tuple[str, str]:
+    """(the picture of a template's opening, its colours) for a choice card. One or the other: the picture shows the colours."""
+    src = stock.poster(t["slug"], group)
+    if src:
+        return f'<img src="{src}" alt="" width="1024" height="794" loading="lazy" decoding="async">', ""
+    p = themes.design(t["design"])["palettes"][0][2]
+    return "", ('<span class="palette-swatches">' + "".join(f'<i style="background:{c}"></i>' for c in (p["bg"], p["text"], p["accent"], p["accent2"])) + "</span>")
 
 
 def _new_event(user_id: int, cat, tpl, hosts: str, pkg: str, palette: str = ""):
@@ -162,11 +171,11 @@ def create(req):
         cats_html.append(f'<fieldset style="margin-bottom:22px"><legend>{esc(g["name"])}</legend><div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">{opts}</div></fieldset>')
     tpl_html = []
     for t in catalog.templates():
-        d = themes.design(t["design"])
-        sw = "".join(f'<i style="background:{c}"></i>' for c in list(d["palettes"][0][2].values())[:4])
+        groups = db.loads(t["groups"], [])
+        pic, sw = template_picture(t, group if group in groups else (groups[0] if groups else ""))
         tpl_html.append(
-            f'<label class="choice" data-groups="{esc(" ".join(db.loads(t["groups"], [])))}"><input type="radio" name="template" value="{esc(t["slug"])}"{" checked" if t["slug"] == tpl_slug else ""} required>'
-            f'<span><span class="row row--between" style="gap:8px"><b>{esc(t["name"])}</b><span class="palette-swatches">{sw}</span></span><small>{esc(t["direction"])}</small>'
+            f'<label class="choice{" choice--pic" if pic else ""}" data-groups="{esc(" ".join(groups))}"><input type="radio" name="template" value="{esc(t["slug"])}"{" checked" if t["slug"] == tpl_slug else ""} required>'
+            f'<span>{pic}<span class="row row--between" style="gap:8px"><b>{esc(t["name"])}</b>{sw}</span><small>{esc(t["direction"])}</small>'
             f'<a class="text-link tiny" href="/templates/{esc(t["slug"])}" target="_blank" rel="noopener" style="position:relative;z-index:2">Preview</a></span></label>')
     about = ""
     if not req.user:
@@ -191,7 +200,7 @@ def create(req):
 {f'<input type="hidden" name="palette" value="{esc(get("palette"))}">' if get("palette") else ""}{errors_summary(f.errors)}
 <div class="box"><h2 style="font-size:1.25rem;margin-bottom:16px">1. What are you celebrating?</h2>{"".join(cats_html)}</div>
 <div class="box"><h2 style="font-size:1.25rem;margin-bottom:6px">2. Choose a starting template</h2><p class="muted small" style="margin-bottom:16px">These templates suit your occasion. You can switch any time in the design step.</p>
-<div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))" data-tpl-grid>{"".join(tpl_html)}</div>
+<div class="choice-grid choice-grid--pics" data-tpl-grid>{"".join(tpl_html)}</div>
 <button class="btn btn--ghost btn--sm" type="button" data-show-all hidden style="margin-top:12px">Show all templates</button></div>
 <div class="box" data-field="hosts"><h2 style="font-size:1.25rem;margin-bottom:16px">3. Whose celebration is it?</h2>
 {field("hosts", HOST_LABEL.get(group or "weddings", ("Names", ""))[0], f.data.get("hosts") or get("hosts"), required=True, errors=f.errors, attrs={"placeholder": HOST_LABEL.get(group or "weddings", ("", "e.g. Lerato & Sipho"))[1], "data-host-labels": json.dumps({k: list(v) for k, v in HOST_LABEL.items()})}, hint="Shown large on your website and used for your link. You can change it later.")}</div>
@@ -454,10 +463,10 @@ def step_design(req, ev):
     if not t_row["active"] and t_row["slug"] == ev["template"]:
         choices.insert(0, t_row)                     # keep showing a retired design the event already uses
     for t in sorted(choices, key=lambda t: g not in db.loads(t["groups"], [])):
-        p = themes.design(t["design"])["palettes"][0][2]
-        sw = "".join(f'<i style="background:{c}"></i>' for c in (p["bg"], p["text"], p["accent"], p["accent2"]))
-        tpl_opts.append(f'<label class="choice"><input type="radio" name="template" value="{esc(t["slug"])}"{" checked" if t["slug"] == ev["template"] else ""}>'
-                        f'<span><span class="row row--between"><b>{esc(t["name"])}</b><span class="palette-swatches">{sw}</span></span><small>{esc(t["direction"])}</small></span></label>')
+        groups = db.loads(t["groups"], [])
+        pic, sw = template_picture(t, g if g in groups else (groups[0] if groups else ""))
+        tpl_opts.append(f'<label class="choice{" choice--pic" if pic else ""}"><input type="radio" name="template" value="{esc(t["slug"])}"{" checked" if t["slug"] == ev["template"] else ""}>'
+                        f'<span>{pic}<span class="row row--between"><b>{esc(t["name"])}</b>{sw}</span><small>{esc(t["direction"])}</small></span></label>')
     def pal_choice(k, label, colours, sub=""):
         return (f'<label class="choice"><input type="radio" name="palette" value="{esc(k)}"{" checked" if k == res["palette"] else ""}>'
                 f'<span><span class="palette-swatches">{"".join(f"<i style=background:{c}></i>" for c in colours)}</span>{esc(label)}'
@@ -503,7 +512,7 @@ def step_design(req, ev):
                      f'<button class="btn btn--magic btn--sm" type="button" data-fill="{payload}" data-done="Wording added. Edit it as you like.">{i("sparkle")}Use this wording</button></div>')
     dw = site_render.default_wording(ev)
     inner = f"""{errors_summary(f.errors)}
-<fieldset><legend>Template</legend><div class="choice-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">{"".join(tpl_opts)}</div>
+<fieldset><legend>Template</legend><div class="choice-grid choice-grid--pics">{"".join(tpl_opts)}</div>
 <p class="hint" style="margin-top:8px">Switching template resets colours and fonts to that template's defaults. Your content stays.</p></fieldset>
 {pal_block}
 <div class="box" style="padding:16px">{check("custom_colors", "Use my own colours" + ("" if adv else " <span class='pill pill--gold pill--plain'>Premium</span>"), custom, attrs={"data-reveals": "#custom-colors", "disabled": not adv})}

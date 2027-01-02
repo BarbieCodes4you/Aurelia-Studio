@@ -2,11 +2,9 @@
 from __future__ import annotations
 
 from .. import auth, catalog, config, db, stock, testimonials
-from ..eventsite import invites
-from ..eventsite.invites import CREST
 from ..icons import i
 from ..services import email as mail
-from ..web import HTTPError, esc, redirect, router, url
+from ..web import HTTPError, asset, esc, redirect, router, url
 from . import forms
 from .forms import Form, csrf, errors_summary, field, honeypot, select
 from .layout import page
@@ -73,7 +71,18 @@ def culture_chips(current: str = "", slug: str = "heritage") -> str:
     return f'<div class="culture-chips" role="group" aria-label="Cultural editions">{links}</div>'
 
 
+def colour_dots(t, group: str) -> str:
+    """The colours a template comes in, on its card. Pointing at one shows the live picture in it."""
+    from ..eventsite import themes
+    dots = "".join(f'<a class="tpl-dot" href="{url("/templates/" + t["slug"], group=group, style=p[0])}" data-palette="{esc(p[0])}" '
+                   f'style="--a:{esc(p[2]["accent"])};--b:{esc(p[2]["bg"])};--c:{esc(p[2]["accent2"])}"><span class="sr-only">{esc(t["name"])} in {esc(p[1].lower())}</span></a>'
+                   for p in themes.palettes(t["design"]))
+    return f'<div class="tpl-dots">{dots}</div>'
+
+
 def template_card(t, group: str = "") -> str:
+    """One template. Its picture is a still of the opening until someone points at the card (or, on a phone, brings it
+    to the middle of the screen); then app.js opens the real website in its place."""
     from ..eventsite import themes
     groups = db.loads(t["groups"], [])
     g = group if group in groups else (groups[0] if groups else "weddings")
@@ -81,10 +90,17 @@ def template_card(t, group: str = "") -> str:
     cultures = themes.design(t["design"]).get("cultures") if t["design"] in themes.DESIGNS else None
     edition = "&amp;palette=zulu" if cultures and g == "weddings" else ""
     chips = culture_chips("", t["slug"]) if cultures else ""
+    dots = colour_dots(t, g) if t["design"] in themes.DESIGNS and not cultures else ""
+    src, pic = f"/templates/{esc(t['slug'])}/preview?group={g}{edition}&amp;thumb=1", stock.poster(t["slug"], g)
+    if pic:
+        stage = (f'<div class="tpl-card__stage" data-fit data-live="{src}&amp;card=1"><img src="{pic}" alt="" width="1024" height="794" loading="lazy" decoding="async"></div>')
+    else:
+        stage = (f'<div class="tpl-card__stage" data-fit><iframe src="{src}" width="1280" title="{esc(t["name"])} template preview" '
+                 f'loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>')
     return f"""<article class="tpl-card" data-groups="{esc(' '.join(groups))}" data-reveal>
-<div class="tpl-card__stage" data-fit><iframe src="/templates/{esc(t['slug'])}/preview?group={g}{edition}&amp;thumb=1" width="1280" title="{esc(t['name'])} template preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+{stage}
 <div class="tpl-card__body"><div class="tpl-card__row"><h3><a href="/templates/{esc(t['slug'])}">{esc(t['name'])}</a></h3><span class="tpl-card__dir">{esc(t['direction'])}</span></div>
-<p class="card__text">{esc(t['description'])}</p>{chips}<div class="cluster">{tags}</div>
+<p class="card__text">{esc(t['description'])}</p>{chips}<div class="tpl-card__meta"><div class="cluster">{tags}</div>{dots}</div>
 <div class="tpl-card__foot"><a class="btn btn--sm btn--secondary" href="/templates/{esc(t['slug'])}">{i("eye")} Preview</a>
 <a class="btn btn--sm btn--primary" href="/create?template={esc(t['slug'])}">Use this template</a></div></div></article>"""
 
@@ -161,56 +177,28 @@ def page_hero(title: str, intro: str, crumbs: list, extra: str = "") -> str:
 
 
 # --- home --------------------------------------------------------------------------------------
-# The invitation's crest (the Terracotta template's: a Nguni cow between two shields over crossed spears),
-# with its colours written in because the homepage doesn't load the event-website styles.
-HERO_CREST = (CREST.replace('class="crest"', 'class="invite__emblem"')
-              .replace('class="cow-base"', 'fill="#F7F1E7"').replace('class="cow-a"', 'fill="#6B3F22"')
-              .replace('class="cow-b"', 'fill="#241A14"').replace('class="cow-in"', 'fill="#E3BFA4"')
-              .replace('class="cow-eye"', 'fill="#1E1611"').replace('class="cow-muzzle"', 'fill="#CFA392"')
-              .replace('class="sh-spear" fill="none"', 'fill="none" stroke="#4A2E1C" stroke-width="1.7"')
-              .replace('class="sh-tip"', 'fill="#8A5A2B"')
-              .replace('class="sh-body"', 'fill="#F6E8CF" stroke="#4A2E1C" stroke-width="1.8"')
-              .replace('class="sh-spots"', 'fill="#4A2E1C"').replace('class="sh-stick"', 'stroke="#4A2E1C" stroke-width="1.6"'))
+# What the phone shows, one after another: (template, the event's link). tools/posters.js takes the pictures.
+REEL = [("nguni", "lerato-and-sipho"), ("glitter", "naledis-21st"), ("teddy", "baby-mia"), ("heritage", "umabo-lerato-sipho"), ("cheers", "cheers-to-2027")]
 
-# The phone's invitation arrives in a sealed Nguni cowhide envelope that opens (once, on load; not at all
-# for visitors who prefer reduced motion).
-PHONE_ENVELOPE = ('<div class="phone-env" aria-hidden="true">' + invites.defs_hide("ph-hide")
-                  + f'<div class="phone-env__pocket">{invites.hide_fill("ph-hide")}<span class="phone-env__seams"></span></div>'
-                  + f'<div class="phone-env__flap"><div class="phone-env__out">{invites.hide_fill("ph-hide")}</div><div class="phone-env__in"></div></div>'
-                  + f'<div class="phone-env__seal">{invites.seal("LS", "ph-seal")}</div></div>')
 
-HERO_VISUAL = f"""<div class="orbit" data-tilt aria-hidden="true">
+def hero_visual() -> str:
+    """The phone beside the headline, sliding from one finished event website to the next (app.css: .reel), with what a host
+    sees around it. Visitors who prefer less motion see the first."""
+    shots = [(stock.poster(slug, "phone"), link) for slug, link in REEL]
+    shots = [s for s in shots if s[0]]
+    slides = "".join(f'<img src="{src}" alt="" width="546" height="1173" decoding="async" fetchpriority="{"low" if n else "high"}" style="--k:{n}">' for n, (src, _) in enumerate(shots))
+    links = "".join(f'<span style="--k:{n}">/events/{esc(link)}</span>' for n, (_, link) in enumerate(shots))
+    return f"""<div class="orbit" data-tilt aria-hidden="true">
 <div class="orbit__ring"></div><div class="orbit__ring orbit__ring--2"></div>
 <svg class="orbit__lines" viewBox="0 0 100 100" preserveAspectRatio="none">
 <path d="M50 50 C 35 40, 22 30, 14 22"/><path d="M50 50 C 66 44, 78 40, 88 36"/><path d="M50 50 C 38 62, 26 72, 16 80"/><path d="M50 50 C 64 66, 76 78, 86 90"/>
 <circle cx="14" cy="22" r=".9"/><circle cx="88" cy="36" r=".9"/><circle cx="16" cy="80" r=".9"/><circle cx="86" cy="90" r=".9"/></svg>
-<div class="phone"><div class="phone__screen"><div class="phone__notch"></div>{PHONE_ENVELOPE}
-<div class="invite"><span class="invite__beads"></span>
-<svg class="invite__leaf" viewBox="0 0 60 80"><g fill="#7C8C5A"><path d="M58 2C40 10 30 26 28 46c10-14 22-24 30-44Z"/><path d="M60 22C46 30 40 44 40 60c8-10 16-22 20-38Z" opacity=".75"/></g><path d="M58 2 26 70" stroke="#5E6B42" stroke-width="1" fill="none"/></svg>
-{HERO_CREST}
-<p class="invite__title">Lobola</p><p class="invite__sub">Celebration</p>
-<p class="invite__intro">You are warmly invited to celebrate with our families</p>
-<p class="invite__names">Lerato <span>&amp;</span> Sipho</p>
-<svg class="invite__orn" viewBox="0 0 120 10"><path d="M2 5h40M78 5h40" fill="none" stroke="#B07A3A" stroke-width=".8"/><path d="M50 5 53 2l3 3-3 3ZM64 5l3-3 3 3-3 3Z" fill="#B07A3A"/>
-<path d="M60 8.5c-3-2.2-5-3.8-5-5.6 0-1.3 1-2.2 2.2-2.2.9 0 1.8.5 2.8 1.6 1-1.1 1.9-1.6 2.8-1.6 1.2 0 2.2.9 2.2 2.2 0 1.8-2 3.4-5 5.6Z" fill="#8E3B22"/></svg>
-<p class="invite__line">as we celebrate our lobola and the joining of our families</p>
-<div class="invite__facts">
-<div><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b>Date</b><span>13 March 2027</span></div>
-<div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><b>Time</b><span>10:00</span></div>
-<div><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><b>Venue</b><span>Soweto</span></div></div>
-<p class="invite__note">Your presence will make this day even more special</p>
-<div class="invite__count"><div>118<small>days</small></div><div>06<small>hrs</small></div><div>42<small>min</small></div><div>09<small>sec</small></div></div>
-<span class="invite__rsvp">RSVP by 1 February</span>
-<svg class="invite__basket" viewBox="0 0 70 50"><path d="M4 14h62c0 18-12 32-31 32S4 32 4 14Z" fill="#C9A26B"/><ellipse cx="35" cy="14" rx="31" ry="6" fill="#DDBB85"/>
-<path d="M8 24l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6" fill="none" stroke="#3B2A1E" stroke-width="1.6"/><path d="M13 34l5 4 5-4 5 4 5-4 5 4 5-4 5 4 5-4" fill="none" stroke="#8E3B22" stroke-width="1.4"/></svg>
-<svg class="invite__pot" viewBox="0 0 60 60"><path d="M14 18h32c-1 3-2 4-4 5 8 4 12 11 12 19 0 11-10 17-24 17S6 53 6 42c0-8 4-15 12-19-2-1-3-2-4-5Z" fill="#8E4A2A"/>
-<path d="M9 36h42" stroke="#F3DDB8" stroke-width="1.4"/><path d="M10 40l4-4 4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4 4 4" fill="none" stroke="#2A1A10" stroke-width="1.2"/><path d="M16 18h28" stroke="#6E3520" stroke-width="2"/></svg>
-</div></div></div>
+<div class="phone"><div class="phone__screen reel"><div class="phone__notch"></div>{slides}</div></div>
 <div class="float-tile float-tile--rsvp glass"><div class="ring-stat"><svg viewBox="0 0 40 40"><circle class="track" cx="20" cy="20" r="16"/><circle class="val" cx="20" cy="20" r="16" stroke-dasharray="79 101"/></svg>
 <div><b>118 of 150</b><span class="muted">guests replied</span></div></div></div>
 <div class="float-tile float-tile--seat glass"><span class="muted">Your table</span><b>Table 7 · Protea</b><span class="muted">with 9 others</span></div>
 <div class="float-tile float-tile--menu glass"><span class="muted">Meal choices</span><b>64 beef · 38 fish · 16 veg</b></div>
-<div class="float-tile float-tile--link glass"><span class="dot">{i("link")}</span><span class="mono small">/events/lerato-and-sipho</span></div>
+<div class="float-tile float-tile--link glass"><span class="dot">{i("link")}</span><span class="reel reel--words mono small">{links}</span></div>
 </div>"""
 
 FEATURES = [
@@ -310,7 +298,7 @@ def home(req):
 <div class="btn-row hero__actions"><a class="btn btn--primary btn--lg" href="/create">Create your event {i("arrow", "i--arrow")}</a>
 <a class="btn btn--secondary btn--lg" href="/templates">See the templates</a></div>
 <div class="hero__note"><span>{i("check")} No app for guests</span><span>{i("check")} No per-guest fees</span><span>{i("check")} From {catalog.money(min((p['price_cents'] for p in catalog.packages()), default=0))} once-off</span></div>
-</div>{HERO_VISUAL}</div></section>
+</div>{hero_visual()}</div></section>
 
 <section class="section"><div class="container">{section_head("Made for every celebration", "Pick your occasion. Each one comes with templates and tools that fit it, from family delegations at a lobola to meal choices at a gala.")}
 {category_tiles()}</div></section>
@@ -335,7 +323,7 @@ def home(req):
 </ol></div></section>
 
 <section class="section section--surface"><div class="container">
-{section_head("Templates with their own character", "Invitations that move: a gatefold that opens in your culture's own pattern, an envelope that unseals, a bow that ties itself, balloons that pop. Each has its own layout, typography and details.", '<a class="arrow-link" href="/templates"><span>Browse all ' + str(len(catalog.templates())) + '</span>' + i("arrow") + '</a>', "split")}
+{section_head("Templates with their own character", "Invitations that move when you touch them: an envelope sealed in gold wax, beadwork in your culture's own pattern, baubles that swing, a teddy that waves. Each has its own layout, typography and details.", '<a class="arrow-link" href="/templates"><span>Browse all ' + str(len(catalog.templates())) + '</span>' + i("arrow") + '</a>', "split")}
 <div class="grid grid--3" data-stagger>{tpl_cards}</div></div></section>
 
 {products_home()}
@@ -430,11 +418,32 @@ def templates_gallery(req):
             card = card.replace('<article class="tpl-card"', '<article class="tpl-card" hidden', 1)
         cards.append(card)
     body = (page_hero('Event website <span class="serif grad">templates</span>',
-                      "Invitations that open, draw and sparkle, then carry on as your full event website. Filter by occasion, preview on desktop and mobile, then make it yours.",
+                      "Invitations that move with you, then carry on as your full event website. Hover or tap to see one come alive, try its colours, then make it yours.",
                       [("Templates", "")]) + f"""
 <section class="section"><div class="container"><div class="chips-scroll" data-filter-bar role="group" aria-label="Filter by event type" style="margin-bottom:28px">{"".join(chips)}</div>
 <div class="grid grid--3">{"".join(cards)}</div></div></section>{cta_panel("Found the one?", "Start with any template. You can switch designs at any time before and after publishing.")}""")
     return page(req, "Templates", body, "/templates", description="Browse premium event website templates for weddings, baby showers, parties and corporate events.")
+
+
+def look_picker(t, d: dict, group: str, style: str) -> str:
+    """The cultures and colours a template comes in, above its preview. app.js changes the preview in place; without it
+    each is a link to the same page."""
+    from ..eventsite import themes
+    cults = d.get("cultures") or []
+    plain = [p for p in d["palettes"] if p[0] not in cults]
+    at = lambda key: url("/templates/" + t["slug"], group=group, style=key)
+    on = lambda yes: ' aria-current="true"' if yes else ""
+    rows = ""
+    if cults:
+        links = [f'<a href="{esc(at(""))}" data-look="{esc(plain[0][0])}" data-look-all{on(style not in cults)}>Classic</a>']
+        links += [f'<a href="{esc(at(k))}" data-look="{esc(k)}" data-note="{esc(themes.CULTURES[k][1])}"{on(k == style)}>{esc(themes.CULTURES[k][0])}</a>' for k in cults]
+        rows += (f'<div class="look-pick__row"><span class="look-pick__label">Cultural style</span><div class="seg seg--wrap" role="group" aria-label="Cultural style">{"".join(links)}</div>'
+                 f'<span class="tiny muted" data-look-note>{esc(themes.CULTURES[style][1]) if style in cults else ""}</span></div>')
+    now = style or plain[0][0]
+    dots = "".join(f'<a class="look" href="{esc(at(p[0]))}" data-look="{esc(p[0])}"{on(p[0] == now)} style="--a:{esc(p[2]["accent"])};--b:{esc(p[2]["bg"])};--c:{esc(p[2]["accent2"])}">{esc(p[1])}</a>'
+                   for p in plain)
+    rows += f'<div class="look-pick__row"><span class="look-pick__label">Colours</span><div class="looks" role="group" aria-label="Colours">{dots}</div></div>'
+    return f'<div class="look-pick">{rows}</div>'
 
 
 @router.get("/templates/<slug:slug>")
@@ -446,29 +455,18 @@ def template_detail(req, slug):
     group = req.arg("group") if req.arg("group") in groups else (groups[0] if groups else "weddings")
     from ..eventsite import themes
     d = themes.design(t["design"])
-    swatches = "".join(
-        f'<div class="row" style="gap:10px"><span class="palette-swatches">{"".join(f"<i style=background:{c}></i>" for c in (p[2]["bg"], p[2]["text"], p[2]["accent"], p[2]["accent2"]))}</span><span class="small">{esc(p[1])}</span></div>'
-        for p in d["palettes"])
     fonts = ", ".join(themes.FONT_PAIRS[f][0] for f in d["fonts"])
+    style = req.arg("style") if req.arg("style") in [p[0] for p in d["palettes"]] else ""
     group_links = "".join(
-        f'<a href="{url("/templates/" + slug, group=k)}"{" aria-current=page" if k == group else ""}>{esc(catalog.GROUPS[k]["name"])}</a>'
+        f'<a href="{esc(url("/templates/" + slug, group=k, style=style))}" data-look-keep{" aria-current=page" if k == group else ""}>{esc(catalog.GROUPS[k]["name"])}</a>'
         for k in groups)
     others = "".join(template_card(x) for x in
                      [x for x in catalog.templates() if x["slug"] != slug and set(db.loads(x["groups"], [])) & set(groups)][:3])
-    cults = d.get("cultures") or []
-    style = req.arg("style") if req.arg("style") in cults else ""
-    culture_row = ""
-    if cults:
-        links = [f'<a href="{url("/templates/" + slug, group=group)}"{"" if style else " aria-current=page"}>Classic</a>']
-        links += [f'<a href="{url("/templates/" + slug, group=group, style=k)}"{" aria-current=page" if k == style else ""}>{esc(themes.CULTURES[k][0])}</a>'
-                  for k in cults]
-        culture_row = (f'<div class="culture-pick"><span class="small">Cultural style</span><div class="seg seg--wrap" role="group" '
-                       f'aria-label="Cultural style">{"".join(links)}</div>'
-                       + (f'<span class="tiny muted">{esc(themes.CULTURES[style][1])}</span>' if style else "") + '</div>')
+    colours = [p[1].lower() for p in d["palettes"] if p[0] not in (d.get("cultures") or [])]
     body = page_hero(f'{esc(t["name"])} <span class="serif grad">template</span>', esc(t["description"]),
                      [("Templates", "/templates"), (t["name"], "")],
-                     f'<div class="btn-row" style="margin-top:24px"><a class="btn btn--primary btn--lg" href="/create?template={esc(slug)}&group={group}{"&amp;palette=" + esc(style) if style else ""}">Use this template {i("arrow", "i--arrow")}</a></div>') + f"""
-<section class="section"><div class="container">{culture_row}<div class="cols cols--2" style="grid-template-columns:minmax(0,1fr)">
+                     f'<div class="btn-row" style="margin-top:24px"><a class="btn btn--primary btn--lg" data-look-use href="/create?template={esc(slug)}&group={group}{"&amp;palette=" + esc(style) if style else ""}">Use this template {i("arrow", "i--arrow")}</a></div>') + f"""
+<section class="section"><div class="container">{look_picker(t, d, group, style)}<div class="cols cols--2" style="grid-template-columns:minmax(0,1fr)">
 <div class="preview-frame" data-preview data-device="desktop"><div class="preview-frame__bar"><span class="preview-frame__url">{esc(site_host())}/events/sample</span>
 <div class="row" style="gap:8px"><div class="seg" role="group" aria-label="Sample content">{group_links}</div>
 <div class="seg" role="group" aria-label="Device"><button type="button" data-device="desktop" aria-pressed="true">{i("monitor")}<span class="sr-only">Desktop</span></button><button type="button" data-device="mobile" aria-pressed="false">{i("phone")}<span class="sr-only">Mobile</span></button></div></div></div>
@@ -476,7 +474,7 @@ def template_detail(req, slug):
 </div>
 <div class="grid grid--3" style="margin-top:var(--gap)">
 <div class="box"><h3 style="font-size:1rem;margin-bottom:12px">Design direction</h3><p class="muted small">{esc(t["direction"])}. Sample content shown; your names, photos and wording replace it.</p></div>
-<div class="box"><h3 style="font-size:1rem;margin-bottom:12px">Colour palettes</h3><div class="stack" style="--stack:8px">{swatches}</div><p class="tiny muted" style="margin-top:10px">Or set your own colours.</p></div>
+<div class="box"><h3 style="font-size:1rem;margin-bottom:12px">Colours</h3><p class="muted small">{esc((", ".join(colours[:-1]) + " or " + colours[-1]).capitalize())}{", or an edition in the patterns of seven South African cultures" if d.get("cultures") else ""}. Choose one above to see it, or set your own colours later.</p></div>
 <div class="box"><h3 style="font-size:1rem;margin-bottom:12px">Typography</h3><p class="muted small">{esc(fonts)}</p></div>
 </div></div></section>
 <section class="section section--surface"><div class="container">{section_head("You might also like")}<div class="grid grid--3">{others}</div></div></section>"""

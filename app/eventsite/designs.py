@@ -40,6 +40,8 @@ def p(text: str, cls: str = "") -> str:
 
 def names_html(ctx, amp: str = "&amp;") -> str:
     n = ctx["names"]
+    if ctx.get("_halves"):          # one name set in two parts (the ribbon's opening)
+        return f'<span class="ev-name">{esc(n[0])}</span> <span class="ev-name ev-name--2">{esc(n[1])}</span>'
     if len(n) == 2:
         return (f'<span class="ev-name">{esc(n[0])}</span><span class="ev-amp" aria-hidden="true">{amp}</span>'
                 f'<span class="sr-only"> and </span><span class="ev-name">{esc(n[1])}</span>')

@@ -113,7 +113,7 @@
     };
     document.querySelectorAll("#ev-main > header h1, .ev-foot__sign").forEach(function (h) {
       var cs = getComputedStyle(h), name = h.querySelector(".ev-name"), ink = name ? getComputedStyle(name).color : cs.color;
-      if (h.classList.contains("cs-names") || cs.backgroundImage !== "none" || cs.textShadow !== "none") return;   // already foiled or glowing
+      if (h.hasAttribute("data-letters") || cs.backgroundImage !== "none" || cs.textShadow !== "none") return;   // already foiled or glowing
       h.style.setProperty("--sig-ink", ink);
       h.style.setProperty("--sig-hi", lum(ink) < 0.35 ? "color-mix(in srgb, " + ink + " 30%, #fff)" : "color-mix(in srgb, var(--ev-accent) 75%, #fff)");
       h.classList.add("sig-foil");

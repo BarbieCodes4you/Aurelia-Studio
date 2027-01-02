@@ -38,6 +38,7 @@ FONTS = {
     "Gloock": "",
     "DM Serif Display": "ital@0;1",
     "Caveat": "wght@400..700",
+    "Unbounded": "wght@300..800",
 }
 
 FONT_PAIRS = {
@@ -57,6 +58,7 @@ FONT_PAIRS = {
     "instrument-geist": ("Contemporary serif", "Instrument Serif", "Geist"),
     "gloock-dm": ("Retro serif", "Gloock", "DM Sans"),
     "dmserif-dm": ("Soft display serif", "DM Serif Display", "DM Sans"),
+    "unbounded-outfit": ("Wide and futuristic", "Unbounded", "Outfit"),
 }
 
 # palette keys: bg, surface, text, muted, accent, accent2
@@ -188,7 +190,7 @@ DESIGNS.update({
             ("earth", "Earth weave", {"bg": "#F7F0E6", "surface": "#F3E5D0", "text": "#3B2314", "muted": "#6F5643", "accent": "#B5651D", "accent2": "#E3B47A"}),
         ]},
     "glitter": {
-        "font_pair": "bodoni-inter", "fonts": ["bodoni-inter", "syne-space", "italiana-montserrat", "playfair-lato"],
+        "font_pair": "unbounded-outfit", "fonts": ["unbounded-outfit", "syne-space", "bodoni-inter", "italiana-montserrat"],
         "backgrounds": ["pattern", "plain", "image"], "background": "pattern", "extra": "Fredoka",
         "palettes": [
             ("silver", "Silver chrome", {"bg": "#0B0B10", "surface": "#17171F", "text": "#F4F4F8", "muted": "#A9A9B9", "accent": "#C9CDD8", "accent2": "#FF6FAE"}),

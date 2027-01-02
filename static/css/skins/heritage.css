@@ -1,40 +1,50 @@
-/* Heritage skin (suite.css carries the structure). Ceremony and beadwork: the deep bands are the culture's
-   jewel colour with its panel pattern woven through and beaded borders above and below, the culture's emblem
-   opens the letter and the beaded medallion crowns the reply card. */
-.ev-sig.d-heritage { --st-m-hi: #FFF0C8; --st-m: #D4A44A; --st-m-lo: #85601B; --st-radius: 20px;
-  --st-deep: color-mix(in srgb, var(--ev-accent2) 74%, #05060C); --st-tint: color-mix(in srgb, var(--ev-accent) 9%, var(--ev-bg)); }
-
-/* ---------- the opening: a slow glow behind the gate ---------- */
-.cu-hero { isolation: isolate; }
-.cu-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.cu-glow i { position: absolute; width: 70vmax; aspect-ratio: 1; border-radius: 50%; opacity: .5;
-  background: radial-gradient(circle, color-mix(in srgb, var(--ev-accent) 30%, transparent), transparent 62%); }
-.cu-glow i:nth-child(1) { left: -30vmax; top: -24vmax; }
-.cu-glow i:nth-child(2) { right: -34vmax; bottom: -30vmax; background: radial-gradient(circle, color-mix(in srgb, var(--ev-accent2) 26%, transparent), transparent 62%); }
-
-/* ---------- the suite ---------- */
-.cu-bandfill { position: absolute; inset: 0; opacity: .14; }
-.st-band--tint .cu-bandfill { opacity: .035; }
-.cu-band--edge { position: absolute; left: 0; right: 0; z-index: 1; }
-.cu-band--t { top: 0; } .cu-band--b { bottom: 0; }
-.cu-band--edge svg { width: 100%; }
-.cu-suite .st-band { padding-block: clamp(100px, 13vw, 160px); }
-.cu-band--dress { width: min(100%, 300px); margin: 0 auto 18px; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 18px -10px rgb(0 0 0 / .4); }
-.cu-suite .st-dress-code .st-badge { display: none; }
-.cu-suite .st-invitation .st-emblem { width: clamp(110px, 30vw, 150px); }
-.cu-suite .st-emblem .cu-emblem { width: 100%; margin: 0; }
-.cu-suite .cu-medal { position: static; width: 100%; translate: none; }
-.cu-suite .st-reply__emblem { width: clamp(96px, 24vw, 118px); }
-/* the moments: the panel, the emblem, the medallion and a beaded band */
-.cu-suite .st-gallery .ev-art-0 { background: none; }
-.cu-tilefill { position: absolute; inset: 0; }
-.cu-tilefill--band { display: grid; align-content: center; background: var(--st-deep); }
-.cu-tilefill--band .cu-band svg { width: 100%; height: 56px; }
-.cu-suite .st-gallery .ev-art-1 { background: radial-gradient(70% 60% at 50% 40%, var(--ev-surface), color-mix(in srgb, var(--ev-accent) 18%, var(--ev-surface))); }
-.cu-suite .st-gallery .ev-art-2 { background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--ev-accent2) 60%, #fff 6%), var(--st-deep)); }
-.cu-suite .st-gallery .ev-art-4 { background: radial-gradient(70% 60% at 50% 40%, var(--ev-accent), color-mix(in srgb, var(--ev-accent) 60%, #000)); }
-.cu-suite .st-gallery .ev-art-5 { background: linear-gradient(125deg, var(--st-m-lo), var(--st-m-hi) 40%, var(--st-m) 62%, var(--st-m-lo)); }
-.cu-suite .st-tile > .cu-emblem { width: 56%; margin: 0; } .cu-suite .st-tile > .cu-medal { width: 50%; }
-@media (prefers-reduced-motion: no-preference) {
-  .cu-glow i { animation: st-drift 30s ease-in-out infinite alternate; } .cu-glow i:nth-child(2) { animation-duration: 38s; animation-direction: alternate-reverse; }
+/* ---- opening: a wheel of beads in a deep room ---- */
+.d-heritage { --cu-deep: color-mix(in srgb, var(--ev-accent2) 56%, #0B0710); --cu-cream: #FFF5E4; --cu-gold: #F0C878; }
+.cu-hero { --sx-ink: var(--cu-cream); --sx-back: var(--cu-deep); --sx-string: var(--cu-gold); --sx-drop: rgb(0 0 0 / .5); --sx-wide: min(48vw, 780px); --sx-max: 11rem; --sx-tall: 31svh; --sx-mtall: 24svh;
+  --sx-glass: rgb(255 255 255 / .09); --sx-edge: rgb(255 255 255 / .26); --sx-hi: rgb(255 255 255 / .42); --sx-bar-ink: var(--cu-cream); --sx-rim: var(--cu-gold); --sx-shade: rgb(0 0 0 / .9); --sx-light: rgb(255 226 170 / .9); }
+.cu-hero .sx-bg { background: radial-gradient(54% 74% at 82% 46%, color-mix(in srgb, var(--ev-accent) 78%, #fff 6%), transparent 74%), radial-gradient(70% 60% at 0% 100%, color-mix(in srgb, var(--ev-accent2) 88%, #fff 8%), transparent 70%), linear-gradient(160deg, color-mix(in srgb, var(--ev-accent2) 74%, #0B0710), var(--cu-deep) 60%); }
+.cu-hero .sx-copy { justify-items: start; text-align: left; padding-left: clamp(24px, 7.4vw, 124px); padding-top: clamp(28px, 5svh, 60px); padding-bottom: calc(clamp(48px, 7svh, 72px) + 96px); }
+.ev .cu-word { margin: 0; font: 400 clamp(3rem, 1.8rem + 2.9vw, 4.6rem)/1 var(--ev-extra, var(--ev-display)); color: var(--cu-gold); }
+.ev .cu-line { margin: 2px 0 clamp(12px, 2.4svh, 24px); font-size: clamp(1rem, .9rem + .4vw, 1.25rem); }
+.ev .cu-names { color: var(--cu-cream); letter-spacing: -.02em; line-height: 1; }
+.ev .cu-names .ev-amp { color: var(--cu-gold); font-size: .5em; margin-block: -.1em; }
+.ev .cu-welcome { margin: 6px 0 0; max-width: 46ch; opacity: .92; }
+.cu-hero .iv-families, .cu-hero .iv-by, .cu-hero .sx-where__addr, .cu-hero .ev-greet { color: inherit; }
+.cu-hero .sx-bar { margin-top: clamp(20px, 3.6svh, 38px); width: fit-content; max-width: min(100%, 760px); }
+.ev-sig .cu-hero .ev-btn:not(.ev-btn--ghost) { background: linear-gradient(180deg, #FBE3AE, #E3B25A); color: #2B1A05 !important; }
+.ev-sig .cu-hero .ev-btn--ghost { background: rgb(255 255 255 / .1); color: var(--cu-cream) !important; border-color: rgb(255 255 255 / .45); }
+.cu-band { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--bh, clamp(48px, 7svh, 72px)); overflow: hidden; box-shadow: 0 -18px 40px -14px rgb(0 0 0 / .55), inset 0 2px 0 rgb(255 255 255 / .3); }
+.cu-band i { position: absolute; inset: 0 auto 0 0; width: calc(100% + var(--bh, clamp(48px, 7svh, 72px)) * var(--tile)); background: var(--bandimg) 0 0 / auto 100% repeat-x; }
+.cu-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(255 255 255 / .28), transparent 30%, rgb(0 0 0 / .32)); }
+@media (prefers-reduced-motion: no-preference) { .cu-band i { animation: cu-run 26s linear infinite; } }
+@keyframes cu-run { to { transform: translate3d(calc(var(--bh, clamp(48px, 7svh, 72px)) * var(--tile) * -1), 0, 0); } }
+@media (max-width: 860px) {
+  .cu-hero .sx-copy { justify-items: center; text-align: center; padding-inline: 20px; padding-top: calc(67 * var(--v)); align-content: start; padding-bottom: 156px; }
+  .cu-hero .sx-bar { width: min(100%, 440px); }
+  .cu-hero .sx-bg { background: radial-gradient(120% 50% at 50% 8%, color-mix(in srgb, var(--ev-accent) 78%, #fff 6%), transparent 74%), linear-gradient(180deg, color-mix(in srgb, var(--ev-accent2) 74%, #0B0710), var(--cu-deep) 60%); }
 }
+.ev-sig .cu-nav { margin-top: calc(-84px - clamp(48px, 7svh, 72px)); }
+
+/* ---- the page below: beadwork along every edge, and each number at the heart of a turning medallion ---- */
+.cu-suite { --r: 24px; --r-s: 16px; --tint: color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)); --rim: var(--ev-accent); --hs: .92; --bead: 16px; }
+.cu-suite .st-band--deep { --bh: clamp(34px, 3.6vw, 54px); padding-block: clamp(120px, 14vw, 210px); }
+.cu-suite .st-band--deep .st-tex { opacity: .2; background-size: 220px; mix-blend-mode: luminosity; -webkit-mask: radial-gradient(70% 74% at 50% 50%, transparent 30%, #000); mask: radial-gradient(70% 74% at 50% 50%, transparent 30%, #000); }
+.cu-band--t { top: 0; bottom: auto; box-shadow: 0 18px 30px -14px rgb(0 0 0 / .5); }
+.cu-suite :is(.ev-func, .st-course, .ev-note, .ev-table, .st-info .ev-sec__in) { border-top: var(--bead) solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--cu-bead) 0 0 / auto var(--bead) repeat-x border-box; }
+.cu-suite .st-venue .ev-func { padding-top: 62px; }
+.cu-suite .ev-venue { box-shadow: var(--lift), 0 0 0 8px var(--ev-surface), 0 0 0 10px var(--ev-accent); }
+.cu-suite .st-slab img { scale: 1.2; }
+.cu-suite .st-slab::after { content: ""; position: absolute; width: 56%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--deep-2) 86%, #fff 20%), var(--deep) 72%); box-shadow: 0 0 0 4px var(--cu-gold), 0 0 0 7px rgb(0 0 0 / .4), 0 12px 26px rgb(0 0 0 / .5); }
+.ev-sig .cu-suite.ct-art .st-countdown .ev-count__cell b { font-size: clamp(2.4rem, .9rem + 3.7vw, 5rem); letter-spacing: -.05em; }
+.cu-suite .st-countdown .ev-count__cell { gap: 0; }
+.cu-suite .st-countdown .ev-count__cell > span:last-child { position: absolute; top: calc(100% + 30px); }
+.cu-suite .st-countdown .st-when { margin-top: 90px; }
+.cu-suite .st-countdown .ev-count { padding-block: 20px; gap: clamp(20px, 3.4vw, 54px); }
+.cu-suite .st-node { box-shadow: 0 0 0 5px var(--ev-surface), 0 0 0 9px var(--ev-accent), 0 0 0 13px var(--ev-surface), 0 0 0 16px var(--ev-accent2); }
+.pg-zig.cu-suite .ev-prog { gap: clamp(50px, 5vw, 74px); }
+.pg-zig.cu-suite .ev-prog__item:is(.is-on, :hover) .st-node { box-shadow: 0 0 0 5px var(--cu-gold), 0 0 0 9px var(--ev-accent), 0 0 0 13px var(--cu-gold), 0 0 0 17px var(--ev-accent2); }
+.cu-suite .st-emblem .sx-o--in { width: min(60vw, 340px); }
+@media (max-width: 860px) { .pg-zig.cu-suite .ev-prog__item { grid-template-columns: 74px minmax(0, 1fr); gap: 2px 36px; padding-left: 14px; } .pg-zig.cu-suite .ev-prog::before, .pg-zig.cu-suite .ev-prog::after { left: 49px; } }
+@media (max-width: 700px) { .cu-suite .st-countdown .ev-count { row-gap: 72px; } .ev-sig .cu-suite.ct-art .st-countdown .ev-count__cell b { font-size: 2.7rem; } }
+@media (prefers-reduced-motion: no-preference) { .cu-suite .st-slab img { animation: cu-turn 46s linear infinite; } .cu-suite .ev-count__cell:nth-child(even) .st-slab img { animation-direction: reverse; } .ct-art.cu-suite .ev-count__cell:hover .st-slab img { animation-duration: 9s; transform: none; } }
+@keyframes cu-turn { to { rotate: 360deg; } }
