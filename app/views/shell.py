@@ -73,6 +73,7 @@ ADMIN_NAV = [
     ("/admin/emails", "Email templates", "mail"),
     ("/admin/outbox", "Email log", "send"),
     ("/admin/support", "Support", "support"),
+    ("/admin/testimonials", "Reviews", "star"),
     ("/admin/audit", "Audit log", "shield"),
 ]
 

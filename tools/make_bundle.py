@@ -119,7 +119,7 @@ every button and form works and saves data.
 - **Background jobs:** RSVP summaries, deadline reminders, automatic guest reminders, event reminders,
   post-event report, hosting expiry, cleanup.
 
-Packages (editable in the admin): Essential R7,780 · Premium R12,860 · Signature R19,820.
+Packages (editable in the admin): Essential R7,780 · Premium R9,860 · Signature R12,670.
 
 **Technology:** Python 3.9+ standard library only (no `pip install`), SQLite, plain HTML/CSS/JS. It
 runs anywhere Python runs.

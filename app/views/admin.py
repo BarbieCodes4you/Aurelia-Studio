@@ -15,11 +15,11 @@ from typing import Optional
 from .. import auth, catalog, config, db, events, notify
 from ..icons import i
 from ..services import email as mail
-from ..web import HTTPError, Response, download, esc, redirect, router, url
+from ..web import HTTPError, Response, asset, download, esc, redirect, router, url
 from .forms import SLUG_RE, Form, check, csrf, errors_summary, field, fmt_date, fmt_dt, select, switch
 from .shell import admin_page, page_head
 
-EXTRA_HEAD = '<link rel="stylesheet" href="/static/css/admin.css">'
+EXTRA_HEAD = f'<link rel="stylesheet" href="{asset("css/admin.css")}">'
 PER_PAGE = 50
 
 
@@ -308,6 +308,10 @@ def overview(req):
     conversion = round(100 * paid_events / total_events) if total_events else 0
     rsvps = db.val("""SELECT COUNT(*) FROM rsvp_responses r JOIN events e ON e.id = r.event_id WHERE e.is_demo = 0""", (), 0)
     open_support = db.val("SELECT COUNT(*) FROM support_requests WHERE status != 'resolved'", (), 0)
+    from .. import testimonials as T
+    waiting = T.waiting()
+    reviews_waiting = (f' · <a class="text-link" href="/admin/testimonials?status=pending">{waiting} review{"s" if waiting != 1 else ""} to approve</a>'
+                       if waiting else "")
     rev = revenue_stats()
     demo_events = db.val("SELECT COUNT(*) FROM events WHERE is_demo = 1", (), 0)
 
@@ -359,7 +363,7 @@ def overview(req):
 <div class="kpi"><span>RSVPs received</span><b>{rsvps}</b><small>All guest submissions</small></div>
 <div class="kpi"><span>Refunded (live)</span><b>{catalog.money(rev['refunded']['cents'])}</b><small>{rev['refunded']['count']} orders</small></div>
 <div class="kpi admin-sandbox"><span>Sandbox test payments</span><b>{catalog.money(rev['sandbox']['cents'])}</b><small>{rev['sandbox']['count']} orders · not revenue, no money moved</small></div>
-<div class="kpi"><span>Open support requests</span><b>{open_support}</b><small><a class="text-link" href="/admin/support">View queue</a></small></div>
+<div class="kpi"><span>Open support requests</span><b>{open_support}</b><small><a class="text-link" href="/admin/support">View queue</a>{reviews_waiting}</small></div>
 </div>
 <div class="cols cols--even" style="margin-top:var(--gap)">
 <section class="box"><div class="box__head"><h2>New customers per week</h2><span class="tiny muted">Last 8 weeks</span></div>{_bars(signups)}</section>
@@ -1103,9 +1107,10 @@ def sample_vars() -> dict:
         "dashboard_url": dash, "rsvp_url": dash + "/rsvps", "share_url": dash + "/share", "reports_url": dash + "/reports",
         "seating_url": dash + "/seating", "comms_url": dash + "/communications", "remind_url": dash + "/communications",
         "verify_url": f"{base}/verify/sample", "reset_url": f"{base}/reset-password/sample", "receipt_url": f"{base}/dashboard/billing",
+        "review_url": f"{base}/dashboard/review",
         "guest_first": "Lerato", "guest_name": "Lerato Dlamini", "invite_url": f"{base}/events/sarah-and-john/i/sample",
         "unsubscribe_url": f"{base}/events/sarah-and-john/u/sample", "deadline": "Friday, 20 November 2026",
-        "package": "Premium Experience", "amount": "R12,860.00", "invoice_no": "AUR-2026-0001", "order_ref": "ord_sample",
+        "package": "Premium Experience", "amount": "R9,860.00", "invoice_no": "AUR-2026-0001", "order_ref": "ord_sample",
         "status_text": "is attending", "attending": 86, "declined": 9, "pending": 55, "completion": 63, "new_count": 12,
         "days_to_go": "26 days to go", "tables": 15, "seated": 142, "days_text": "7 days to go", "days_text_lower": "in 7 days",
         "hosting_until": "Saturday, 11 September 2027", "inviter": "Thandi Mokoena", "ref": "SR-1042", "priority_note": "",
@@ -1401,6 +1406,113 @@ def support_detail(req, req_id):
               f'<p style="white-space:pre-wrap">{esc(s["message"])}</p></section><section class="box">{form}</section></div>'
               f'<section class="box">{info}</section></div>')
     return _page(req, f"SR-{req_id}", body, "/admin/support")
+
+
+# --- reviews (testimonials) ----------------------------------------------------------------------------
+@router.route("/admin/testimonials", methods=("GET", "POST"))
+def testimonials_list(req):
+    """Every review, waiting ones first, and a form for words a host sent by email or WhatsApp."""
+    admin = auth.require_admin(req)
+    from .. import testimonials as T
+    errors, vals = {}, {}
+    if req.method == "POST":
+        f = Form(req)
+        quote = f.text("quote", "Their words", required=True, max=T.QUOTE_MAX, min=T.QUOTE_MIN)
+        name = f.text("name", "Name to show", required=True, max=60)
+        occasion = f.text("occasion", "Occasion", max=60)
+        city = f.text("city", "Town or city", max=60)
+        rating = f.choice("rating", ["1", "2", "3", "4", "5"], "Stars")
+        note = f.text("source_note", "Where the words came from", required=True, max=300)
+        if not f.flag("consent"):
+            f.error("consent", "Only add words the host agreed we may show with their name.")
+        if f.ok:
+            now = db.now()
+            t_id = db.insert("testimonials", {"quote": quote, "name": name, "occasion": occasion, "city": city,
+                                              "rating": int(rating) if rating else None, "status": "approved", "source": "team",
+                                              "source_note": note, "consent_at": now, "approved_at": now, "created_at": now, "updated_at": now})
+            auth.audit(admin["id"], "testimonial.add", f"T-{t_id}")
+            req.flash("success", "Review added and shown on the website.")
+            return redirect("/admin/testimonials")
+        errors, vals = f.errors, f.data
+    status = req.arg("status")
+    where, params = ("WHERE t.status = ?", [status]) if status in dict(T.STATUSES) else ("", [])
+    rows = db.q(f"""SELECT t.*, u.email FROM testimonials t LEFT JOIN users u ON u.id = t.user_id {where}
+                    ORDER BY CASE t.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, t.featured DESC, t.created_at DESC""", params)
+
+    def actions(t):
+        out = []
+        if t["status"] != "approved":
+            out.append(_post_button(f"/admin/testimonials/{t['id']}", "Approve", req, "btn btn--primary btn--sm", hidden={"action": "approve"}))
+        if t["status"] != "hidden":
+            out.append(_post_button(f"/admin/testimonials/{t['id']}", "Hide", req, hidden={"action": "hide"}))
+        if t["status"] == "approved":
+            out.append(_post_button(f"/admin/testimonials/{t['id']}", "Unfeature" if t["featured"] else "Feature", req,
+                                    "btn btn--ghost btn--sm", hidden={"action": "unfeature" if t["featured"] else "feature"}))
+        out.append(_post_button(f"/admin/testimonials/{t['id']}", "Delete", req, "btn btn--ghost btn--sm",
+                                "Delete this review for good?", hidden={"action": "delete"}))
+        return f'<div class="cluster">{"".join(out)}</div>'
+
+    def source(t):
+        if t["source"] == "team":
+            return f'Added by the team<span class="table__sub">{esc(t["source_note"])}</span>'
+        who = _user_link(t["user_id"], t["email"]) if t["user_id"] else "Account deleted"
+        return f'{who}<span class="table__sub">{"Verified host" if T.verified(t) else "Host"}</span>'
+
+    labels = dict(T.STATUSES)
+    table = _table(["Review", "From", "Stars", "Status", "Actions"], [[
+        f'“{esc(t["quote"])}”<span class="table__sub">{esc(t["name"])}{(" · " + esc(", ".join(x for x in (t["occasion"], t["city"]) if x))) if (t["occasion"] or t["city"]) else ""}'
+        f' · {esc(fmt_dt(t["created_at"]))}</span>',
+        source(t), "★" * (t["rating"] or 0) or "—",
+        _pill({"pending": "pending", "approved": "ok", "hidden": "info"}[t["status"]], labels[t["status"]])
+        + (" " + _pill("gold", "Featured") if t["featured"] and t["status"] == "approved" else ""),
+        actions(t)] for t in rows], "No reviews yet. They arrive here when hosts share them from their dashboard.")
+    s = T.summary()
+    rule = (f'<div class="notice">{i("info")}<span><b>Approve every genuine review, glowing or not.</b> Hide only reviews that are abusive, '
+            f'share someone\'s private details or aren\'t about {esc(config.BRAND_NAME)}. Showing only the best ones would mislead '
+            f'visitors (and the Consumer Protection Act forbids misleading claims). Customer reviews can\'t be edited here: '
+            f'they are the host\'s own words.</span></div>')
+    controls = _sel("status", "Status", [("", "Any status")] + T.STATUSES, status)
+    add = f"""<section class="box" id="add"><div class="box__head"><h2>Add a review a host sent you</h2></div>
+<p class="small muted">For kind words that arrived by email or WhatsApp. Ask the host first, and copy their words exactly.</p>
+<form method="post" class="form" style="margin-top:14px">{csrf(req)}{errors_summary(errors)}
+{field("quote", "Their words", vals.get("quote", ""), type="textarea", required=True, errors=errors, attrs={"rows": 4, "maxlength": T.QUOTE_MAX})}
+<div class="form-row form-row--3">{field("name", "Name to show", vals.get("name", ""), required=True, errors=errors, hint="e.g. Thandi M.")}
+{field("occasion", "Occasion", vals.get("occasion", ""), errors=errors, hint="e.g. Wedding")}{field("city", "Town or city", vals.get("city", ""), errors=errors)}</div>
+<div class="form-row form-row--2">{select("rating", "Stars (only if they gave them)", [("", "No stars")] + [(str(n), "★" * n) for n in range(5, 0, -1)], vals.get("rating", ""))}
+{field("source_note", "Where the words came from (never shown)", vals.get("source_note", ""), required=True, errors=errors, hint="e.g. WhatsApp from the bride, 12 December 2026")}</div>
+{check("consent", "The host agreed that we may show these words with this name.", bool(vals.get("consent")))}
+<div class="btn-row"><button class="btn btn--primary" type="submit">Add and show it</button></div></form></section>"""
+    body = (page_head("Reviews", f'{s["count"]} shown on the website'
+                      + (f' · average {s["average"]} from {s["rated"]} with stars' if s["rated"] else "")
+                      + f' · {T.waiting()} waiting', '<a class="btn btn--secondary btn--sm" href="#add">Add a review</a>')
+            + rule + _filters(req, controls) + table + add)
+    return _page(req, "Reviews", body, "/admin/testimonials")
+
+
+@router.post("/admin/testimonials/<int:t_id>")
+def testimonial_action(req, t_id):
+    admin = auth.require_admin(req)
+    t = db.one("SELECT * FROM testimonials WHERE id = ?", (t_id,))
+    if not t:
+        raise HTTPError(404)
+    action = req.get("action")
+    now = db.now()
+    if action == "approve":
+        db.run("UPDATE testimonials SET status = 'approved', approved_at = ?, updated_at = ? WHERE id = ?", (now, now, t_id))
+        req.flash("success", "Approved: it now shows on the website.")
+    elif action == "hide":
+        db.run("UPDATE testimonials SET status = 'hidden', featured = 0, updated_at = ? WHERE id = ?", (now, t_id))
+        req.flash("success", "Hidden from the website.")
+    elif action in ("feature", "unfeature") and t["status"] == "approved":
+        db.run("UPDATE testimonials SET featured = ?, updated_at = ? WHERE id = ?", (int(action == "feature"), now, t_id))
+        req.flash("success", "Featured: it shows first." if action == "feature" else "No longer featured.")
+    elif action == "delete":
+        db.run("DELETE FROM testimonials WHERE id = ?", (t_id,))
+        req.flash("success", "Review deleted.")
+    else:
+        raise HTTPError(400)
+    auth.audit(admin["id"], f"testimonial.{action}", f"T-{t_id}")
+    return redirect("/admin/testimonials")
 
 
 # --- audit -----------------------------------------------------------------------------------------

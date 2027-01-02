@@ -11,7 +11,7 @@ from urllib.parse import quote
 from .. import auth, catalog, db, events, notify
 from ..icons import i
 from ..services import email as mail
-from ..web import HTTPError, Response, download, esc, json_response, redirect, router, url
+from ..web import HTTPError, Response, asset, download, esc, json_response, redirect, router, url
 from . import forms
 from .forms import Form, csrf
 from .shell import locked_panel, organiser_page, page_head
@@ -119,9 +119,12 @@ def guests_list(req, uid):
 
     actions = ""
     if can_edit:
-        actions = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/guests/import">{i("upload")}Import CSV</a>'
+        actions = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/door">{i("check")}Door check-in</a>'
+                   f'<a class="btn btn--secondary btn--sm" href="{base(ev)}/guests/import">{i("upload")}Import CSV</a>'
                    f'<a class="btn btn--primary btn--sm" href="{base(ev)}/guests/new">{i("plus")}Add guest</a>')
-    head = page_head("Guests", f"{s['invited']} on the list · {s['headcount']} people attending including plus-ones and children.", actions)
+    here = db.val("SELECT COUNT(*) FROM guests WHERE event_id = ? AND checked_in_at IS NOT NULL", (ev["id"],), 0)
+    head = page_head("Guests", f"{s['invited']} on the list · {s['headcount']} people attending including plus-ones and children"
+                     + (f" · {here} checked in at the door." if here else "."), actions)
     notice = ""
     if not can_edit:
         notice = ('<div class="notice" style="margin-bottom:16px">' + i("info") + '<div>Guests who RSVP through your '
@@ -620,7 +623,8 @@ def rsvps(req, uid):
                 + "".join(f'<option value="{k}"{" selected" if g["status"] == k else ""}>{l}</option>' for k, l in STATUS_LABEL.items())
                 + '</select><noscript><button class="btn btn--ghost btn--sm">Save</button></noscript></form>')
         party = f'{1 + g["plus_ones"]}{(" + " + str(g["children"]) + " kids") if g["children"] else ""}' if g["status"] == "attending" else "—"
-        trs.append(f'<tr><td><b>{esc(events.guest_name(g))}</b><span class="table__sub">{esc(forms.fmt_dt(g["responded_at"]) or "No reply yet")}'
+        replied = forms.fmt_dt(g["responded_at"]) or ("Walk-in at the door" if g["source"] == "door" else "No reply yet")
+        trs.append(f'<tr><td><b>{esc(events.guest_name(g))}</b><span class="table__sub">{esc(replied)}'
                    f'{" · via general link" if g["source"] == "general_link" else ""}</span></td><td>{form}</td>'
                    f'<td class="mono">{party}</td><td class="small">{esc(details) or "<span class=muted>—</span>"}'
                    f'{("<br><span class=muted>“" + esc(g["special_requests"]) + "”</span>") if g["special_requests"] else ""}</td></tr>')
@@ -715,7 +719,7 @@ def seating(req, uid):
 <span class="small">tables of</span><input class="input input--sm" name="capacity" type="number" min="1" max="40" value="10" style="width:80px" aria-label="Seats per table">
 <button class="btn btn--secondary btn--sm" type="submit">Create</button></form></details>
 <div data-table-editor hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--color-line)"></div>
-<hr><button class="btn btn--primary btn--sm btn--block" type="button" data-autoseat>{i("wand")}Seat everyone automatically</button>
+<hr><button class="btn btn--magic btn--sm btn--block" type="button" data-autoseat>{i("wand")}Seat everyone automatically</button>
 <p class="tiny muted" style="margin:6px 0 0">Keeps families and groups together. Guests you've already placed stay where they are.</p>
 <hr><div class="row row--between"><h2 style="font-size:1rem">Not seated</h2><label class="switch small"><input type="checkbox" data-include-pending><span>Include pending</span></label></div>
 <p class="small muted" style="margin:4px 0 10px">Drag a guest onto a table, or tap a guest then tap a table.</p>
@@ -723,7 +727,7 @@ def seating(req, uid):
 <div><div class="floor" data-floor><span class="floor__label">Floor plan</span></div>
 <p class="small muted" style="margin-top:10px">Party sizes include plus-ones and children. Tables turn amber when full and red when over capacity.</p></div>
 </div><script type="application/json" id="seating-data">{data}</script>"""
-    return organiser_page(req, ev, "Seating", body, "/seating", extra_scripts='<script src="/static/js/seating.js" defer></script>')
+    return organiser_page(req, ev, "Seating", body, "/seating", extra_scripts=f'<script src="{asset("js/seating.js")}" defer></script>')
 
 
 @router.get("/dashboard/events/<uid>/seating/api/state")

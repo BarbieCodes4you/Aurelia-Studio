@@ -195,8 +195,10 @@ class WizardTest(unittest.TestCase):
         self.assertEqual(r.location, base + "/8")
         self.assertEqual(events.get(uid)["info"]["registry"][0]["url"], "https://yuppiechef.com")
         page8 = self.c.get(base + "/8").text
-        self.assertIn("Pay R12,860", page8)
+        self.assertIn("Pay R9,860", page8)
         self.assertIn("Show someone before you pay", page8)
+        self.assertRegex(page8, r'<input type="checkbox" name="accept" value="1" required>')   # the no-refund tick-box
+        self.assertIn("all payments are final: there are no refunds", page8)
         self.assertEqual(self.c.get(base + "/10").location, base + "/8")       # old links still land on the last step
         self.assertEqual(set(events.get(uid)["wizard_done"]), set(range(1, 8)))
 
@@ -275,7 +277,7 @@ class PaymentsTest(unittest.TestCase):
         order = db.one("SELECT * FROM orders WHERE uid = ?", (order_uid,))
         self.assertEqual(order["status"], "paid")
         self.assertEqual(order["mode"], "sandbox")
-        self.assertEqual(order["amount_cents"], 1_286_000)
+        self.assertEqual(order["amount_cents"], 986_000)
         self.assertTrue(order["invoice_no"].startswith("INV-"))
         ev = events.get(self.ev["uid"])
         self.assertEqual(ev["paid_package"], "premium")
@@ -339,7 +341,7 @@ class PaymentsTest(unittest.TestCase):
         order_uid = self.checkout("essential")
         self.c.post(f"/pay/sandbox/{order_uid}", {"decision": "approve"})
         order_uid = self.checkout("signature")
-        self.assertEqual(db.val("SELECT amount_cents FROM orders WHERE uid = ?", (order_uid,)), 1_982_000 - 778_000)
+        self.assertEqual(db.val("SELECT amount_cents FROM orders WHERE uid = ?", (order_uid,)), 1_267_000 - 778_000)
         r = self.c.post(f"/dashboard/events/{self.ev['uid']}/checkout", {"package": "essential", "accept": "1"})
         self.assertIn("/setup/8", r.location)
 

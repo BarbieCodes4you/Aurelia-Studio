@@ -39,7 +39,7 @@ def event_vars(ev) -> dict:
         "comms_url": base + "/communications", "remind_url": base + "/communications?template=guest_reminder",
         "deadline": fmt_date(gs.get("rsvp_deadline")) or "the date on the invitation",
         "hosting_until": fmt_date(ev.get("hosting_until")) or "the end of your hosting period",
-        "days_to_go": days_text,
+        "days_to_go": days_text, "review_url": f"{config.BASE_URL}/dashboard/review",
     }
 
 

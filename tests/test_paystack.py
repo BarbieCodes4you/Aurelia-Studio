@@ -70,11 +70,11 @@ class PaystackTest(unittest.TestCase):
 
     def test_checkout_sends_amount_in_cents_with_reference_and_return_address(self):
         order = self.checkout()
-        self.assertEqual((order["gateway"], order["mode"], order["amount_cents"]), ("paystack", "sandbox", 1_286_000))
+        self.assertEqual((order["gateway"], order["mode"], order["amount_cents"]), ("paystack", "sandbox", 986_000))  # Premium, R9,860
         method, url, data, headers = self.calls[0]
         self.assertEqual((method, url), ("POST", "https://api.paystack.co/transaction/initialize"))
         sent = json.loads(data)
-        self.assertEqual((sent["amount"], sent["currency"], sent["reference"]), (1_286_000, "ZAR", order["uid"]))
+        self.assertEqual((sent["amount"], sent["currency"], sent["reference"]), (986_000, "ZAR", order["uid"]))
         self.assertTrue(sent["callback_url"].endswith(f"/payment/{order['uid']}"))
         self.assertTrue(sent["metadata"]["cancel_action"].endswith(f"/pay/cancel/{order['uid']}"))
         self.assertEqual(headers["Authorization"], f"Bearer {KEY}")

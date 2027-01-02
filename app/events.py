@@ -301,6 +301,87 @@ def draft_token_ok(ev, token: str) -> bool:
     return bool(token) and hmac.compare_digest(token, draft_token(ev))
 
 
+# --- calendar ------------------------------------------------------------------------------------
+def calendar_times(ev):
+    """(start, end) of the event in UTC, as naive datetimes, or None without a usable date. Event times are
+    South African (UTC+2, no daylight saving); with no end time the event is taken to last four hours."""
+    from datetime import datetime, timedelta
+    if not ev.get("event_date"):
+        return None
+    try:
+        start = datetime.fromisoformat(f"{ev['event_date']}T{ev.get('start_time') or '12:00'}") - timedelta(hours=2)
+    except ValueError:
+        return None
+    end = None
+    if ev.get("end_time"):
+        try:
+            end = datetime.fromisoformat(f"{ev['event_date']}T{ev['end_time']}") - timedelta(hours=2)
+        except ValueError:
+            end = None
+        if end is not None and end <= start:      # ends after midnight
+            end += timedelta(days=1)
+    return start, end or start + timedelta(hours=4)
+
+
+def venue_line(ev) -> str:
+    v = ev.get("venue") or {}
+    return ", ".join(x for x in (v.get("name"), v.get("address")) if x)
+
+
+def google_calendar_url(ev, link: str = "") -> str:
+    """A link that opens Google Calendar with the event filled in; "" without a date."""
+    from urllib.parse import urlencode
+    t = calendar_times(ev)
+    if t is None:
+        return ""
+    fmt = "%Y%m%dT%H%M%SZ"
+    q = {"action": "TEMPLATE", "text": ev["name"], "dates": f"{t[0].strftime(fmt)}/{t[1].strftime(fmt)}",
+         "details": f"Details and RSVP: {link or public_url(ev)}"}
+    if venue_line(ev):
+        q["location"] = venue_line(ev)
+    return "https://calendar.google.com/calendar/render?" + urlencode(q)
+
+
+# --- door check-in and entry passes ---------------------------------------------------------------
+def door_key(ev) -> str:
+    """The secret in the helpers' door link, or "" while the hosts haven't shared the door."""
+    return str((ev.get("guest_settings") or {}).get("door_key") or "")
+
+
+def door_url(ev) -> str:
+    return f"{config.BASE_URL}/events/{ev['slug']}/door/{door_key(ev)}" if door_key(ev) else ""
+
+
+def entry_passes_on(ev, public: bool = True) -> bool:
+    """Guests who said yes get a QR entry pass. The hosts switch it on; it comes with guest management."""
+    return bool((ev.get("guest_settings") or {}).get("entry_passes")) and \
+        catalog.has_feature(ev, "guest_management", public=public)
+
+
+def pass_code(g) -> str:
+    """What a guest's QR entry pass holds after /c/: their id and a signature that only this server can make,
+    so the code checks a guest in but never opens their personal RSVP link."""
+    from . import auth
+    return f"{g['id']}-" + auth.sign(f"{g['id']}~{g['token']}", "entry-pass").rpartition(".")[2][:16]
+
+
+def guest_by_pass(code: str):
+    import hmac
+    gid, _, mac = (code or "").partition("-")
+    if not gid.isdigit() or len(mac) != 16:
+        return None
+    g = db.one("SELECT * FROM guests WHERE id = ?", (int(gid),))
+    return g if g is not None and hmac.compare_digest(pass_code(g), code) else None
+
+
+def pass_scan_url(g) -> str:
+    return f"{config.BASE_URL}/c/{pass_code(g)}"
+
+
+def pass_page_path(ev, g) -> str:
+    return f"/events/{ev['slug']}/i/{g['token']}/pass"
+
+
 def hosting_end(ev, months: int, start=None) -> str:
     """When the website goes offline: `months` after `start` (default today), but never before one month
     after the event date, so a client who books early never loses the site before the day."""

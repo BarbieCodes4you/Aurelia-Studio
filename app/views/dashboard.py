@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from urllib.parse import quote
 
-from .. import auth, catalog, config, db, events, notify
+from .. import auth, catalog, config, db, events, notify, testimonials
 from ..icons import i
 from ..services import email as mail, qr, reports
 from ..services.storage import storage
@@ -32,11 +32,7 @@ def dashboard_home(req):
         head += (f'<div class="notice notice--warn" style="margin-bottom:18px">{i("mail")}<div>Please confirm your email address '
                  f'so RSVP updates and reports reach you. <a class="text-link" href="/account">Resend the email</a></div></div>')
     if not rows:
-        body = head + (f'<div class="empty"><span class="icon-tile icon-tile--soft">{i("sparkle")}</span>'
-                       f'<h2 style="font-size:1.375rem">Create your first event</h2>'
-                       f'<p>Choose a category and template, add your details, and get one link for invitations, RSVPs, '
-                       f'menus, seating and more. Your progress saves as you go.</p>'
-                       f'<a class="btn btn--primary btn--lg" href="/create">Create your event</a></div>')
+        body = head + new_customer_welcome(user)
         return account_page(req, "My events", body, "/dashboard")
     cards = []
     for e in rows:
@@ -48,10 +44,12 @@ def dashboard_home(req):
         if days is not None and days >= 0:
             when += f" · {days} day{'s' if days != 1 else ''} to go" if days else " · today"
         if ev["status"] == "draft":
-            done = len(ev.get("wizard_done") or [])
-            action = (f'<a class="btn btn--primary btn--sm" href="{base(ev)}/setup/{ev["wizard_step"] or 1}">Continue setup</a>'
-                      f'<span class="small muted">{done} of 10 steps done</span>')
-            progress = f'<div class="progress"><span style="width:{done * 10}%"></span></div>'
+            from .wizard import LAST_STEP
+            done = len({n for n in (ev.get("wizard_done") or []) if isinstance(n, int) and 1 <= n <= LAST_STEP})
+            step = min(int(ev["wizard_step"] or 1), LAST_STEP)
+            action = (f'<a class="btn btn--primary btn--sm" href="{base(ev)}/setup/{step}">Continue setup</a>'
+                      f'<span class="small muted">{done} of {LAST_STEP} steps done</span>')
+            progress = f'<div class="progress"><span style="width:{round(done * 100 / LAST_STEP)}%"></span></div>'
         else:
             action = (f'<a class="btn btn--secondary btn--sm" href="{base(ev)}">Open dashboard</a>'
                       f'<a class="arrow-link" href="{events.public_path(ev)}" target="_blank" rel="noopener"><span>View website</span>{i("external")}</a>')
@@ -61,8 +59,134 @@ def dashboard_home(req):
 <h2 style="font-size:1.25rem"><a href="{base(ev)}" style="text-decoration:none">{esc(ev["name"])}</a></h2>
 <div class="event-card__meta"><span>{esc(catalog.category_name(ev["category"]))}</span><span>{esc(when)}</span></div></div>
 <div class="cluster">{role}{status_pill_event(ev)}</div></div>{progress}<div class="row">{action}</div></article>""")
-    body = head + f'<div class="grid grid--2">{"".join(cards)}</div>'
+    body = head + f'<div class="grid grid--2">{"".join(cards)}</div>' + review_ask(user)
     return account_page(req, "My events", body, "/dashboard")
+
+
+def review_ask(user) -> str:
+    """Hosts who paid for a website are asked how it went: a card once one of their events has happened,
+    a quiet line before that. Nothing once they've written a review."""
+    if testimonials.for_user(user["id"]):
+        return ""
+    paid = testimonials.paid_events(user["id"])
+    if not paid:
+        return ""
+    past = [e for e in paid if e["event_date"] and (forms.days_until(e["event_date"]) or 0) < 0]
+    if past:
+        return (f'<section class="box review-ask"><span class="icon-tile">{i("star")}</span><div><h2>How did we do?</h2>'
+                f'<p class="muted">Tell other hosts what it was like to plan {esc(past[0]["name"])} with {esc(config.BRAND_NAME)}. '
+                f'We only show your words with your permission, and you can change them any time.</p></div>'
+                f'<a class="btn btn--primary" href="/dashboard/review">Share your experience</a></section>')
+    return (f'<p class="small muted review-ask--quiet">{i("star")}<span>Enjoying {esc(config.BRAND_NAME)}? '
+            f'<a class="text-link" href="/dashboard/review">Share a few words</a> for other hosts.</span></p>')
+
+
+# =============================================================================================
+# A review (testimonial) from the host
+# =============================================================================================
+@router.route("/dashboard/review", methods=("GET", "POST"))
+def review(req):
+    user = auth.require_user(req)
+    T = testimonials
+    mine = T.for_user(user["id"])
+    paid = T.paid_events(user["id"])
+    if req.method == "POST" and req.get("action") == "remove":
+        if mine:
+            db.run("DELETE FROM testimonials WHERE id = ? AND user_id = ?", (mine["id"], user["id"]))
+            auth.audit(user["id"], "testimonial.remove", f"T-{mine['id']}")
+            req.flash("success", "Your review has been taken down.")
+        return redirect("/dashboard/review")
+    if not paid:
+        body = page_head("Share your experience") + (
+            f'<section class="box empty"><span class="icon-tile icon-tile--soft">{i("star")}</span>'
+            f'<h2 style="font-size:1.25rem">Reviews open once your website is paid for</h2>'
+            f'<p>Reviews on our website come only from hosts who used {esc(config.BRAND_NAME)} for a real event, so you can '
+            f'share yours once your website is paid for and live.</p>'
+            f'<a class="btn btn--primary" href="/dashboard">Back to my events</a></section>')
+        return account_page(req, "Share your experience", body, "/dashboard")
+    errors = {}
+    vals = {"quote": mine["quote"], "rating": str(mine["rating"] or ""), "name": mine["name"], "occasion": mine["occasion"],
+            "city": mine["city"], "event_id": str(mine["event_id"] or "")} if mine else {
+            "name": T.short_name(user["name"]), "occasion": T.occasion_for(paid[0]), "event_id": str(paid[0]["id"])}
+    if req.method == "POST":
+        f = Form(req)
+        quote = f.text("quote", "Your review", required=True, max=T.QUOTE_MAX, min=T.QUOTE_MIN)
+        rating = f.choice("rating", ["1", "2", "3", "4", "5"], "Stars")
+        name = f.text("name", "Name to show", required=True, max=60)
+        occasion = f.text("occasion", "Occasion", max=60)
+        city = f.text("city", "Town or city", max=60)
+        event_id = f.choice("event_id", [str(e["id"]) for e in paid], "Event", default=str(paid[0]["id"]))
+        if not f.flag("consent"):
+            f.error("consent", "Tick the box to let us show your review, or leave this page without sending it.")
+        if f.ok:
+            now = db.now()
+            data = {"quote": quote, "name": name, "occasion": occasion, "city": city, "rating": int(rating) if rating else None,
+                    "event_id": int(event_id), "consent_at": now, "updated_at": now}
+            if mine:
+                changed = any(str(mine[k] or "") != str(data[k] or "") for k in ("quote", "name", "occasion", "city", "rating"))
+                if changed:                                    # new words are checked again before they show
+                    data.update(status="pending", approved_at=None, featured=0)
+                db.update("testimonials", mine["id"], data)
+                t_id = mine["id"]
+            else:
+                changed = True
+                t_id = db.insert("testimonials", {**data, "user_id": user["id"], "status": "pending", "source": "customer",
+                                                  "created_at": now})
+            auth.audit(user["id"], "testimonial.submit", f"T-{t_id}")
+            req.flash("success", "Thank you! We'll show your review once we've had a quick look." if changed else "Saved.")
+            return redirect("/dashboard/review")
+        errors, vals = f.errors, f.data
+    status = ""
+    if mine:
+        text = {"pending": "Thank you! It shows on our website once we've had a quick look.",
+                "approved": "It's on our website now. Thank you for helping other hosts.",
+                "hidden": "It isn't shown on our website at the moment. Ask us if you'd like to know why."}[mine["status"]]
+        status = (f'<section class="box review-status"><div><span class="pill pill--{"ok" if mine["status"] == "approved" else "pending" if mine["status"] == "pending" else "info"}">'
+                  f'{esc(dict(T.STATUSES)[mine["status"]])}</span><p style="margin-top:10px">{esc(text)}</p></div>'
+                  f'<form method="post" data-confirm="Take your review down? It disappears from our website straight away.">{csrf(req)}'
+                  f'<input type="hidden" name="action" value="remove"><button class="btn btn--secondary btn--sm" type="submit">{i("trash")} Take it down</button></form></section>')
+    current = vals.get("rating", "")
+    star_inputs = "".join(
+        f'<input type="radio" id="f-rating-{n}" name="rating" value="{n}"{" checked" if current == str(n) else ""}>'
+        f'<label for="f-rating-{n}" title="{n} star{"s" if n != 1 else ""}"><span class="sr-only">{n} star{"s" if n != 1 else ""}</span>★</label>'
+        for n in range(5, 0, -1))
+    events_field = (forms.select("event_id", "Which event is it about?", [(str(e["id"]), e["name"]) for e in paid], vals.get("event_id", ""))
+                    if len(paid) > 1 else f'<input type="hidden" name="event_id" value="{paid[0]["id"]}">')
+    form = f"""<form method="post" class="form box" novalidate>{csrf(req)}{forms.errors_summary(errors)}
+{forms.field("quote", "Your review", vals.get("quote", ""), type="textarea", required=True, errors=errors,
+             hint=f"What would you tell a friend who's planning an event? {T.QUOTE_MIN} to {T.QUOTE_MAX} characters.",
+             attrs={"rows": 5, "maxlength": T.QUOTE_MAX})}
+<fieldset class="stars-field"><legend class="label">Stars <span class="muted small">(optional)</span></legend>
+<div class="stars-input">{star_inputs}</div>{'<label class="check small" style="margin-top:6px"><input type="radio" name="rating" value="">' + '<span>No stars</span></label>' if current else ''}</fieldset>
+<div class="form-row form-row--3">{forms.field("name", "Name to show", vals.get("name", ""), required=True, errors=errors, hint="Your first name and initial is plenty.")}
+{forms.field("occasion", "Occasion", vals.get("occasion", ""), errors=errors)}
+{forms.field("city", "Town or city", vals.get("city", ""), errors=errors, attrs={"placeholder": "e.g. Durban"})}</div>
+{events_field}
+{forms.check("consent", f"{esc(config.BRAND_NAME)} may show my review with the name, occasion and town above on its website. "
+             "I can change it or take it down here at any time.", bool(vals.get("consent")))}
+<div class="btn-row"><button class="btn btn--primary" type="submit">{"Update my review" if mine else "Send my review"}</button>
+<a class="btn btn--ghost" href="/dashboard">Not now</a></div>
+{'<p class="tiny muted">Changed words go back for a quick look before they show again.</p>' if mine and mine["status"] == "approved" else ""}</form>"""
+    body = page_head("Share your experience", f"Your words help other hosts decide. Reviews on {esc(config.BRAND_NAME)} come only from hosts with a paid website.") + status + form
+    return account_page(req, "Share your experience", body, "/dashboard")
+
+
+def new_customer_welcome(user) -> str:
+    """What a customer sees on their first visit, before they have an event: who they're signed in
+    as, the three steps to a finished website, and the reassurance that previewing is free."""
+    from .layout import avatar, first_name
+    steps = (("layout", "Choose a template", "Pick your celebration and a design you love. You can change it later."),
+             ("edit", "Add your details", "Names, date, venue, programme, photos and RSVP questions. Everything saves as you go."),
+             ("eye", "Preview it free", "See your whole website before you pay, then publish it and share one link."))
+    items = "".join(f'<li><span class="icon-tile icon-tile--soft">{i(ic)}</span><div><b>{n}. {esc(t)}</b><span>{esc(d)}</span></div></li>'
+                    for n, (ic, t, d) in enumerate(steps, 1))
+    photo = ("" if user["avatar_key"] else
+             f'<a class="btn btn--ghost" href="/account">{i("user")}Add a profile photo</a>')
+    return (f'<section class="box welcome-card"><div class="welcome-card__who">{avatar(user, "lg")}<div>'
+            f'<h2>Hi {esc(first_name(user))}, your account is ready</h2>'
+            f'<p class="muted">You\'re signed in as {esc(user["email"])}. Here\'s how your event website comes together.</p></div></div>'
+            f'<ol class="welcome-steps">{items}</ol>'
+            f'<div class="btn-row"><a class="btn btn--primary btn--lg" href="/create">{i("sparkle")}Create your event</a>{photo}</div></section>')
 
 
 def status_pill_event(ev) -> str:
